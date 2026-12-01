@@ -1,0 +1,37 @@
+/* Theme overrides. */
+body.theme-light{
+  --page-background:#eef4ff;
+  --surface-primary:rgba(255,255,255,0.9);
+  --surface-secondary:rgba(247,250,255,0.88);
+  --surface-strong:#ffffff;
+  --line-soft:rgba(19,43,85,0.1);
+  --line-strong:rgba(62,104,255,0.18);
+  --text-primary:#16243f;
+  --text-secondary:#516381;
+  --text-muted:#73819a;
+  --shadow-soft:0 16px 42px rgba(46,88,158,0.12);
+  --shadow-card:0 12px 30px rgba(46,88,158,0.1);
+  background:radial-gradient(circle at top,#cfe0ff 0%,rgba(207,224,255,0) 34%),linear-gradient(180deg,#edf4ff 0%,#e9f0fb 58%,#f7fbff 100%);
+}
+body.theme-light .top-bar{background:rgba(242,247,255,0.78)}
+body.theme-light .hero-panel__badge,
+body.theme-light .tag-pill,
+body.theme-light .status-pill,
+body.theme-light .counter-pill{background:rgba(255,255,255,0.8)}
+body.theme-light .hero-panel__grid{
+  background:
+    linear-gradient(90deg,rgba(49,82,147,0.08) 1px,transparent 1px),
+    linear-gradient(180deg,rgba(49,82,147,0.08) 1px,transparent 1px),
+    radial-gradient(circle at 30% 25%,rgba(102,239,215,0.18),transparent 30%),
+    radial-gradient(circle at 70% 70%,rgba(173,124,255,0.16),transparent 34%),
+    linear-gradient(135deg,rgba(255,255,255,0.98),rgba(243,247,255,0.84));
+  background-size:28px 28px,28px 28px,100% 100%,100% 100%,100% 100%;
+}
+body.theme-light .background-orb-one{opacity:0.24}
+body.theme-light .background-orb-two{opacity:0.22}
+body.theme-light .featured-card,
+body.theme-light .group-section,
+body.theme-light .detail-sheet{background:linear-gradient(180deg,rgba(255,255,255,0.94),rgba(247,251,255,0.86))}
+body.theme-light .tool-preview-image-wrap,
+body.theme-light .tool-tile__preview-frame,
+body.theme-light .detail-sheet__preview{background:rgba(234,242,255,0.9)}

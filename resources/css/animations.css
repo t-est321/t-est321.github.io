@@ -1,0 +1,106 @@
+/* Smooth motion. */
+.top-bar,
+.featured-row-panel,
+.toolbar-panel,
+.catalog-panel,
+.detail-panel,
+.welcome-panel,
+.featured-card,
+.group-section,
+.tool-tile,
+.button,
+.icon-button,
+.tag-button,
+.search-input,
+.section-switcher__button,
+.language-switcher__button,
+.menu-button,
+.tile-favorite-button,
+.card-action,
+.link-action{
+  transition:background var(--transition-medium),border-color var(--transition-medium),color var(--transition-medium),box-shadow var(--transition-medium),transform var(--transition-medium),opacity var(--transition-medium),filter var(--transition-medium);
+}
+.featured-card:hover,
+.group-section:hover,
+.tool-tile:hover,
+.button:hover,
+.icon-button:hover,
+.tag-button:hover,
+.section-switcher__button:hover,
+.language-switcher__button:hover,
+.card-action:hover,
+.link-action:hover,
+.tile-favorite-button:hover,
+.menu-button:hover{
+  transform:translateY(-2px);
+}
+.featured-card:hover,
+.group-section:hover{
+  border-color:rgba(115,168,255,0.2);
+  box-shadow:0 18px 48px rgba(3,8,22,0.3);
+}
+.tool-tile:hover .tool-tile__preview,
+.featured-card:hover .featured-card__preview,
+.detail-sheet__preview:hover{
+  box-shadow:0 18px 44px rgba(3,8,22,0.3);
+  filter:saturate(1.06);
+}
+.button:hover,
+.icon-button:hover,
+.tag-button:hover,
+.section-switcher__button:hover,
+.language-switcher__button:hover,
+.card-action:hover,
+.link-action:hover,
+.tile-favorite-button:hover,
+.menu-button:hover{
+  box-shadow:0 12px 26px rgba(3,8,22,0.22);
+}
+.tool-preview-image,
+.detail-sheet__preview img{transition:transform 700ms cubic-bezier(0.22,1,0.36,1),filter var(--transition-medium)}
+.featured-card:hover .tool-preview-image,
+.tool-tile:hover .tool-preview-image,
+.detail-sheet__preview:hover img{
+  transform:scale(1.03);
+  filter:saturate(1.03) contrast(1.02);
+}
+.background-orb-one{animation:floatOrbOne 14s ease-in-out infinite}
+.background-orb-two{animation:floatOrbTwo 18s ease-in-out infinite}
+@keyframes floatOrbOne{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(1.6rem,1.8rem,0)}
+}
+@keyframes floatOrbTwo{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(-2rem,-1rem,0)}
+}
+@keyframes hub-rise-in{
+  from{opacity:0;transform:translate3d(0,10px,0) scale(.995)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.featured-row>.featured-card,
+.section-stack>.group-section,
+.detail-panel:not(.is-hidden),
+.welcome-panel:not(.is-hidden){animation:hub-rise-in 420ms cubic-bezier(.22,1,.36,1) both}
+.section-stack .tool-tile{animation:hub-rise-in 380ms cubic-bezier(.22,1,.36,1) both}
+.featured-row>.featured-card:nth-child(2),
+.section-stack>.group-section:nth-child(2){animation-delay:45ms}
+.section-stack>.group-section:nth-child(3){animation-delay:90ms}
+.section-stack>.group-section:nth-child(4){animation-delay:135ms}
+.section-stack>.group-section:nth-child(5){animation-delay:180ms}
+.tool-row>.tool-tile:nth-child(2){animation-delay:35ms}
+.tool-row>.tool-tile:nth-child(3){animation-delay:70ms}
+.tool-row>.tool-tile:nth-child(4){animation-delay:105ms}
+.tool-row>.tool-tile:nth-child(5){animation-delay:140ms}
+.group-section__caret{transition:transform var(--transition-medium),color var(--transition-medium)}
+.group-section__header.is-collapsed .group-section__caret{transform:rotate(-90deg)}
+:where(.button,.icon-button,.tag-button,.section-switcher__button,.language-switcher__button,.card-action,.link-action,.tile-favorite-button,.menu-button):active{transform:scale(.975)}
+@media (hover:none){
+  .featured-card:hover,.group-section:hover,.tool-tile:hover,.button:hover,.icon-button:hover,.tag-button:hover,.section-switcher__button:hover,.language-switcher__button:hover,.card-action:hover,.link-action:hover,.tile-favorite-button:hover,.menu-button:hover{transform:none}
+  .featured-card:hover,.group-section:hover{border-color:var(--line-soft);box-shadow:var(--shadow-card)}
+  .tool-tile:hover .tool-tile__preview,.featured-card:hover .featured-card__preview,.detail-sheet__preview:hover{filter:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
