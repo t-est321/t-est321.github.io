@@ -45,6 +45,10 @@
           <span id="favoritesOnlyLabel" class="compact-control-label">Favorites only</span>
           <span class="counter-pill" id="favoritesCounter">0</span>
         </button>
+        <button class="icon-button toolbar-mobile-toggle" id="toolbarMobileToggleButton" type="button" aria-label="Show filters" aria-controls="toolbarPanel" aria-expanded="false" aria-pressed="false">
+          <span class="compact-control-icon" aria-hidden="true">☷</span>
+          <span class="compact-control-label">Show filters</span>
+        </button>
         <details class="debug-tools" id="debugTools">
           <summary class="icon-button debug-tools__summary" id="debugButton" aria-label="Open debug tools" aria-controls="debugPanel" aria-expanded="false">
             <span class="compact-control-icon" aria-hidden="true">⚙</span>
@@ -115,7 +119,7 @@
         <h2 class="catalog-panel__title" id="sectionTitle">Available tools</h2>
       </div>
       <div class="catalog-panel__actions">
-        <button class="button button--ghost" id="toolbarToggleButton" type="button">Hide filters</button>
+        <button class="button button--ghost" id="toolbarToggleButton" type="button" aria-controls="toolbarPanel" aria-expanded="true" aria-pressed="true">Hide filters</button>
         <button class="button button--ghost is-hidden" id="clearFiltersButton" type="button">Clear filters</button>
       </div>
     </div>
