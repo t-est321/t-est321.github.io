@@ -58,7 +58,7 @@
 .compact-controls{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap}
 .page-shell{
   position:relative;
-  z-index:1;
+  z-index:auto;
   width:min(1320px,calc(100% - 2rem));
   margin:1rem auto 2.4rem;
   display:grid;

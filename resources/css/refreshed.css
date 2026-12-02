@@ -495,3 +495,10 @@ body.theme-light .tool-preview-image-wrap, body.theme-light .tool-tile__preview-
   .language-switcher__button { min-height: 1.75rem; padding: .2rem .27rem; font-size: .62rem; }
   .debug-panel { right: -.15rem; width: min(22rem, calc(100vw - .75rem)); }
 }
+
+/* Keep a dedicated filter control in the sticky top bar while the mobile drawer is open. */
+.toolbar-mobile-toggle { display: none; }
+@media (max-width: 920px) {
+  .toolbar-mobile-toggle { display: inline-flex; }
+  #toolbarToggleButton { display: none; }
+}
