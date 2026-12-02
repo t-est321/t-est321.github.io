@@ -119,6 +119,11 @@ window.ToolHubApplication=(function(){
       state.toolbarVisible=!state.toolbarVisible;
       requestRender();
     });
+    const toolbarMobileToggleButton=document.getElementById("toolbarMobileToggleButton");
+    if(toolbarMobileToggleButton)toolbarMobileToggleButton.addEventListener("click",function(){
+      state.toolbarVisible=!state.toolbarVisible;
+      requestRender();
+    });
     document.getElementById("toolbarCloseButton").addEventListener("click",function(){
       state.toolbarVisible=false;
       requestRender();

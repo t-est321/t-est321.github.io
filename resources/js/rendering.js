@@ -30,6 +30,9 @@ window.ToolHubRenderer=(function(){
     toolbarOverlay.classList.toggle("is-hidden",!(isMobile&&state.toolbarVisible));
     toolbarOverlay.classList.toggle("is-active",isMobile&&state.toolbarVisible);
     document.body.classList.toggle("body-locked",isMobile&&state.toolbarVisible);
+    document.body.classList.toggle("filters-open",state.toolbarVisible);
+    const closeButton=document.getElementById("toolbarCloseButton");
+    if(closeButton){closeButton.setAttribute("aria-controls","toolbarPanel");closeButton.setAttribute("aria-expanded",String(state.toolbarVisible));}
   }
   function applyStaticText(state){
     const localization=window.ToolHubLocalization;
@@ -63,8 +66,20 @@ window.ToolHubRenderer=(function(){
     document.getElementById("catalogTitle").textContent=localization.getText(state.language,"inlineToolsView");
     document.getElementById("searchInput").placeholder=localization.getText(state.language,"searchPlaceholder");
     document.getElementById("toolbarCloseButton").textContent=localization.getText(state.language,"hidePanel");
-    document.getElementById("toolbarToggleButton").textContent=state.toolbarVisible?localization.getText(state.language,"hidePanel"):localization.getText(state.language,"showFilters");
-    document.getElementById("toolbarToggleButton").setAttribute("aria-pressed",String(state.toolbarVisible));
+    const toolbarToggleButton=document.getElementById("toolbarToggleButton");
+    toolbarToggleButton.textContent=state.toolbarVisible?localization.getText(state.language,"hidePanel"):localization.getText(state.language,"showFilters");
+    toolbarToggleButton.setAttribute("aria-controls","toolbarPanel");
+    toolbarToggleButton.setAttribute("aria-expanded",String(state.toolbarVisible));
+    toolbarToggleButton.setAttribute("aria-pressed",String(state.toolbarVisible));
+    const toolbarMobileToggleButton=document.getElementById("toolbarMobileToggleButton");
+    if(toolbarMobileToggleButton){
+      const toggleLabel=localization.getText(state.language,state.toolbarVisible?"hidePanel":"showFilters");
+      toolbarMobileToggleButton.setAttribute("aria-label",toggleLabel);
+      toolbarMobileToggleButton.setAttribute("aria-expanded",String(state.toolbarVisible));
+      toolbarMobileToggleButton.setAttribute("aria-pressed",String(state.toolbarVisible));
+      const toggleText=toolbarMobileToggleButton.querySelector(".compact-control-label");
+      if(toggleText)toggleText.textContent=toggleLabel;
+    }
     document.getElementById("cookieStatusPill").textContent=localization.getText(state.language,"cookiesEnabled");
     document.getElementById("sectionEyebrow").textContent=localization.getText(state.language,"sectionEyebrow."+state.selectedSection);
     document.getElementById("sectionTitle").textContent=localization.getText(state.language,"sectionTitle."+state.selectedSection);
@@ -240,7 +255,7 @@ window.ToolHubRenderer=(function(){
     const hasExternalUrl=Boolean(item.externalUrl);
     const primaryActionLabel=isProgram?localization.getText(state.language,"openProgram"):hasExternalUrl?localization.getText(state.language,"openLibrary"):localization.getText(state.language,"readInline");
     const actionMarkup=isProgram
-      ? '<a class="link-action" href="'+escapeAttribute(item.filePath)+'">'+escapeHtml(primaryActionLabel)+'</a>'
+      ? '<a class="button button--primary" href="'+escapeAttribute(item.filePath)+'">'+escapeHtml(primaryActionLabel)+'</a>'
       : hasExternalUrl
         ? '<a class="link-action" href="'+escapeAttribute(item.externalUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(primaryActionLabel)+'</a>'
         : '<button class="card-action" type="button" data-detail-id="'+escapeAttribute(item.id)+'">'+escapeHtml(primaryActionLabel)+'</button>';
