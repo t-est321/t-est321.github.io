@@ -178,14 +178,14 @@
     if(typeof navigator!=='undefined'&&navigator.onLine===false){LIB_LOAD_STATUS.ScanFloat='offline';return Promise.resolve(false)}
     const promise=new Promise(resolve=>{
       loadScript([
-        'https://t-est321.github.io/libs/ScanFloat/ScanFloat_1.0.0.js',
-        'https://raw.githubusercontent.com/t-est321/t-est321.github.io/main/libs/ScanFloat/ScanFloat_1.0.0.js'
+        'https://t-est321.github.io/libs/ScanFloat/ScanFloat_1.1.0.js',
+        'https://raw.githubusercontent.com/t-est321/t-est321.github.io/main/libs/ScanFloat/ScanFloat_1.1.0.js'
       ],'ScanFloat',ok=>{
         _scanFloatLoaded=!!ok&&!!(window.ScanFloat&&typeof window.ScanFloat==='object');
         LIB_LOAD_STATUS.ScanFloat=_scanFloatLoaded?'loaded':'failed';
         resolve(_scanFloatLoaded);
       },
-      'sha384-SyXL1T7V74z7xeXu+dT6XU+630Hly4j/gZ9ybEd8Vz4ezrFKjK7fVnsYH04ezFM9',()=>!!(window.ScanFloat&&typeof window.ScanFloat==='object'));
+      'sha384-tfHztoWWwj1OaqQZ/lnseJeFxyHEXWASHvPWVp4FJnkd0zOJm/nQnlPkeIaBEW/C',()=>!!(window.ScanFloat&&typeof window.ScanFloat==='object'));
     });
     _scanFloatLoadingPromise=promise;
     promise.then(function(ok){if(!ok&&_scanFloatLoadingPromise===promise)_scanFloatLoadingPromise=null;},function(){if(_scanFloatLoadingPromise===promise)_scanFloatLoadingPromise=null;});
@@ -865,7 +865,7 @@
           <div class="setting-info"><span class="setting-name" id="rtAppName">Build</span><span class="setting-desc" id="rtAppDesc">QR/Barcode Scanner Pro · QRSP</span></div>
         </div>
         <div class="setting-row">
-          <div class="setting-info"><span class="setting-name" id="rtStoreName">Storage</span><span class="setting-desc" id="rtStoreDesc">IndexedDB for settings and history (RAM fallback if disabled)</span></div>
+          <div class="setting-info"><span class="setting-name" id="rtStoreName">Storage</span><span class="setting-desc" id="rtStoreDesc">IndexedDB saves settings and history; RAM-only changes are lost after reload</span></div>
         </div>
         <div class="setting-row">
           <div class="setting-info"><span class="setting-name" id="rtNativeName">BarcodeDetector (default)</span><span class="setting-desc" id="rtNativeDesc">Browser BarcodeDetector API status</span></div>
@@ -1207,10 +1207,13 @@
   var _quaggaLoaded=false,_quaggaLoadingPromise=null,_html5QRLoaded=false,_html5QRLoadingPromise=null;
   // ===== Settings — IndexedDB only, NO localStorage =====
   const SETTINGS_STORE='settings';
-  const DB_NAME='qrScanPro',DB_VER=2,HIST_STORE='hist';
+  const DB_NAME='qrScanPro',HIST_STORE='hist';
   let settingsDB=null;
   let _memSettings={};
   let _memHist=[];
+  let _historyMemorySnapshot=false,_historyMemoryDirty=false,_pendingHistoryClear=false,_historyClearVersion=0;
+  const _memoryHistoryWriteIds=new Set();
+  let _lastPersistedSettings=null,_settingsSavePromise=null,_settingsSaveRequested=false,_memoryStorageWarningShown=false;
   const DEFAULT_SETTINGS={
     strict:true,multi:false,enhanced:true,
     autoOpen:false,autoCopy:false,sound:true,vibrate:true,
@@ -1230,54 +1233,51 @@
     barcodeDetectorFirst:true,nativeFirst:true,
     beepFreq:1200,beepDur:150,vibrateDur:100,fps:'30',downscale:'1.0',
     ultraScanlines:17,ultra1DCoverage:70,ultra1DThresholdBias:0,ultra1DMinContrast:12,ultra1DConsensus:15,ultra1DSkew:6,ultra1DVertical:true,
-        ultra:false
+    collapseFormats:false,noWakeLock:false,muteToasts:false,scanHalfRes:false,diagEveryN:false,camLowRes:false,stickyRoi:false,skipEnrich:false,logDomCap:false,disableOffsetView:false,idbPulse:false,plainErrView:false,skipColorLive:false,ultraPasses:0,ultraDenoiseAmt:0,lang:'en',
+    ultra:false
   };
   let _dbOpenLogged=false;
   const DB_VERSION=2;
   let _dbOpenPromise=null;
-  // Best practices: единственный versioned-open; схема только в onupgradeneeded с
-  // guards по oldVersion; onblocked + onversionchange; кэш промиса; ошибки через e.target.error.
+  // Keep one recoverable connection promise. Closing or invalidating a connection
+  // always clears the promise so the next operation can reopen the database.
   function openDB(){
+    if(settingsDB)return Promise.resolve(settingsDB);
     if(_dbOpenPromise)return _dbOpenPromise;
     _dbOpenPromise=new Promise((resolve,reject)=>{
-      if(typeof indexedDB === 'undefined') {
+      if(typeof indexedDB==='undefined'){
         _dbOpenPromise=null;
-        reject(new Error('IndexedDB API is completely undefined or blocked in this browser'));
+        reject(new Error('IndexedDB API is unavailable or blocked in this browser'));
         return;
       }
       const req=indexedDB.open(DB_NAME,DB_VERSION);
       req.onupgradeneeded=e=>{
-        const db=e.target.result;
-        const oldV=e.oldVersion||0;
+        const db=e.target.result,oldV=e.oldVersion||0;
         if(!db.objectStoreNames.contains(HIST_STORE)){
-          const s=db.createObjectStore(HIST_STORE,{keyPath:'id',autoIncrement:true});
-          try{s.createIndex('time','time')}catch(eI){}
-          try{s.createIndex('fmt','nativeFormat')}catch(eI2){}
+          const store=db.createObjectStore(HIST_STORE,{keyPath:'id',autoIncrement:true});
+          try{store.createIndex('time','time')}catch(e1){}
+          try{store.createIndex('fmt','nativeFormat')}catch(e2){}
         }else{
           try{
-            const hs=e.target.transaction.objectStore(HIST_STORE);
-            if(!hs.indexNames||!hs.indexNames.contains('time')){try{hs.createIndex('time','time')}catch(eT){}}
-            if(!hs.indexNames||!hs.indexNames.contains('fmt')){try{hs.createIndex('fmt','nativeFormat')}catch(eT2){}}
-          }catch(eS){}
+            const store=e.target.transaction.objectStore(HIST_STORE);
+            if(!store.indexNames.contains('time'))store.createIndex('time','time');
+            if(!store.indexNames.contains('fmt'))store.createIndex('fmt','nativeFormat');
+          }catch(e3){}
         }
-        if(!db.objectStoreNames.contains(SETTINGS_STORE)){
-          db.createObjectStore(SETTINGS_STORE,{keyPath:'key'});
-        }
-        addLog('IndexedDB schema '+(oldV?'upgraded: v'+oldV+' → v'+DB_VERSION:'created: v'+DB_VERSION)+' [history: id, time, nativeFormat indexes | settings: key]','info');
+        if(!db.objectStoreNames.contains(SETTINGS_STORE))db.createObjectStore(SETTINGS_STORE,{keyPath:'key'});
+        addLog('IndexedDB schema '+(oldV?'upgraded: v'+oldV+' → v'+DB_VERSION:'created: v'+DB_VERSION)+' [history and settings]','info');
       };
-      req.onblocked=()=>{
-        addLog('IndexedDB upgrade blocked by another open tab — close other scanner tabs and retry', 'error');
-      };
+      req.onblocked=()=>addLog('IndexedDB open/upgrade is blocked by another tab; close other scanner tabs and retry','error');
       req.onsuccess=e=>{
         const db=e.target.result;
-        db.onversionchange=()=>{
-          db.close();
-          settingsDB=null;
-          _dbOpenPromise=null;
-          addLog('Database connection closed due to version change request from another tab', 'warning');
-        };
         settingsDB=db;
-        if(!_dbOpenLogged){addLog('IndexedDB database opened successfully (v'+db.version+')', 'info');_dbOpenLogged=true}
+        db.onversionchange=()=>{
+          try{db.close()}catch(eClose){}
+          if(settingsDB===db)settingsDB=null;
+          _dbOpenPromise=null;
+          addLog('IndexedDB connection closed for a version change; it will reopen on the next storage operation','warning');
+        };
+        if(!_dbOpenLogged){addLog('IndexedDB database opened successfully (v'+db.version+')','info');_dbOpenLogged=true;}
         resolve(db);
       };
       req.onerror=e=>{
@@ -1287,53 +1287,173 @@
     });
     return _dbOpenPromise;
   }
-  async function dbSaveSetting(key,value){
-    if(!settingsDB||(typeof chkDisableIndexedDB!=='undefined'&&chkDisableIndexedDB.checked)) {
-      _memSettings[key]=value;
-      return;
-    }
-    try{
-      const db=settingsDB||await openDB();
-      return new Promise((r,j)=>{
-        const tx=db.transaction(SETTINGS_STORE,'readwrite');
-        tx.objectStore(SETTINGS_STORE).put({key,value});
-        tx.oncomplete=()=>r();
-        tx.onerror=e=>j(e.target&&e.target.error?e.target.error:e);
-        tx.onabort=e=>j(e.target&&e.target.error?e.target.error:new Error('transaction aborted'));
-      });
-    }catch(e){
-      _memSettings[key]=value;
-      console.warn('dbSaveSetting fallback used:',e);
-    }
+  function indexedDBDisabled(){
+    return typeof chkDisableIndexedDB!=='undefined'&&!!chkDisableIndexedDB.checked;
   }
   function cleanStoredSettings(source){
     const out={};
-    for(const [key,value] of Object.entries(source||{})){
+    for(const[key,value]of Object.entries(source||{})){
       if(typeof key==='string'&&key.length&&!key.startsWith('_'))out[key]=value;
     }
     return out;
   }
-  function memorySettingsOrDefaults(){
-    const memory=cleanStoredSettings(_memSettings);
-    return Object.keys(memory).length?memory:{...DEFAULT_SETTINGS};
+  function areSettingsEqual(a,b){
+    if(!a||!b)return false;
+    const ak=Object.keys(a),bk=Object.keys(b);
+    return ak.length===bk.length&&ak.every(key=>a[key]===b[key]);
   }
-  async function dbLoadSettings(){
-    if(!settingsDB||(typeof chkDisableIndexedDB!=='undefined'&&chkDisableIndexedDB.checked))return memorySettingsOrDefaults();
+  function memorySettingsOrDefaults(){
+    return Object.assign({},DEFAULT_SETTINGS,cleanStoredSettings(_lastPersistedSettings),cleanStoredSettings(_memSettings));
+  }
+  function warnMemoryOnlyStorage(){
+    if(_memoryStorageWarningShown)return;
+    _memoryStorageWarningShown=true;
+    const isRu=(typeof setLang!=='undefined'&&setLang.value||'en')==='ru';
+    const message=isRu
+      ?'Сохранение только в памяти: настройки и новые записи истории пропадут после перезагрузки или закрытия вкладки.'
+      :'Memory-only storage: settings and new history entries will be lost after reload or tab close.';
+    addLog(message,'warning');
+    if(typeof showT==='function'&&!((typeof chkMuteToasts!=='undefined')&&chkMuteToasts.checked))showT(message);
+  }
+  async function readHistoryFromDatabase(db){
+    if(!db)return[];
+    return await new Promise((resolve,reject)=>{
+      let tx;
+      try{tx=db.transaction(HIST_STORE,'readonly');}
+      catch(error){reject(error);return;}
+      const store=tx.objectStore(HIST_STORE);
+      const req=(store.indexNames&&store.indexNames.contains('time'))?store.index('time').getAll():store.getAll();
+      req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>new Date(b.time)-new Date(a.time)));
+      req.onerror=e=>reject(e.target&&e.target.error?e.target.error:new Error('History read failed'));
+      tx.onabort=e=>reject(e.target&&e.target.error?e.target.error:new Error('History read transaction aborted'));
+    });
+  }
+  async function dbSaveSetting(key,value){
+    if(typeof key!=='string'||!key)return false;
+    if(indexedDBDisabled()){
+      _memSettings[key]=value;
+      return false;
+    }
     try{
       const db=settingsDB||await openDB();
-      return await new Promise((resolve,reject)=>{
-        const tx=db.transaction(SETTINGS_STORE,'readonly');
-        const req=tx.objectStore(SETTINGS_STORE).getAll();
-        req.onsuccess=()=>{
-          const stored={};
-          for(const item of (req.result||[]))if(item&&typeof item.key==='string'&&!item.key.startsWith('_'))stored[item.key]=item.value;
-          const memory=cleanStoredSettings(_memSettings);
-          const merged=Object.assign({},stored,memory);
-          resolve(Object.keys(merged).length?merged:{...DEFAULT_SETTINGS});
-        };
-        req.onerror=e=>reject(e&&e.target&&e.target.error?e.target.error:e);
+      await new Promise((resolve,reject)=>{
+        let tx;
+        try{tx=db.transaction(SETTINGS_STORE,'readwrite');}
+        catch(error){reject(error);return;}
+        tx.objectStore(SETTINGS_STORE).put({key,value});
+        tx.oncomplete=()=>resolve();
+        tx.onerror=e=>reject(e.target&&e.target.error?e.target.error:new Error('Settings write failed'));
+        tx.onabort=e=>reject(e.target&&e.target.error?e.target.error:new Error('Settings write transaction aborted'));
       });
-    }catch(e){return memorySettingsOrDefaults();}
+      delete _memSettings[key];
+      return true;
+    }catch(error){
+      _memSettings[key]=value;
+      addLog('IndexedDB setting write failed; value kept in this session only: '+(error&&error.message||error),'warning');
+      return false;
+    }
+  }
+  async function dbSaveSettingsSnapshot(snapshot){
+    const values=Object.assign({},cleanStoredSettings(_memSettings),cleanStoredSettings(snapshot));
+    if(indexedDBDisabled()){
+      Object.assign(_memSettings,values);
+      return false;
+    }
+    try{
+      const db=settingsDB||await openDB();
+      await new Promise((resolve,reject)=>{
+        let tx;
+        try{tx=db.transaction(SETTINGS_STORE,'readwrite');}
+        catch(error){reject(error);return;}
+        const store=tx.objectStore(SETTINGS_STORE);
+        for(const[key,value]of Object.entries(values))store.put({key,value});
+        tx.oncomplete=()=>resolve();
+        tx.onerror=e=>reject(e.target&&e.target.error?e.target.error:new Error('Settings write failed'));
+        tx.onabort=e=>reject(e.target&&e.target.error?e.target.error:new Error('Settings write transaction aborted'));
+      });
+      for(const key of Object.keys(values))delete _memSettings[key];
+      _lastPersistedSettings=Object.assign({},_lastPersistedSettings||{},cleanStoredSettings(snapshot));
+      await flushMemoryHistory(db);
+      return true;
+    }catch(error){
+      Object.assign(_memSettings,values);
+      addLog('IndexedDB settings transaction failed; changes remain available in this session only: '+(error&&error.message||error),'warning');
+      return false;
+    }
+  }
+  async function dbLoadSettings(){
+    let stored={};
+    if(!indexedDBDisabled()){
+      try{
+        const db=settingsDB||await openDB();
+        const rows=await new Promise((resolve,reject)=>{
+          let tx;
+          try{tx=db.transaction(SETTINGS_STORE,'readonly');}
+          catch(error){reject(error);return;}
+          const req=tx.objectStore(SETTINGS_STORE).getAll();
+          req.onsuccess=()=>resolve(req.result||[]);
+          req.onerror=e=>reject(e.target&&e.target.error?e.target.error:new Error('Settings read failed'));
+          tx.onabort=e=>reject(e.target&&e.target.error?e.target.error:new Error('Settings read transaction aborted'));
+        });
+        for(const item of rows)if(item&&typeof item.key==='string'&&!item.key.startsWith('_'))stored[item.key]=item.value;
+      }catch(error){
+        addLog('IndexedDB settings could not be read; using in-memory/default values: '+(error&&error.message||error),'warning');
+      }
+    }
+    return Object.assign({},DEFAULT_SETTINGS,cleanStoredSettings(_lastPersistedSettings),stored,cleanStoredSettings(_memSettings));
+  }
+  function flushMemoryHistory(db){
+    if(!db||(!_historyMemoryDirty&&!_pendingHistoryClear&&!_memoryHistoryWriteIds.size))return Promise.resolve(true);
+    const records=_memHist.slice();
+    const snapshotMode=_historyMemorySnapshot&&_historyMemoryDirty;
+    const mustClear=_pendingHistoryClear||snapshotMode;
+    const clearVersion=_historyClearVersion;
+    const writeIds=new Set(_memoryHistoryWriteIds);
+    const recordsToWrite=(snapshotMode||_pendingHistoryClear)?records:records.filter(record=>writeIds.has(record.id));
+    return new Promise(resolve=>{
+      let tx;
+      try{tx=db.transaction(HIST_STORE,'readwrite');}
+      catch(error){addLog('Could not flush session history to IndexedDB: '+(error&&error.message||error),'warning');resolve(false);return;}
+      const store=tx.objectStore(HIST_STORE);
+      if(mustClear)store.clear();
+      for(const record of recordsToWrite){const copy=Object.assign({},record);delete copy.id;store.add(copy);}
+      tx.oncomplete=()=>{
+        if(mustClear&&_historyClearVersion===clearVersion)_pendingHistoryClear=false;
+        const committedIds=new Set(recordsToWrite.map(record=>record.id));
+        _memHist=_memHist.filter(record=>!committedIds.has(record.id));
+        for(const id of committedIds)_memoryHistoryWriteIds.delete(id);
+        if(snapshotMode||mustClear){
+          _historyMemorySnapshot=false;
+          _historyMemoryDirty=false;
+          _memoryHistoryWriteIds.clear();
+        }
+        resolve(true);
+      };
+      tx.onerror=e=>{addLog('Could not flush session history to IndexedDB: '+(e.target&&e.target.error&&e.target.error.message||'transaction failed'),'warning');resolve(false);};
+      tx.onabort=e=>{addLog('Session history flush aborted: '+(e.target&&e.target.error&&e.target.error.message||'transaction aborted'),'warning');resolve(false);};
+    });
+  }
+  async function captureHistoryForMemoryMode(){
+    if(settingsDB){
+      try{
+        _memHist=await readHistoryFromDatabase(settingsDB);
+        _historyMemorySnapshot=true;
+        _historyMemoryDirty=false;
+        _pendingHistoryClear=false;
+        _memoryHistoryWriteIds.clear();
+        return true;
+      }catch(error){addLog('Could not copy IndexedDB history before switching to memory-only mode: '+(error&&error.message||error),'warning');}
+    }
+    if(Array.isArray(hist)&&hist.length){
+      _memHist=hist.map(record=>{const copy=compactStoredRecord(record);copy.id=record.id;return copy;});
+      _historyMemorySnapshot=true;
+      _historyMemoryDirty=false;
+      return true;
+    }
+    _memHist=[];
+    _historyMemorySnapshot=true;
+    _historyMemoryDirty=false;
+    return false;
   }
   function buildSettingsObject(){
     const intOrZero=value=>{const n=parseInt(value,10);return Number.isFinite(n)?n:0;};
@@ -1456,19 +1576,52 @@
     el.textContent=(t.lblRtNativeDesc||'BarcodeDetector API')+' — '+status+(formats?' · '+formats:'');
   }
   async function saveSettings(){
-    const s=buildSettingsObject();
-    if(_lastSavedSettings&&Object.keys(s).length===Object.keys(_lastSavedSettings).length&&Object.keys(s).every(k=>s[k]===_lastSavedSettings[k]))return;
-    const changed=[];
-    for(const[k,v]of Object.entries(s)){
-      if(_lastSavedSettings&&_lastSavedSettings[k]===v)continue;
-      changed.push(k);
-      await dbSaveSetting(k,v);
-    }
-    _lastSavedSettings={...s};
-    if(changed.length)addLog('SETTINGS: saved '+changed.length+' changed key(s): '+changed.slice(0,8).join(', ')+(changed.length>8?' …':''), 'info');
+    _settingsSaveRequested=true;
+    if(_settingsSavePromise)return _settingsSavePromise;
+    _settingsSavePromise=(async function(){
+      let lastResult=true;
+      while(_settingsSaveRequested){
+        _settingsSaveRequested=false;
+        const settings=buildSettingsObject();
+        if(indexedDBDisabled()){
+          Object.assign(_memSettings,settings);
+          _lastSavedSettings=Object.assign({},settings);
+          warnMemoryOnlyStorage();
+          lastResult=false;
+          continue;
+        }
+        if(areSettingsEqual(_lastPersistedSettings,settings)){
+          _lastSavedSettings=Object.assign({},settings);
+          if(settingsDB)await flushMemoryHistory(settingsDB);
+          if(_memoryStorageWarningShown){_memoryStorageWarningShown=false;showT((setLang.value||'en')==='ru'?'Хранилище IndexedDB снова включено.':'IndexedDB storage is enabled again.');}
+          lastResult=true;
+          continue;
+        }
+        const previous=_lastSavedSettings;
+        lastResult=await dbSaveSettingsSnapshot(settings);
+        if(lastResult){
+          const changed=Object.keys(settings).filter(key=>!previous||previous[key]!==settings[key]);
+          _lastSavedSettings=Object.assign({},settings);
+          if(changed.length)addLog('SETTINGS: saved '+changed.length+' changed key(s) atomically to IndexedDB: '+changed.slice(0,8).join(', ')+(changed.length>8?' …':''),'info');
+          if(_memoryStorageWarningShown){_memoryStorageWarningShown=false;showT((setLang.value||'en')==='ru'?'Настройки сохранены в IndexedDB.':'Settings saved to IndexedDB.');}
+        }else{
+          Object.assign(_memSettings,settings);
+          _lastSavedSettings=Object.assign({},settings);
+          warnMemoryOnlyStorage();
+        }
+      }
+      return lastResult;
+    })().catch(error=>{
+      addLog('Settings save failed: '+(error&&error.message||error),'error');
+      Object.assign(_memSettings,buildSettingsObject());
+      warnMemoryOnlyStorage();
+      return false;
+    }).finally(()=>{_settingsSavePromise=null;});
+    return _settingsSavePromise;
   }
   function applySettings(s){
     if(!s)return;
+    s=Object.assign({},DEFAULT_SETTINGS,cleanStoredSettings(s));
     if(s.errFound&&typeof s.errFound==='object'){const _n=inflateErrFound(s.errFound);if(_n){addLog('Loaded '+_n+' previously found error type(s) from storage','info');updateFoundErrBtn()}}
     const getS = (key, def) => {
       const value=s[key];
@@ -1477,10 +1630,8 @@
         if(value==='false')return false;
         return value;
       }
-      if(typeof def==='boolean')return false;
-      if(typeof def==='number')return 0;
-      if(typeof def==='string'&&def.trim()!==''&&Number.isFinite(Number(def)))return '0';
-      return typeof def==='string'?'':(def===true?false:def);
+      if(Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS,key))return DEFAULT_SETTINGS[key];
+      return def;
     };
     _lastSavedSettings={...s};
     window._collapseScanOpts=!!getS('collapseScanOpts', false);
@@ -1639,7 +1790,16 @@
     chkUltra1DVertical.checked=!!getS('ultra1DVertical', false);
     if(typeof setUltraDenoiseAmt!=='undefined'&&setUltraDenoiseAmt) setUltraDenoiseAmt.value=getS('ultraDenoiseAmt', 0);
     if(typeof syncIdbPulse==='function') syncIdbPulse();
-    if(chkDisableIndexedDB.checked&&settingsDB){try{settingsDB.close()}catch(eC){}settingsDB=null;addLog('IndexedDB disabled by setting — switching to session memory storage','info')}
+    if(chkDisableIndexedDB.checked){
+      Object.assign(_memSettings,buildSettingsObject());
+      if(!_historyMemorySnapshot&&Array.isArray(hist)&&hist.length){
+        _memHist=hist.map(record=>{const copy=compactStoredRecord(record);copy.id=record.id;return copy;});
+        _historyMemorySnapshot=true;_historyMemoryDirty=false;
+      }
+      if(settingsDB){try{settingsDB.close()}catch(eC){}settingsDB=null;}
+      _dbOpenPromise=null;
+      addLog('IndexedDB writes are disabled; settings and history are session-only until re-enabled','warning');
+    }
     if(chkDisableShadows.checked)document.body.classList.add('no-shadows');else document.body.classList.remove('no-shadows');
     if(chkDisableAnimations.checked)document.body.classList.add('no-animations');else document.body.classList.remove('no-animations');
     if(chkDisableBlur.checked)document.body.classList.add('no-blur');else document.body.classList.remove('no-blur');
@@ -1914,7 +2074,7 @@
       lblRtApp: "Build",
       lblRtAppDesc: "QR/Barcode Scanner Pro · QRSP",
       lblRtStore: "Storage",
-      lblRtStoreDesc: "IndexedDB for settings and history (RAM if IndexedDB is disabled)",
+      lblRtStoreDesc: "IndexedDB saves settings and history; RAM-only changes are lost after reload.",
       lblRtNative: "BarcodeDetector (default)",
       lblRtNativeDesc: "Browser BarcodeDetector API status",
       optShowPxDamageOverlay: "Damage Overlay",
@@ -2251,7 +2411,7 @@
       lblRtApp: "Сборка",
       lblRtAppDesc: "QR/Barcode Scanner Pro · QRSP",
       lblRtStore: "Хранилище",
-      lblRtStoreDesc: "Настройки и история в IndexedDB; при отключении — только в памяти текущего сеанса",
+      lblRtStoreDesc: "IndexedDB сохраняет настройки и историю; изменения только в памяти пропадут после перезагрузки.",
       lblRtNative: "BarcodeDetector (по умолчанию)",
       lblRtNativeDesc: "Статус API BarcodeDetector в этом браузере",
       optShowPxDamageOverlay: "Оверлей повреждений",
@@ -2604,6 +2764,30 @@
       // Toggle/control chatter omitted — values persist via saveSettings()
     });
   });
+  chkDisableIndexedDB.addEventListener('change',async()=>{
+    if(chkDisableIndexedDB.checked){
+      await captureHistoryForMemoryMode();
+      Object.assign(_memSettings,buildSettingsObject());
+      if(settingsDB){try{settingsDB.close()}catch(eClose){}settingsDB=null;}
+      _dbOpenPromise=null;
+      warnMemoryOnlyStorage();
+    }else{
+      _memoryStorageWarningShown=false;
+      try{
+        const db=await openDB();
+        const settingsSaved=await dbSaveSettingsSnapshot(buildSettingsObject());
+        const historySaved=await flushMemoryHistory(db);
+        if(settingsSaved&&historySaved){
+          await loadH();
+          showT((setLang.value||'en')==='ru'?'Сохранение IndexedDB восстановлено.':'IndexedDB saving restored.');
+        }else warnMemoryOnlyStorage();
+      }catch(error){
+        addLog('IndexedDB could not be re-enabled: '+(error&&error.message||error),'error');
+        warnMemoryOnlyStorage();
+      }
+    }
+    syncIdbPulse();
+  });
   optsHeader.onclick=()=>{optsOpen=!optsOpen;updateOptsUI();saveSettings()};
   const hSO=$('headScanOpts'); if(hSO) hSO.onclick=()=>{
     window._collapseScanOpts = !window._collapseScanOpts;
@@ -2642,6 +2826,7 @@
     try{
       const txt=await f.text();
       const s=JSON.parse(txt);
+      if(s&&s.disableIndexedDB&&!indexedDBDisabled())await captureHistoryForMemoryMode();
       applySettings(s);
       addLog('Imported configuration settings from JSON file', 'info');
       await saveSettings();
@@ -2771,105 +2956,129 @@
     }
     document.body.removeChild(ta);
   }
-  // ===== IndexedDB =====
-  async function odb(){if(chkDisableIndexedDB.checked)return null;return settingsDB||await openDB()}
+  // ===== IndexedDB history =====
+  async function odb(){if(indexedDBDisabled())return null;return settingsDB||await openDB();}
+  function historyFallbackChanged(){_historyMemoryDirty=true;}
   async function dAll(){
-    if(!settingsDB||(typeof chkDisableIndexedDB!=='undefined'&&chkDisableIndexedDB.checked)) {
-      return _memHist.sort((a,b)=>new Date(b.time)-new Date(a.time));
-    }
+    if(indexedDBDisabled())return _memHist.slice().sort((a,b)=>new Date(b.time)-new Date(a.time));
+    let db;
+    try{db=settingsDB||await openDB();}
+    catch(error){return _memHist.slice().sort((a,b)=>new Date(b.time)-new Date(a.time));}
+    if(_pendingHistoryClear){await flushMemoryHistory(db);}
     try{
-      const d=await odb();
-      return new Promise((r,j)=>{
-        const store=d.transaction(HIST_STORE,'readonly').objectStore(HIST_STORE);
-        const q=(typeof store.index==='function'&&store.indexNames&&store.indexNames.contains&&store.indexNames.contains('time'))?store.index('time').getAll():store.getAll();
-        q.onsuccess=()=>r(q.result.sort((a,b)=>new Date(b.time)-new Date(a.time)));
-        q.onerror=e=>j(e.target&&e.target.error?e.target.error:e);
-      });
-    }catch(e){
-      return _memHist.sort((a,b)=>new Date(b.time)-new Date(a.time));
+      const records=await readHistoryFromDatabase(db);
+      const merged=new Map(records.map(record=>[String(record.id),record]));
+      if(!_historyMemorySnapshot)for(const record of _memHist)merged.set(String(record.id),record);
+      return Array.from(merged.values()).sort((a,b)=>new Date(b.time)-new Date(a.time));
+    }catch(error){
+      addLog('IndexedDB history read failed; showing session-memory records: '+(error&&error.message||error),'warning');
+      return _memHist.slice().sort((a,b)=>new Date(b.time)-new Date(a.time));
     }
   }
   async function dAdd(e){
     const rec=compactStoredRecord(e);
-    if(!settingsDB||(typeof chkDisableIndexedDB!=='undefined'&&chkDisableIndexedDB.checked)) {
-      rec.id = Date.now() + Math.random();
-      _memHist.unshift(rec);
+    if(indexedDBDisabled()){
+      rec.id=Date.now()+Math.random();_memHist.unshift(rec);historyFallbackChanged();
+      if(!_historyMemorySnapshot)_memoryHistoryWriteIds.add(rec.id);
       return rec.id;
     }
     try{
-      const d=await odb();
-      return new Promise((r,j)=>{
-        const tx=d.transaction(HIST_STORE,'readwrite');
-        const s=tx.objectStore(HIST_STORE);
-        const q=s.add(rec);
-        q.onsuccess=()=>r(q.result);
-        q.onerror=err=>{
-          const em=err.target&&err.target.error?err.target.error.message:String(err);
-          addLog('IndexedDB write error: '+em+(/quota/i.test(em)?' — storage quota exceeded. Keep Slim History enabled, lower Max history items or clear history.': ''), 'error');
-          j(err.target&&err.target.error?err.target.error:new Error(em));
-        };
+      const db=settingsDB||await openDB();
+      const id=await new Promise((resolve,reject)=>{
+        let tx;
+        try{tx=db.transaction(HIST_STORE,'readwrite');}
+        catch(error){reject(error);return;}
+        const req=tx.objectStore(HIST_STORE).add(rec);
+        let resultId;
+        req.onsuccess=()=>{resultId=req.result;};
+        req.onerror=err=>reject(err.target&&err.target.error?err.target.error:new Error('History insert failed'));
+        tx.oncomplete=()=>resolve(resultId);
+        tx.onerror=err=>reject(err.target&&err.target.error?err.target.error:new Error('History write failed'));
+        tx.onabort=err=>reject(err.target&&err.target.error?err.target.error:new Error('History transaction aborted'));
       });
-    }catch(err){
-      rec.id = Date.now() + Math.random();
-      _memHist.unshift(rec);
-      addLog('IndexedDB transaction failed: ' + err.message + '. Saved to session memory fallback instead.', 'warning');
+      return id;
+    }catch(error){
+      rec.id=Date.now()+Math.random();_memHist.unshift(rec);historyFallbackChanged();
+      if(!_historyMemorySnapshot)_memoryHistoryWriteIds.add(rec.id);
+      addLog('IndexedDB history write failed; scan kept in session memory: '+(error&&error.message||error),'warning');
+      warnMemoryOnlyStorage();
       return rec.id;
     }
   }
   async function dDel(id){
-    if(!settingsDB||(typeof chkDisableIndexedDB!=='undefined'&&chkDisableIndexedDB.checked)) {
-      _memHist = _memHist.filter(h=>h.id!==id);
+    if(indexedDBDisabled()){
+      _memHist=_memHist.filter(item=>item.id!==id);
+      if(!_historyMemorySnapshot)_pendingHistoryClear=true;
+      historyFallbackChanged();_historyClearVersion++;
       return;
     }
     try{
-      const d=await odb();
-      return new Promise((r,j)=>{
-        const t=d.transaction(HIST_STORE,'readwrite');
-        t.objectStore(HIST_STORE).delete(id);
-        t.oncomplete=()=>r();
+      const db=settingsDB||await openDB();
+      await new Promise((resolve,reject)=>{
+        let tx;
+        try{tx=db.transaction(HIST_STORE,'readwrite');}
+        catch(error){reject(error);return;}
+        tx.objectStore(HIST_STORE).delete(id);
+        tx.oncomplete=()=>resolve();
+        tx.onerror=e=>reject(e.target&&e.target.error?e.target.error:new Error('History delete failed'));
+        tx.onabort=e=>reject(e.target&&e.target.error?e.target.error:new Error('History delete aborted'));
       });
-    }catch(e){
-      _memHist = _memHist.filter(h=>h.id!==id);
+      _memHist=_memHist.filter(item=>item.id!==id);
+    }catch(error){
+      try{
+        const db=settingsDB||await openDB();
+        _memHist=await readHistoryFromDatabase(db);
+        _historyMemorySnapshot=true;
+        _memHist=_memHist.filter(item=>item.id!==id);
+        _pendingHistoryClear=true;_historyClearVersion++;historyFallbackChanged();
+      }catch(e2){addLog('Could not persist history deletion; the record may return after reload: '+(error&&error.message||error),'warning');}
     }
   }
   async function dClr(){
-    if(!settingsDB||(typeof chkDisableIndexedDB!=='undefined'&&chkDisableIndexedDB.checked)) {
-      _memHist = [];
-      return;
+    if(indexedDBDisabled()){
+      _memHist=[];_historyMemorySnapshot=true;_pendingHistoryClear=true;_historyClearVersion++;historyFallbackChanged();return;
     }
     try{
-      const d=await odb();
-      return new Promise((r,j)=>{
-        const t=d.transaction(HIST_STORE,'readwrite');
-        t.objectStore(HIST_STORE).clear();
-        t.oncomplete=()=>r();
+      const db=settingsDB||await openDB();
+      await new Promise((resolve,reject)=>{
+        let tx;
+        try{tx=db.transaction(HIST_STORE,'readwrite');}
+        catch(error){reject(error);return;}
+        tx.objectStore(HIST_STORE).clear();
+        tx.oncomplete=()=>resolve();
+        tx.onerror=e=>reject(e.target&&e.target.error?e.target.error:new Error('History clear failed'));
+        tx.onabort=e=>reject(e.target&&e.target.error?e.target.error:new Error('History clear aborted'));
       });
-    }catch(e){
-      _memHist = [];
+      _memHist=[];_historyMemorySnapshot=false;_historyMemoryDirty=false;_pendingHistoryClear=false;_memoryHistoryWriteIds.clear();_historyClearVersion++;
+    }catch(error){
+      _memHist=[];_historyMemorySnapshot=true;_pendingHistoryClear=true;_historyClearVersion++;historyFallbackChanged();
+      addLog('History clear is pending until IndexedDB is available again: '+(error&&error.message||error),'warning');
     }
   }
   async function dAddM(a){
-    const arr=(a||[]).map(function(e){ return compactStoredRecord(e); });
-    if(!settingsDB||(typeof chkDisableIndexedDB!=='undefined'&&chkDisableIndexedDB.checked)) {
-      for(const e of arr) {
-        e.id = Date.now() + Math.random();
-        _memHist.unshift(e);
-      }
-      return;
+    const arr=(a||[]).map(e=>compactStoredRecord(e));
+    if(!arr.length)return;
+    if(indexedDBDisabled()){
+      for(const record of arr){record.id=Date.now()+Math.random();_memHist.unshift(record);if(!_historyMemorySnapshot)_memoryHistoryWriteIds.add(record.id);}
+      historyFallbackChanged();return;
     }
     try{
-      const d=await odb();
-      return new Promise((r,j)=>{
-        const t=d.transaction(HIST_STORE,'readwrite');
-        const s=t.objectStore(HIST_STORE);
-        for(const e of arr)s.add(e);
-        t.oncomplete=()=>r();
+      const db=settingsDB||await openDB();
+      await new Promise((resolve,reject)=>{
+        let tx;
+        try{tx=db.transaction(HIST_STORE,'readwrite');}
+        catch(error){reject(error);return;}
+        const store=tx.objectStore(HIST_STORE);
+        for(const record of arr)store.add(record);
+        tx.oncomplete=()=>resolve();
+        tx.onerror=e=>reject(e.target&&e.target.error?e.target.error:new Error('History bulk insert failed'));
+        tx.onabort=e=>reject(e.target&&e.target.error?e.target.error:new Error('History bulk insert aborted'));
       });
-    }catch(e){
-      for(const e of arr) {
-        e.id = Date.now() + Math.random();
-        _memHist.unshift(e);
-      }
+    }catch(error){
+      for(const record of arr){record.id=Date.now()+Math.random();_memHist.unshift(record);if(!_historyMemorySnapshot)_memoryHistoryWriteIds.add(record.id);}
+      historyFallbackChanged();
+      addLog('History import kept in session memory because IndexedDB write failed: '+(error&&error.message||error),'warning');
+      warnMemoryOnlyStorage();
     }
   }
   async function loadH(){
@@ -8659,7 +8868,9 @@
     return out;
   }
   function recUp2(src){
-    const w=src.width,h=src.height,s=src.data, nw=w*2, nh=h*2, out=new ImageData(nw,nh), d=out.data;
+    const w=src.width,h=src.height,nw=w*2,nh=h*2;
+    if(!Number.isSafeInteger(nw*nh)||nw*nh>16777216)throw new Error('2× upscale exceeds the 16-megapixel output safety limit');
+    const s=src.data,out=new ImageData(nw,nh),d=out.data;
     for(let y=0;y<nh;y++) for(let x=0;x<nw;x++){
       const sx=Math.min(w-1,x/2), sy=Math.min(h-1,y/2);
       const x0=sx|0, y0=sy|0, x1=Math.min(w-1,x0+1), y1=Math.min(h-1,y0+1);
@@ -8927,6 +9138,11 @@
   }
   function recDeblurRepair(src){
     recGray(src); recStretch(src); recSharp(src); recLocal(src); recAdapt(src); recMorph(src,true); return src;
+  }
+  function recInvertPixels(src){
+    const d=src.data;
+    for(let i=0;i<d.length;i+=4){d[i]=255-d[i];d[i+1]=255-d[i+1];d[i+2]=255-d[i+2];}
+    return src;
   }
   function recInvertRepair(src){
     recGray(src);
@@ -9797,14 +10013,27 @@
     ]);
     return{auto:auto,repair:base.concat(specific),legacy:legacy};
   }
+  function recQuickRecoveryTools(isRu){
+    return isRu?[
+      ['quick-rotate','↻ Поворот 90°','Повернуть изображение на 90° по часовой стрелке'],
+      ['quick-upscale','⤢ Увеличить ×2','Увеличить изображение вдвое'],
+      ['quick-invert','◐ Инверсия','Инвертировать цвета изображения'],
+      ['quick-sharpen','✴ Резкость','Повысить резкость изображения']
+    ]:[
+      ['quick-rotate','↻ Rotate 90°','Rotate image 90 degrees clockwise'],
+      ['quick-upscale','⤢ Upscale ×2','Upscale image by two times'],
+      ['quick-invert','◐ Invert','Invert image colors'],
+      ['quick-sharpen','✴ Sharpen','Sharpen image details']
+    ];
+  }
   function recOpenWorkspace(img, result){
     const t=recT();
     const isRu=(setLang.value||'en')==='ru';
     _recFormat=recFormatFromResult(result);
-    let recLists=recRecoveryLists(_recFormat,isRu),autoTools=recLists.auto,tools=recLists.repair,legacyTools=recLists.legacy||[];
+    let recLists=recRecoveryLists(_recFormat,isRu),autoTools=recLists.auto,tools=recLists.repair,legacyTools=recLists.legacy||[],quickTools=recQuickRecoveryTools(isRu);
     /* format-aware tool lists are regenerated by the selector below */
         const dragHint=isRu?'Прямоугольник: выделяйте мышью или касанием. Полигон: нажмите «Полигон» и поставьте не менее 3 точек. Автопоиск сначала работает внутри ручного выделения.':'Rectangle: select with mouse or touch. Polygon: press Polygon and place at least 3 points. Auto-find first searches inside the manual selection.';
-    const panelHint=isRu?'Для формата: 8 авто-поисков и 16 основных инструментов. Ещё 4 исходных инструмента доступны в свёрнутом разделе «Дополнительно».':'Each format has 8 auto-find searches and 16 main repair tools. Four original tools remain available in the collapsed “More original tools” section.';
+    const panelHint=isRu?'Для каждого формата есть 8 авто-поисков и 16 основных инструментов. Четыре быстрых действия: поворот, увеличение ×2, инверсия и резкость; ещё 4 исходных инструмента находятся в разделе «Дополнительно».':'Each format has 8 auto-find searches and 16 main repair tools. Four quick actions handle rotation, ×2 upscale, inversion, and sharpening; four original tools remain in “More original tools”.';
     const clearSelText=isRu?'Снять выделение':'Clear selection';
     const rectModeText=isRu?'▭ Прямоугольник':'▭ Rect';
     const polyModeText=isRu?'⬠ Полигон':'⬠ Polygon';
@@ -9833,7 +10062,11 @@
         contrast:'background:linear-gradient(135deg,#e67e22,#f7b733);color:#fff;border:1px solid rgba(255,255,255,0.12)',
         deblur:'background:linear-gradient(135deg,#00d2ff,#5f27cd);color:#fff;border:1px solid rgba(255,255,255,0.12)',
         invert:'background:linear-gradient(135deg,#2c3e50,#9b59b6);color:#fff;border:1px solid rgba(255,255,255,0.12)',
-        modules:'background:linear-gradient(135deg,#16a085,#1dd1a1);color:#fff;border:1px solid rgba(255,255,255,0.12)'
+        modules:'background:linear-gradient(135deg,#16a085,#1dd1a1);color:#fff;border:1px solid rgba(255,255,255,0.12)',
+        'quick-rotate':'background:linear-gradient(135deg,#2d98da,#3867d6);color:#fff;border:1px solid rgba(255,255,255,0.12)',
+        'quick-upscale':'background:linear-gradient(135deg,#8e44ad,#5f27cd);color:#fff;border:1px solid rgba(255,255,255,0.12)',
+        'quick-invert':'background:linear-gradient(135deg,#485460,#1e272e);color:#fff;border:1px solid rgba(255,255,255,0.12)',
+        'quick-sharpen':'background:linear-gradient(135deg,#f0932b,#eb4d4b);color:#fff;border:1px solid rgba(255,255,255,0.12)'
       };
       return map[id]||'background:#1a1a30;color:#c8c8e8;border:1px solid #3a3a60';
     }
@@ -9859,20 +10092,22 @@
     modal.className='modal-overlay';
     _recModal=modal;
     let ah='', th='';
-    modal.innerHTML='<style>.rec-modal-scroll{scrollbar-width:thin;scrollbar-color:#596b9d #0a0a14}.rec-modal-scroll::-webkit-scrollbar,.rec-canvas-scroll::-webkit-scrollbar{width:10px;height:10px}.rec-modal-scroll::-webkit-scrollbar-track,.rec-canvas-scroll::-webkit-scrollbar-track{background:#0a0a14;border-radius:8px}.rec-modal-scroll::-webkit-scrollbar-thumb,.rec-canvas-scroll::-webkit-scrollbar-thumb{background:#596b9d;border:2px solid #0a0a14;border-radius:8px}</style><div class="modal-box rec-modal-scroll" style="max-width:min(1040px,96vw);max-height:92vh;overflow-y:auto;overflow-x:hidden"><div style="padding:0.9rem 1rem 0.4rem"><h3 style="color:#f7b733;margin:0 0 0.35rem">🩹 '+t.recoverTitle+'</h3><div id="recStats" style="font-size:0.72rem;color:#aaa;margin-bottom:0.45rem">'+esc(recStatsLine(result))+'</div><div id="recFormatRow" style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;margin:0.3rem 0 0.55rem;padding:0.45rem 0.55rem;background:#101426;border:1px solid #29324b;border-radius:8px"><label for="recFormatSelect" style="font-size:0.68rem;color:#9fb5ff">'+(isRu?'Формат восстановления:':'Recovery format:')+'</label><select id="recFormatSelect" style="background:#080812;color:#e8e8f7;border:1px solid #56628a;border-radius:6px;padding:0.3rem 0.45rem;font-size:0.7rem"><option value="qr_code">QR</option><option value="data_matrix">Data Matrix</option><option value="micro_qr">Micro QR</option><option value="barcode">'+(isRu?'Штрихкод 1D':'1D Barcode')+'</option></select><span id="recFormatHint" style="font-size:0.62rem;color:#8ea5ff"></span></div><div style="display:flex;gap:0.45rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:0.45rem"><div style="font-size:0.68rem;color:#8ea5ff;line-height:1.45;flex:1 1 320px">'+esc(dragHint)+'</div><div style="display:flex;gap:0.35rem;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-sm" id="recModeRect" style="background:#20304d;color:#dfe7ff;flex:none">'+esc(rectModeText)+'</button><button class="btn btn-sm" id="recModePoly" style="background:#3b2457;color:#f4e7ff;flex:none">'+esc(polyModeText)+'</button><button class="btn btn-sm" id="recPolyUndo" style="background:#3b3b3b;color:#ddd;flex:none">'+esc(undoPolyText)+'</button><button class="btn btn-sm" id="recUndoAct" style="background:#4b2d1b;color:#ffe7c4;flex:none">'+esc(undoActText)+'</button><button class="btn btn-sm" id="recClrSel" style="background:#262644;color:#dde3ff;flex:none">'+esc(clearSelText)+'</button></div></div><div class="rec-canvas-scroll" style="text-align:center;background:#0a0a14;border:1px solid #222;border-radius:8px;padding:0.4rem;max-height:48vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#596b9d #0a0a14"><canvas id="recCanvas" style="max-width:100%;height:auto;image-rendering:pixelated;touch-action:none"></canvas></div><div id="recSelState" style="margin-top:0.45rem;font-size:0.68rem;color:#95a0bf">'+esc(isRu?'Выделение: нет — инструменты обработают всё изображение':'Selection: none — tools will use the whole image')+'</div><div id="recProgBox" style="margin-top:0.45rem;background:#0f1324;border:1px solid #26324f;border-radius:10px;padding:0.38rem 0.45rem;display:block"><div id="recProgText" style="font-size:0.62rem;color:#a9c3ff;margin-bottom:0.22rem">'+esc(recIdleProgressText())+' · 0%</div><div style="height:8px;background:#0a0a14;border-radius:999px;overflow:hidden"><div id="recProgFill" style="height:100%;width:0%;background:linear-gradient(90deg,#00d2ff,#7b2ff7,#38ef7d);transition:width 0.18s ease"></div></div></div><div style="margin-top:0.55rem;font-size:0.68rem;color:#888">'+esc(panelHint)+'</div><div style="margin-top:0.28rem;font-size:0.62rem;color:#aab3d6">'+esc(recLegend)+'</div><div style="margin-top:0.6rem;font-size:0.68rem;color:#89d8ff">'+esc(autoHint)+'</div><div id="recFindGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.35rem;margin-top:0.35rem">'+ah+'</div><div style="margin-top:0.62rem;font-size:0.68rem;color:#ffd58f">'+esc(repairHint)+'</div><div id="recToolGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.35rem;margin-top:0.35rem">'+th+'</div><details id="recLegacyTools" style="margin-top:0.45rem;border:1px solid #29324b;border-radius:8px;padding:0.35rem 0.5rem;background:#101426"><summary style="cursor:pointer;font-size:0.66rem;color:#bdc8e5">'+(isRu?'Дополнительные исходные инструменты (4)':'More original tools (4)')+'</summary><div id="recLegacyGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.35rem;margin-top:0.35rem"></div></details></div><div style="padding:0.55rem 1rem;display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;border-top:1px solid #1a1a30"><button class="btn btn-sm" id="recReset" style="background:#333;color:#ccc">'+t.recoverReset+'</button><button class="btn btn-sm" id="recScan" style="background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff">'+t.recoverRescan+'</button><button class="btn btn-sm" id="recClose" style="background:#333;color:#ccc">'+t.recoverClose+'</button></div></div>';
+    modal.innerHTML='<style>.rec-modal-scroll{scrollbar-width:thin;scrollbar-color:#596b9d #0a0a14}.rec-modal-scroll::-webkit-scrollbar,.rec-canvas-scroll::-webkit-scrollbar{width:10px;height:10px}.rec-modal-scroll::-webkit-scrollbar-track,.rec-canvas-scroll::-webkit-scrollbar-track{background:#0a0a14;border-radius:8px}.rec-modal-scroll::-webkit-scrollbar-thumb,.rec-canvas-scroll::-webkit-scrollbar-thumb{background:#596b9d;border:2px solid #0a0a14;border-radius:8px}.rec-quick-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:560px){.rec-quick-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style><div class="modal-box rec-modal-scroll" style="max-width:min(1040px,96vw);max-height:92vh;overflow-y:auto;overflow-x:hidden"><div style="padding:0.9rem 1rem 0.4rem"><h3 style="color:#f7b733;margin:0 0 0.35rem">🩹 '+t.recoverTitle+'</h3><div id="recStats" style="font-size:0.72rem;color:#aaa;margin-bottom:0.45rem">'+esc(recStatsLine(result))+'</div><div id="recFormatRow" style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;margin:0.3rem 0 0.55rem;padding:0.45rem 0.55rem;background:#101426;border:1px solid #29324b;border-radius:8px"><label for="recFormatSelect" style="font-size:0.68rem;color:#9fb5ff">'+(isRu?'Формат восстановления:':'Recovery format:')+'</label><select id="recFormatSelect" style="background:#080812;color:#e8e8f7;border:1px solid #56628a;border-radius:6px;padding:0.3rem 0.45rem;font-size:0.7rem"><option value="qr_code">QR</option><option value="data_matrix">Data Matrix</option><option value="micro_qr">Micro QR</option><option value="barcode">'+(isRu?'Штрихкод 1D':'1D Barcode')+'</option></select><span id="recFormatHint" style="font-size:0.62rem;color:#8ea5ff"></span></div><div style="display:flex;gap:0.45rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:0.45rem"><div style="font-size:0.68rem;color:#8ea5ff;line-height:1.45;flex:1 1 320px">'+esc(dragHint)+'</div><div style="display:flex;gap:0.35rem;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-sm" id="recModeRect" style="background:#20304d;color:#dfe7ff;flex:none">'+esc(rectModeText)+'</button><button class="btn btn-sm" id="recModePoly" style="background:#3b2457;color:#f4e7ff;flex:none">'+esc(polyModeText)+'</button><button class="btn btn-sm" id="recPolyUndo" style="background:#3b3b3b;color:#ddd;flex:none">'+esc(undoPolyText)+'</button><button class="btn btn-sm" id="recUndoAct" style="background:#4b2d1b;color:#ffe7c4;flex:none">'+esc(undoActText)+'</button><button class="btn btn-sm" id="recClrSel" style="background:#262644;color:#dde3ff;flex:none">'+esc(clearSelText)+'</button></div></div><div class="rec-canvas-scroll" style="text-align:center;background:#0a0a14;border:1px solid #222;border-radius:8px;padding:0.4rem;max-height:48vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#596b9d #0a0a14"><canvas id="recCanvas" style="max-width:100%;height:auto;image-rendering:pixelated;touch-action:none"></canvas></div><div id="recSelState" style="margin-top:0.45rem;font-size:0.68rem;color:#95a0bf">'+esc(isRu?'Выделение: нет — инструменты обработают всё изображение':'Selection: none — tools will use the whole image')+'</div><div id="recProgBox" style="margin-top:0.45rem;background:#0f1324;border:1px solid #26324f;border-radius:10px;padding:0.38rem 0.45rem;display:block"><div id="recProgText" style="font-size:0.62rem;color:#a9c3ff;margin-bottom:0.22rem">'+esc(recIdleProgressText())+' · 0%</div><div style="height:8px;background:#0a0a14;border-radius:999px;overflow:hidden"><div id="recProgFill" style="height:100%;width:0%;background:linear-gradient(90deg,#00d2ff,#7b2ff7,#38ef7d);transition:width 0.18s ease"></div></div></div><div style="margin-top:0.55rem;font-size:0.68rem;color:#888">'+esc(panelHint)+'</div><div style="margin-top:0.28rem;font-size:0.62rem;color:#aab3d6">'+esc(recLegend)+'</div><div style="margin-top:0.6rem;font-size:0.68rem;color:#89d8ff">'+esc(autoHint)+'</div><div id="recFindGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.35rem;margin-top:0.35rem">'+ah+'</div><div style="margin-top:0.62rem;font-size:0.68rem;color:#ffd58f">'+esc(repairHint)+'</div><div id="recToolGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.35rem;margin-top:0.35rem">'+th+'</div><div id="recQuickToolsPanel" style="margin-top:0.55rem;padding:0.4rem 0.5rem;border:1px solid #29324b;border-radius:8px;background:#101426"><div style="font-size:0.66rem;color:#8fe4ff;margin-bottom:0.35rem">'+(isRu?'⚡ Быстрые действия с изображением (4)':'⚡ Quick image actions (4)')+'</div><div id="recQuickToolGrid" class="rec-quick-tool-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.35rem"></div></div><details id="recLegacyTools" style="margin-top:0.45rem;border:1px solid #29324b;border-radius:8px;padding:0.35rem 0.5rem;background:#101426"><summary style="cursor:pointer;font-size:0.66rem;color:#bdc8e5">'+(isRu?'Дополнительные исходные инструменты (4)':'More original tools (4)')+'</summary><div id="recLegacyGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.35rem;margin-top:0.35rem"></div></details></div><div style="padding:0.55rem 1rem;display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;border-top:1px solid #1a1a30"><button class="btn btn-sm" id="recReset" style="background:#333;color:#ccc">'+t.recoverReset+'</button><button class="btn btn-sm" id="recScan" style="background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff">'+t.recoverRescan+'</button><button class="btn btn-sm" id="recClose" style="background:#333;color:#ccc">'+t.recoverClose+'</button></div></div>';
     document.body.appendChild(modal);
     const recFormatSelect=modal.querySelector('#recFormatSelect');
     if(recFormatSelect)recFormatSelect.value=_recFormat;
     function renderRecoveryControls(){
-      recLists=recRecoveryLists(_recFormat,isRu);autoTools=recLists.auto;tools=recLists.repair;legacyTools=recLists.legacy||[];let findHtml='',toolHtml='',legacyHtml='';
+      recLists=recRecoveryLists(_recFormat,isRu);autoTools=recLists.auto;tools=recLists.repair;legacyTools=recLists.legacy||[];quickTools=recQuickRecoveryTools(isRu);let findHtml='',toolHtml='',legacyHtml='',quickHtml='';
       for(let i=0;i<autoTools.length;i++)findHtml+='<button class="btn btn-sm rec-find" data-find="'+autoTools[i][0]+'" style="'+recFindStyle(autoTools[i][0])+';font-size:0.66rem;padding:0.42rem 0.45rem;line-height:1.2;min-height:2.35rem;white-space:normal;box-shadow:0 3px 12px rgba(0,0,0,0.18)">'+esc(autoTools[i][1])+'</button>';
       for(let i=0;i<tools.length;i++)toolHtml+='<button class="btn btn-sm rec-ai" data-ai="'+tools[i][0]+'" style="'+recToolStyle(tools[i][0])+';font-size:0.67rem;padding:0.43rem 0.45rem;line-height:1.2;min-height:2.45rem;white-space:normal;box-shadow:0 3px 12px rgba(0,0,0,0.18)">'+esc(tools[i][1])+'</button>';
       for(let i=0;i<legacyTools.length;i++)legacyHtml+='<button class=\"btn btn-sm rec-legacy-ai\" data-ai=\"'+legacyTools[i][0]+'\" style=\"'+recToolStyle(legacyTools[i][0])+';font-size:0.64rem;padding:0.38rem 0.4rem;line-height:1.2;min-height:2.2rem;white-space:normal\">'+esc(legacyTools[i][1])+'</button>';
-      const fg=modal.querySelector('#recFindGrid'),tg=modal.querySelector('#recToolGrid'),lg=modal.querySelector('#recLegacyGrid'),ld=modal.querySelector('#recLegacyTools');if(fg)fg.innerHTML=findHtml;if(tg)tg.innerHTML=toolHtml;if(lg)lg.innerHTML=legacyHtml;if(ld)ld.style.display=legacyTools.length?'block':'none';
+      for(let i=0;i<quickTools.length;i++){const quickLabel=quickTools[i][1],quickTitle=quickTools[i][2]||quickLabel;quickHtml+='<button class="btn btn-sm rec-quick-ai" data-ai="'+quickTools[i][0]+'" aria-label="'+esc(quickTitle)+'" title="'+esc(quickTitle)+'" style="'+recToolStyle(quickTools[i][0])+';font-size:0.66rem;padding:0.42rem 0.45rem;line-height:1.2;min-height:2.35rem;white-space:normal;box-shadow:0 3px 12px rgba(0,0,0,0.18)">'+esc(quickLabel)+'</button>';}
+      const fg=modal.querySelector('#recFindGrid'),tg=modal.querySelector('#recToolGrid'),lg=modal.querySelector('#recLegacyGrid'),ld=modal.querySelector('#recLegacyTools'),qg=modal.querySelector('#recQuickToolGrid');if(fg)fg.innerHTML=findHtml;if(tg)tg.innerHTML=toolHtml;if(lg)lg.innerHTML=legacyHtml;if(ld)ld.style.display=legacyTools.length?'block':'none';if(qg)qg.innerHTML=quickHtml;
       modal.querySelectorAll('.rec-find').forEach(function(btn){btn.onclick=function(){recAutoSelect(btn.getAttribute('data-find'));updModeBtns();};});
       modal.querySelectorAll('.rec-ai').forEach(function(btn){btn.onclick=function(){recApply(btn.getAttribute('data-ai'));};});
       modal.querySelectorAll('.rec-legacy-ai').forEach(function(btn){btn.onclick=function(){recApply(btn.getAttribute('data-ai'));};});
-      const hint=modal.querySelector('#recFormatHint');if(hint)hint.textContent=(isRu?'8 поисков · '+tools.length+' основных инструментов · ':'8 searches · '+tools.length+' main tools · ')+recFormatLabel(_recFormat,isRu);
+      modal.querySelectorAll('.rec-quick-ai').forEach(function(btn){btn.onclick=function(){recApply(btn.getAttribute('data-ai'));};});
+      const hint=modal.querySelector('#recFormatHint');if(hint)hint.textContent=(isRu?'8 поисков · '+tools.length+' основных · 4 быстрых действия · ':'8 searches · '+tools.length+' main · 4 quick actions · ')+recFormatLabel(_recFormat,isRu);
     }
     modal._renderRecoveryControls=renderRecoveryControls;
     const recCanvas=modal.querySelector('#recCanvas');
@@ -9965,6 +10200,10 @@
       else if(id==='deblur') doPatch(recDeblurRepair);
       else if(id==='invert') doPatch(recInvertRepair);
       else if(id==='modules') doPatch(recModuleRepair);
+      else if(id==='quick-rotate'){img=recRot90(img);_recSel=null;_recPoly=null;_recManualScope=null;_recAutoCycle={};scopeMsg=isRu?'весь кадр повёрнут на 90°':'whole frame rotated 90° clockwise';}
+      else if(id==='quick-upscale'){img=recUp2(img);_recSel=null;_recPoly=null;_recManualScope=null;_recAutoCycle={};scopeMsg=isRu?'весь кадр увеличен ×2':'whole frame upscaled ×2';}
+      else if(id==='quick-invert') doPatch(recInvertPixels);
+      else if(id==='quick-sharpen') doPatch(function(src){recGray(src);return recSharp(src);});
       else { showT(isRu?'Неизвестный recovery-инструмент':'Unknown recovery tool'); return; }
       recSetProgress(78,isRu?('Применение '+id):('Applying '+id));
       await recYield();
@@ -10668,9 +10907,17 @@
       'COLOR_VARIANCE':'У переднего или фонового плана QR обнаружена выраженная цветность.',
       'IMAGE_NOISE':'Внутри модулей QR измерена высокая локальная вариативность яркости.',
       'IMAGE_RESOLUTION':'Пространственная детализация QR или размер изображения ограничены.',
+      'PIXEL_DAMAGE':'Обнаружены несовпадающие пиксели в структурных узорах QR-кода.',
+      'INVERTED_DECODE':'Код декодирован только после инверсии цветов изображения.',
+      'IMAGE_TOO_SMALL':'Изображение кода слишком мало для надёжного распознавания.',
+      'IMAGE_TOO_NOISY':'На изображении обнаружен высокий уровень цифрового шума.',
+      'IMAGE_BLURRY':'Кадр не в фокусе, границы модулей размыты.',
+      'PERSPECTIVE_EXTREME':'Обнаружен чрезмерный угол съёмки кода.',
       'STRUCTURAL_DAMAGE':'В структурных модулях QR найдены повторяющиеся или сгруппированные несоответствия.'
     });
-    return d[c] || 'Описание отсутствует';
+    const source=ERROR_CATALOG[c]||{};
+    const catalogText=String(source.description||'').trim();
+    return d[c]||catalogText||'Описание этого типа ошибки пока не добавлено в каталог.';
   }
   function translateErrorImpact(c){
     const d = {
@@ -10860,9 +11107,17 @@
       'COLOR_VARIANCE':'Некоторым сканерам сложнее разделить цветные модули и фон.',
       'IMAGE_NOISE':'Шум может снизить устойчивость классификации модулей.',
       'IMAGE_RESOLUTION':'В мелких модулях может не хватать исходных пикселей для устойчивого чтения.',
+      'PIXEL_DAMAGE':'Декодеру приходится полагаться на коррекцию ошибок; читаемость может снизиться.',
+      'INVERTED_DECODE':'Обычные сканеры могут не распознать инвертированную печать или блики без обработки изображения.',
+      'IMAGE_TOO_SMALL':'Малое число пикселей на модуль повышает вероятность ошибочного чтения.',
+      'IMAGE_TOO_NOISY':'Шум делает бинаризацию нестабильной и может менять значения модулей.',
+      'IMAGE_BLURRY':'Размытые границы сливают соседние модули и затрудняют чтение сетки.',
+      'PERSPECTIVE_EXTREME':'Перспектива сильно искажает сетку и может привести к неверной выборке данных.',
       'STRUCTURAL_DAMAGE':'Подтверждённые структурные несоответствия могут затруднить поиск или декодирование QR.'
     });
-    return d[c] || 'Нет данных';
+    const source=ERROR_CATALOG[c]||{};
+    const catalogText=String(source.impact||'').trim();
+    return d[c]||(catalogText?'Описание влияния в каталоге (англ.): '+catalogText:'Влияние этого типа ошибки пока не описано в каталоге.');
   }
   function translateErrorRecov(c){
     const d = {
@@ -11017,9 +11272,17 @@
       'COLOR_VARIANCE':'При ошибках используйте более контрастную, предпочтительно тёмную на светлом, версию.',
       'IMAGE_NOISE':'Улучшите освещение, уменьшите движение или используйте более чёткое изображение.',
       'IMAGE_RESOLUTION':'Подойдите ближе, выберите изображение с большим разрешением или уменьшите масштабирование.',
+      'PIXEL_DAMAGE':'Очистите поверхность кода, держите его ровно и повторите сканирование.',
+      'INVERTED_DECODE':'Используйте стандартную печать тёмных модулей на светлом фоне или включите режим «Инверсия».',
+      'IMAGE_TOO_SMALL':'Поднесите камеру ближе, выберите изображение с большим разрешением или включите авто-масштаб.',
+      'IMAGE_TOO_NOISY':'Улучшите освещение, избегайте цифрового зума и сделайте более чёткий снимок.',
+      'IMAGE_BLURRY':'Коснитесь области кода для фокусировки, держите устройство устойчиво и протрите объектив.',
+      'PERSPECTIVE_EXTREME':'Снимайте код под более прямым углом либо попробуйте режим Ultra.',
       'STRUCTURAL_DAMAGE':'Откройте окно восстановления, чтобы проверить или исправить изображение, затем сверьте результат с исходными данными.'
     });
-    return d[c] || 'Нет данных';
+    const source=ERROR_CATALOG[c]||{};
+    const catalogText=String(source.recovery||'').trim();
+    return d[c]||(catalogText?'Рекомендация каталога (англ.): '+catalogText:'Решение для этого типа ошибки пока не указано в каталоге.');
   }
   function showErrorCatalog(){
     const currentLang = setLang.value || 'en';
@@ -14231,6 +14494,7 @@ const QRSPCORE = (function() {
         await dClr();
         if (importedHistories.length) await dAddM(importedHistories);
         if (Object.keys(norm.settings).length) {
+          if(norm.settings.disableIndexedDB&&!indexedDBDisabled())await captureHistoryForMemoryMode();
           applySettings(norm.settings);
           await saveSettings();
         }
@@ -14348,7 +14612,7 @@ const QRSPCORE = (function() {
       { id: 'chkDisableAnimations', name: isRu ? 'Отключить Анимацию' : 'Disable Animations', desc: isRu ? 'Убирает CSS-переходы и анимации во всём интерфейсе.' : 'Removes transitions and layout animations globally.' },
       { id: 'chkDisableShadows', name: isRu ? 'Отключить Тени' : 'Disable Shadows', desc: isRu ? 'Убирает box-shadow во всём приложении для более лёгкой отрисовки.' : 'Turns off CSS box-shadows globally across layout.' },
       { id: 'chkDisableCamera', name: isRu ? 'Отключить Камеру' : 'Disable Camera', desc: isRu ? 'Мгновенно останавливает WebRTC-захват и экономит батарею.' : 'Freezes WebRTC frame loop immediately.' },
-      { id: 'chkDisableIndexedDB', name: isRu ? 'Отключить IndexedDB' : 'Disable IndexedDB', desc: isRu ? 'Хранить настройки/историю только в памяти текущей сессии.' : 'Bypasses DB writing, using temporary RAM storage only.' },
+      { id: 'chkDisableIndexedDB', name: isRu ? 'Отключить IndexedDB (только на сессию)' : 'Disable IndexedDB (session only)', desc: isRu ? 'Отключает долговременное сохранение: изменения настроек и истории пропадут после перезагрузки/закрытия вкладки. Повторное включение перенесёт текущие данные из памяти в IndexedDB.' : 'Disables durable storage: settings and history changes will be lost after reload/tab close. Re-enabling migrates current in-memory data back to IndexedDB.' },
       { id: 'chkDisableAdvancedFilters', name: isRu ? 'Отключить Фильтры' : 'Disable Filters', desc: isRu ? 'Оставляет только базовую Grayscale-ветку вместо полного набора фильтров.' : 'Disable the heavy binarization filters and run Grayscale only.' },
       { id: 'chkDisableLogging', name: isRu ? 'Отключить Логи' : 'Disable Logging', desc: isRu ? 'Полностью остановить запись лога в реальном времени.' : 'Bypass real-time system log collection.' },
       { id: 'chkDisableFastOpen', name: isRu ? 'Отключить мгновенный старт' : 'Disable Instant Start', desc: isRu ? 'Не запускать камеру по нажатию на видоискатель.' : 'Do not start the camera when the viewfinder is tapped.' },
@@ -14411,6 +14675,10 @@ const QRSPCORE = (function() {
       addLog('IndexedDB failed to open: ' + e.message + '. Falling back to session memory storage.', 'error');
     }
     const s=await dbLoadSettings();
+    if(s&&s.disableIndexedDB&&settingsDB){
+      try{_memHist=await readHistoryFromDatabase(settingsDB);_historyMemorySnapshot=true;_historyMemoryDirty=false;}catch(eHist){addLog('Saved history could not be copied before entering memory-only mode: '+(eHist&&eHist.message||eHist),'warning');}
+      Object.assign(_memSettings,cleanStoredSettings(s));
+    }
     applySettings(s);
     checkBarcodeDetector();
     await initNativeDet();
