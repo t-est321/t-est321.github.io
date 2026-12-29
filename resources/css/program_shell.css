@@ -1,0 +1,21 @@
+/* Shared, offline-first chrome for the ten imported standalone programs. */
+:root { --program-accent: #56b4ff; }
+.program-noscript-warning {
+  position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background: #07111f; color: #f8fbff; font: 600 16px/1.6 system-ui, sans-serif; text-align: center;
+}
+.program-noscript-warning__card { width: min(560px, 100%); padding: clamp(22px, 5vw, 36px); border: 1px solid #6ab7ff66; border-radius: 22px; background: #111d30; box-shadow: 0 22px 80px #0009; }
+.program-noscript-warning h2 { margin: 0 0 10px; color: #9ed3ff; font-size: clamp(22px, 5vw, 30px); }
+.program-noscript-warning p { margin: 0; }
+:where(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: 3px solid var(--program-accent, #7dd3fc); outline-offset: 3px;
+}
+.program-shell-live { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .program-noscript-warning { display: none !important; }
+  body { overflow: visible !important; min-height: auto !important; background: #fff !important; color: #000 !important; }
+}

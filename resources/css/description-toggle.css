@@ -1,0 +1,56 @@
+/* Accessible, localized expand/collapse controls for program summaries. */
+.featured-card__description-wrap,
+.tool-tile__description-wrap {
+  display: grid;
+  gap: .32rem;
+  min-width: 0;
+}
+.tool-tile__description-wrap {
+  grid-area: description;
+}
+/* The wrapper owns the tile's description grid area, not its inner paragraph. */
+.tool-tile__description {
+  grid-area: auto;
+}
+.program-description__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.program-description__text.is-expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.description-toggle-button {
+  justify-self: start;
+  min-height: 2rem;
+  padding: .3rem .58rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--accent-mint);
+  font-size: .74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background var(--transition-medium), border-color var(--transition-medium), color var(--transition-medium);
+}
+.description-toggle-button:hover {
+  border-color: var(--line-strong);
+  background: rgba(111, 231, 205, .1);
+  color: var(--text-primary);
+}
+body.theme-light .description-toggle-button {
+  background: rgba(36, 52, 84, .04);
+}
+@media (max-width: 700px) {
+  .program-description__text:not(.is-expanded) {
+    -webkit-line-clamp: 2;
+  }
+  .description-toggle-button {
+    min-height: 1.8rem;
+    padding: .24rem .45rem;
+    font-size: .68rem;
+  }
+}

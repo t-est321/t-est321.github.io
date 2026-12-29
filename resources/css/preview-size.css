@@ -1,0 +1,75 @@
+/* Responsive 4:3 screenshot sizing: slightly larger on wide screens, compact on phones. */
+.tool-tile__preview,
+.featured-card__preview {
+  min-height: 0;
+  height: auto;
+}
+.tool-preview-image-wrap--featured,
+.tool-preview-image-wrap--tile {
+  width: min(100%, 38rem);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  flex: 0 0 auto;
+}
+.tool-preview-image-wrap--tile {
+  align-self: center;
+}
+.detail-sheet__preview {
+  width: min(100%, 38rem);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
+}
+@media (min-width: 701px) {
+  /* Featured screenshots use the full card width rather than a narrow side column. */
+  .featured-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .featured-card__preview {
+    width: min(100%, 38rem);
+    justify-self: center;
+    padding: .5rem;
+    gap: .5rem;
+  }
+  .tool-preview-image-wrap--featured {
+    width: 100%;
+  }
+  /* A wide tile gives each screenshot room to render near the requested desktop scale. */
+  .tool-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tool-tile__preview {
+    padding: .5rem;
+  }
+}
+@media (max-width: 700px) {
+  /* Preserve compact phone cards; the small increase is limited to a few CSS pixels. */
+  .featured-card {
+    grid-template-columns: minmax(0, 1fr) 5.6rem;
+  }
+  .featured-card__preview {
+    width: 100%;
+    aspect-ratio: auto;
+    padding: .22rem;
+  }
+  .tool-preview-image-wrap--featured {
+    width: 100%;
+  }
+  .tool-tile {
+    grid-template-columns: minmax(0, 1fr) 4.6rem;
+    grid-template-areas:
+      "title title"
+      "description preview"
+      "actions preview";
+  }
+  .tool-tile__preview {
+    width: 100%;
+    aspect-ratio: auto;
+    padding: .2rem;
+  }
+  .tool-preview-image-wrap--tile {
+    width: 100%;
+  }
+}

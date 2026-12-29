@@ -128,7 +128,6 @@
   transition:opacity var(--transition-medium);
 }
 .toolbar-overlay.is-active{opacity:1;pointer-events:auto}
-
 @media (max-width:1080px){
   .featured-row{grid-template-columns:1fr}
 }
