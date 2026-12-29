@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Extreme Encoder icon">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#29204a"/><stop offset="1" stop-color="#111729"/></linearGradient>
+    <linearGradient id="flow" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#5de6d0"/><stop offset="1" stop-color="#7d9bff"/></linearGradient>
+    <linearGradient id="encode" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffbd72"/><stop offset="1" stop-color="#fa6fc7"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#shell)" stroke="#726596" stroke-opacity=".7"/>
+  <rect x="8" y="10" width="48" height="44" rx="9" fill="#111a2d" stroke="#515c83"/>
+  <path d="M12 17h40" stroke="#34405f"/>
+  <circle cx="14" cy="14" r="1.2" fill="#ff8ca7"/><circle cx="18" cy="14" r="1.2" fill="#ffd166"/><circle cx="22" cy="14" r="1.2" fill="#65e2c1"/>
+  <rect x="12" y="22" width="13" height="24" rx="3.5" fill="#172d3e" stroke="#4ecdbf" stroke-opacity=".8"/>
+  <path d="M15.5 28h6M15.5 33h6M15.5 38h4" stroke="#9cf5e6" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M27 28h11m-4-4 4 4-4 4" fill="none" stroke="url(#flow)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 40H27m4 4-4-4 4-4" fill="none" stroke="url(#encode)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="41" y="22" width="12" height="24" rx="3.5" fill="#211e3a" stroke="#ae78ef" stroke-opacity=".8"/>
+  <g fill="url(#encode)"><rect x="44" y="26" width="3.2" height="3.2" rx=".8"/><rect x="48.5" y="26" width="2" height="3.2" rx=".7" opacity=".55"/><rect x="44" y="31.4" width="2" height="3.2" rx=".7" opacity=".55"/><rect x="47.5" y="31.4" width="3.5" height="3.2" rx=".8"/><rect x="44" y="36.8" width="3.2" height="3.2" rx=".8"/><rect x="48.5" y="36.8" width="2" height="3.2" rx=".7" opacity=".55"/></g>
+  <path d="M15 50h34" stroke="#384664" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="50" cy="50" r="1.4" fill="#78f0d6"/>
+</svg>

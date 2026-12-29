@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="rt-title rt-desc">
+  <title id="rt-title">3D Ray Tracing Physics Engine</title>
+  <desc id="rt-desc">A luminous traced sphere with incoming rays and scene nodes.</desc>
+  <defs>
+    <linearGradient id="rt-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#123b4b"/><stop offset="1" stop-color="#081726"/></linearGradient>
+    <radialGradient id="rt-sphere" cx="0" cy="0" r="1" gradientTransform="matrix(18 19 -18 17 23 20)" gradientUnits="userSpaceOnUse"><stop stop-color="#e5fdff" stop-opacity=".96"/><stop offset=".2" stop-color="#65efff"/><stop offset="1" stop-color="#116488"/></radialGradient>
+    <linearGradient id="rt-ray" x1="8" y1="30" x2="29" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#9df7ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <filter id="rt-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#rt-bg)" stroke="#58e5f4" stroke-opacity=".55"/>
+  <path d="M8 16c9-8 25-11 39-5" fill="none" stroke="#d9fcff" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/>
+  <path d="M8 27 24 31M10 39l15-3M17 49l10-7" stroke="url(#rt-ray)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="34" cy="33" r="16" fill="#06141f" stroke="#6cecff" stroke-width="1.5"/>
+  <circle cx="34" cy="33" r="13.5" fill="url(#rt-sphere)" filter="url(#rt-glow)"/>
+  <path d="M21 33h26M34 20v26" stroke="#e9fdff" stroke-opacity=".58" stroke-width=".8"/>
+  <path d="M24 29c4-6 13-8 19-4M25 39c5 4 12 5 18 1" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="50" cy="18" r="2.3" fill="#fff"/><circle cx="50" cy="18" r="4.2" fill="none" stroke="#55e9f8" stroke-opacity=".65"/>
+  <circle cx="15" cy="52" r="2" fill="#84f3fb"/><path d="M40 51h12" stroke="#51d8ea" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
+</svg>

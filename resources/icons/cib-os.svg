@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CIB-OS">
+  <defs>
+    <linearGradient id="cib-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17271d"/><stop offset="1" stop-color="#070b09"/></linearGradient>
+    <filter id="cib-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#cib-shell)" stroke="#47ff62" stroke-opacity=".5"/>
+  <rect x="9" y="9" width="46" height="34" rx="6" fill="#010502" stroke="#24a83b" stroke-width="1.5"/>
+  <path d="M17 18h18M17 24h8m-8 6h7m8 0 5-7 5 7m-10 0 5-7 5 7" fill="none" stroke="#62ff72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#cib-glow)"/>
+  <path d="M25 44v5m14-5v5M18 51h28" fill="none" stroke="#a0ffa9" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="32" y="59" fill="#62ff72" font-family="monospace" font-size="6" font-weight="700" text-anchor="middle">CIB-OS</text>
+</svg>

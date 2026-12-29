@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">BoardCraft — Chess &amp; Checkers 3D</title>
+  <desc id="desc">A gold chess king centered above a compact isometric checkerboard.</desc>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#0c1425" stroke="#d8b567" stroke-width="1.5"/>
+  <circle cx="32" cy="27" r="23" fill="#d8b567" opacity=".07"/>
+  <!-- Raised board plinth -->
+  <path d="M14 42.5 32 53 50 42.5v4.5L32 57 14 47z" fill="#392d31" stroke="#b88c4e" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M14 42.5 32 32l18 10.5L32 53z" fill="#17233a" stroke="#f0d38d" stroke-width="1.1" stroke-linejoin="round"/>
+  <!-- Four-by-four isometric checkerboard -->
+  <g stroke="#26354c" stroke-width=".45" stroke-linejoin="round">
+    <path d="M32 32 36.5 34.625 32 37.25 27.5 34.625z" fill="#e4c58a"/>
+    <path d="M36.5 34.625 41 37.25 36.5 39.875 32 37.25z" fill="#28364d"/>
+    <path d="M41 37.25 45.5 39.875 41 42.5 36.5 39.875z" fill="#e4c58a"/>
+    <path d="M45.5 39.875 50 42.5 45.5 45.125 41 42.5z" fill="#28364d"/>
+    <path d="M27.5 34.625 32 37.25 27.5 39.875 23 37.25z" fill="#28364d"/>
+    <path d="M32 37.25 36.5 39.875 32 42.5 27.5 39.875z" fill="#e4c58a"/>
+    <path d="M36.5 39.875 41 42.5 36.5 45.125 32 42.5z" fill="#28364d"/>
+    <path d="M41 42.5 45.5 45.125 41 47.75 36.5 45.125z" fill="#e4c58a"/>
+    <path d="M23 37.25 27.5 39.875 23 42.5 18.5 39.875z" fill="#e4c58a"/>
+    <path d="M27.5 39.875 32 42.5 27.5 45.125 23 42.5z" fill="#28364d"/>
+    <path d="M32 42.5 36.5 45.125 32 47.75 27.5 45.125z" fill="#e4c58a"/>
+    <path d="M36.5 45.125 41 47.75 36.5 50.375 32 47.75z" fill="#28364d"/>
+    <path d="M18.5 39.875 23 42.5 18.5 45.125 14 42.5z" fill="#28364d"/>
+    <path d="M23 42.5 27.5 45.125 23 47.75 18.5 45.125z" fill="#e4c58a"/>
+    <path d="M27.5 45.125 32 47.75 27.5 50.375 23 47.75z" fill="#28364d"/>
+    <path d="M32 47.75 36.5 50.375 32 53 27.5 50.375z" fill="#e4c58a"/>
+  </g>
+  <path d="M14 42.5 32 53l18-10.5M32 32v21M23 37.25l18 10.5M41 37.25l-18 10.5" fill="none" stroke="#c59d5a" stroke-width=".55" stroke-linejoin="round"/>
+  <!-- Crowned king: bold silhouette remains legible at favicon size -->
+  <g stroke="#fff0bc" stroke-width=".85" stroke-linejoin="round">
+    <path d="M30 7.5h4v3.8h3.8v3.4H34v3.8h-4v-3.8h-3.8v-3.4H30z" fill="#e6c574"/>
+    <path d="M27 19h10l2.1 5.3-2 3.1 2.4 3-2.2 7.5H26.7l-2.2-7.5 2.4-3-2-3.1z" fill="#d9b261"/>
+    <path d="M27.3 37h9.4l2.7 3.3v3.1H24.6v-3.1z" fill="#e8c879"/>
+    <rect x="22.3" y="43.1" width="19.4" height="3.3" rx="1" fill="#c89c51"/>
+  </g>
+  <path d="M28.1 22.1h7.8M27.5 30.4h9" fill="none" stroke="#fff6dc" stroke-width=".75" stroke-linecap="round" opacity=".85"/>
+</svg>

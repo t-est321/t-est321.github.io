@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="GLSL Runner Pro icon">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20204a"/><stop offset="1" stop-color="#091525"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#15334b"/><stop offset=".55" stop-color="#252657"/><stop offset="1" stop-color="#301b48"/></linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5df2d6"/><stop offset=".52" stop-color="#60a5fa"/><stop offset="1" stop-color="#d879ff"/></linearGradient>
+    <radialGradient id="orb"><stop stop-color="#a9fff0" stop-opacity=".9"/><stop offset=".35" stop-color="#49d8e8" stop-opacity=".55"/><stop offset="1" stop-color="#7858ff" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="viewport"><rect x="9.5" y="18.5" width="45" height="26" rx="3"/></clipPath>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#shell)" stroke="#59608e" stroke-opacity=".65"/>
+  <rect x="8" y="8" width="48" height="43" rx="8" fill="#0b1120" stroke="#7181b2" stroke-opacity=".65"/>
+  <path d="M9 16h46" stroke="#526184" stroke-opacity=".7"/>
+  <circle cx="14" cy="12" r="1.4" fill="#ff7f9b"/><circle cx="19" cy="12" r="1.4" fill="#ffd166"/><circle cx="24" cy="12" r="1.4" fill="#68e2bf"/>
+  <g clip-path="url(#viewport)">
+    <rect x="9.5" y="18.5" width="45" height="26" fill="url(#screen)"/>
+    <circle cx="43" cy="31" r="16" fill="url(#orb)"/>
+    <path d="M28 22c7 2 11 3 16 1s8-1 12 2M25 42c6-4 10-5 16-3s9 2 15-1" fill="none" stroke="url(#neon)" stroke-width="1.15" opacity=".8"/>
+    <path d="m22 25-5 6 5 6M38 25l5 6-5 6M34 23l-5 16" fill="none" stroke="#e5fbff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+    <path d="M12 41h5m2 0h3" stroke="#74f5dd" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <path d="M26 51h12l2 4H24z" fill="#253653" stroke="#6275a5" stroke-width=".8"/>
+  <path d="M21 56h22" stroke="url(#neon)" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="51" cy="12" r="1.6" fill="#73f0dc"/>
+</svg>

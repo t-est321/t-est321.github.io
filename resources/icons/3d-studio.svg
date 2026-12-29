@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="st-title st-desc">
+  <title id="st-title">3D Studio and Path Tracer</title>
+  <desc id="st-desc">An illuminated isometric scene cube with a progressive light path.</desc>
+  <defs>
+    <linearGradient id="st-bg" x1="8" y1="4" x2="57" y2="61" gradientUnits="userSpaceOnUse"><stop stop-color="#263f82"/><stop offset="1" stop-color="#11192f"/></linearGradient>
+    <linearGradient id="st-top" x1="20" y1="16" x2="45" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#b6d7ff"/><stop offset="1" stop-color="#6795ed"/></linearGradient>
+    <linearGradient id="st-left" x1="18" y1="30" x2="32" y2="51" gradientUnits="userSpaceOnUse"><stop stop-color="#6093f4"/><stop offset="1" stop-color="#294ec1"/></linearGradient>
+    <linearGradient id="st-right" x1="32" y1="33" x2="49" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#415fc8"/><stop offset="1" stop-color="#1c2e72"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#st-bg)" stroke="#8abaff" stroke-opacity=".55"/>
+  <circle cx="47" cy="17" r="5" fill="#fff2b8" fill-opacity=".92"/><circle cx="47" cy="17" r="9" fill="none" stroke="#ffda72" stroke-opacity=".32"/>
+  <path d="m17 27 15-9 17 9-17 10-15-10Z" fill="url(#st-top)" stroke="#d9eaff" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M17 27v17l15 9V37L17 27Z" fill="url(#st-left)" stroke="#9bc0ff" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M32 37v16l17-9V27L32 37Z" fill="url(#st-right)" stroke="#82a7ff" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M47 22 39 28l-7 9 8 7" fill="none" stroke="#fff4c7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2"/>
+  <circle cx="39" cy="28" r="2" fill="#fff4c7"/><circle cx="40" cy="44" r="2.2" fill="#fff4c7"/>
+  <path d="M11 51h11m21 3h9" stroke="#8db4ff" stroke-opacity=".68" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

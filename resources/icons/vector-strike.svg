@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vector Strike">
+  <defs>
+    <linearGradient id="vs-bg" x1="5" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111e31"/>
+      <stop offset="1" stop-color="#070c16"/>
+    </linearGradient>
+    <linearGradient id="vs-hull" x1="15" y1="20" x2="47" y2="44" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a5ffff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#31d8e8" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="vs-trail" x1="8" y1="32" x2="21" y2="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff76c8" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#69f6f0" stop-opacity=".86"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#vs-bg)" stroke="#34445d" stroke-width="1.5"/>
+  <path d="M12 18h40M12 46h40M18 12v40M46 12v40" fill="none" stroke="#8295ae" stroke-opacity=".1" stroke-width=".8"/>
+  <path d="M8.5 27h9M6.5 32h10M8.5 37h9" fill="none" stroke="url(#vs-trail)" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="49" cy="15" r="5.5" fill="#f064b7" fill-opacity=".08" stroke="#f27ac4" stroke-opacity=".8" stroke-width="1"/>
+  <path d="M49 7.5v3M49 19.5v3M41.5 15h3M53.5 15h3" stroke="#f7a0d3" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="49" cy="15" r="1.25" fill="#ffe8f7"/>
+  <path d="M52 32 16 20 28 32 16 44Z" fill="url(#vs-hull)" stroke="#a8ffff" stroke-width="1.55" stroke-linejoin="round"/>
+  <path d="M28 32h20" fill="none" stroke="#e8ffff" stroke-opacity=".83" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="m36 29 7 3-7 3-3-3z" fill="#71f7f1" fill-opacity=".88" stroke="#d9ffff" stroke-width=".7" stroke-linejoin="round"/>
+  <path d="M15 32h5" stroke="#f5ffff" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

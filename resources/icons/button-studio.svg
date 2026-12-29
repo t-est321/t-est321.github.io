@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="bs-title bs-desc">
+  <title id="bs-title">Button Studio Pro</title>
+  <desc id="bs-desc">A polished interactive button preview with a click pointer and design spark.</desc>
+  <defs>
+    <linearGradient id="bs-bg" x1="8" y1="5" x2="56" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#62401b"/><stop offset="1" stop-color="#211608"/></linearGradient>
+    <linearGradient id="bs-btn" x1="15" y1="20" x2="49" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd67b"/><stop offset=".48" stop-color="#ffae39"/><stop offset="1" stop-color="#e87917"/></linearGradient>
+    <linearGradient id="bs-pointer" x1="39" y1="36" x2="53" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffe7b2"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#bs-bg)" stroke="#ffc766" stroke-opacity=".62"/>
+  <rect x="12" y="16" width="40" height="30" rx="10" fill="#120d07" fill-opacity=".52" stroke="#f2b94d" stroke-opacity=".45"/>
+  <rect x="16" y="20" width="32" height="22" rx="8" fill="url(#bs-btn)" stroke="#fff0bd" stroke-width="1.3"/>
+  <path d="M20 25c4-3 18-4 24 0" fill="none" stroke="#fff8de" stroke-opacity=".74" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M28 30h8" stroke="#673707" stroke-width="2" stroke-linecap="round"/><path d="m38 36 2.4 12.8 3.5-4 4.2 2.2-6.2-11Z" fill="url(#bs-pointer)" stroke="#663e12" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M49 12v6m-3-3h6M14 49v4m-2-2h4" stroke="#fff1bd" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="52" cy="52" r="1.6" fill="#ffc857"/>
+</svg>

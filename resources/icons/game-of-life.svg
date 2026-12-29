@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Game of Life icon">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123a3a"/><stop offset="1" stop-color="#10172a"/></linearGradient>
+    <linearGradient id="alive" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#70f2c1"/><stop offset="1" stop-color="#53b7ff"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#shell)" stroke="#438c84" stroke-opacity=".75"/>
+  <rect x="7" y="7" width="50" height="50" rx="10" fill="#0b1723" stroke="#2d5961"/>
+  <g fill="#142735" stroke="#31505b" stroke-width=".75">
+    <rect x="10" y="10" width="7.2" height="7.2" rx="1.8"/><rect x="19.4" y="10" width="7.2" height="7.2" rx="1.8"/><rect x="28.8" y="10" width="7.2" height="7.2" rx="1.8"/><rect x="38.2" y="10" width="7.2" height="7.2" rx="1.8"/><rect x="47.6" y="10" width="7.2" height="7.2" rx="1.8"/>
+    <rect x="10" y="19.4" width="7.2" height="7.2" rx="1.8"/><rect x="19.4" y="19.4" width="7.2" height="7.2" rx="1.8"/><rect x="28.8" y="19.4" width="7.2" height="7.2" rx="1.8"/><rect x="38.2" y="19.4" width="7.2" height="7.2" rx="1.8"/><rect x="47.6" y="19.4" width="7.2" height="7.2" rx="1.8"/>
+    <rect x="10" y="28.8" width="7.2" height="7.2" rx="1.8"/><rect x="19.4" y="28.8" width="7.2" height="7.2" rx="1.8"/><rect x="28.8" y="28.8" width="7.2" height="7.2" rx="1.8"/><rect x="38.2" y="28.8" width="7.2" height="7.2" rx="1.8"/><rect x="47.6" y="28.8" width="7.2" height="7.2" rx="1.8"/>
+    <rect x="10" y="38.2" width="7.2" height="7.2" rx="1.8"/><rect x="19.4" y="38.2" width="7.2" height="7.2" rx="1.8"/><rect x="28.8" y="38.2" width="7.2" height="7.2" rx="1.8"/><rect x="38.2" y="38.2" width="7.2" height="7.2" rx="1.8"/><rect x="47.6" y="38.2" width="7.2" height="7.2" rx="1.8"/>
+    <rect x="10" y="47.6" width="7.2" height="7.2" rx="1.8"/><rect x="19.4" y="47.6" width="7.2" height="7.2" rx="1.8"/><rect x="28.8" y="47.6" width="7.2" height="7.2" rx="1.8"/><rect x="38.2" y="47.6" width="7.2" height="7.2" rx="1.8"/><rect x="47.6" y="47.6" width="7.2" height="7.2" rx="1.8"/>
+  </g>
+  <g fill="url(#alive)" filter="url(#glow)">
+    <rect x="19.4" y="10" width="7.2" height="7.2" rx="1.8"/>
+    <rect x="28.8" y="19.4" width="7.2" height="7.2" rx="1.8"/>
+    <rect x="10" y="28.8" width="7.2" height="7.2" rx="1.8"/>
+    <rect x="19.4" y="28.8" width="7.2" height="7.2" rx="1.8"/>
+    <rect x="28.8" y="28.8" width="7.2" height="7.2" rx="1.8"/>
+  </g>
+  <path d="M40 49h10" stroke="#9cf5dc" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
+</svg>

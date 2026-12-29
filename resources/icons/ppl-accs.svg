@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PPL Accs">
+  <defs>
+    <linearGradient id="ppl-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101820"/><stop offset="1" stop-color="#24321a"/></linearGradient>
+    <linearGradient id="ppl-accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d7ff75"/><stop offset="1" stop-color="#8ccf35"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#ppl-bg)" stroke="#baff4a" stroke-opacity=".42"/>
+  <circle cx="24" cy="23" r="8" fill="url(#ppl-accent)"/>
+  <path d="M9 49c1.3-9.4 6.4-14 15-14s13.7 4.6 15 14" fill="#baff4a" fill-opacity=".84"/>
+  <circle cx="46" cy="26" r="6" fill="#5ee2ff"/>
+  <path d="M39 48c.7-6.8 3.1-10.3 7.5-10.3 4.7 0 7 3.5 7.5 10.3" fill="#5ee2ff" fill-opacity=".82"/>
+  <path d="M43 12h8m-4-4v8" stroke="#f2ffd9" stroke-width="2" stroke-linecap="round"/>
+</svg>

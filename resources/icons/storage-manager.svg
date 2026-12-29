@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Storage Manager icon">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123044"/><stop offset="1" stop-color="#11172c"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#54e6cf"/><stop offset="1" stop-color="#5cbaff"/></linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8aa4ff"/><stop offset="1" stop-color="#bd83f5"/></linearGradient>
+    <linearGradient id="low" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#7de1a4"/><stop offset="1" stop-color="#39bfa7"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#shell)" stroke="#547b91" stroke-opacity=".7"/>
+  <path d="M11 17.5a4.5 4.5 0 0 1 4.5-4.5h33a4.5 4.5 0 0 1 4.5 4.5v5a4.5 4.5 0 0 1-4.5 4.5h-33a4.5 4.5 0 0 1-4.5-4.5z" fill="#14263b" stroke="url(#top)" stroke-width="1.5"/>
+  <path d="M11 31.5a4.5 4.5 0 0 1 4.5-4.5h33a4.5 4.5 0 0 1 4.5 4.5v5a4.5 4.5 0 0 1-4.5 4.5h-33a4.5 4.5 0 0 1-4.5-4.5z" fill="#17233c" stroke="url(#mid)" stroke-width="1.5"/>
+  <path d="M11 45.5a4.5 4.5 0 0 1 4.5-4.5h33a4.5 4.5 0 0 1 4.5 4.5v5a4.5 4.5 0 0 1-4.5 4.5h-33a4.5 4.5 0 0 1-4.5-4.5z" fill="#152a36" stroke="url(#low)" stroke-width="1.5"/>
+  <rect x="16" y="17" width="6" height="6" rx="2" fill="url(#top)"/>
+  <rect x="16" y="31" width="6" height="6" rx="2" fill="url(#mid)"/>
+  <rect x="16" y="45" width="6" height="6" rx="2" fill="url(#low)"/>
+  <path d="M27 18h13M27 21h19M27 32h19M27 35h12M27 46h12M27 49h19" stroke="#d9eff7" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+  <circle cx="47" cy="20" r="1.6" fill="#72f1d0"/>
+  <circle cx="47" cy="34" r="1.6" fill="#c7a1ff"/>
+  <circle cx="47" cy="48" r="1.6" fill="#8bf0b5"/>
+</svg>
