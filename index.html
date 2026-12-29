@@ -4,22 +4,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="application-name" content="Size Hub">
-<title>Size Hub — QR Scanner, ZIP Editor &amp; CCAP Archive</title>
+<meta name="information" content="Size Hub · 26 browser-based programs · Responsive browser apps · English and Russian">
+<meta name="description" content="Explore 26 browser-based programs for chess, games, scanning, archives, storage, development, encoding, and creative tools, with English and Russian interfaces.">
+<meta name="theme-color" content="#090d18">
+<link rel="icon" type="image/svg+xml" href="resources/icons/size-hub.svg" sizes="any">
+<title>Size Hub — 26 browser programs for games, scanning, storage, archives, and development</title>
 <link rel="stylesheet" href="resources/css/base.css">
 <link rel="stylesheet" href="resources/css/layout.css">
-<link rel="stylesheet" href="resources/css/components.css">
+<link rel="stylesheet" href="resources/css/components.css?v=20260830-8.6.5">
 <link rel="stylesheet" href="resources/css/animations.css">
 <link rel="stylesheet" href="resources/css/themes.css">
 <link rel="stylesheet" href="resources/css/mobile.css">
-<link rel="stylesheet" href="resources/css/refreshed.css">
+<link rel="stylesheet" href="resources/css/refreshed.css?v=20260830-8.6.6">
+<link rel="stylesheet" href="resources/css/preview-size.css">
+<link rel="stylesheet" href="resources/css/description-toggle.css">
+<link rel="stylesheet" href="resources/css/screenshot-viewer.css">
+<noscript>
+<style>    html,body{min-height:100%;}
+    body{overflow:hidden!important;}
+    .noscript-notice{position:fixed!important;inset:0!important;z-index:2147483647!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(1rem,3vw,2rem)!important;width:100vw!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:clamp(1.25rem,6vw,5rem)!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 18% 10%,rgba(255,199,121,.12),transparent 36rem),#080d18!important;box-shadow:none!important;overflow:auto!important;}
+    .noscript-notice__icon{flex:0 0 3rem!important;width:3rem!important;height:3rem!important;font-size:1.5rem!important;}
+    .noscript-notice__copy{width:min(100%,58rem)!important;margin:0!important;}
+    .noscript-notice__title{font-size:clamp(1.5rem,4vw,2.4rem)!important;line-height:1.15!important;}
+    .noscript-notice__text{font-size:clamp(1rem,2vw,1.2rem)!important;line-height:1.7!important;}
+    @media(max-width:560px){.noscript-notice{align-items:flex-start!important;flex-direction:column!important;justify-content:center!important;padding:1.35rem!important;}}
+</style></noscript>
 </head>
 <body class="theme-dark">
+<noscript>
+  <section class="noscript-notice" role="alert" aria-labelledby="noscriptNoticeTitle">
+    <span class="noscript-notice__icon" aria-hidden="true">!</span>
+    <div class="noscript-notice__copy">
+      <h2 class="noscript-notice__title" id="noscriptNoticeTitle"><span lang="en">JavaScript is required</span><span aria-hidden="true"> / </span><span lang="ru">Необходим JavaScript</span></h2>
+      <p class="noscript-notice__text"><span lang="en">Size Hub cannot run without JavaScript. Enable JavaScript in your browser settings, then reload this page. The catalog, localStorage notice, and interactive programs require it.</span><br><span lang="ru">Size Hub не может работать без JavaScript. Включите его в настройках браузера и перезагрузите страницу. Каталог, уведомление LocalStorage и интерактивные программы требуют JavaScript.</span></p>
+    </div>
+  </section>
+</noscript>
+<a class="skip-link" href="#catalogPanel" id="skipToContent">Skip to catalog</a>
 <div class="background-orb background-orb-one"></div>
 <div class="background-orb background-orb-two"></div>
 <div class="top-bar-shell">
   <header class="top-bar" id="topBar">
     <div class="top-bar__left">
-      <button class="menu-button" id="hubMenuButton" type="button" aria-label="Toggle top bar" aria-expanded="true">
+      <button class="menu-button" id="hubMenuButton" type="button" aria-label="Toggle top bar" aria-keyshortcuts="M" aria-expanded="true">
         <span></span>
         <span></span>
         <span></span>
@@ -34,23 +61,23 @@
       <div class="compact-controls">
         <div class="language-switcher" aria-label="Language switcher">
           <button class="language-switcher__button is-active" data-language="en">EN</button>
-          <button class="language-switcher__button" data-language="ru">RU</button>
-        </div>
-        <button class="icon-button" id="themeToggleButton" type="button" aria-label="Dark theme">
+        <button class="language-switcher__button" data-language="ru">RU</button>
+      </div>
+      <button class="icon-button" id="themeToggleButton" type="button" aria-label="Dark theme" aria-keyshortcuts="T">
           <span class="compact-control-icon" aria-hidden="true">◐</span>
           <span id="themeToggleLabel" class="compact-control-label">Dark theme</span>
         </button>
-        <button class="icon-button" id="favoritesOnlyButton" type="button" aria-pressed="false" aria-label="Favorites only">
+        <button class="icon-button" id="favoritesOnlyButton" type="button" aria-pressed="false" aria-label="Favorites only" aria-keyshortcuts="F">
           <span class="compact-control-icon" aria-hidden="true">☆</span>
           <span id="favoritesOnlyLabel" class="compact-control-label">Favorites only</span>
           <span class="counter-pill" id="favoritesCounter">0</span>
         </button>
-        <button class="icon-button toolbar-mobile-toggle" id="toolbarMobileToggleButton" type="button" aria-label="Show filters" aria-controls="toolbarPanel" aria-expanded="false" aria-pressed="false">
+        <button class="icon-button toolbar-mobile-toggle" id="toolbarMobileToggleButton" type="button" aria-label="Show filters" aria-keyshortcuts="Shift+F" aria-controls="toolbarPanel" aria-expanded="false" aria-pressed="false">
           <span class="compact-control-icon" aria-hidden="true">☷</span>
           <span class="compact-control-label">Show filters</span>
         </button>
         <details class="debug-tools" id="debugTools">
-          <summary class="icon-button debug-tools__summary" id="debugButton" aria-label="Open debug tools" aria-controls="debugPanel" aria-expanded="false">
+          <summary class="icon-button debug-tools__summary" id="debugButton" aria-label="Open debug tools" aria-keyshortcuts="Alt+Shift+D" aria-controls="debugPanel" aria-expanded="false">
             <span class="compact-control-icon" aria-hidden="true">⚙</span>
             <span id="debugButtonText" class="compact-control-label">Debug</span>
           </summary>
@@ -60,9 +87,11 @@
             <div class="debug-panel__actions">
               <button class="debug-action" id="debugCheckCookies" type="button"><span aria-hidden="true">✓</span><span id="debugCheckCookiesLabel">Check cookie storage</span></button>
               <button class="debug-action" id="debugClearCookies" type="button"><span aria-hidden="true">⌫</span><span id="debugClearCookiesLabel">Clear saved cookies</span></button>
-              <button class="debug-action" id="debugShowFirstVisit" type="button"><span aria-hidden="true">↗</span><span id="debugShowFirstVisitLabel">Show first-visit panel</span></button>
             </div>
             <p class="debug-result" id="debugResult" role="status" aria-live="polite"></p>
+            <div class="debug-cookie-section">
+              <h3 id="debugCookieTitle">Cookie contents</h3>
+<pre class="debug-cookie-dump" id="debugCookieDump" role="region" aria-labelledby="debugCookieTitle" hidden></pre>            </div>
           </section>
         </details>
       </div>
@@ -70,25 +99,25 @@
   </header>
 </div>
 <main class="page-shell">
-  <section class="welcome-panel is-hidden" id="welcomePanel" aria-live="polite">
-    <div>
-      <p class="welcome-panel__eyebrow" id="welcomeEyebrow">First open</p>
-      <h2 class="welcome-panel__title" id="welcomeTitle">Welcome to Size Hub</h2>
-      <p class="welcome-panel__text" id="welcomeText">Use the top bar to switch language, theme, filters, and favorites. Preference cookies are renewed for another year when you visit.</p>
-    </div>
-    <button class="button button--secondary" id="welcomeCloseButton" type="button">Got it</button>
-  </section>
-  <section class="featured-row-panel is-hidden" id="featuredRowPanel">
+  <section class="featured-row-panel is-hidden" id="featuredRowPanel" hidden>
     <div class="featured-row-panel__header">
       <div>
         <p class="featured-row-panel__eyebrow" id="featuredEyebrow">Featured first</p>
-        <h2 class="featured-row-panel__title" id="featuredTitle">Featured Items</h2>
+        <h2 class="featured-row-panel__title" id="featuredTitle">Featured programs</h2>
       </div>
-      <div class="status-strip">
-        <span class="status-pill" id="featuredHintPill">UI screenshots</span>
+      <div class="featured-row-panel__actions">
+        <div class="status-strip">
+          <span class="status-pill" id="featuredHintPill">UI screenshots</span>
+        </div>
       </div>
     </div>
     <div class="featured-row" id="featuredRow"></div>
+  </section>
+  <section class="featured-row-panel is-hidden" id="favoritesRowPanel" hidden>
+    <div class="featured-row-panel__header">
+      <div><h2 class="featured-row-panel__title" id="favoritesTitle">Your favorites programs</h2></div>
+    </div>
+    <div class="featured-row" id="favoritesRow"></div>
   </section>
   <section class="toolbar-panel" id="toolbarPanel">
     <div class="toolbar-panel__main-row">
@@ -99,7 +128,7 @@
       <div class="toolbar-panel__main-row-actions">
         <div class="toolbar-panel__search-wrap">
           <label class="screen-reader-only" for="searchInput">Search tools</label>
-          <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="Search by name, tag, or category">
+          <input id="searchInput" class="search-input" type="search" autocomplete="off" aria-keyshortcuts="/" placeholder="Search by name, tag, or category">
         </div>
         <button class="button button--ghost toolbar-panel__close" id="toolbarCloseButton" type="button">Hide filters</button>
       </div>
@@ -107,19 +136,19 @@
     <div class="toolbar-panel__meta-row">
       <div class="tag-strip" id="tagStrip"></div>
       <div class="status-strip">
-        <span class="status-pill" id="resultCountPill">0 items</span>
+        <span class="status-pill" id="resultCountPill" role="status" aria-live="polite" aria-atomic="true">0 items</span>
         <span class="status-pill" id="cookieStatusPill">Cookies enabled</span>
       </div>
     </div>
   </section>
-  <section class="catalog-panel" id="catalogPanel">
+  <section class="catalog-panel" id="catalogPanel" tabindex="-1">
     <div class="catalog-panel__header">
       <div>
         <p class="catalog-panel__eyebrow" id="sectionEyebrow">Programs</p>
-        <h2 class="catalog-panel__title" id="sectionTitle">Available tools</h2>
+        <h2 class="catalog-panel__title" id="sectionTitle" tabindex="-1">Available tools</h2>
       </div>
       <div class="catalog-panel__actions">
-        <button class="button button--ghost" id="toolbarToggleButton" type="button" aria-controls="toolbarPanel" aria-expanded="true" aria-pressed="true">Hide filters</button>
+        <button class="button button--ghost" id="toolbarToggleButton" type="button" aria-keyshortcuts="Shift+F" aria-controls="toolbarPanel" aria-expanded="true" aria-pressed="true">Hide filters</button>
         <button class="button button--ghost is-hidden" id="clearFiltersButton" type="button">Clear filters</button>
       </div>
     </div>
@@ -135,17 +164,67 @@
         <p class="detail-panel__eyebrow" id="detailEyebrow">Inline details</p>
         <h2 class="detail-panel__title" id="detailTitle">Item details</h2>
       </div>
-      <button class="button button--ghost" id="detailCloseButton" type="button">Close</button>
+      <button class="button button--ghost" id="detailCloseButton" type="button" aria-label="Close details" title="Close">×</button>
     </div>
     <div class="detail-panel__content" id="detailContent"></div>
   </section>
 </main>
+<p id="storageManagerVisibilityStatus" class="screen-reader-only" role="status" aria-live="polite" aria-atomic="true"></p>
 <div class="toolbar-overlay is-hidden" id="toolbarOverlay"></div>
-<script src="resources/js/site_links.js"></script>
-<script src="resources/js/tool_data.js"></script>
-<script src="resources/js/cookie_store.js"></script>
-<script src="resources/js/localization.js"></script>
-<script src="resources/js/rendering.js"></script>
-<script src="resources/js/application.js"></script>
-</body>
+<dialog class="shortcuts-dialog" id="shortcutsDialog" aria-labelledby="shortcutsTitle">
+  <div class="shortcuts-dialog__header">
+    <div>
+      <p class="shortcuts-dialog__eyebrow">Size Hub</p>
+      <h2 class="shortcuts-dialog__title" id="shortcutsTitle">Keyboard shortcuts</h2>
+    </div>
+    <button class="icon-button shortcuts-dialog__close" id="shortcutsCloseButton" type="button" aria-label="Close shortcuts">×</button>
+  </div>
+  <div class="shortcuts-list">
+    <div class="shortcuts-list__row"><kbd>/</kbd><span id="shortcutSearchLabel">Focus search</span></div>
+    <div class="shortcuts-list__row"><kbd>F</kbd><span id="shortcutFavoritesLabel">Toggle favorites-only filter</span></div>
+    <div class="shortcuts-list__row"><kbd>Shift + F</kbd><span id="shortcutFiltersLabel">Show or hide filters</span></div>
+    <div class="shortcuts-list__row"><kbd>T</kbd><span id="shortcutThemeLabel">Switch light/dark theme</span></div>
+    <div class="shortcuts-list__row"><kbd>M</kbd><span id="shortcutTopBarLabel">Collapse or expand the top bar</span></div>
+    <div class="shortcuts-list__row"><kbd>Alt + Shift + D</kbd><span id="shortcutDebugLabel">Open or close hidden diagnostics</span></div>
+    <div class="shortcuts-list__row"><kbd>Alt + Shift + S</kbd><span id="shortcutStorageManagerLabel">Temporarily show or hide Storage Manager (not saved)</span></div>
+    <div class="shortcuts-list__row"><kbd>?</kbd><span id="shortcutHelpLabel">Show this list</span></div>
+    <div class="shortcuts-list__row"><kbd>Esc</kbd><span id="shortcutEscapeLabel">Close the active panel or menu</span></div>
+  </div>
+  <p class="shortcuts-dialog__hint" id="shortcutsHelpHint">Press ? at any time to show this list.</p>
+</dialog>
+<dialog class="screenshot-viewer" id="screenshotViewerDialog" aria-labelledby="screenshotViewerTitle">
+  <div class="screenshot-viewer__header">
+    <h2 class="screenshot-viewer__title" id="screenshotViewerTitle">Full-screen preview</h2>
+    <button class="screenshot-viewer__close" id="screenshotViewerCloseButton" type="button" aria-label="Close preview">
+      <span aria-hidden="true">×</span><span id="screenshotViewerCloseLabel">Close preview</span>
+    </button>
+  </div>
+  <div class="screenshot-viewer__stage">
+    <img class="screenshot-viewer__image" id="screenshotViewerImage" alt="">
+  </div>
+</dialog>
+<dialog class="orbital-cleanup-dialog" id="orbitalCleanupDialog" aria-labelledby="orbitalCleanupTitle" aria-describedby="orbitalCleanupDescription">
+  <main class="orbital-cleanup-dialog__content">
+    <p class="orbital-cleanup-dialog__eyebrow"><span id="orbitalCleanupEyebrowEn" lang="en">LOCAL STORAGE NOTICE</span><span aria-hidden="true"> · </span><span id="orbitalCleanupEyebrowRu" lang="ru">УВЕДОМЛЕНИЕ LOCAL STORAGE</span></p>
+    <h2 id="orbitalCleanupTitle" tabindex="-1"><span id="orbitalCleanupTitleEn" lang="en">Obsolete localStorage entries found</span><span class="orbital-cleanup-dialog__ru" id="orbitalCleanupTitleRu" lang="ru">Найдены устаревшие записи localStorage</span></h2>
+    <p id="orbitalCleanupDescription"><span id="orbitalCleanupDescriptionEn" lang="en">Size Hub no longer uses the listed ORBITAL_NOTES IDs. Remove only these matching entries to recover localStorage space; unrelated browser data will be preserved. Review the live usage estimate below.</span><span class="orbital-cleanup-dialog__ru" id="orbitalCleanupDescriptionRu" lang="ru">Size Hub больше не использует перечисленные ID ORBITAL_NOTES. Удалите только совпадающие записи, чтобы освободить место в localStorage; остальные данные браузера сохранятся. Ниже показана текущая оценка занятого места.</span></p>
+    <ul class="orbital-cleanup-dialog__entries" id="orbitalCleanupEntries" aria-label="Found local storage entries / Найденные записи local storage"></ul>
+    <section class="orbital-storage-meter" aria-labelledby="orbitalStorageMeterTitleEn">
+      <div class="orbital-storage-meter__heading">
+        <div>
+          <h3 id="orbitalStorageMeterTitleEn"><span lang="en">Estimated LocalStorage usage</span><span class="orbital-cleanup-dialog__ru" id="orbitalStorageMeterTitleRu" lang="ru">Оценка использования LocalStorage</span></h3>
+          <p class="orbital-storage-meter__summary" id="orbitalStorageMeterSummary" role="status" aria-live="polite" aria-atomic="true"><span id="orbitalStorageMeterSummaryEn" lang="en">Calculating…</span><span class="orbital-cleanup-dialog__ru" id="orbitalStorageMeterSummaryRu" lang="ru">Вычисление…</span></p>
+        </div>
+        <strong class="orbital-storage-meter__percent" id="orbitalStorageMeterPercent">—%</strong>
+      </div>
+      <div class="orbital-storage-meter__track" id="orbitalStorageMeter" role="meter" aria-label="Estimated LocalStorage usage / Оценка использования LocalStorage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Calculating / Вычисление">
+        <span id="orbitalStorageMeterFill"></span>
+      </div>
+      <p class="orbital-storage-meter__note"><span lang="en">Estimate uses stored key/value text size against a typical 5 MiB allowance; browser quotas vary and this meter covers LocalStorage only.</span><span class="orbital-cleanup-dialog__ru" lang="ru">Оценка рассчитана по размеру текста ключей и значений относительно типичного лимита 5 МиБ; лимиты зависят от браузера, учитывается только LocalStorage.</span></p>
+    </section>
+    <p class="orbital-cleanup-dialog__status" id="orbitalCleanupStatus" role="status" aria-live="polite"></p>
+    <button class="button button--primary orbital-cleanup-dialog__clear" id="orbitalCleanupClear" type="button"><span id="orbitalCleanupClearEn" lang="en">Remove obsolete entries</span><span class="orbital-cleanup-dialog__ru" id="orbitalCleanupClearRu" lang="ru">Удалить устаревшие записи</span></button>
+  </main>
+</dialog>
+<script src="resources/js/site_links.js?v=20260830-8.5.8"></script><script src="resources/js/tool_data.js?v=20260830-8.6.9"></script><script src="resources/js/cookie_store.js"></script><script src="resources/js/localization.js?v=20260830-8.6.4"></script><script src="resources/js/rendering.js?v=20260830-8.6.0"></script><script src="resources/js/application.js?v=20260830-8.6.4"></script></body>
 </html>
