@@ -1,5 +1,8 @@
 # Size Hub
 A static catalog of 26 browser-based programs with English and Russian interfaces, search, tags, favorites, themes, inline details, and screenshot previews.
+
+**Copyright © 2026 t-est321. All rights reserved.**
+
 ## Programs
 | Program | Page |
 |---|---|
@@ -29,8 +32,10 @@ A static catalog of 26 browser-based programs with English and Russian interface
 | Kairox-78 Cipher Engine | `Programs/Kairox_78_Cipher_Engine.html` |
 | Crypto Vault Ultimate Pro | `Programs/Crypto_Vault_Ultimate_Pro.html` |
 | Pixel Art Studio | `Programs/Pixel_Art_Studio.html` |
+
 ## Privacy and network use
 Most program processing happens in your browser. Storage Manager can access storage for the current site origin only; it cannot inspect other sites. PPL Accs needs a network connection for community data. The scanner may load optional engines from a CDN when enabled. Review destructive storage actions before confirming them. Kairox-78 is an educational cipher, not a secure way to protect real secrets.
+
 ## Key files
 - `index.html` — catalog shell.
 - `Programs/` — standalone program pages and Vector Strike modules.
