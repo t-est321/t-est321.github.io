@@ -1,24 +1,41 @@
 // Rendering helpers.
 window.ToolHubRenderer=(function(){
-  const programGroupOrder=["Scanner","Archive","Encoding","Security","Developer","Game","Matrix","Storage","Recovery","Utility"];
+  const programGroupOrder=["Scanner","Archive","Encoding","Security","3D","Audio","Design","Developer","Checksum","Hash","Privacy","Art","Game","Simulation","Matrix","Storage","Recovery","Utility"];
   const libraryGroupOrder=["Scanner","QR","Barcode","Library"];
   function renderApplication(state){
     applyStaticText(state);
     renderTopBarState(state);
     renderFeaturedRow(state);
+    renderFavoritesRow(state);
     renderTagStrip(state);
     renderSectionStack(state);
     renderDetailPanel(state);
     renderToolbarVisibility(state);
     updateDocumentLanguage(state);
+    syncDescriptionToggleVisibility();
   }
   function updateDocumentLanguage(state){
     document.documentElement.lang=state.language;
   }
+  function syncDescriptionToggleVisibility(){
+    document.querySelectorAll("[data-expand-description]").forEach(function(button){
+      const description=button.parentElement&&button.parentElement.querySelector(".program-description__text");
+      if(!description){button.hidden=true;return;}
+      const wasExpanded=description.classList.contains("is-expanded");
+      description.classList.remove("is-expanded");
+      const collapsedHeight=description.getBoundingClientRect().height;
+      description.classList.add("is-expanded");
+      const fullHeight=description.getBoundingClientRect().height;
+      description.classList.toggle("is-expanded",wasExpanded);
+      button.hidden=fullHeight<=collapsedHeight+1;
+    });
+  }
   function renderTopBarState(state){
     const topBar=document.getElementById("topBar");
+    const topBarShell=topBar.closest(".top-bar-shell");
     const menuButton=document.getElementById("hubMenuButton");
     topBar.classList.toggle("is-collapsed",!state.hotBarExpanded);
+    if(topBarShell)topBarShell.classList.toggle("is-collapsed",!state.hotBarExpanded);
     menuButton.classList.toggle("is-active",state.hotBarExpanded);
     menuButton.setAttribute("aria-expanded",String(state.hotBarExpanded));
   }
@@ -48,19 +65,37 @@ window.ToolHubRenderer=(function(){
     const visibleSectionCount=sectionButtons.filter(function(button){return !button.classList.contains("is-hidden");}).length;
     document.querySelector(".section-switcher").classList.toggle("is-hidden",visibleSectionCount<=1);
     document.getElementById("hubMenuButton").setAttribute("aria-label",localization.getText(state.language,"menuButtonLabel"));
-    document.getElementById("welcomeEyebrow").textContent=localization.getText(state.language,"firstOpen");
-    document.getElementById("welcomeTitle").textContent=localization.getText(state.language,"welcomeTitle");
-    document.getElementById("welcomeText").textContent=localization.getText(state.language,"welcomeText");
-    document.getElementById("welcomeCloseButton").textContent=localization.getText(state.language,"welcomeButton");
+    document.getElementById("skipToContent").textContent=localization.getText(state.language,"skipToContent");
     document.getElementById("debugButtonText").textContent=localization.getText(state.language,"debugButton");
     document.getElementById("debugButton").setAttribute("aria-label",localization.getText(state.language,"debugMenuLabel"));
     document.getElementById("debugTitle").textContent=localization.getText(state.language,"debugTitle");
     document.getElementById("debugWarning").textContent=localization.getText(state.language,"debugWarning");
     document.getElementById("debugCheckCookiesLabel").textContent=localization.getText(state.language,"debugCheckCookies");
     document.getElementById("debugClearCookiesLabel").textContent=localization.getText(state.language,"debugClearCookies");
-    document.getElementById("debugShowFirstVisitLabel").textContent=localization.getText(state.language,"debugShowFirstVisit");
-    document.getElementById("featuredEyebrow").textContent=localization.getText(state.language,"featuredEyebrow");
+    document.getElementById("debugCookieTitle").textContent=localization.getText(state.language,"debugCookieContents");
+    document.getElementById("shortcutsTitle").textContent=localization.getText(state.language,"shortcutsTitle");
+    document.getElementById("shortcutSearchLabel").textContent=localization.getText(state.language,"shortcutSearch");
+    document.getElementById("shortcutFavoritesLabel").textContent=localization.getText(state.language,"shortcutFavorites");
+    document.getElementById("shortcutFiltersLabel").textContent=localization.getText(state.language,"shortcutFilters");
+    document.getElementById("shortcutThemeLabel").textContent=localization.getText(state.language,"shortcutTheme");
+    document.getElementById("shortcutTopBarLabel").textContent=localization.getText(state.language,"shortcutTopBar");
+    document.getElementById("shortcutDebugLabel").textContent=localization.getText(state.language,"shortcutDebug");
+    document.getElementById("shortcutStorageManagerLabel").textContent=localization.getText(state.language,"shortcutStorageManager");
+    document.getElementById("shortcutHelpLabel").textContent=localization.getText(state.language,"shortcutHelp");
+    document.getElementById("shortcutEscapeLabel").textContent=localization.getText(state.language,"shortcutEscape");
+    document.getElementById("shortcutsHelpHint").textContent=localization.getText(state.language,"shortcutsHint");
+    document.getElementById("shortcutsCloseButton").setAttribute("aria-label",localization.getText(state.language,"shortcutsClose"));
+    if(!document.getElementById("screenshotViewerDialog").open){
+      document.getElementById("screenshotViewerTitle").textContent=localization.getText(state.language,"fullScreenPreview");
+    }
+    document.getElementById("screenshotViewerCloseLabel").textContent=localization.getText(state.language,"screenshotClose");
+    document.getElementById("screenshotViewerCloseButton").setAttribute("aria-label",localization.getText(state.language,"screenshotClose"));
+    const featuredEyebrow=document.getElementById("featuredEyebrow");
+    const featuredEyebrowText=localization.getText(state.language,"featuredEyebrow")||"";
+    featuredEyebrow.textContent=featuredEyebrowText;
+    featuredEyebrow.hidden=!featuredEyebrowText;
     document.getElementById("featuredTitle").textContent=localization.getText(state.language,"featuredItemsTitle");
+    document.getElementById("favoritesTitle").textContent=localization.getText(state.language,"favoritesProgramsTitle");
     document.getElementById("featuredHintPill").textContent=localization.getText(state.language,"previewScreenshot");
     document.getElementById("catalogEyebrow").textContent=localization.getText(state.language,"liveCatalog");
     document.getElementById("catalogTitle").textContent=localization.getText(state.language,"inlineToolsView");
@@ -85,7 +120,10 @@ window.ToolHubRenderer=(function(){
     document.getElementById("sectionTitle").textContent=localization.getText(state.language,"sectionTitle."+state.selectedSection);
     document.getElementById("clearFiltersButton").textContent=localization.getText(state.language,"clearFilters");
     document.getElementById("detailEyebrow").textContent=localization.getText(state.language,"detailEyebrow");
-    document.getElementById("detailCloseButton").textContent=localization.getText(state.language,"close");
+    const detailCloseButton=document.getElementById("detailCloseButton");
+    const detailCloseLabel=localization.getText(state.language,"close");
+    detailCloseButton.setAttribute("aria-label",detailCloseLabel);
+    detailCloseButton.setAttribute("title",detailCloseLabel);
     document.getElementById("emptyStateTitle").textContent=localization.getText(state.language,"noToolsTitle");
     document.getElementById("emptyStateText").textContent=localization.getText(state.language,"noToolsText");
     document.getElementById("favoritesOnlyLabel").textContent=localization.getText(state.language,"favoritesOnly");
@@ -105,8 +143,10 @@ window.ToolHubRenderer=(function(){
   }
   function buildResultCountText(count,language){
     const localization=window.ToolHubLocalization;
-    const label=count===1?localization.getText(language,"resultSingle"):localization.getText(language,"resultPlural");
-    return count+" "+label;
+    let labelKey="resultPlural";
+    if(count===1)labelKey="resultSingle";
+    else if(language==="ru"&&count%10>=2&&count%10<=4&&(count%100<12||count%100>14))labelKey="resultFew";
+    return count+" "+localization.getText(language,labelKey);
   }
   function renderFeaturedRow(state){
     const featuredPanel=document.getElementById("featuredRowPanel");
@@ -114,11 +154,35 @@ window.ToolHubRenderer=(function(){
     const featuredItems=getFeaturedItems(state);
     if(!featuredItems.length){
       featuredRow.innerHTML="";
+      featuredRow.hidden=true;
+      featuredPanel.hidden=true;
       featuredPanel.classList.add("is-hidden");
       return;
     }
+    featuredPanel.hidden=false;
     featuredPanel.classList.remove("is-hidden");
+    featuredPanel.classList.remove("is-collapsed");
+    featuredRow.hidden=false;
     featuredRow.innerHTML=featuredItems.map(function(item){
+      return buildFeaturedCardMarkup(item,state);
+    }).join("");
+  }
+  function renderFavoritesRow(state){
+    const favoritesPanel=document.getElementById("favoritesRowPanel");
+    const favoritesRow=document.getElementById("favoritesRow");
+    const favoritePrograms=getFavoriteProgramItems(state);
+    if(!favoritePrograms.length){
+      favoritesRow.innerHTML="";
+      favoritesRow.hidden=true;
+      favoritesPanel.hidden=true;
+      favoritesPanel.classList.add("is-hidden");
+      return;
+    }
+    favoritesPanel.hidden=false;
+    favoritesPanel.classList.remove("is-hidden");
+    favoritesPanel.classList.remove("is-collapsed");
+    favoritesRow.hidden=false;
+    favoritesRow.innerHTML=favoritePrograms.map(function(item){
       return buildFeaturedCardMarkup(item,state);
     }).join("");
   }
@@ -126,10 +190,19 @@ window.ToolHubRenderer=(function(){
     const localization=window.ToolHubLocalization;
     const tagStrip=document.getElementById("tagStrip");
     const visibleItems=window.ToolHubApplication.getVisibleItemsForSection(state.selectedSection);
-    const usedTags=new Set();
-    visibleItems.forEach(function(item){item.tags.forEach(function(tag){usedTags.add(tag);});});
+    const visibleIds=new Set(visibleItems.map(function(item){return item.id;}));
+    const assignments=window.ToolHubData.tagProgramIds||{};
+    const usedTags=Object.keys(assignments).filter(function(tag){
+      return tag!=="Featured"&&(assignments[tag]||[]).some(function(id){return visibleIds.has(id);});
+    });
+    const featuredIds=assignments.Featured||window.ToolHubData.featuredToolIds||[];
+    const hasFeatured=state.selectedSection==="programs"&&featuredIds.some(function(id){return visibleIds.has(id);});
     const tagButtons=['<button class="tag-button '+(state.activeTag===null?'is-active':'')+'" data-tag="">'+escapeHtml(localization.getText(state.language,"allTags"))+'</button>'];
-    Array.from(usedTags).sort().forEach(function(tag){
+    if(hasFeatured){
+      const featuredActive=state.activeTag==="Featured";
+      tagButtons.push('<button class="tag-button tag-button--featured '+(featuredActive?'is-active':'')+'" data-tag="Featured">'+escapeHtml(localization.getText(state.language,"featuredTag"))+'</button>');
+    }
+    usedTags.sort().forEach(function(tag){
       const isActive=state.activeTag===tag;
       tagButtons.push('<button class="tag-button '+(isActive?'is-active':'')+'" data-tag="'+escapeAttribute(tag)+'">'+escapeHtml(localization.getTagLabel(tag,state.language))+'</button>');
     });
@@ -140,18 +213,12 @@ window.ToolHubRenderer=(function(){
     const emptyState=document.getElementById("emptyState");
     const clearFiltersButton=document.getElementById("clearFiltersButton");
     const catalogItems=getCatalogItems(state);
-    const featuredItems=getFeaturedItems(state);
     clearFiltersButton.classList.toggle("is-hidden",!state.searchText&&!state.activeTag&&!state.favoritesOnly);
     if(!catalogItems.length){
       sectionStack.innerHTML="";
       emptyState.classList.remove("is-hidden");
-      if(featuredItems.length&&state.selectedSection==="programs"){
-        emptyState.querySelector("h3").textContent=window.ToolHubLocalization.getText(state.language,"featuredOnlyTitle");
-        emptyState.querySelector("p").textContent=window.ToolHubLocalization.getText(state.language,"featuredOnlyText");
-      }else{
-        emptyState.querySelector("h3").textContent=window.ToolHubLocalization.getText(state.language,"noToolsTitle");
-        emptyState.querySelector("p").textContent=window.ToolHubLocalization.getText(state.language,"noToolsText");
-      }
+      emptyState.querySelector("h3").textContent=window.ToolHubLocalization.getText(state.language,"noToolsTitle");
+      emptyState.querySelector("p").textContent=window.ToolHubLocalization.getText(state.language,"noToolsText");
       return;
     }
     emptyState.classList.add("is-hidden");
@@ -175,10 +242,15 @@ window.ToolHubRenderer=(function(){
       return featuredItemIds.indexOf(firstItem.id)-featuredItemIds.indexOf(secondItem.id);
     });
   }
+  function getFavoriteProgramItems(state){
+    if(state.selectedSection!=="programs"){return [];}
+    const favoriteIds=state.favoriteIds||new Set();
+    return window.ToolHubApplication.getVisibleItemsForSection("programs").filter(function(item){
+      return favoriteIds.has(item.id);
+    });
+  }
   function getCatalogItems(state){
-    if(state.selectedSection!=="programs"){return state.filteredItems.slice();}
-    const featuredItemIds=new Set(getFeaturedItemIds());
-    return state.filteredItems.filter(function(item){return !featuredItemIds.has(item.id);});
+    return state.filteredItems.slice();
   }
   function buildGroups(items,state){
     const groups=[];
@@ -206,19 +278,26 @@ window.ToolHubRenderer=(function(){
     const index=order.indexOf(groupName);
     return index===-1?order.length+100:index;
   }
+  function resolveThemeColor(item){
+    const value=item&&typeof item.themeColor==="string"?item.themeColor.trim():"";
+    return /^#[0-9a-f]{6}$/i.test(value)?value:"";
+  }
+  function buildThemeStyle(item){
+    const color=resolveThemeColor(item);
+    return color?' style="--tool-theme-color:'+escapeAttribute(color)+'"':'';
+  }
   function buildFeaturedCardMarkup(item,state){
     const localization=window.ToolHubLocalization;
     const isFavorite=state.favoriteIds.has(item.id);
     const title=localization.getLocalizedValue(item.title,state.language);
-    const description=localization.getLocalizedValue(item.description,state.language);
-    return '<article class="featured-card">'
+    return '<article class="featured-card'+(resolveThemeColor(item)?' featured-card--themed':'')+'"'+buildThemeStyle(item)+'>'
       +'<div class="featured-card__copy">'
       +'<div class="featured-card__topline"><span class="status-pill">'+escapeHtml(localization.getLocalizedValue(item.status,state.language))+'</span><span class="status-pill">'+escapeHtml(localization.getTagLabel(resolveGroupName(item,item.section),state.language))+'</span></div>'
       +'<div class="featured-card__title-row">'
       +'<div class="featured-card__title-main">'+buildTitleIconMarkup(item,'title-icon title-icon--large')+'<h3 class="featured-card__title">'+escapeHtml(title)+'</h3></div>'
-      +'<button class="tile-favorite-button '+(isFavorite?'is-favorite':'')+'" type="button" data-tool-id="'+escapeAttribute(item.id)+'" aria-label="'+escapeAttribute(isFavorite?localization.getText(state.language,"removeFavorite"):localization.getText(state.language,"addFavorite"))+'">'+(isFavorite?'★':'☆')+'</button>'
+      +'<button class="tile-favorite-button '+(isFavorite?'is-favorite':'')+'" type="button" data-tool-id="'+escapeAttribute(item.id)+'" aria-pressed="'+String(isFavorite)+'" aria-label="'+escapeAttribute(isFavorite?localization.getText(state.language,"removeFavorite"):localization.getText(state.language,"addFavorite"))+'">'+(isFavorite?'★':'☆')+'</button>'
       +'</div>'
-      +'<p class="featured-card__description">'+escapeHtml(description)+'</p>'
+      +buildProgramDescriptionMarkup(item,state,true)
       +'<div class="featured-card__tags">'+item.tags.slice(0,4).map(function(tag){return '<span class="tag-pill">'+escapeHtml(window.ToolHubLocalization.getTagLabel(tag,state.language))+'</span>';}).join("")+'</div>'
       +'<div class="featured-card__actions"><a class="button button--primary" href="'+escapeAttribute(item.filePath)+'">'+escapeHtml(localization.getText(state.language,"openProgram"))+'</a><button class="card-action" type="button" data-detail-id="'+escapeAttribute(item.id)+'">'+escapeHtml(localization.getText(state.language,"detailsTitle"))+'</button></div>'
       +'</div>'
@@ -250,8 +329,8 @@ window.ToolHubRenderer=(function(){
     const localization=window.ToolHubLocalization;
     const isFavorite=state.favoriteIds.has(item.id);
     const isProgram=item.section==="programs";
+    const isFeatured=isProgram&&getFeaturedItemIds().includes(item.id);
     const title=localization.getLocalizedValue(item.title,state.language);
-    const description=localization.getLocalizedValue(item.description,state.language);
     const hasExternalUrl=Boolean(item.externalUrl);
     const primaryActionLabel=isProgram?localization.getText(state.language,"openProgram"):hasExternalUrl?localization.getText(state.language,"openLibrary"):localization.getText(state.language,"readInline");
     const actionMarkup=isProgram
@@ -259,19 +338,32 @@ window.ToolHubRenderer=(function(){
       : hasExternalUrl
         ? '<a class="link-action" href="'+escapeAttribute(item.externalUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(primaryActionLabel)+'</a>'
         : '<button class="card-action" type="button" data-detail-id="'+escapeAttribute(item.id)+'">'+escapeHtml(primaryActionLabel)+'</button>';
-    return '<article class="tool-tile">'
+    return '<article class="tool-tile'+(resolveThemeColor(item)?' tool-tile--themed':'')+'"'+buildThemeStyle(item)+'>'
       +'<div class="tool-tile__title-row">'
-      +'<div class="tool-tile__title-main">'+buildTitleIconMarkup(item,'title-icon title-icon--small')+'<h3 class="tool-tile__title">'+escapeHtml(title)+'</h3></div>'
-      +'<button class="tile-favorite-button '+(isFavorite?'is-favorite':'')+'" type="button" data-tool-id="'+escapeAttribute(item.id)+'" aria-label="'+escapeAttribute(isFavorite?localization.getText(state.language,"removeFavorite"):localization.getText(state.language,"addFavorite"))+'">'+(isFavorite?'★':'☆')+'</button>'
+      +'<div class="tool-tile__title-main">'+buildTitleIconMarkup(item,'title-icon title-icon--small')+'<div class="tool-tile__title-copy"><h3 class="tool-tile__title">'+escapeHtml(title)+'</h3><div class="tool-tile__title-tags" aria-label="'+escapeAttribute(localization.getText(state.language,"tagsTitle"))+'">'+(isFeatured?'<span class="tag-pill tag-pill--featured">'+escapeHtml(localization.getText(state.language,"featuredTag"))+'</span>':'')+item.tags.slice(0,isFeatured?2:3).map(function(tag){return '<span class="tag-pill">'+escapeHtml(window.ToolHubLocalization.getTagLabel(tag,state.language))+'</span>';}).join("")+'</div></div></div>'
+      +'<button class="tile-favorite-button '+(isFavorite?'is-favorite':'')+'" type="button" data-tool-id="'+escapeAttribute(item.id)+'" aria-pressed="'+String(isFavorite)+'" aria-label="'+escapeAttribute(isFavorite?localization.getText(state.language,"removeFavorite"):localization.getText(state.language,"addFavorite"))+'">'+(isFavorite?'★':'☆')+'</button>'
       +'</div>'
       +'<div class="tool-tile__preview '+resolvePreviewTheme(item)+'">'
       +buildPreviewMarkup(item,state,false)
       +'<div class="tool-tile__preview-footer"><span class="preview-badge">'+escapeHtml(window.ToolHubLocalization.getTagLabel(resolveGroupName(item,item.section),state.language))+'</span><span class="preview-badge">'+escapeHtml(localization.getLocalizedValue(item.status,state.language))+'</span></div>'
       +'</div>'
-      +'<p class="tool-tile__description">'+escapeHtml(description)+'</p>'
-      +'<div class="tool-tile__tag-row">'+item.tags.slice(0,3).map(function(tag){return '<span class="tag-pill">'+escapeHtml(window.ToolHubLocalization.getTagLabel(tag,state.language))+'</span>';}).join("")+'</div>'
+      +buildProgramDescriptionMarkup(item,state,false)
       +'<div class="tool-tile__actions">'+actionMarkup+'<button class="card-action" type="button" data-detail-id="'+escapeAttribute(item.id)+'">'+escapeHtml(localization.getText(state.language,"detailsTitle"))+'</button></div>'
       +'</article>';
+  }
+  // Render a clamped program summary with an accessible in-place disclosure button.
+  function buildProgramDescriptionMarkup(item,state,isFeaturedCard){
+    const localization=window.ToolHubLocalization;
+    const isExpanded=Boolean(state.expandedDescriptionIds&&state.expandedDescriptionIds.has(item.id));
+    const descriptionId="program-description-"+item.id+(isFeaturedCard?"-featured":"-tile");
+    const wrapperClass=isFeaturedCard?"featured-card__description-wrap":"tool-tile__description-wrap";
+    const descriptionClass=(isFeaturedCard?"featured-card__description":"tool-tile__description")
+      +" program-description__text"+(isExpanded?" is-expanded":"");
+    const toggleLabel=localization.getText(state.language,isExpanded?"descriptionCollapse":"descriptionExpand");
+    return '<div class="'+wrapperClass+'">'
+      +'<p class="'+descriptionClass+'" id="'+escapeAttribute(descriptionId)+'">'+escapeHtml(localization.getLocalizedValue(item.description,state.language))+'</p>'
+      +'<button class="description-toggle-button" type="button" data-expand-description="'+escapeAttribute(item.id)+'" aria-controls="'+escapeAttribute(descriptionId)+'" aria-expanded="'+String(isExpanded)+'" hidden>'+escapeHtml(toggleLabel)+'</button>'
+      +'</div>';
   }
   function buildTitleIconMarkup(item,className){
     if(!item.iconImage){
@@ -282,9 +374,16 @@ window.ToolHubRenderer=(function(){
   function buildPreviewMarkup(item,state,isFeaturedCard){
     const visualAsset=item.previewImage||item.iconImage||"";
     if(visualAsset){
-      return '<div class="tool-preview-image-wrap '+(isFeaturedCard?'tool-preview-image-wrap--featured':'tool-preview-image-wrap--tile')+'"><img class="tool-preview-image" src="'+escapeAttribute(visualAsset)+'" alt="'+escapeAttribute(window.ToolHubLocalization.getLocalizedValue(item.title,state.language))+'"></div>';
+      const title=window.ToolHubLocalization.getLocalizedValue(item.title,state.language);
+      return '<div class="tool-preview-image-wrap '+(isFeaturedCard?'tool-preview-image-wrap--featured':'tool-preview-image-wrap--tile')+'">'+buildScreenshotButtonMarkup(visualAsset,title,state,item.previewImage?item.iconImage:'')+'</div>';
     }
     return '<div class="tool-tile__preview-frame"><span class="tool-tile__preview-symbol">'+escapeHtml(resolvePreviewCode(item))+'</span></div>';
+  }
+  function buildScreenshotButtonMarkup(imageSource,imageTitle,state,fallbackSource){
+    const actionLabel=window.ToolHubLocalization.getText(state.language,"viewScreenshot");
+    const accessibleLabel=actionLabel+": "+imageTitle;
+    const fallbackMarkup=fallbackSource?' data-fallback-src="'+escapeAttribute(fallbackSource)+'"':'';
+    return '<button class="tool-preview-image-button" type="button" data-screenshot-src="'+escapeAttribute(imageSource)+'" data-screenshot-alt="'+escapeAttribute(imageTitle)+'" data-screenshot-title="'+escapeAttribute(imageTitle)+'" aria-label="'+escapeAttribute(accessibleLabel)+'" title="'+escapeAttribute(accessibleLabel)+'"><img class="tool-preview-image" src="'+escapeAttribute(imageSource)+'"'+fallbackMarkup+' loading="lazy" decoding="async" alt="" aria-hidden="true"></button>';
   }
   function resolvePreviewTheme(item){
     const tags=item.tags;
@@ -316,7 +415,12 @@ window.ToolHubRenderer=(function(){
       return;
     }
     const localization=window.ToolHubLocalization;
-    const details=localization.getLocalizedValue(item.details,state.language) || [];
+    const details=localization.getLocalizedValue(item.information||item.details,state.language) || [];
+    const informationHeading=localization.getText(state.language,item.information?"informationTitle":"notesTitle");
+    const themeColor=resolveThemeColor(item);
+    const themeColorMarkup=themeColor
+      ? '<div class="detail-sheet__theme-color"><strong>'+escapeHtml(localization.getText(state.language,"themeColorTitle"))+':</strong><span class="detail-sheet__theme-swatch" aria-hidden="true" style="background:'+escapeAttribute(themeColor)+'"></span><code>'+escapeHtml(themeColor.toUpperCase())+'</code></div>'
+      : '';
     const tags=item.tags.map(function(tag){return '<span class="tag-pill">'+escapeHtml(window.ToolHubLocalization.getTagLabel(tag,state.language))+'</span>';}).join("");
     const fileMarkup=item.filePath
       ? '<div class="inline-note">'+escapeHtml(localization.getText(state.language,"toolLinkNote"))+'<br><strong>'+escapeHtml(localization.getText(state.language,"fileTitle"))+':</strong> '+escapeHtml(item.filePath)+'</div>'
@@ -329,17 +433,19 @@ window.ToolHubRenderer=(function(){
         ? '<div class="detail-sheet__actions"><a class="button button--primary" href="'+escapeAttribute(item.externalUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(localization.getText(state.language,"openLibrary"))+'</a></div>'
         : '';
     const detailVisual=item.previewImage||item.iconImage||"";
+    const detailImageTitle=localization.getLocalizedValue(item.title,state.language);
     const previewMarkup=detailVisual
-      ? '<div class="detail-sheet__preview"><img class="tool-preview-image" src="'+escapeAttribute(detailVisual)+'" alt="'+escapeAttribute(localization.getLocalizedValue(item.title,state.language))+'"></div>'
+      ? '<div class="detail-sheet__preview">'+buildScreenshotButtonMarkup(detailVisual,detailImageTitle,state,item.previewImage?item.iconImage:'')+'</div>'
       : '';
     document.getElementById("detailTitle").textContent=localization.getLocalizedValue(item.title,state.language);
-    detailContent.innerHTML='<div class="detail-sheet">'
+    detailContent.innerHTML='<div class="detail-sheet'+(themeColor?' detail-sheet--themed':'')+'"'+buildThemeStyle(item)+'>'
       +'<div class="detail-panel__tool-top"><div class="detail-sheet__title-with-icon">'+buildTitleIconMarkup(item,'title-icon title-icon--detail')+'<div class="status-pill">'+escapeHtml(localization.getLocalizedValue(item.status,state.language))+'</div><div class="status-pill">'+escapeHtml(localization.getText(state.language,"sectionNames."+item.section))+'</div></div></div>'
       +previewMarkup
       +'<p class="detail-sheet__description">'+escapeHtml(localization.getLocalizedValue(item.description,state.language))+'</p>'
+      +themeColorMarkup
       +fileMarkup
       +'<div><h3>'+escapeHtml(localization.getText(state.language,"tagsTitle"))+'</h3><div class="detail-sheet__tags">'+tags+'</div></div>'
-      +'<div><h3>'+escapeHtml(localization.getText(state.language,"notesTitle"))+'</h3><ul class="detail-sheet__list">'+details.map(function(line){return '<li>'+escapeHtml(line)+'</li>';}).join("")+'</ul></div>'
+      +'<div><h3>'+escapeHtml(informationHeading)+'</h3><ul class="detail-sheet__list">'+details.map(function(line){return '<li>'+escapeHtml(line)+'</li>';}).join("")+'</ul></div>'
       +actionMarkup
       +'</div>';
     detailPanel.classList.remove("is-hidden");
