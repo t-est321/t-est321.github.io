@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#050811" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Vector Strike — a fast neon twin-stick arena shooter with ten protocols, ships, custom levels, and local high scores. Pure HTML, CSS and JavaScript." />
+    <title>Vector Strike — Neon Arena</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="external" title="Sound.js v1.0.0 library" href="https://t-est321.github.io/libs/Sound/Sound_1.0.0.js" />
+    <link rel="external" title="Drawing.js v1.0.0 library" href="https://t-est321.github.io/libs/Drawing/Drawing_1.0.0.js" />
+    <link rel="preconnect" href="https://t-est321.github.io" crossorigin />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050811'/%3E%3Cpath d='M16 4.5 26.5 16 16 27.5 5.5 16Z' fill='none' stroke='%235df6ff' stroke-width='2'/%3E%3Cpath d='M16 11.5 20.5 16 16 20.5 11.5 16Z' fill='%23ff70c6'/%3E%3C/svg%3E" />
+    <!-- Shared singletons: the first copy of each library that loads wins. The tiny shims below stop a
+         late CDN script from replacing the library instance the game already connected to, which used
+         to split audio across two AudioContexts (music silent, mute/volume not affecting it). -->
+<script>      (function () {
+        var sound = null, draw = null;
+        window.__vsLoadFailures = [];
+        Object.defineProperty(window, "SOUND", { configurable: true, get: function () { return sound; }, set: function (value) { if (!sound) sound = value; } });
+        Object.defineProperty(window, "DRAW", { configurable: true, get: function () { return draw; }, set: function (value) { if (!draw) draw = value; } });
+      })();
+</script>    <!-- Upstream library references; these stay external and are not copied into the ZIP. -->
+<script defer src="https://t-est321.github.io/libs/Sound/Sound_1.0.0.js" onerror="window.__vsLoadFailures.push('Sound.js')"></script><script defer src="https://t-est321.github.io/libs/Drawing/Drawing_1.0.0.js" onerror="window.__vsLoadFailures.push('Drawing.js')"></script>    <!-- Preload each source module; main.js imports them as ES modules below. -->
+    <link rel="modulepreload" href="./actions.js" />
+    <link rel="modulepreload" href="./audio.js" />
+    <link rel="modulepreload" href="./core.js" />
+    <link rel="modulepreload" href="./draw.js" />
+    <link rel="modulepreload" href="./editor.js" />
+    <link rel="modulepreload" href="./engine.js" />
+    <link rel="modulepreload" href="./feedback.js" />
+    <link rel="modulepreload" href="./hud.js" />
+    <link rel="modulepreload" href="./main.js" />
+    <link rel="modulepreload" href="./modes.js" />
+    <link rel="modulepreload" href="./music.js" />
+    <link rel="modulepreload" href="./overlays.js" />
+    <link rel="modulepreload" href="./previews.js" />
+    <link rel="modulepreload" href="./render.js" />
+    <link rel="modulepreload" href="./score.js" />
+    <link rel="modulepreload" href="./scores.js" />
+    <link rel="modulepreload" href="./ships.js" />
+    <link rel="modulepreload" href="./shop.js" />
+    <link rel="modulepreload" href="./start.js" />
+    <link rel="modulepreload" href="./storage.js" />
+    <link rel="modulepreload" href="./tools.js" />
+    <link rel="modulepreload" href="./types.js" />
+    <link rel="modulepreload" href="./upgrades.js" />
+  </head>
+  <body>
+    <noscript><p class="noscript">Vector Strike needs JavaScript enabled to run. Please enable it and reload.</p></noscript>
+    <!-- Keyboard users land here first; it jumps past the menu chrome to the action. -->
+    <a class="skip-link" href="#overlay">Skip to game controls</a>
+    <main id="app" class="game-shell">
+      <canvas id="game" class="game-canvas" aria-label="Vector Strike twin-stick arena. Use WASD or the left touch stick to move. Aim and fire with the mouse, arrow keys, or right touch stick. Shift or the dash button phases."></canvas>
+      <div class="screen-vignette" aria-hidden="true"></div>
+      <div class="scanlines" aria-hidden="true"></div>
+      <div id="hud" class="combat-hud"></div>
+      <p id="status-live" class="sr-only" role="status" aria-live="polite"></p>
+      <div id="system" class="system-buttons"></div>
+      <div id="overlay" class="overlay-host" tabindex="-1"></div>
+      <button id="touch-dash" type="button" class="touch-dash" aria-label="Phase dash" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-7 12h6l-1 8 7-12h-6Z"/></svg>
+        <span>DASH</span><i></i>
+      </button>
+      <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="false"></div>
+    </main>
+<script type="module" src="./main.js"></script>  </body>
+</html>
