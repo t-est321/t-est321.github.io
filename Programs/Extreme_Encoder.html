@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="../resources/icons/extreme-encoder.svg">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#0a0f1a">
+  <title>Extreme Encoder</title>
+<style>    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    :root{
+      --bg:#0a0f1a;--panel:#12182a;--border:#1e2944;--accent:#00d4ff;--accent2:#ff00a0;
+      --text:#e0e6f0;--muted:#6b7a9c;--input:#0d1320;--ok:#00ff88;--warn:#ffcc00;
+      --err:#ff3366;--shadow:rgba(0,212,255,0.15);--radius:12px;--card-bg:#12182a;
+      --modal-bg:#0d1320;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"]{
+      --bg:#f0f4ff;--panel:#fff;--border:#d0d8f0;--accent:#0077cc;--accent2:#cc0077;
+      --text:#1a2040;--muted:#6070a0;--input:#e8edf8;--ok:#00aa55;--warn:#cc8800;
+      --err:#cc1133;--shadow:rgba(0,119,204,0.15);--card-bg:#fff;--modal-bg:#f8faff;
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.4;overflow-x:hidden;transition:background var(--transition),color var(--transition)}
+    .container{max-width:980px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px;min-height:100vh}
+    header{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:15px;box-shadow:0 4px 16px var(--shadow);flex-shrink:0}
+    h1{font-size:18px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .sub{color:var(--muted);font-size:11px;letter-spacing:0.5px;margin-top:2px}
+    .header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .icon-btn{width:38px;height:38px;border-radius:50%;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--transition);box-shadow:0 2px 8px rgba(0,0,0,0.2);flex-shrink:0}
+    .icon-btn:hover{border-color:var(--accent);box-shadow:0 4px 12px var(--shadow);transform:scale(1.08)}
+    .icon-btn:active{transform:scale(0.94)}
+    .icon-btn.active-glow{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.25),0 4px 16px var(--shadow);animation:glowPulse 2s infinite}
+    @keyframes glowPulse{0%,100%{box-shadow:0 0 0 3px rgba(0,212,255,0.25),0 4px 16px var(--shadow)}50%{box-shadow:0 0 0 6px rgba(0,212,255,0.15),0 6px 24px var(--shadow)}}
+    .mode-switch{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:10px;border:1px solid var(--border)}
+    .mode-btn{padding:8px 18px;border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;border-radius:7px;transition:all var(--transition)}
+    .mode-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 14px var(--shadow)}
+    .mode-btn:not(.active):hover{background:rgba(0,212,255,0.08);color:var(--accent)}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,0.08);transition:background var(--transition),border-color var(--transition)}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .section-title{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase}
+    .btn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .keys-count-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .slider-label{font-size:12px;color:var(--muted);white-space:nowrap}
+    .slider-label span{color:var(--accent);font-weight:700;margin-left:4px}
+    input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;outline:none;cursor:pointer;flex:1;min-width:100px}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;box-shadow:0 2px 8px var(--shadow);transition:transform var(--transition)}
+    input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25)}
+    input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer}
+    .keys-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+    .key-wrap{display:flex;flex-direction:column;gap:3px}
+    .key-num{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:0.5px;padding-left:2px}
+    .key-input{width:100%;padding:10px 12px;background:var(--input);border:1px solid var(--border);color:var(--text);border-radius:8px;font-family:'SF Mono','Consolas',monospace;font-size:12px;outline:none;transition:all var(--transition)}
+    .key-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.1);background:var(--panel)}
+    .key-input:hover:not(:focus){border-color:var(--muted)}
+    .key-input::placeholder{color:var(--muted);opacity:0.5}
+    .opts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    .opt-group{display:flex;flex-direction:column;gap:5px}
+    .opt-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.8px}
+    .opt-label small{font-size:9px;color:var(--muted);opacity:0.7;text-transform:none;font-weight:400;display:block;margin-top:1px}
+    .opt-input{padding:10px 12px;background:var(--input);border:1px solid var(--border);color:var(--text);border-radius:8px;font-family:inherit;font-size:13px;outline:none;transition:all var(--transition);appearance:none;-webkit-appearance:none}
+    .opt-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.1);background:var(--panel)}
+    .opt-input:hover:not(:focus){border-color:var(--muted)}
+    select.opt-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a9c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px;cursor:pointer}
+    select.opt-input option{background:var(--panel);color:var(--text)}
+    .bases-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .bases-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.8px}
+    .cb-wrap{display:flex;align-items:center;gap:5px;padding:6px 10px;background:var(--input);border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all var(--transition);user-select:none}
+    .cb-wrap:hover{border-color:var(--accent);box-shadow:0 2px 8px var(--shadow)}
+    .cb-wrap input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+    .cb-wrap .cb-label{font-size:11px;font-weight:700;color:var(--text);cursor:pointer;font-family:'SF Mono','Consolas',monospace;pointer-events:none}
+    .cb-wrap.active{border-color:var(--accent);background:rgba(0,212,255,0.08);box-shadow:0 2px 8px var(--shadow)}
+    .cb-wrap.active .cb-label{color:var(--accent)}
+    .strength-bar-wrap{display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--input);border:1px solid var(--border);border-radius:10px}
+    .strength-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+    .strength-title{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+    .strength-badge{padding:4px 14px;border-radius:20px;font-size:12px;font-weight:800;background:var(--panel);border:1px solid var(--border);transition:all 0.5s cubic-bezier(.4,0,.2,1)}
+    .strength-bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden}
+    .strength-fill{height:100%;border-radius:5px;transition:width 0.7s cubic-bezier(.4,0,.2,1),background 0.7s;width:0%}
+    .strength-details{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+    .strength-factor{display:flex;flex-direction:column;gap:2px;padding:6px 8px;background:var(--panel);border:1px solid var(--border);border-radius:7px;transition:all var(--transition)}
+    .strength-factor.on{border-color:var(--accent);box-shadow:0 2px 6px var(--shadow)}
+    .sf-label{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+    .sf-bar{height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:2px}
+    .sf-fill{height:100%;border-radius:2px;transition:width 0.6s cubic-bezier(.4,0,.2,1),background 0.6s;width:0%}
+    .sf-val{font-size:10px;color:var(--text);font-weight:700;margin-top:1px}
+    .details-block{background:var(--input);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+    .details-summary{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;user-select:none;transition:background var(--transition);list-style:none;gap:8px}
+    .details-summary::-webkit-details-marker{display:none}
+    .details-summary:hover{background:rgba(0,212,255,0.05)}
+    .details-summary-left{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap}
+    .details-arrow{font-size:14px;color:var(--muted);transition:transform var(--transition);flex-shrink:0}
+    details[open] .details-arrow{transform:rotate(90deg)}
+    .details-body{padding:12px 14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;animation:slideDown 0.25s cubic-bezier(.4,0,.2,1)}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    .mask-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .mask-preview{font-family:'SF Mono','Consolas',monospace;font-size:11px;color:var(--accent);padding:8px 12px;background:var(--panel);border:1px solid var(--border);border-radius:8px;word-break:break-all;min-height:36px;flex:1;line-height:1.6}
+    .io-area{display:grid;grid-template-columns:1fr 48px 1fr;gap:10px;align-items:start}
+    .swap-col{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:36px}
+    .swap-btn{width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--border);color:var(--accent);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,0.2);transition:background var(--transition),border-color var(--transition),box-shadow var(--transition),color var(--transition),transform 0.4s cubic-bezier(.4,0,.2,1)}
+    .swap-btn:hover{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 6px 20px var(--shadow);transform:rotate(180deg)}
+    .swap-btn:active{transform:rotate(180deg) scale(0.92)}
+    .panel{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:8px;min-height:200px;transition:all var(--transition);box-shadow:0 2px 12px rgba(0,0,0,0.08)}
+    .panel:focus-within{border-color:var(--accent);box-shadow:0 4px 20px var(--shadow)}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .panel-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+    .panel-actions{display:flex;gap:5px;flex-wrap:wrap}
+    .btn{padding:7px 13px;background:var(--input);border:1px solid var(--border);color:var(--text);border-radius:7px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all var(--transition);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;position:relative;overflow:hidden}
+    .btn:hover{border-color:var(--accent);color:var(--accent);box-shadow:0 2px 10px var(--shadow);transform:translateY(-1px)}
+    .btn:active{transform:translateY(0) scale(0.96)}
+    .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;padding:12px 28px;font-size:13px;border-radius:10px;box-shadow:0 4px 16px var(--shadow)}
+    .btn.primary:hover{box-shadow:0 8px 28px var(--shadow);transform:translateY(-2px);color:#fff}
+    .btn.primary:active{transform:translateY(0) scale(0.97)}
+    .btn.danger{color:var(--err);border-color:rgba(255,51,102,0.3)}
+    .btn.danger:hover{background:rgba(255,51,102,0.1);border-color:var(--err);color:var(--err)}
+    .btn.success{color:var(--ok);border-color:rgba(0,255,136,0.3)}
+    .btn.success:hover{background:rgba(0,255,136,0.1);border-color:var(--ok);color:var(--ok)}
+    .btn.warn{color:var(--warn);border-color:rgba(255,204,0,0.3)}
+    .btn.warn:hover{background:rgba(255,204,0,0.1);border-color:var(--warn);color:var(--warn)}
+    .btn.accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;box-shadow:0 2px 8px var(--shadow)}
+    .btn.accent:hover{box-shadow:0 4px 16px var(--shadow);transform:translateY(-2px);color:#fff}
+    textarea{width:100%;flex:1;min-height:140px;background:var(--input);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:'SF Mono','Consolas',monospace;font-size:12px;resize:vertical;outline:none;line-height:1.6;word-break:break-all;transition:all var(--transition)}
+    textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.08);background:var(--panel)}
+    textarea:hover:not(:focus){border-color:var(--muted)}
+    .info-bar{display:flex;gap:14px;font-size:11px;color:var(--muted);padding:2px;flex-wrap:wrap}
+    .info-bar span b{color:var(--text);font-weight:700}
+    .status{padding:10px 14px;border-radius:9px;font-size:12px;font-weight:600;display:none;align-items:center;gap:8px;border:1px solid transparent;transition:all var(--transition)}
+    .status.show{display:flex;animation:fadeIn 0.3s cubic-bezier(.4,0,.2,1)}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+    .status.ok{background:rgba(0,255,136,0.08);color:var(--ok);border-color:rgba(0,255,136,0.25)}
+    .status.err{background:rgba(255,51,102,0.08);color:var(--err);border-color:rgba(255,51,102,0.25)}
+    .status.info{background:rgba(0,212,255,0.08);color:var(--accent);border-color:rgba(0,212,255,0.25)}
+    .status.warn{background:rgba(255,204,0,0.08);color:var(--warn);border-color:rgba(255,204,0,0.25)}
+    .save-note{font-size:11px;color:var(--warn);padding:7px 12px;border-radius:7px;background:rgba(255,204,0,0.07);border:1px solid rgba(255,204,0,0.2);display:flex;align-items:center;gap:6px}
+    .action-row{display:flex;gap:10px;justify-content:center;padding:6px 0;flex-wrap:wrap}
+    footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 0;border-top:1px solid var(--border);margin-top:auto}
+    .progress-wrap{display:none;flex-direction:column;gap:4px;padding:8px 12px;background:var(--input);border:1px solid var(--border);border-radius:8px}
+    .progress-wrap.show{display:flex}
+    .progress-bar{height:6px;border-radius:3px;background:var(--border);overflow:hidden}
+    .progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width 0.2s ease}
+    .progress-label{font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+    .hex-viewer{display:none;flex-direction:column;gap:4px;padding:10px;background:var(--input);border:1px solid var(--border);border-radius:8px;max-height:220px;overflow-y:auto}
+    .hex-viewer.show{display:flex}
+    .hex-row{display:flex;gap:8px;font-family:'SF Mono','Consolas',monospace;font-size:10px;line-height:1.6}
+    .hex-addr{color:var(--muted);width:50px;flex-shrink:0}
+    .hex-bytes{color:var(--accent);flex:1;word-break:break-all}
+    .hex-ascii{color:var(--text);opacity:0.6;width:100px;word-break:break-all}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:16px;z-index:1000;opacity:0;pointer-events:none;transition:opacity 0.3s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+    .modal-overlay.open{opacity:1;pointer-events:all}
+    .modal{background:var(--modal-bg);border:1px solid var(--border);border-radius:16px;width:100%;max-width:740px;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.5);transform:translateY(-24px) scale(0.96);transition:transform 0.35s cubic-bezier(.4,0,.2,1);margin:auto;max-height:90vh}
+    .modal-overlay.open .modal{transform:translateY(0) scale(1)}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--modal-bg);border-radius:16px 16px 0 0;z-index:1}
+    .modal-title{font-size:16px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .modal-close{width:32px;height:32px;border-radius:50%;background:var(--input);border:1px solid var(--border);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--transition);flex-shrink:0}
+    .modal-close:hover{background:var(--err);color:#fff;border-color:var(--err);transform:scale(1.1)}
+    .modal-body{padding:20px;overflow-y:auto;flex:1}
+    .info-section{display:flex;flex-direction:column;gap:16px}
+    .info-block{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
+    .info-block:hover{box-shadow:0 4px 16px rgba(0,0,0,0.08)}
+    .info-block-title{font-size:13px;font-weight:800;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+    .info-block p{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:6px}
+    .info-block p:last-child{margin-bottom:0}
+    .info-block strong{color:var(--text)}
+    .info-block code{font-family:'SF Mono','Consolas',monospace;font-size:11px;background:var(--input);padding:2px 6px;border-radius:4px;color:var(--accent);border:1px solid var(--border)}
+    .info-table{width:100%;border-collapse:collapse;margin-top:8px}
+    .info-table th{text-align:left;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:6px 8px;border-bottom:1px solid var(--border)}
+    .info-table td{font-size:11px;color:var(--text);padding:7px 8px;border-bottom:1px solid var(--border);line-height:1.5}
+    .info-table tr:last-child td{border-bottom:none}
+    .info-table td:first-child{font-weight:700;color:var(--accent);font-family:'SF Mono','Consolas',monospace;width:70px}
+    .info-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin:2px}
+    .tag-ok{background:rgba(0,255,136,0.15);color:var(--ok);border:1px solid rgba(0,255,136,0.3)}
+    .tag-warn{background:rgba(255,204,0,0.15);color:var(--warn);border:1px solid rgba(255,204,0,0.3)}
+    .tag-err{background:rgba(255,51,102,0.15);color:var(--err);border:1px solid rgba(255,51,102,0.3)}
+    .tag-info{background:rgba(0,212,255,0.15);color:var(--accent);border:1px solid rgba(0,212,255,0.3)}
+    .settings-section-title{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;padding:10px 0 6px;border-bottom:1px solid var(--border);margin-bottom:8px}
+    .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:4px}
+    .bin-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(255,204,0,0.15);color:var(--warn);border:1px solid rgba(255,204,0,0.3);animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+    .drop-zone-active{border:2px dashed var(--accent)!important;background:rgba(0,212,255,0.05)!important}
+    .hist-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--panel);border:1px solid var(--border);border-radius:7px;gap:8px;transition:all var(--transition)}
+    .hist-item:hover{border-color:var(--accent);box-shadow:0 2px 8px var(--shadow)}
+    .hist-info{flex:1;min-width:0}
+    .hist-mode{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px}
+    .hist-preview{font-size:11px;color:var(--muted);font-family:'SF Mono','Consolas',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hist-time{font-size:10px;color:var(--muted);white-space:nowrap}
+    .randomness-result{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:8px}
+    .rand-stat{padding:8px;background:var(--panel);border:1px solid var(--border);border-radius:7px;display:flex;flex-direction:column;gap:2px}
+    .rand-stat-label{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase}
+    .rand-stat-val{font-size:13px;font-weight:800;color:var(--text)}
+    .rand-stat-sub{font-size:10px;color:var(--muted)}
+    @media(max-width:720px){
+      .io-area{grid-template-columns:1fr}
+      .swap-col{flex-direction:row;justify-content:center;padding:0}
+      .swap-btn:hover{transform:rotate(180deg)}
+      .keys-grid{grid-template-columns:repeat(2,1fr)}
+      .opts-grid,.settings-grid{grid-template-columns:1fr}
+      .panel{min-height:150px}
+      textarea{min-height:110px;font-size:12px}
+      .mode-btn{padding:7px 13px;font-size:11px}
+      h1{font-size:16px}
+      .btn.primary{padding:11px 22px}
+      .strength-details{grid-template-columns:repeat(2,1fr)}
+      .modal{max-height:95vh}
+      .randomness-result{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:420px){
+      .keys-grid{grid-template-columns:1fr}
+      h1{font-size:15px}
+      .header-right{gap:6px}
+      .mode-btn{padding:6px 10px;letter-spacing:0.5px}
+      .strength-details{grid-template-columns:1fr 1fr}
+    }
+</style></head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo">X10</div>
+      <div>
+        <h1>EXTREME ENCODER</h1>
+        <div class="sub">ChaCha20-HMAC · binary-safe · 15 bases</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="histBtn" title="History">🕐</button>
+      <button class="icon-btn" id="hexViewBtn" title="Hex Viewer">🔢</button>
+      <button class="icon-btn" id="randTestBtn" title="Randomness Test">📊</button>
+      <button class="icon-btn" id="infoBtn" title="Information">ℹ️</button>
+      <button class="icon-btn" id="settingsOpenBtn" title="Settings">⚙️</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+      <div class="mode-switch">
+        <button class="mode-btn active" data-mode="enc">ENCODE</button>
+        <button class="mode-btn" data-mode="dec">DECODE</button>
+      </div>
+    </div>
+  </header>
+  <div class="card">
+    <div class="section-head">
+      <span class="section-title">🔑 Keys</span>
+      <div class="btn-row">
+        <button class="btn" id="randKeysBtn">⚡ Randomize</button>
+        <button class="btn warn" id="favBtn">⭐ Favourites</button>
+        <button class="btn success" id="saveSettingsBtn">💾 Save</button>
+        <button class="btn" id="exportSettingsBtn">📤 Export</button>
+        <button class="btn" id="importSettingsBtn">📥 Import</button>
+      </div>
+    </div>
+    <div class="save-note">⚠️ Settings saved to browser storage <strong>only</strong> after clicking <strong>Save</strong>. Use Export to backup.</div>
+    <div class="keys-count-row">
+      <span class="slider-label">Keys count:<span id="keysCountVal">10</span></span>
+      <input type="range" id="keysCount" min="1" max="25" value="10">
+    </div>
+    <div class="keys-grid" id="keysGrid"></div>
+    <div class="opts-grid">
+      <div class="opt-group">
+        <label class="opt-label">Random Seed<small>Controls base selection per byte</small></label>
+        <input type="text" class="opt-input" id="seedInput" placeholder="e.g. mysecret123" value="extreme">
+      </div>
+      <div class="opt-group">
+        <label class="opt-label">XOR Salt<small>Extra XOR layer — must match for decode</small></label>
+        <input type="text" class="opt-input" id="saltInput" placeholder="Optional extra layer">
+      </div>
+      <div class="opt-group">
+        <label class="opt-label">Separator<small>Token delimiter — must match for decode</small></label>
+        <input type="text" class="opt-input" id="sepInput" value="-" maxlength="5">
+      </div>
+      <div class="opt-group">
+        <label class="opt-label">Rounds (1–256)<small>XOR passes — more = stronger</small></label>
+        <input type="number" class="opt-input" id="roundsInput" value="3" min="1" max="256">
+      </div>
+    </div>
+    <div class="bases-row">
+      <span class="bases-label">Active bases:</span>
+      <label class="cb-wrap active" id="cbWrapDec"><input type="checkbox" id="cbDec" checked><span class="cb-label">DEC</span></label>
+      <label class="cb-wrap active" id="cbWrapHex"><input type="checkbox" id="cbHex" checked><span class="cb-label">HEX</span></label>
+      <label class="cb-wrap active" id="cbWrapBin"><input type="checkbox" id="cbBin" checked><span class="cb-label">BIN</span></label>
+      <label class="cb-wrap active" id="cbWrapOct"><input type="checkbox" id="cbOct" checked><span class="cb-label">OCT</span></label>
+      <label class="cb-wrap" id="cbWrapB64"><input type="checkbox" id="cbB64"><span class="cb-label">B64</span></label>
+      <label class="cb-wrap" id="cbWrapRot"><input type="checkbox" id="cbRot"><span class="cb-label">ROT</span></label>
+      <label class="cb-wrap" id="cbWrapUni"><input type="checkbox" id="cbUni"><span class="cb-label">UNI</span></label>
+      <label class="cb-wrap" id="cbWrapNeg"><input type="checkbox" id="cbNeg"><span class="cb-label">NEG</span></label>
+      <label class="cb-wrap" id="cbWrapZig"><input type="checkbox" id="cbZig"><span class="cb-label">ZIG</span></label>
+      <label class="cb-wrap" id="cbWrapMir"><input type="checkbox" id="cbMir"><span class="cb-label">MIR</span></label>
+      <label class="cb-wrap" id="cbWrapInv"><input type="checkbox" id="cbInv"><span class="cb-label">INV</span></label>
+      <label class="cb-wrap" id="cbWrapGry"><input type="checkbox" id="cbGry"><span class="cb-label">GRY</span></label>
+      <label class="cb-wrap" id="cbWrapFib"><input type="checkbox" id="cbFib"><span class="cb-label">FIB</span></label>
+      <label class="cb-wrap" id="cbWrapB85"><input type="checkbox" id="cbB85"><span class="cb-label">B85</span></label>
+      <label class="cb-wrap" id="cbWrapB36"><input type="checkbox" id="cbB36"><span class="cb-label">B36</span></label>
+    </div>
+    <details class="details-block" id="extraCipherDetails">
+      <summary class="details-summary">
+        <div class="details-summary-left">
+          <span class="section-title">🎭 Extra Cipher Layers</span>
+          <span style="font-size:11px;color:var(--muted)" id="extraLayerStatus">None active</span>
+        </div>
+        <span class="details-arrow">▶</span>
+      </summary>
+      <div class="details-body">
+        <div class="opts-grid">
+          <div class="opt-group">
+            <label class="opt-label">QR Mask pattern (0–7)<small>XOR bytes with QR mask formula</small></label>
+            <select class="opt-input" id="qrMaskPattern">
+              <option value="0">0 — (row+col) mod 2 = 0</option>
+              <option value="1">1 — row mod 2 = 0</option>
+              <option value="2">2 — col mod 3 = 0</option>
+              <option value="3">3 — (row+col) mod 3 = 0</option>
+              <option value="4">4 — (row/2+col/3) mod 2 = 0</option>
+              <option value="5">5 — (row*col) mod 2 + mod 3 = 0</option>
+              <option value="6">6 — above sum mod 2 = 0</option>
+              <option value="7" selected>7 — ((row+col) mod 2 + (row*col) mod 3) mod 2 = 0</option>
+            </select>
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">QR row width<small>Treat data as grid with this row width</small></label>
+            <input type="number" class="opt-input" id="qrRowWidth" value="16" min="1" max="256">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Poly Cipher key<small>Vigenere-style polyalphabetic XOR key</small></label>
+            <input type="text" class="opt-input" id="polyCipherKey" placeholder="e.g. SECRETKEY">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Poly Cipher mode<small>How polyalphabetic cipher is applied</small></label>
+            <select class="opt-input" id="polyCipherMode">
+              <option value="vigenere">Vigenere XOR</option>
+              <option value="beaufort">Beaufort variant</option>
+              <option value="running">Running key XOR</option>
+            </select>
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Block Cipher mode<small>CBC/CTR/GCM applied after XOR rounds</small></label>
+            <select class="opt-input" id="blockCipherMode">
+              <option value="none">None</option>
+              <option value="cbc">CBC (cipher block chaining)</option>
+              <option value="ctr">CTR (counter mode)</option>
+              <option value="gcm">GCM (Galois/Counter)</option>
+            </select>
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Block IV / Nonce<small>Initialization vector for CBC/CTR/GCM</small></label>
+            <input type="text" class="opt-input" id="blockIV" placeholder="e.g. myIV1234">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Columnar Transposition key<small>Keyword for column permutation</small></label>
+            <input type="text" class="opt-input" id="colTransKey" placeholder="e.g. ZEBRAS">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Playfair key<small>Digraph substitution cipher key</small></label>
+            <input type="text" class="opt-input" id="playfairKey" placeholder="e.g. MONARCHY">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Hill cipher key (4 nums)<small>2x2 matrix: a,b,c,d (det coprime to 256)</small></label>
+            <input type="text" class="opt-input" id="hillKey" placeholder="e.g. 3,3,2,5">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Steganography mode<small>Hide data in zero-width / whitespace chars</small></label>
+            <select class="opt-input" id="stegMode">
+              <option value="none">None</option>
+              <option value="zwc">Zero-width chars</option>
+              <option value="spaces">Whitespace spaces</option>
+            </select>
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">Steganography cover text<small>Text to hide data inside</small></label>
+            <input type="text" class="opt-input" id="stegCover" placeholder="Cover text here...">
+          </div>
+          <div class="opt-group">
+            <label class="opt-label">HMAC key suffix<small>Extra string mixed into HMAC tag</small></label>
+            <input type="text" class="opt-input" id="hmacSuffix" placeholder="Optional HMAC suffix">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label class="cb-wrap" id="cbWrapUseQr"><input type="checkbox" id="cbUseQr"><span class="cb-label">Enable QR Mask</span></label>
+          <label class="cb-wrap" id="cbWrapUsePoly"><input type="checkbox" id="cbUsePoly"><span class="cb-label">Enable Poly Cipher</span></label>
+          <label class="cb-wrap" id="cbWrapUseBlock"><input type="checkbox" id="cbUseBlock"><span class="cb-label">Enable Block Mode</span></label>
+          <label class="cb-wrap" id="cbWrapUseColTrans"><input type="checkbox" id="cbUseColTrans"><span class="cb-label">Enable Col. Transposition</span></label>
+          <label class="cb-wrap" id="cbWrapUsePlayfair"><input type="checkbox" id="cbUsePlayfair"><span class="cb-label">Enable Playfair</span></label>
+          <label class="cb-wrap" id="cbWrapUseHill"><input type="checkbox" id="cbUseHill"><span class="cb-label">Enable Hill Cipher</span></label>
+          <label class="cb-wrap" id="cbWrapUseSteg"><input type="checkbox" id="cbUseSteg"><span class="cb-label">Enable Steganography</span></label>
+          <label class="cb-wrap" id="cbWrapUseHmac"><input type="checkbox" id="cbUseHmac"><span class="cb-label">Enable HMAC</span></label>
+        </div>
+        <div class="mask-row">
+          <span style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;white-space:nowrap">Preview:</span>
+          <div class="mask-preview" id="maskPreview">Enable layers above to see preview</div>
+        </div>
+      </div>
+    </details>
+    <div class="strength-bar-wrap">
+      <div class="strength-header">
+        <span class="strength-title">🔐 Security Level</span>
+        <span class="strength-badge" id="strengthBadge">Calculating...</span>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+      <div class="strength-details" id="strengthDetails"></div>
+    </div>
+  </div>
+  <div class="io-area">
+    <div class="panel" id="inputPanel">
+      <div class="panel-head">
+        <span class="panel-label" id="inLabel">
+          INPUT TEXT
+          <span class="bin-badge" id="binBadge" style="display:none">BIN</span>
+        </span>
+        <div class="panel-actions">
+          <button class="btn" id="loadFileBtn">📁 Load Text</button>
+          <button class="btn accent" id="loadBinBtn">📦 Import Binary</button>
+          <button class="btn success" id="encryptFileBtn">🔒 Encrypt File</button>
+          <button class="btn warn" id="decryptFileBtn">🔓 Decrypt File</button>
+          <button class="btn danger" id="clearBtn">✕ Clear</button>
+        </div>
+      </div>
+<textarea id="input" placeholder="Type, paste, or drop files here..." spellcheck="false" autocomplete="off"></textarea>      <div class="info-bar">
+        <span>Chars: <b id="inChars">0</b></span>
+        <span>Bytes: <b id="inBytes">0</b></span>
+      </div>
+    </div>
+    <div class="swap-col">
+      <button class="swap-btn" id="swapBtn" title="Swap input/output">&#8646;</button>
+    </div>
+    <div class="panel" id="outputPanel">
+      <div class="panel-head">
+        <span class="panel-label" id="outLabel">ENCODED OUTPUT</span>
+        <div class="panel-actions">
+          <button class="btn success" id="copyBtn">📋 Copy</button>
+          <button class="btn" id="saveTxtBtn">💾 TXT</button>
+          <button class="btn accent" id="saveBinBtn">💾 BIN</button>
+          <button class="btn" id="copyHexBtn"># HEX</button>
+          <button class="btn" id="savePdfBtn">📄 PDF</button>
+        </div>
+      </div>
+<textarea id="output" placeholder="Result appears here..." spellcheck="false" readonly></textarea>      <div class="info-bar">
+        <span>Chars: <b id="outChars">0</b></span>
+        <span>Size: <b id="outSize">0 B</b></span>
+        <span>Tokens: <b id="outTokens">0</b></span>
+      </div>
+    </div>
+  </div>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-label">
+      <span id="progressLabel">Processing...</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <div class="hex-viewer" id="hexViewer"></div>
+  <div class="status" id="status"></div>
+  <div class="action-row">
+    <button class="btn danger" id="clearAllBtn">🗑 Clear All</button>
+    <button class="btn primary" id="runBtn">▶ RUN ENCODING</button>
+    <button class="btn" id="avalancheBtn">🌊 Avalanche</button>
+    <button class="btn" id="resetSettingsBtn">↩ Reset</button>
+  </div>
+  <footer>Extreme Encoder · ChaCha20 + HMAC-SHA256 · Binary I/O · 15 Bases · Extra layers · Offline</footer>
+</div>
+<!-- Info Modal -->
+<div class="modal-overlay" id="infoOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">ℹ️ Information & Documentation</span>
+      <button class="modal-close" id="infoClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-section">
+        <div class="info-block">
+          <div class="info-block-title">🔐 What is Extreme Encoder?</div>
+          <p><strong>Extreme Encoder</strong> is a client-side, zero-dependency polymorphic cipher tool. It combines multiple user-defined keys with multi-round XOR, randomized base encoding, QR mask, polyalphabetic ciphering, CBC/CTR/GCM block modes, Hill cipher, Playfair, columnar transposition, text steganography, and HMAC integrity verification.</p>
+          <p>All processing happens <strong>entirely in your browser</strong>. No data is ever sent to any server. No external libraries. Works fully offline once loaded.</p>
+          <p><span class="info-tag tag-ok">Client-side only</span><span class="info-tag tag-ok">No network requests</span><span class="info-tag tag-ok">UTF-8 safe</span><span class="info-tag tag-ok">Unicode/Emoji/Russian</span><span class="info-tag tag-info">Works offline</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🔑 How Keys Work</div>
+          <p>You can use <strong>1 to 25 keys</strong> simultaneously. All keys are combined using the <strong>KSA (Key Scheduling Algorithm)</strong>. Each key modifies a 256-byte permutation S-box in sequence, producing the master key stream.</p>
+          <p><strong>Tips:</strong> Use 16+ char keys with upper/lower/digits/symbols. More keys and longer keys = exponentially higher security score.</p>
+          <p><span class="info-tag tag-ok">1–25 simultaneous keys</span><span class="info-tag tag-ok">KSA shuffle algorithm</span><span class="info-tag tag-ok">256-byte S-box</span><span class="info-tag tag-warn">Save all keys to decrypt later!</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🔄 Encryption Algorithm — Multi-Round XOR</div>
+          <p>Each round: XOR master key stream → XOR salt+round index → cascade diffusion.</p>
+          <p><strong>Cascade modes:</strong><br><code>Forward</code> byte[i] ^= byte[i-1]<br><code>Backward</code> byte[i] ^= byte[i+1]<br><code>Both</code> forward then backward (strongest)<br><code>None</code> pure XOR only</p>
+          <p><span class="info-tag tag-warn">All parameters must match exactly to decode!</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🎭 QR Mask Layer</div>
+          <p>Applies one of 8 standard QR code data masking formulas. Each byte at position (row, col) is XOR'd with 0xFF if the mask formula evaluates to true. Row width controls how positions are mapped in the virtual grid.</p>
+          <p><span class="info-tag tag-info">Applied during encode/decode automatically when enabled</span><span class="info-tag tag-warn">Pattern and row width must match for decode</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🔡 Poly Cipher Layer</div>
+          <p><strong>Vigenere XOR:</strong> Each byte is XOR'd with the corresponding key byte (cycling).</p>
+          <p><strong>Beaufort variant:</strong> byte = (keyByte - dataByte + 256) mod 256. Self-inverse — same operation for encode and decode.</p>
+          <p><strong>Running key XOR:</strong> Key bytes are expanded via hash chain for a non-repeating stream.</p>
+          <p><span class="info-tag tag-warn">Poly key must match exactly to decode!</span><span class="info-tag tag-info">Applied after QR mask, before base encoding</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🧮 Block Cipher Modes (CBC / CTR / GCM)</div>
+          <p><strong>CBC (Cipher Block Chaining):</strong> Each 16-byte block is XOR'd with the previous ciphertext block before processing. IV seeds the first block. Provides strong diffusion across blocks.</p>
+          <p><strong>CTR (Counter Mode):</strong> Generates a keystream by encrypting a counter+IV. XOR'd with plaintext blocks. Fully parallelizable and self-inverse (same operation encodes and decodes).</p>
+          <p><strong>GCM (Galois/Counter Mode):</strong> CTR mode with polynomial authentication. Provides both confidentiality and integrity. The auth tag is computed over ciphertext and verified on decode.</p>
+          <p><span class="info-tag tag-warn">IV/Nonce must match exactly for decode!</span><span class="info-tag tag-info">Block size: 16 bytes</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🔀 Columnar Transposition</div>
+          <p>Reorders bytes by column order derived from the keyword's alphabetical sorting. For keyword <code>ZEBRAS</code> → sorted order gives column permutation [5,0,3,1,2,4]. Bytes are written row-by-row and read column-by-column in keyword order.</p>
+          <p><span class="info-tag tag-warn">Keyword must match exactly for decode!</span><span class="info-tag tag-info">Applied after block mode, before Playfair</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🃏 Playfair Cipher</div>
+          <p>Digraph substitution on byte pairs using a 16×16 grid (256 positions) keyed by your keyword. Bytes are processed in pairs using row/column Playfair rules scaled to 16×16.</p>
+          <p><strong>Same row:</strong> shift right (encode) / left (decode).<br><strong>Same column:</strong> shift down (encode) / up (decode).<br><strong>Rectangle:</strong> swap columns.</p>
+          <p><span class="info-tag tag-warn">Playfair key must match exactly for decode!</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🔢 Hill Cipher</div>
+          <p>2×2 matrix multiplication mod 256 on byte pairs. Key is 4 numbers a,b,c,d forming the matrix [[a,b],[c,d]]. The determinant (a*d - b*c) must be coprime to 256 for invertibility.</p>
+          <p><strong>Good key examples:</strong> <code>3,3,2,5</code> (det=9), <code>1,2,3,5</code> (det=-1), <code>5,8,7,3</code> (det=-41).</p>
+          <p>Decode uses the modular inverse matrix mod 256 computed automatically.</p>
+          <p><span class="info-tag tag-warn">Hill key must match exactly for decode!</span><span class="info-tag tag-info">Applied after Playfair</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🕵️ Text Steganography</div>
+          <p><strong>Zero-width chars (ZWC):</strong> Hides binary data as U+200B (0-bit) and U+200C (1-bit) characters invisible to most text renderers, injected into cover text at midpoint. U+200D marks the end of data.</p>
+          <p><strong>Whitespace spaces:</strong> Encodes bits as tab characters (1-bit) or thin spaces U+2009 (0-bit). U+2028 line separator marks data end. Invisible in most contexts.</p>
+          <p><strong>Encode path:</strong> encrypt bytes normally → convert to bits → inject as invisible chars into cover text.<br><strong>Decode path:</strong> extract invisible chars → reconstruct bits → decrypt bytes.</p>
+          <p><span class="info-tag tag-warn">Same steg mode and cover structure needed for decode!</span><span class="info-tag tag-info">Bypasses token-based encoding entirely</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🛡️ HMAC Integrity Verification</div>
+          <p>Computes an 8-byte authentication tag derived from all keys, seed, and optional HMAC suffix using a polynomial hash chain. The tag is appended to the byte stream before base-encoding.</p>
+          <p>On decode, the tag is extracted and recomputed. If it doesn't match, decoding is rejected with a clear error message — protecting against tampered ciphertext.</p>
+          <p><span class="info-tag tag-ok">Detects tampering and wrong keys</span><span class="info-tag tag-warn">HMAC suffix must match for decode!</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">📊 Supported Encoding Bases (15 total)</div>
+          <table class="info-table">
+            <tr><th>Base</th><th>Prefix</th><th>Example</th><th>Description</th></tr>
+            <tr><td>DEC</td><td><code>d:</code></td><td><code>d:173</code></td><td>Decimal 0–255</td></tr>
+            <tr><td>HEX</td><td><code>h:</code></td><td><code>h:ad</code></td><td>Hexadecimal upper/lower</td></tr>
+            <tr><td>BIN</td><td><code>b:</code></td><td><code>b:10101101</code></td><td>Binary 4/8/16-bit</td></tr>
+            <tr><td>OCT</td><td><code>o:</code></td><td><code>o:255</code></td><td>Octal 3–4 digit</td></tr>
+            <tr><td>B64</td><td><code>q:</code></td><td><code>q:rN</code></td><td>Base64 2 chars/byte</td></tr>
+            <tr><td>ROT</td><td><code>r:</code></td><td><code>r:186</code></td><td>Byte shifted +13</td></tr>
+            <tr><td>UNI</td><td><code>u:</code></td><td><code>u:00ad</code></td><td>Unicode 4-hex</td></tr>
+            <tr><td>NEG</td><td><code>n:</code></td><td><code>n:82</code></td><td>Bitwise complement</td></tr>
+            <tr><td>ZIG</td><td><code>z:</code></td><td><code>z:ad17</code></td><td>Zigzag hex+XOR nibble</td></tr>
+            <tr><td>MIR</td><td><code>m:</code></td><td><code>m:10110101</code></td><td>Mirror bits reversed</td></tr>
+            <tr><td>INV</td><td><code>i:</code></td><td><code>i:52</code></td><td>255 minus byte</td></tr>
+            <tr><td>GRY</td><td><code>g:</code></td><td><code>g:e6</code></td><td>Gray code XOR</td></tr>
+            <tr><td>FIB</td><td><code>f:</code></td><td><code>f:173</code></td><td>Fibonacci-mod multiply</td></tr>
+            <tr><td>B85</td><td><code>a:</code></td><td><code>a:Xk</code></td><td>Base85/Ascii85 compact</td></tr>
+            <tr><td>B36</td><td><code>x:</code></td><td><code>x:4d</code></td><td>Base36 alphanumeric</td></tr>
+          </table>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">💾 File Operations</div>
+          <p><strong>Load Text</strong> — UTF-8 text into the textarea.</p><p><strong>Import Binary</strong> — Reads the file with <code>readAsArrayBuffer</code>. Bytes are never recoded (no UTF-8/UTF-16 conversion).</p><p><strong>Export BIN</strong> — Writes an XE2 container: random salt+nonce, ChaCha20, HMAC-SHA256. Decrypt File reverses it bit-exact.</p>
+          <p><strong>🔒 Encrypt File</strong> — Reads a binary file via <code>FileReader.readAsArrayBuffer</code> into a <code>Uint8Array</code> (no charset corruption). Encrypts raw bytes with all active cipher layers. Automatically downloads the result as <code>.enc</code> file.</p>
+          <p><strong>🔓 Decrypt File</strong> — Reads a previously encrypted <code>.enc</code> file. Decrypts it using current settings. Automatically downloads the restored original file.</p>
+          <p><span class="info-tag tag-ok">Binary safe — no data corruption</span><span class="info-tag tag-ok">ArrayBuffer based</span><span class="info-tag tag-ok">Auto-download</span><span class="info-tag tag-warn">Same settings required for decrypt!</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🔐 Security Level — 12 Factors</div>
+          <p><strong>1. Key count</strong> — more KSA iterations (max 15 pts)<br>
+          <strong>2. Key length</strong> — average chars per key (max 20 pts)<br>
+          <strong>3. Key entropy</strong> — character variety in bits (max 25 pts)<br>
+          <strong>4. Rounds</strong> — log-scale XOR depth (max 12 pts)<br>
+          <strong>5. Salt</strong> — independent XOR layer (max 10 pts)<br>
+          <strong>6. Seed uniqueness</strong> — non-default seed (max 8 pts)<br>
+          <strong>7. Active bases</strong> — token search space (max 6 pts)<br>
+          <strong>8. Cascade mode</strong> — diffusion strength (max 4 pts)<br>
+          <strong>9. Extra layers</strong> — QR/Poly/Block/Hill/Playfair/ColTrans (max 10 pts)<br>
+          <strong>10. HMAC</strong> — integrity protection enabled (max 5 pts)<br>
+          <strong>11. Shuffle</strong> — token order randomization (max 3 pts)<br>
+          <strong>12. PRNG algorithm</strong> — base selector quality (max 2 pts)</p>
+          <p><span class="info-tag tag-err">0–24 Very Weak</span><span class="info-tag tag-warn">25–44 Weak</span><span class="info-tag tag-warn">45–59 Moderate</span><span class="info-tag tag-info">60–77 Strong</span><span class="info-tag tag-ok">78–89 Very Strong</span><span class="info-tag tag-ok">90+ Maximum 🔐</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">📊 Randomness Test (Chi-Square)</div>
+          <p>Tests how uniformly output bytes are distributed. A good cipher produces near-uniform byte distribution. The Chi-square statistic is computed over all 256 possible byte values against expected uniform frequency.</p>
+          <p><strong>p-value &gt; 0.05 and &lt; 0.95:</strong> output looks random (good).<br><strong>Shannon entropy near 8 bits/byte:</strong> maximum randomness.<br><strong>Unique bytes near 256:</strong> all byte values appear.</p>
+          <p><span class="info-tag tag-info">Click 📊 button in header to run test</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🌊 Avalanche Effect</div>
+          <p>Flips exactly 1 bit in the input and measures how many output bits change. A strong cipher should change approximately 50% of output bits (avalanche criterion).</p>
+          <p><strong>Excellent:</strong> 40–60% bits changed.<br><strong>Good:</strong> 30–70% bits changed.<br><strong>Poor:</strong> outside 30–70% range.</p>
+          <p><span class="info-tag tag-info">Click 🌊 Avalanche button to test</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">⚠️ Important Warnings</div>
+          <p><strong>This is NOT a production cryptographic cipher.</strong> It is a strong obfuscation tool for educational use and personal data protection.</p>
+          <p><strong>Always export your settings before closing.</strong> Lost keys, seed, salt, separator, rounds, PRNG, cascade, QR mask, poly cipher, block mode, Hill, Playfair, ColTrans, or HMAC suffix settings = <strong>data is unrecoverable</strong>.</p>
+          <p><span class="info-tag tag-err">Keep ALL parameters secret!</span><span class="info-tag tag-err">Lost any param = lost data</span><span class="info-tag tag-warn">Export settings regularly</span></p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">🚀 Quick Start</div>
+          <p><strong>To encode text:</strong> Enter keys → set Seed/Salt → choose bases → optionally enable extra layers → type or load text → RUN ENCODING → save output and export settings.</p>
+          <p><strong>To decode text:</strong> Import settings → switch to DECODE mode → paste encoded data → RUN DECODING.</p>
+          <p><strong>To encrypt file:</strong> Configure all settings → click 🔒 Encrypt File → select any file → encrypted .enc file downloads automatically.</p>
+          <p><strong>To decrypt file:</strong> Use exact same settings → click 🔓 Decrypt File → select .enc file → original file downloads automatically.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">⚙️ Settings</span>
+      <button class="modal-close" id="settingsClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section-title">🖥️ Processing</div>
+      <div class="settings-grid">
+        <div class="opt-group">
+          <label class="opt-label">Auto-process<small>Update output on every keystroke</small></label>
+          <select class="opt-input" id="setAutoProcess"><option value="1" selected>Enabled</option><option value="0">Disabled</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">PRNG algorithm<small>Base selector — must match for decode</small></label>
+          <select class="opt-input" id="setPrng"><option value="lcg" selected>LCG (default)</option><option value="xorshift">Xorshift</option><option value="mulberry">Mulberry32</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Cascade mode<small>Byte diffusion — must match for decode</small></label>
+          <select class="opt-input" id="setCascade"><option value="forward" selected>Forward</option><option value="backward">Backward</option><option value="both">Both (strongest)</option><option value="none">None</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Shuffle output<small>Randomize token order by seed</small></label>
+          <select class="opt-input" id="setShuffleOut"><option value="0" selected>Disabled</option><option value="1">Enabled</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Double encoding<small>Run encode twice for extra obfuscation</small></label>
+          <select class="opt-input" id="setDoubleEnc"><option value="0" selected>Disabled</option><option value="1">Enabled (slower)</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Byte reversal<small>Reverse byte order before encoding</small></label>
+          <select class="opt-input" id="setByteReverse"><option value="0" selected>Disabled</option><option value="1">Enabled</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Nibble swap<small>Swap high/low nibbles of each byte</small></label>
+          <select class="opt-input" id="setNibbleSwap"><option value="0" selected>Disabled</option><option value="1">Enabled</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Bit rotation<small>Rotate bits of each byte by N positions</small></label>
+          <select class="opt-input" id="setBitRotate"><option value="0" selected>No rotation</option><option value="1">Rotate left 1</option><option value="2">Rotate left 2</option><option value="3">Rotate left 3</option><option value="4">Rotate left 4</option></select>
+        </div>
+      </div>
+      <div class="settings-section-title" style="margin-top:14px">📝 Output Format</div>
+      <div class="settings-grid">
+        <div class="opt-group">
+          <label class="opt-label">Output case (HEX)<small>HEX token letter case</small></label>
+          <select class="opt-input" id="setHexCase"><option value="lower" selected>lowercase (ff)</option><option value="upper">UPPERCASE (FF)</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">BIN padding<small>Binary bit-width per token</small></label>
+          <select class="opt-input" id="setBinPad"><option value="8" selected>8 bits</option><option value="16">16 bits</option><option value="4">4 bits</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">OCT padding<small>Octal digit count</small></label>
+          <select class="opt-input" id="setOctPad"><option value="3" selected>3 digits</option><option value="4">4 digits</option><option value="0">No padding</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">DEC padding<small>Decimal zero-padding</small></label>
+          <select class="opt-input" id="setDecPad"><option value="0" selected>No padding</option><option value="3">3 digits</option><option value="4">4 digits</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Prefix style<small>Token prefix format</small></label>
+          <select class="opt-input" id="setPrefixStyle"><option value="colon" selected>d: h: b: o:</option><option value="bracket">[d] [h] [b] [o]</option><option value="hash">#d #h #b #o</option><option value="slash">d/ h/ b/ o/</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Line wrap<small>Newline every N tokens</small></label>
+          <select class="opt-input" id="setLineWrap"><option value="0" selected>No wrap</option><option value="16">Every 16</option><option value="32">Every 32</option><option value="64">Every 64</option></select>
+        </div>
+      </div>
+      <div class="settings-section-title" style="margin-top:14px">🔑 Keys Display</div>
+      <div class="settings-grid">
+        <div class="opt-group">
+          <label class="opt-label">Key mask<small>Hide key values on screen</small></label>
+          <select class="opt-input" id="setKeyMask"><option value="0" selected>Show keys</option><option value="1">Mask keys (●●●)</option></select>
+        </div>
+      </div>
+      <div class="settings-section-title" style="margin-top:14px">📄 PDF Export</div>
+      <div class="settings-grid">
+        <div class="opt-group">
+          <label class="opt-label">Include data<small>Show encoded data in export</small></label>
+          <select class="opt-input" id="setPdfIncludeData"><option value="1" selected>Include data</option><option value="0">Exclude data</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">PDF chunk size<small>Chars per line in data block</small></label>
+          <select class="opt-input" id="setPdfChunkSize"><option value="88" selected>88 chars</option><option value="60">60 chars</option><option value="120">120 chars</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Include params<small>Show seed/salt/rounds in PDF</small></label>
+          <select class="opt-input" id="setPdfIncludeParams"><option value="1" selected>Include</option><option value="0">Exclude</option></select>
+        </div>
+        <div class="opt-group">
+          <label class="opt-label">Include keys<small>Show keys in export (security risk)</small></label>
+          <select class="opt-input" id="setPdfIncludeKeys"><option value="1" selected>Include</option><option value="0">Exclude</option></select>
+        </div>
+      </div>
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn" id="settingsResetBtn">↩ Reset to Defaults</button>
+        <button class="btn success" id="settingsSaveBtn">💾 Save Settings</button>
+        <button class="btn accent" id="settingsCloseBottom">✓ Apply & Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Favourites Modal -->
+<div class="modal-overlay" id="favOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">⭐ Favourite Key Presets</span>
+      <button class="modal-close" id="favClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <input type="text" class="opt-input" id="favNameInput" placeholder="Preset name..." style="flex:1">
+        <button class="btn success" id="favSaveBtn">💾 Save Current Keys</button>
+      </div>
+      <div id="favList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+</div>
+<!-- History Modal -->
+<div class="modal-overlay" id="histOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🕐 Operation History</span>
+      <button class="modal-close" id="histClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button class="btn danger" id="histClearBtn">🗑 Clear History</button>
+      </div>
+      <div id="histList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+</div>
+<!-- Randomness Test Modal -->
+<div class="modal-overlay" id="randOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📊 Randomness Test (Chi-Square)</span>
+      <button class="modal-close" id="randClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Chi-square test measures how uniformly bytes are distributed. Good ciphers produce near-uniform output. p-value &gt; 0.05 = good randomness.</p>
+      <button class="btn primary" id="randRunBtn" style="margin-bottom:12px">▶ Run Test on Output</button>
+      <div class="randomness-result" id="randResult"></div>
+    </div>
+  </div>
+</div>
+<input type="file" id="fileInput" style="display:none" accept=".txt,.dat,.json,.csv,.xml,.md,.html,.js,.css,.log">
+<input type="file" id="binFileInput" style="display:none">
+<input type="file" id="encryptFileInput" style="display:none">
+<input type="file" id="decryptFileInput" style="display:none" accept=".enc,.bin,.dat,.xe2,*">
+<input type="file" id="importFileInput" style="display:none" accept=".json">
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const STORAGE_KEY='Extreme_decoder';
+const THEME_KEY='Extreme_encoder-theme';
+const FAV_KEY='Extreme_fav_presets';
+let binaryInputBytes=null;
+let lastEncryptedFileName='decrypted_file';
+// IndexedDB history
+let histDB=null;
+function initHistDB(){
+  return new Promise(resolve=>{
+    const req=indexedDB.open('ExtremeEncoderHistory',1);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('history')){
+        const store=db.createObjectStore('history',{keyPath:'id',autoIncrement:true});
+        store.createIndex('ts','ts',{unique:false});
+      }
+    };
+    req.onsuccess=e=>{histDB=e.target.result;resolve(histDB);};
+    req.onerror=()=>resolve(null);
+  });
+}
+function addHistoryEntry(entry){
+  if(!histDB)return;
+  const tx=histDB.transaction('history','readwrite');
+  const store=tx.objectStore('history');
+  store.add(entry);
+  const countReq=store.count();
+  countReq.onsuccess=e=>{
+    if(e.target.result>20){
+      const idx=store.index('ts');
+      const curReq=idx.openCursor();
+      let toDel=e.target.result-20;
+      curReq.onsuccess=ev=>{
+        const cursor=ev.target.result;
+        if(cursor&&toDel>0){toDel--;cursor.delete();cursor.continue();}
+      };
+    }
+  };
+}
+function getAllHistory(){
+  return new Promise(resolve=>{
+    if(!histDB)return resolve([]);
+    const tx=histDB.transaction('history','readonly');
+    const req=tx.objectStore('history').getAll();
+    req.onsuccess=e=>resolve(e.target.result||[]);
+    req.onerror=()=>resolve([]);
+  });
+}
+function clearHistory(){if(histDB){const tx=histDB.transaction('history','readwrite');tx.objectStore('history').clear();}}
+// Theme
+let isDark=true;
+(function(){
+  const t=localStorage.getItem(THEME_KEY);
+  if(t==='light'){isDark=false;document.documentElement.setAttribute('data-theme','light');$('themeBtn').textContent='☀️';}
+})();
+$('themeBtn').onclick=()=>{
+  isDark=!isDark;
+  if(isDark){document.documentElement.removeAttribute('data-theme');$('themeBtn').textContent='🌙';localStorage.setItem(THEME_KEY,'dark');}
+  else{document.documentElement.setAttribute('data-theme','light');$('themeBtn').textContent='☀️';localStorage.setItem(THEME_KEY,'light');}
+};
+// Modals
+function openModal(id){$(id).classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(id){$(id).classList.remove('open');document.body.style.overflow='';}
+$('infoBtn').onclick=()=>openModal('infoOverlay');
+$('infoClose').onclick=()=>closeModal('infoOverlay');
+$('infoOverlay').onclick=e=>{if(e.target===$('infoOverlay'))closeModal('infoOverlay');};
+$('settingsOpenBtn').onclick=()=>openModal('settingsOverlay');
+$('settingsClose').onclick=()=>closeModal('settingsOverlay');
+$('settingsOverlay').onclick=e=>{if(e.target===$('settingsOverlay'))closeModal('settingsOverlay');};
+$('settingsCloseBottom').onclick=()=>{maybeProcess();closeModal('settingsOverlay');};
+$('settingsSaveBtn').onclick=()=>{saveToStorage();showStatus('Settings saved!','ok');};
+$('settingsResetBtn').onclick=()=>{applyDefaultSettings();showStatus('Reset to defaults','info');};
+// Favourites
+$('favBtn').onclick=()=>{renderFavList();openModal('favOverlay');};
+$('favClose').onclick=()=>closeModal('favOverlay');
+$('favOverlay').onclick=e=>{if(e.target===$('favOverlay'))closeModal('favOverlay');};
+$('favSaveBtn').onclick=()=>{
+  const name=$('favNameInput').value.trim();
+  if(!name)return showStatus('Enter a preset name','warn');
+  const presets=getFavPresets();
+  presets[name]={keys:getKeys(),seed:$('seedInput').value,salt:$('saltInput').value,sep:$('sepInput').value,rounds:$('roundsInput').value};
+  saveFavPresets(presets);
+  $('favNameInput').value='';
+  renderFavList();
+  showStatus('Preset "'+name+'" saved!','ok');
+};
+function getFavPresets(){try{return JSON.parse(localStorage.getItem(FAV_KEY)||'{}');}catch(e){return {};}}
+function saveFavPresets(p){try{localStorage.setItem(FAV_KEY,JSON.stringify(p));}catch(e){}}
+function renderFavList(){
+  const presets=getFavPresets();
+  const list=$('favList');
+  list.innerHTML='';
+  const keys=Object.keys(presets);
+  if(!keys.length){list.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">No presets saved yet\x3c/div>';return;}
+  keys.forEach(name=>{
+    const item=document.createElement('div');
+    item.className='hist-item';
+    item.innerHTML='<div class="hist-info"><div class="hist-mode">'+escHtml(name)+'\x3c/div>'+
+      '<div class="hist-preview">'+escHtml((presets[name].keys||[]).join(', ').slice(0,60))+'\x3c/div>\x3c/div>'+
+      '<div style="display:flex;gap:6px">'+
+      '<button class="btn success" onclick="loadFavPreset(\''+escHtml(name).replace(/'/g,"\\'")+'\')" >Load\x3c/button>'+
+      '<button class="btn danger" onclick="deleteFavPreset(\''+escHtml(name).replace(/'/g,"\\'")+'\')">✕\x3c/button>\x3c/div>';
+    list.appendChild(item);
+  });
+}
+window.loadFavPreset=function(name){
+  const p=getFavPresets()[name];if(!p)return;
+  if(p.keys)setKeys(p.keys);
+  if(p.seed!==undefined)$('seedInput').value=p.seed;
+  if(p.salt!==undefined)$('saltInput').value=p.salt;
+  if(p.sep!==undefined)$('sepInput').value=p.sep;
+  if(p.rounds!==undefined)$('roundsInput').value=p.rounds;
+  closeModal('favOverlay');showStatus('Preset "'+name+'" loaded!','ok');maybeProcess();calcStrength();
+};
+window.deleteFavPreset=function(name){
+  const p=getFavPresets();delete p[name];saveFavPresets(p);renderFavList();showStatus('Preset deleted','info');
+};
+// History
+$('histBtn').onclick=async()=>{renderHistList(await getAllHistory());openModal('histOverlay');};
+$('histClose').onclick=()=>closeModal('histOverlay');
+$('histOverlay').onclick=e=>{if(e.target===$('histOverlay'))closeModal('histOverlay');};
+$('histClearBtn').onclick=()=>{clearHistory();renderHistList([]);showStatus('History cleared','info');};
+function renderHistList(entries){
+  const list=$('histList');list.innerHTML='';
+  if(!entries||!entries.length){list.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">No history yet\x3c/div>';return;}
+  [...entries].sort((a,b)=>b.ts-a.ts).forEach(e=>{
+    const item=document.createElement('div');item.className='hist-item';
+    const d=new Date(e.ts);
+    item.innerHTML='<div class="hist-info"><div class="hist-mode">'+(e.mode==='enc'?'ENCODE':'DECODE')+
+      ' — '+(e.inputLen||0)+' bytes → '+(e.outputLen||0)+' chars\x3c/div>'+
+      '<div class="hist-preview">'+escHtml((e.preview||'').slice(0,80))+'\x3c/div>\x3c/div>'+
+      '<div class="hist-time">'+d.toLocaleDateString()+' '+d.toLocaleTimeString()+'\x3c/div>';
+    list.appendChild(item);
+  });
+}
+// Randomness test
+$('randTestBtn').onclick=()=>openModal('randOverlay');
+$('randClose').onclick=()=>closeModal('randOverlay');
+$('randOverlay').onclick=e=>{if(e.target===$('randOverlay'))closeModal('randOverlay');};
+$('randRunBtn').onclick=()=>{
+  const out=$('output').value;
+  if(!out.trim())return showStatus('No output to test','warn');
+  runChiSquareTest(strToBytes(out));
+};
+function runChiSquareTest(bytes){
+  if(bytes.length<16){$('randResult').innerHTML='<div style="color:var(--err);font-size:12px">Need at least 16 bytes\x3c/div>';return;}
+  const freq=new Array(256).fill(0);
+  bytes.forEach(b=>freq[b]++);
+  const expected=bytes.length/256;
+  let chiSq=0;freq.forEach(f=>chiSq+=Math.pow(f-expected,2)/expected);
+  const pValue=chiSquarePValue(chiSq,255);
+  const entropy=calcByteEntropy(freq,bytes.length);
+  const unique=freq.filter(f=>f>0).length;
+  const pGood=pValue>0.01&&pValue<0.99;
+  const entropyGood=entropy>6.5;
+  $('randResult').innerHTML=
+    '<div class="rand-stat"><div class="rand-stat-label">Chi-Square\x3c/div><div class="rand-stat-val" style="color:'+(pGood?'var(--ok)':'var(--err)')+'">'+chiSq.toFixed(2)+'\x3c/div><div class="rand-stat-sub">df=255\x3c/div>\x3c/div>'+
+    '<div class="rand-stat"><div class="rand-stat-label">p-value\x3c/div><div class="rand-stat-val" style="color:'+(pGood?'var(--ok)':'var(--warn)')+'">'+pValue.toFixed(4)+'\x3c/div><div class="rand-stat-sub">'+(pGood?'✓ Good':'⚠ Suspect')+'\x3c/div>\x3c/div>'+
+    '<div class="rand-stat"><div class="rand-stat-label">Shannon Entropy\x3c/div><div class="rand-stat-val" style="color:'+(entropyGood?'var(--ok)':'var(--warn)')+'">'+entropy.toFixed(3)+'\x3c/div><div class="rand-stat-sub">bits/byte (max 8)\x3c/div>\x3c/div>'+
+    '<div class="rand-stat"><div class="rand-stat-label">Unique Bytes\x3c/div><div class="rand-stat-val">'+unique+'\x3c/div><div class="rand-stat-sub">of 256 possible\x3c/div>\x3c/div>'+
+    '<div class="rand-stat"><div class="rand-stat-label">Sample Size\x3c/div><div class="rand-stat-val">'+bytes.length+'\x3c/div><div class="rand-stat-sub">bytes tested\x3c/div>\x3c/div>'+
+    '<div class="rand-stat"><div class="rand-stat-label">Verdict\x3c/div><div class="rand-stat-val" style="font-size:11px;color:'+(pGood&&entropyGood?'var(--ok)':'var(--warn)')+'">'+
+    (pGood&&entropyGood?'RANDOM':'NOT RANDOM')+'\x3c/div><div class="rand-stat-sub">'+(pGood&&entropyGood?'Cipher looks good':'Check params')+'\x3c/div>\x3c/div>';
+}
+function calcByteEntropy(freq,total){
+  if(!total)return 0;let H=0;
+  freq.forEach(f=>{if(f>0){const p=f/total;H-=p*Math.log2(p);}});
+  return H;
+}
+function chiSquarePValue(x,df){
+  if(x<=0)return 1;
+  const z=(Math.pow(x/df,1/3)-(1-2/(9*df)))/Math.sqrt(2/(9*df));
+  return 1-normalCDF(z);
+}
+function normalCDF(z){
+  const t=1/(1+0.2316419*Math.abs(z));
+  const d=0.3989423*Math.exp(-z*z/2);
+  const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+  return z>0?1-p:p;
+}
+// Hex viewer toggle with glow
+let hexViewerActive=false;
+$('hexViewBtn').onclick=()=>{
+  const hv=$('hexViewer');
+  hexViewerActive=!hexViewerActive;
+  $('hexViewBtn').classList.toggle('active-glow',hexViewerActive);
+  if(!hexViewerActive){hv.classList.remove('show');hv.innerHTML='';return;}
+  renderHexViewer();
+};
+function renderHexViewer(){
+  const hv=$('hexViewer');
+  let bytes;
+  if(binaryInputBytes){bytes=binaryInputBytes;}
+  else{
+    const txt=$('input').value;
+    if(!txt.trim()){hv.innerHTML='<div style="color:var(--muted);font-size:11px">No input data\x3c/div>';hv.classList.add('show');return;}
+    bytes=new TextEncoder().encode(txt);
+  }
+  hv.innerHTML='';
+  const maxB=Math.min(bytes.length,512);
+  for(let i=0;i<maxB;i+=16){
+    const row=document.createElement('div');row.className='hex-row';
+    const chunk=bytes.slice(i,i+16);
+    const hexStr=Array.from(chunk).map(b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+    const asciiStr=Array.from(chunk).map(b=>(b>=32&&b<127)?String.fromCharCode(b):'.').join('');
+    row.innerHTML='<span class="hex-addr">'+i.toString(16).padStart(4,'0')+'\x3c/span>'+
+      '<span class="hex-bytes">'+hexStr+'\x3c/span>'+
+      '<span class="hex-ascii">'+escHtml(asciiStr)+'\x3c/span>';
+    hv.appendChild(row);
+  }
+  if(bytes.length>512){
+    const note=document.createElement('div');
+    note.style.cssText='font-size:10px;color:var(--muted);padding:4px 0';
+    note.textContent='Showing first 512 of '+bytes.length+' bytes';
+    hv.appendChild(note);
+  }
+  hv.classList.add('show');
+}
+// Avalanche effect
+$('avalancheBtn').onclick=()=>{
+  const text=$('input').value;
+  if(!text.trim())return showStatus('Enter input text first','warn');
+  try{
+    const bytes1=strToBytes(text);
+    const enc1=encodeExtremeBytes(bytes1);
+    const enc1bytes=strToBytes(enc1);
+    const bytes2=bytes1.slice();bytes2[0]=bytes2[0]^1;
+    const enc2=encodeExtremeBytes(bytes2);
+    const enc2bytes=strToBytes(enc2);
+    const minLen=Math.min(enc1bytes.length,enc2bytes.length);
+    let diffBits=0,totalBits=0;
+    for(let i=0;i<minLen;i++){let xor=enc1bytes[i]^enc2bytes[i];while(xor){diffBits+=xor&1;xor>>=1;}totalBits+=8;}
+    const pct=(diffBits/totalBits*100).toFixed(1);
+    const ideal=Math.abs(parseFloat(pct)-50);
+    const quality=ideal<10?'Excellent':ideal<20?'Good':ideal<35?'Fair':'Poor';
+    showStatus('Avalanche: '+pct+'% bits changed (ideal≈50%) — '+quality,'ok');
+  }catch(e){showStatus('Avalanche error: '+e.message,'err');}
+};
+// Mode buttons
+const modeBtns=document.querySelectorAll('.mode-btn');
+let currentMode='enc';
+modeBtns.forEach(b=>{
+  b.onclick=()=>{
+    modeBtns.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');currentMode=b.dataset.mode;
+    updateModeLabels();process();
+  };
+});
+function updateModeLabels(){
+  const el=$('inLabel');
+  el.innerHTML='';
+  el.appendChild(document.createTextNode(currentMode==='enc'?'INPUT TEXT':'ENCODED DATA'));
+  if(currentMode==='enc'&&binaryInputBytes){
+    const badge=document.createElement('span');
+    badge.className='bin-badge';badge.id='binBadge';badge.textContent='BIN';
+    el.appendChild(badge);
+  }else{
+    const badge=document.createElement('span');
+    badge.className='bin-badge';badge.id='binBadge';badge.style.display='none';
+    el.appendChild(badge);
+  }
+  $('outLabel').textContent=currentMode==='enc'?'ENCODED OUTPUT':'DECODED TEXT';
+  $('runBtn').textContent=currentMode==='enc'?'▶ RUN ENCODING':'▶ RUN DECODING';
+}
+// Progress bar
+function showProgress(pct,label){
+  $('progressWrap').classList.add('show');
+  $('progressFill').style.width=pct+'%';
+  $('progressLabel').textContent=label||'Processing...';
+  $('progressPct').textContent=Math.round(pct)+'%';
+}
+function hideProgress(){$('progressWrap').classList.remove('show');$('progressFill').style.width='0%';}
+// Keys slider
+let keysCount=10;
+function updateSliderBg(){
+  const el=$('keysCount');
+  const pct=((keysCount-1)/24*100).toFixed(1)+'%';
+  el.style.background='linear-gradient(90deg,var(--accent) '+pct+',var(--border) '+pct+')';
+}
+$('keysCount').oninput=function(){
+  keysCount=parseInt(this.value);
+  $('keysCountVal').textContent=keysCount;
+  updateSliderBg();buildKeysGrid();maybeProcess();calcStrength();
+};
+function buildKeysGrid(){
+  const grid=$('keysGrid');
+  const existing=[];
+  for(let i=0;i<25;i++){const el=$('key'+i);existing[i]=el?el.value:'';}
+  grid.innerHTML='';
+  const masked=$('setKeyMask')&&$('setKeyMask').value==='1';
+  for(let i=0;i<keysCount;i++){
+    const wrap=document.createElement('div');wrap.className='key-wrap';
+    const num=document.createElement('span');num.className='key-num';num.textContent='KEY '+(i+1);
+    const inp=document.createElement('input');
+    inp.type=masked?'password':'text';inp.className='key-input';
+    inp.placeholder='Enter key '+(i+1);inp.id='key'+i;inp.value=existing[i]||'';
+    inp.addEventListener('input',()=>{maybeProcess();calcStrength();});
+    wrap.appendChild(num);wrap.appendChild(inp);grid.appendChild(wrap);
+  }
+}
+function getKeys(){const k=[];for(let i=0;i<keysCount;i++){const el=$('key'+i);k.push(el?el.value:'');}return k;}
+function setKeys(keys){
+  const n=Math.max(1,Math.min(25,keys.length));
+  keysCount=n;$('keysCount').value=n;$('keysCountVal').textContent=n;
+  updateSliderBg();buildKeysGrid();
+  keys.forEach((v,i)=>{const el=$('key'+i);if(el)el.value=v;});
+}
+$('randKeysBtn').onclick=()=>{
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*_-+=';
+  const keys=[];
+  for(let i=0;i<keysCount;i++){
+    let k='';const len=12+Math.floor(Math.random()*8);
+    for(let j=0;j<len;j++)k+=chars[Math.floor(Math.random()*chars.length)];
+    keys.push(k);
+  }
+  setKeys(keys);showStatus('Keys randomized! Click Save to persist.','ok');maybeProcess();calcStrength();
+};
+$('setKeyMask').addEventListener('change',()=>{
+  const masked=$('setKeyMask').value==='1';
+  for(let i=0;i<keysCount;i++){const el=$('key'+i);if(el)el.type=masked?'password':'text';}
+});
+// Extra layer status
+function updateExtraLayerStatus(){
+  const parts=[];
+  if($('cbUseQr').checked)parts.push('QR P'+$('qrMaskPattern').value);
+  if($('cbUsePoly').checked&&$('polyCipherKey').value.trim())parts.push('Poly:'+$('polyCipherMode').value);
+  if($('cbUseBlock').checked&&$('blockCipherMode').value!=='none')parts.push($('blockCipherMode').value.toUpperCase());
+  if($('cbUseColTrans').checked&&$('colTransKey').value.trim())parts.push('ColTrans');
+  if($('cbUsePlayfair').checked&&$('playfairKey').value.trim())parts.push('Playfair');
+  if($('cbUseHill').checked&&$('hillKey').value.trim())parts.push('Hill');
+  if($('cbUseSteg').checked&&$('stegMode').value!=='none')parts.push('Steg:'+$('stegMode').value);
+  if($('cbUseHmac').checked)parts.push('HMAC');
+  $('extraLayerStatus').textContent=parts.length?parts.join(' + '):'None active';
+  updateMaskPreview();maybeProcess();
+}
+function updateMaskPreview(){
+  const useQr=$('cbUseQr').checked,usePoly=$('cbUsePoly').checked,useBlock=$('cbUseBlock').checked;
+  const polyKey=$('polyCipherKey').value.trim(),blockMode=$('blockCipherMode').value;
+  if(!useQr&&!usePoly&&(!useBlock||blockMode==='none')){
+    $('maskPreview').textContent='Enable layers above to see preview';return;
+  }
+  let bytes=[72,69,76,76,79];
+  if(useQr)bytes=Array.from(applyQrMask(bytes,parseInt($('qrMaskPattern').value),Math.max(1,parseInt($('qrRowWidth').value)||16)));
+  if(usePoly&&polyKey)bytes=Array.from(applyPolyCipher(bytes,polyKey,$('polyCipherMode').value));
+  if(useBlock&&blockMode!=='none')bytes=Array.from(applyBlockMode(bytes,$('blockIV').value||'defaultIV',blockMode));
+  $('maskPreview').textContent='Preview "HELLO" → '+bytes.map(b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+}
+// Wire extra layer checkboxes
+['UseQr','UsePoly','UseBlock','UseColTrans','UsePlayfair','UseHill','UseSteg','UseHmac'].forEach(n=>{
+  const cb=$('cb'+n),wrap=$('cbWrap'+n);
+  if(!cb||!wrap)return;
+  cb.addEventListener('change',()=>{
+    if(cb.checked) activateLayerDefaults(n);
+    wrap.classList.toggle('active',cb.checked);
+    updateExtraLayerStatus();
+    calcStrength();
+  });
+});
+['qrMaskPattern','qrRowWidth','polyCipherKey','polyCipherMode','blockCipherMode','blockIV',
+  'colTransKey','playfairKey','hillKey','stegMode','stegCover','hmacSuffix'].forEach(id=>{
+  const el=$(id);if(!el)return;
+  el.addEventListener('input',updateExtraLayerStatus);
+  el.addEventListener('change',updateExtraLayerStatus);
+});
+// Bases checkboxes
+const BASE_IDS=['Dec','Hex','Bin','Oct','B64','Rot','Uni','Neg','Zig','Mir','Inv','Gry','Fib','B85','B36'];
+BASE_IDS.forEach(n=>{
+  const cb=$('cb'+n),wrap=$('cbWrap'+n);if(!cb||!wrap)return;
+  const onCb=()=>{wrap.classList.toggle('active',cb.checked);ensureAtLeastOneBase();syncCbWraps();maybeProcess();calcStrength();};
+  cb.addEventListener('change',onCb);
+  cb.addEventListener('input',onCb);
+});
+function ensureAtLeastOneBase(){
+  if(!BASE_IDS.some(n=>{const cb=$('cb'+n);return cb&&cb.checked;})){
+    $('cbDec').checked=true;$('cbWrapDec').classList.add('active');
+  }
+}
+function getActiveBases(){
+  const list=[];
+  BASE_IDS.forEach((n,i)=>{const cb=$('cb'+n);if(cb&&cb.checked)list.push(i);});
+  return list;
+}
+function bodyCharset(idx){
+  if(idx===2||idx===9) return '01';
+  if(idx===3) return '01234567';
+  if(idx===0||idx===5||idx===7||idx===10||idx===12) return '0123456789';
+  if(idx===1||idx===6||idx===8||idx===11) return '0123456789abcdefABCDEF';
+  if(idx===4) return 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  if(idx===13) return B85;
+  if(idx===14) return '0123456789abcdefghijklmnopqrstuvwxyz';
+  return '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+}
+function charsetForBases(bases){
+  const used={};
+  (bases||[]).forEach(idx=>{
+    const p=getPrefixFor(idx);
+    for(let i=0;i<p.length;i++) used[p[i]]=1;
+    const b=bodyCharset(idx);
+    for(let i=0;i<b.length;i++) used[b[i]]=1;
+  });
+  return used;
+}
+function ensureSafeSep(){
+  const bases=getActiveBases();
+  let sep=$('sepInput').value;
+  if(!sep) sep='-';
+  const used=charsetForBases(bases);
+  let bad=false;
+  for(let i=0;i<sep.length;i++) if(used[sep[i]]) bad=true;
+  if(!bad) return sep;
+  const cand=[',','.',' / ',' ¦ ','\u00A7','\u00B6','\u241E'];
+  let pick=null;
+  for(let c=0;c<cand.length;c++){
+    const t=cand[c]; let ok=true;
+    for(let i=0;i<t.length;i++) if(used[t[i]]) ok=false;
+    if(ok){pick=t;break;}
+  }
+  if(!pick) pick='\u241E';
+  $('sepInput').value=pick;
+  showStatus('Separator "'+sep+'" collides with an active base. Switched to "'+pick+'".','warn');
+  return pick;
+}
+function parseTokens(data, sep){
+  const raw=String(data||'').replace(/\r\n/g,'\n');
+  const bases=getActiveBases();
+  const prefs=[];
+  bases.forEach(idx=>{
+    const p=getPrefixFor(idx);
+    prefs.push(p);
+    const t=p.replace(/\s+$/,'');
+    if(t!==p) prefs.push(t);
+  });
+  prefs.sort((a,b)=>b.length-a.length);
+  function prefAt(str,i){
+    for(let k=0;k<prefs.length;k++){
+      const p=prefs[k];
+      if(str.substr(i,p.length)===p) return p;
+    }
+    return null;
+  }
+  const s=raw;
+  const tokens=[];
+  let i=0;
+  function skip(){
+    while(i<s.length){
+      if(s[i]==='\n'||s[i]==='\r'||s[i]==='\t'){i++;continue;}
+      if(sep && s.substr(i,sep.length)===sep){i+=sep.length;continue;}
+      break;
+    }
+  }
+  skip();
+  while(i<s.length){
+    const p=prefAt(s,i);
+    if(!p){
+      if(/\s/.test(s[i])){i++;skip();continue;}
+      throw new Error('Cannot parse token at offset '+i+' near "'+s.slice(i,i+16).replace(/\n/g,' ')+'" (separator/base mismatch)');
+    }
+    const start=i;
+    i+=p.length;
+    let j=i, bound=s.length;
+    while(j<s.length){
+      if(s[j]==='\n'||s[j]==='\r'){bound=j;break;}
+      if(sep && s.substr(j,sep.length)===sep){bound=j;break;}
+      j++;
+    }
+    tokens.push(s.slice(start,bound));
+    i=bound;
+    skip();
+  }
+  return tokens.filter(t=>t.length>0);
+}
+function layerOn(id){const el=$(id);return !!(el&&el.checked);}
+function valOr(id, fallback){const el=$(id); const v=el?String(el.value||'').trim():''; return v||fallback;}
+function syncCbWraps(){
+  BASE_IDS.forEach(n=>{
+    const cb=$('cb'+n), w=$('cbWrap'+n);
+    if(cb&&w) w.classList.toggle('active', !!cb.checked);
+  });
+  ['UseQr','UsePoly','UseBlock','UseColTrans','UsePlayfair','UseHill','UseSteg','UseHmac'].forEach(n=>{
+    const cb=$('cb'+n), w=$('cbWrap'+n);
+    if(cb&&w) w.classList.toggle('active', !!cb.checked);
+  });
+}
+function activateLayerDefaults(which){
+  if(which==='UsePoly' && !$('polyCipherKey').value.trim())
+    $('polyCipherKey').value=$('seedInput').value||'extreme';
+  if(which==='UseColTrans' && !$('colTransKey').value.trim())
+    $('colTransKey').value='ZEBRAS';
+  if(which==='UsePlayfair' && !$('playfairKey').value.trim())
+    $('playfairKey').value=($('key0')&&$('key0').value.trim())||'MONARCHY';
+  if(which==='UseHill' && !$('hillKey').value.trim())
+    $('hillKey').value='3,3,2,5';
+  if(which==='UseBlock' && $('blockCipherMode').value==='none')
+    $('blockCipherMode').value='ctr';
+  if(which==='UseSteg' && $('stegMode').value==='none')
+    $('stegMode').value='zwc';
+  if(which==='UseSteg' && !$('stegCover').value.trim())
+    $('stegCover').value='Secret message hidden in cover text.';
+}
+// QR Mask
+function qrMaskFormula(p,row,col){
+  switch(p){
+    case 0:return(row+col)%2===0;case 1:return row%2===0;case 2:return col%3===0;
+    case 3:return(row+col)%3===0;case 4:return(Math.floor(row/2)+Math.floor(col/3))%2===0;
+    case 5:return(row*col)%2+(row*col)%3===0;case 6:return((row*col)%2+(row*col)%3)%2===0;
+    case 7:return((row+col)%2+(row*col)%3)%2===0;
+  }return false;
+}
+function applyQrMask(bytes,pattern,rowWidth){
+  return bytes.map((b,i)=>{const row=Math.floor(i/rowWidth),col=i%rowWidth;return qrMaskFormula(pattern,row,col)?(b^0xFF)&255:b;});
+}
+// Poly cipher
+function applyPolyCipher(bytes,keyStr,mode){
+  if(!keyStr)return bytes;
+  const kb=strToBytes(keyStr);
+  if(mode==='beaufort')return bytes.map((b,i)=>(kb[i%kb.length]-b+256)%256);
+  if(mode==='running'){
+    const run=new Uint8Array(Math.max(bytes.length,1));run[0]=kb[0]||0;
+    for(let i=1;i<bytes.length;i++)run[i]=(run[i-1]^((i+1)*17)^kb[i%kb.length])&255;
+    return bytes.map((b,i)=>(b^run[i])&255);
+  }
+  return bytes.map((b,i)=>(b^kb[i%kb.length])&255);
+}
+// Block cipher modes
+function ivToBytes(ivStr,len){
+  const raw=strToBytes(ivStr||'defaultIV16bytes');
+  return Array.from({length:len},(_,i)=>raw[i%raw.length]^(i*7));
+}
+function applyBlockMode(bytes,ivStr,mode){
+  const BLOCK=16,iv=ivToBytes(ivStr,BLOCK),arr=bytes.slice();
+  if(mode==='cbc'){
+    let prev=iv.slice();
+    for(let i=0;i<arr.length;i+=BLOCK){
+      for(let j=0;j<BLOCK&&i+j<arr.length;j++)arr[i+j]=(arr[i+j]^prev[j])&255;
+      prev=arr.slice(i,i+BLOCK);while(prev.length<BLOCK)prev.push(0);
+    }
+    return arr;
+  }
+  if(mode==='ctr'||mode==='gcm'){
+    let ctr=mode==='gcm'?1:0;
+    for(let i=0;i<arr.length;i+=BLOCK){
+      const ks=iv.slice();ks[0]=(ks[0]^ctr)&255;ks[1]=(ks[1]^(ctr>>8))&255;
+      if(mode==='gcm')ks[2]=(ks[2]^(ctr>>16))&255;
+      for(let j=0;j<BLOCK&&i+j<arr.length;j++)arr[i+j]=(arr[i+j]^ks[j%ks.length])&255;
+      ctr++;
+    }
+    return arr;
+  }
+  return arr;
+}
+function reverseBlockMode(bytes,ivStr,mode){
+  if(mode==='cbc'){
+    const BLOCK=16,iv=ivToBytes(ivStr,BLOCK),orig=bytes.slice(),arr=bytes.slice();
+    let prev=iv.slice();
+    for(let i=0;i<arr.length;i+=BLOCK){
+      const ct=orig.slice(i,i+BLOCK);while(ct.length<BLOCK)ct.push(0);
+      for(let j=0;j<BLOCK&&i+j<arr.length;j++)arr[i+j]=(orig[i+j]^prev[j])&255;
+      prev=ct;
+    }
+    return arr;
+  }
+  return applyBlockMode(bytes,ivStr,mode);
+}
+// Columnar transposition
+function colTransposeEncode(bytes,keyStr){
+  if(!keyStr.trim())return bytes;
+  const key=keyStr.toUpperCase().split('');
+  const order=key.map((c,i)=>({c,i})).sort((a,b)=>a.c.localeCompare(b.c)).map(x=>x.i);
+  const cols=key.length,rows=Math.ceil(bytes.length/cols);
+  const grid=new Array(rows*cols).fill(0);
+  for(let i=0;i<bytes.length;i++)grid[i]=bytes[i];
+  const result=[];
+  order.forEach(col=>{for(let row=0;row<rows;row++){const idx=row*cols+col;if(idx<bytes.length)result.push(grid[idx]);}});
+  return result.slice(0,bytes.length);
+}
+function colTransposeDecode(bytes,keyStr){
+  if(!keyStr.trim())return bytes;
+  const key=keyStr.toUpperCase().split('');
+  const order=key.map((c,i)=>({c,i})).sort((a,b)=>a.c.localeCompare(b.c)).map(x=>x.i);
+  const cols=key.length,rows=Math.ceil(bytes.length/cols);
+  const fullCols=bytes.length%cols===0?cols:bytes.length%cols;
+  const result=new Array(bytes.length).fill(0);
+  let bi=0;
+  order.forEach(col=>{
+    const colRows=(col<fullCols||fullCols===0)?rows:(rows-(bytes.length%cols===0?0:1));
+    for(let row=0;row<colRows;row++){const idx=row*cols+col;if(idx<bytes.length)result[idx]=bytes[bi++];}
+  });
+  return result;
+}
+// Playfair on 16x16 grid
+function buildPlayfairGrid(keyStr){
+  const kb=strToBytes(keyStr||'key'),used=new Set(),grid=[];
+  for(const b of kb){if(!used.has(b)){used.add(b);grid.push(b);}}
+  for(let i=0;i<256;i++){if(!used.has(i)){used.add(i);grid.push(i);}}
+  return grid;
+}
+function playfairProcess(bytes,keyStr,encode){
+  const grid=buildPlayfairGrid(keyStr),pos=new Map();
+  grid.forEach((v,i)=>pos.set(v,i));
+  const result=[];
+  const shift=encode?1:15;
+  for(let i=0;i<bytes.length;i+=2){
+    const a=bytes[i],b=i+1<bytes.length?bytes[i+1]:bytes[i];
+    const pa=pos.get(a),pb=pos.get(b);
+    const ra=Math.floor(pa/16),ca=pa%16,rb=Math.floor(pb/16),cb=pb%16;
+    if(ra===rb){result.push(grid[ra*16+(ca+shift)%16]);result.push(grid[rb*16+(cb+shift)%16]);}
+    else if(ca===cb){result.push(grid[((ra+shift)%16)*16+ca]);result.push(grid[((rb+shift)%16)*16+cb]);}
+    else{result.push(grid[ra*16+cb]);result.push(grid[rb*16+ca]);}
+  }
+  return result.slice(0,bytes.length);
+}
+// Hill cipher
+function parseHillKey(s){const p=(s||'3,3,2,5').split(',').map(x=>parseInt(x.trim())||0);while(p.length<4)p.push(1);return p.map(x=>x&255);}
+function hillProcess(bytes,keyStr,decode){
+  let[a,b,c,d]=parseHillKey(keyStr);
+  if(decode){
+    const det=((a*d-b*c)%256+256)%256,di=modInverse256(det);
+    [a,b,c,d]=[(d*di)&255,(256-(b*di)%256)&255,(256-(c*di)%256)&255,(a*di)&255];
+  }
+  const result=[];
+  for(let i=0;i<bytes.length;i+=2){
+    const x=bytes[i],y=i+1<bytes.length?bytes[i+1]:0;
+    result.push((a*x+b*y)&255);result.push((c*x+d*y)&255);
+  }
+  return result.slice(0,bytes.length);
+}
+function modInverse256(a){a=((a%256)+256)%256;for(let x=1;x<256;x++)if((a*x)%256===1)return x;throw new Error('Hill key is not invertible mod 256 (det='+a+'). Try 3,3,2,5');}
+// Steganography
+const ZWC0='\u200B',ZWC1='\u200C',ZWCSEP='\u200D';
+function stegEncode(bytes,cover,mode){
+  if(mode==='none')return new TextDecoder().decode(new Uint8Array(bytes));
+  const bits=[];bytes.forEach(b=>{for(let i=7;i>=0;i--)bits.push((b>>i)&1);});
+  let hidden='';
+  if(mode==='zwc'){bits.forEach(bit=>hidden+=bit?ZWC1:ZWC0);hidden+=ZWCSEP;}
+  else{bits.forEach(bit=>hidden+=bit?'\t':'\u2009');hidden+='\u2028';}
+  if(!cover.trim())return hidden+'[steg:'+bytes.length+']';
+  const half=Math.floor(cover.length/2);
+  return cover.slice(0,half)+hidden+cover.slice(half);
+}
+function stegDecode(text,mode){
+  const bits=[];
+  if(mode==='zwc'){for(const ch of text){if(ch===ZWCSEP)break;if(ch===ZWC0)bits.push(0);else if(ch===ZWC1)bits.push(1);}}
+  else if(mode==='spaces'){for(const ch of text){if(ch==='\u2028')break;if(ch==='\t')bits.push(1);else if(ch==='\u2009')bits.push(0);}}
+  else return strToBytes(text);
+  const bytes=[];
+  for(let i=0;i+8<=bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];bytes.push(b&255);}
+  return bytes;
+}
+// HMAC
+function computeHmac(bytes,keys,seed,suffix){
+  const {macKey}=deriveKeyMaterial(keys,seed,suffix||'');
+  return Array.from(hmacSha256(macKey, new Uint8Array(bytes)));
+}
+function appendHmac(bytes,keys,seed,suffix){return bytes.concat(computeHmac(bytes,keys,seed,suffix));}
+function verifyAndStripHmac(bytes,keys,seed,suffix){
+  if(bytes.length<32)throw new Error('Data too short for HMAC-SHA256');
+  const data=bytes.slice(0,bytes.length-32),stored=bytes.slice(bytes.length-32);
+  const computed=computeHmac(data,keys,seed,suffix);
+  if(!computed.every((b,i)=>b===stored[i]))throw new Error('HMAC-SHA256 mismatch — tampered data or wrong key/seed');
+  return data;
+}
+// Extra processing transforms (settings)
+function applyExtraTransforms(bytes){
+  let b=bytes.slice();
+  if(($('setByteReverse')&&$('setByteReverse').value)==='1')b=b.slice().reverse();
+  if(($('setNibbleSwap')&&$('setNibbleSwap').value)==='1')b=b.map(x=>((x&0x0f)<<4)|((x&0xf0)>>4));
+  const rot=parseInt(($('setBitRotate')&&$('setBitRotate').value)||'0');
+  if(rot>0)b=b.map(x=>((x<<rot)|(x>>(8-rot)))&255);
+  return b;
+}
+function reverseExtraTransforms(bytes){
+  let b=bytes.slice();
+  const rot=parseInt(($('setBitRotate')&&$('setBitRotate').value)||'0');
+  if(rot>0)b=b.map(x=>((x>>(rot))|(x<<(8-rot)))&255);
+  if(($('setNibbleSwap')&&$('setNibbleSwap').value)==='1')b=b.map(x=>((x&0x0f)<<4)|((x&0xf0)>>4));
+  if(($('setByteReverse')&&$('setByteReverse').value)==='1')b=b.slice().reverse();
+  return b;
+}
+// UTF-8 helpers
+function strToBytes(s){return Array.from(new TextEncoder().encode(s));}
+function bytesToStr(arr){
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(arr));}
+  catch(e){return new TextDecoder('utf-8',{fatal:false}).decode(new Uint8Array(arr));}
+}
+// ===== v9 crypto: SHA-256, HMAC-SHA256, ChaCha20 (no libs) =====
+function rotr(x,n){return ((x>>>n)|(x<<(32-n)))>>>0;}
+function sha256(bytes){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const arr=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+  const bitLen=arr.length*8;
+  const withOne=arr.length+1;
+  const padLen=(56-(withOne%64)+64)%64;
+  const total=withOne+padLen+8;
+  const buf=new Uint8Array(total);
+  buf.set(arr,0);buf[arr.length]=0x80;
+  const view=new DataView(buf.buffer);
+  view.setUint32(total-4, bitLen>>>0, false);
+  view.setUint32(total-8, Math.floor(bitLen/0x100000000)>>>0, false);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const w=new Uint32Array(64);
+  for(let i=0;i<total;i+=64){
+    for(let t=0;t<16;t++) w[t]=view.getUint32(i+t*4,false);
+    for(let t=16;t<64;t++){
+      const s0=rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);
+      const s1=rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for(let t=0;t<64;t++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      const ch=(e&f)^((~e)&g);
+      const t1=(h+S1+ch+K[t]+w[t])>>>0;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      const maj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+maj)>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;
+    h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0;
+  }
+  const out=new Uint8Array(32);
+  const ov=new DataView(out.buffer);
+  [h0,h1,h2,h3,h4,h5,h6,h7].forEach((v,i)=>ov.setUint32(i*4,v,false));
+  return out;
+}
+function hmacSha256(keyBytes, msgBytes){
+  let key=keyBytes instanceof Uint8Array?keyBytes:new Uint8Array(keyBytes);
+  const msg=msgBytes instanceof Uint8Array?msgBytes:new Uint8Array(msgBytes);
+  if(key.length>64) key=sha256(key);
+  const ik=new Uint8Array(64), ok=new Uint8Array(64);
+  for(let i=0;i<64;i++){const k=i<key.length?key[i]:0; ik[i]=k^0x36; ok[i]=k^0x5c;}
+  const inner=new Uint8Array(64+msg.length); inner.set(ik,0); inner.set(msg,64);
+  const ih=sha256(inner);
+  const outer=new Uint8Array(64+32); outer.set(ok,0); outer.set(ih,64);
+  return sha256(outer);
+}
+function rotl32(v,n){return ((v<<n)|(v>>> (32-n)))>>>0;}
+function chachaQR(s,a,b,c,d){
+  s[a]=(s[a]+s[b])>>>0; s[d]=rotl32(s[d]^s[a],16);
+  s[c]=(s[c]+s[d])>>>0; s[b]=rotl32(s[b]^s[c],12);
+  s[a]=(s[a]+s[b])>>>0; s[d]=rotl32(s[d]^s[a],8);
+  s[c]=(s[c]+s[d])>>>0; s[b]=rotl32(s[b]^s[c],7);
+}
+function chacha20block(key32, nonce12, counter){
+  const k=key32 instanceof Uint8Array?key32:new Uint8Array(key32);
+  const n=nonce12 instanceof Uint8Array?nonce12:new Uint8Array(nonce12);
+  const st=new Uint32Array(16);
+  const cnst=[0x61707865,0x3320646e,0x79622d32,0x6b206574];
+  for(let i=0;i<4;i++) st[i]=cnst[i];
+  const kv=new DataView(k.buffer,k.byteOffset,32);
+  for(let i=0;i<8;i++) st[4+i]=kv.getUint32(i*4,true);
+  st[12]=counter>>>0;
+  const nv=new DataView(n.buffer,n.byteOffset,12);
+  st[13]=nv.getUint32(0,true); st[14]=nv.getUint32(4,true); st[15]=nv.getUint32(8,true);
+  const w=st.slice();
+  for(let r=0;r<10;r++){
+    chachaQR(w,0,4,8,12); chachaQR(w,1,5,9,13); chachaQR(w,2,6,10,14); chachaQR(w,3,7,11,15);
+    chachaQR(w,0,5,10,15); chachaQR(w,1,6,11,12); chachaQR(w,2,7,8,13); chachaQR(w,3,4,9,14);
+  }
+  const out=new Uint8Array(64); const ov=new DataView(out.buffer);
+  for(let i=0;i<16;i++) ov.setUint32(i*4, (w[i]+st[i])>>>0, true);
+  return out;
+}
+function chacha20xor(key32, nonce12, input, counterStart){
+  const src=input instanceof Uint8Array?input:new Uint8Array(input);
+  const out=new Uint8Array(src.length);
+  let ctr=(counterStart||0)>>>0;
+  for(let off=0;off<src.length;off+=64){
+    const ks=chacha20block(key32, nonce12, ctr++);
+    const n=Math.min(64, src.length-off);
+    for(let i=0;i<n;i++) out[off+i]=src[off+i]^ks[i];
+  }
+  return out;
+}
+function concatBytes(parts){
+  let n=0; parts.forEach(p=>n+=(p.length||0));
+  const o=new Uint8Array(n); let x=0;
+  parts.forEach(p=>{o.set(p instanceof Uint8Array?p:new Uint8Array(p),x); x+=p.length;});
+  return o;
+}
+function deriveKeyMaterial(keys, seed, saltStr){
+  const mat=strToBytes((keys||[]).filter(k=>k).join('\u0001')+'\u0002'+(seed||'')+'\u0003'+(saltStr||''));
+  const prk=hmacSha256(strToBytes('ExtremeEncoder-v9-PRK'), mat);
+  const okm=hmacSha256(prk, strToBytes('okm-chacha-hmac'));
+  const extra=hmacSha256(prk, concatBytes([okm, strToBytes('extra')]));
+  return {key:okm, macKey:extra};
+}
+function deterministicNonce(keys, seed, saltStr, len){
+  const h=hmacSha256(strToBytes('nonce|'+(len||0)), strToBytes((keys||[]).join('|')+'|'+(seed||'')+'|'+(saltStr||'')));
+  return h.slice(0,12);
+}
+function aeadEncrypt(plainBytes, keys, seed, saltStr, nonce12){
+  const {key,macKey}=deriveKeyMaterial(keys,seed,saltStr);
+  const nonce=nonce12||deterministicNonce(keys,seed,saltStr,plainBytes.length);
+  const ct=chacha20xor(key, nonce, plainBytes, 1);
+  const mac=hmacSha256(macKey, concatBytes([nonce, ct]));
+  return {ct:Array.from(ct), nonce:Array.from(nonce), mac:Array.from(mac), key, macKey};
+}
+function aeadDecrypt(ctBytes, keys, seed, saltStr, nonce12, mac32){
+  const {key,macKey}=deriveKeyMaterial(keys,seed,saltStr);
+  const nonce=nonce12 instanceof Uint8Array?nonce12:new Uint8Array(nonce12);
+  const ct=ctBytes instanceof Uint8Array?ctBytes:new Uint8Array(ctBytes);
+  if(mac32){
+    const expect=hmacSha256(macKey, concatBytes([nonce, ct]));
+    const got=mac32 instanceof Uint8Array?mac32:new Uint8Array(mac32);
+    if(expect.length!==got.length || !expect.every((b,i)=>b===got[i])) throw new Error('AEAD tag mismatch — wrong key/seed/salt or tampered data');
+  }
+  return Array.from(chacha20xor(key, nonce, ct, 1));
+}
+const XE2_MAGIC=new Uint8Array([0x58,0x45,0x32,0x01]); // XE2\\x01
+function packXe2(plainBytes, filename, keys, seed, saltStr){
+  const salt=new Uint8Array(16);
+  function fillRand(a){ const c=(typeof crypto!=='undefined'&&crypto.getRandomValues)?crypto:null;
+    if(c) c.getRandomValues(a); else for(let i=0;i<a.length;i++) a[i]=(Math.random()*256)&255; return a; }
+  fillRand(salt);
+  const nonce=new Uint8Array(12); fillRand(nonce);
+  const name=filename?new TextEncoder().encode(String(filename).slice(0,255)):new Uint8Array(0);
+  const flags=name.length?1:0;
+  const {key,macKey}=deriveKeyMaterial(keys, seed, (saltStr||'')+'|'+Array.from(salt).join(','));
+  const ct=chacha20xor(key, nonce, plainBytes, 1);
+  const header=concatBytes([XE2_MAGIC, new Uint8Array([flags]), salt, nonce, new Uint8Array([name.length&255]), name]);
+  const mac=hmacSha256(macKey, concatBytes([header, ct]));
+  return concatBytes([header, mac, ct]);
+}
+function isXe2(u8){
+  const b=u8 instanceof Uint8Array?u8:new Uint8Array(u8);
+  return b.length>=4+1+16+12+1+32 && b[0]===0x58 && b[1]===0x45 && b[2]===0x32 && b[3]===0x01;
+}
+function unpackXe2(raw, keys, seed, saltStr){
+  const b=raw instanceof Uint8Array?raw:new Uint8Array(raw);
+  if(!isXe2(b)) throw new Error('Not an XE2 binary container');
+  let o=4;
+  const flags=b[o++]; const salt=b.slice(o,o+16); o+=16;
+  const nonce=b.slice(o,o+12); o+=12;
+  const nlen=b[o++]; const name=nlen?new TextDecoder().decode(b.slice(o,o+nlen)):''; o+=nlen;
+  const mac=b.slice(o,o+32); o+=32;
+  const ct=b.slice(o);
+  const header=b.slice(0, 4+1+16+12+1+nlen);
+  const {key,macKey}=deriveKeyMaterial(keys, seed, (saltStr||'')+'|'+Array.from(salt).join(','));
+  const expect=hmacSha256(macKey, concatBytes([header, ct]));
+  if(!expect.every((x,i)=>x===mac[i])) throw new Error('XE2 HMAC-SHA256 mismatch — wrong keys/seed/salt or corrupted file');
+  const plain=chacha20xor(key, nonce, ct, 1);
+  return {bytes:Array.from(plain), filename:name};
+}
+function bytesToHex(arr){
+  const a=arr instanceof Uint8Array?arr:new Uint8Array(arr);
+  let s=''; for(let i=0;i<a.length;i++) s+=(a[i]<16?'0':'')+a[i].toString(16);
+  return s;
+}
+let lastPlainBytes=null;
+let lastCipherBytes=null;
+let lastBinaryName='payload.bin';
+// KSA
+function combineKeys(keys){
+  const s=new Array(256);for(let i=0;i<256;i++)s[i]=i;let j=0;
+  keys.forEach((k,ki)=>{
+    if(!k)return;const kb=strToBytes(k);
+    for(let i=0;i<256;i++){j=(j+s[i]+kb[i%kb.length]+(ki*37))&255;const t=s[i];s[i]=s[j];s[j]=t;}
+  });
+  return s;
+}
+// PRNG
+function createPRNG(seed){
+  const sb=strToBytes(seed||'default');let st=0x9e3779b9>>>0;
+  sb.forEach((b,i)=>{st=((st^(b*0x1001+i))*0x6c62272e)>>>0;});
+  const algo=($('setPrng')&&$('setPrng').value)||'lcg';
+  if(algo==='xorshift'){if(!st)st=1;return()=>{st^=(st<<13);st=st>>>0;st^=(st>>>17);st^=(st<<5);st=st>>>0;if(!st)st=1;return st;};}
+  if(algo==='mulberry')return()=>{st=(st+0x6d2b79f5)>>>0;let z=st;z=(z^(z>>>15))*((z&1)?0xd2a98b26:0xa3bcae35);z^=z>>>13;return z>>>0;};
+  return()=>{st=((st*1664525+1013904223)^(st>>>7))>>>0;return st;};
+}
+function createBaseSelector(seed,activeBases){const rng=createPRNG(seed||'extreme');return()=>activeBases[rng()%activeBases.length];}
+// Prefix
+const BASE_NAMES_SHORT=['d','h','b','o','q','r','u','n','z','m','i','g','f','a','x'];
+function getPrefixFor(idx){
+  const style=($('setPrefixStyle')&&$('setPrefixStyle').value)||'colon';
+  const n=BASE_NAMES_SHORT[idx]||('x'+idx);
+  if(style==='bracket')return'['+n+']';if(style==='hash')return'#'+n+' ';if(style==='slash')return n+'/ ';
+  return n+':';
+}
+// Base85 alphabet
+const B85='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~';
+const FIB_K=89,FIB_INV=233;
+// Encode byte to token
+function encodeBase(v,idx){
+  const hc=($('setHexCase')&&$('setHexCase').value)||'lower';
+  const bp=parseInt(($('setBinPad')&&$('setBinPad').value)||'8');
+  const op=parseInt(($('setOctPad')&&$('setOctPad').value)||'3');
+  const dp=parseInt(($('setDecPad')&&$('setDecPad').value)||'0');
+  const pfx=getPrefixFor(idx);
+  if(idx===0)return pfx+(dp>0?v.toString(10).padStart(dp,'0'):v.toString(10));
+  if(idx===1){const s=v.toString(16).padStart(2,'0');return pfx+(hc==='upper'?s.toUpperCase():s);}
+  if(idx===2)return pfx+v.toString(2).padStart(bp,'0');
+  if(idx===3)return pfx+(op>0?v.toString(8).padStart(op,'0'):v.toString(8));
+  if(idx===4){const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';return pfx+B[(v>>2)&63]+B[((v&3)<<4)];}
+  if(idx===5)return pfx+((v+13)&255).toString(10);
+  if(idx===6)return pfx+v.toString(16).padStart(4,'0');
+  if(idx===7)return pfx+(v^255).toString(10);
+  if(idx===8){const z=(v^((v>>4)&0x0f))&255;return pfx+v.toString(16).padStart(2,'0')+z.toString(16).padStart(2,'0');}
+  if(idx===9){let r=0;for(let i=0;i<8;i++)r=((r<<1)|(v>>i&1))>>>0;return pfx+r.toString(2).padStart(8,'0');}
+  if(idx===10)return pfx+(255-v).toString(10);
+  if(idx===11){const g=(v^(v>>1))&255,s=g.toString(16).padStart(2,'0');return pfx+(hc==='upper'?s.toUpperCase():s);}
+  if(idx===12)return pfx+((v*FIB_K)&255).toString(10);
+  if(idx===13)return pfx+(B85[Math.floor(v/85)]||'0')+(B85[v%85]||'0');
+  if(idx===14)return pfx+v.toString(36);
+  return pfx+v.toString(10);
+}
+// Decode token
+function decodeToken(token,idx){
+  const pfx=getPrefixFor(idx);let body='';
+  if(token.startsWith(pfx))body=token.slice(pfx.length);
+  else{const pt=pfx.trimEnd();if(token.startsWith(pt))body=token.slice(pt.length).trim();else throw new Error('Token prefix mismatch. Expected "'+pfx+'" got "'+token.slice(0,8)+'"');}
+  body=body.trim();
+  if(idx===0){const v=parseInt(body,10);if(isNaN(v)||v<0||v>255)throw new Error('Bad DEC:'+body);return v;}
+  if(idx===1){const v=parseInt(body,16);if(isNaN(v)||v<0||v>255)throw new Error('Bad HEX:'+body);return v;}
+  if(idx===2){const v=parseInt(body,2);if(isNaN(v)||v<0||v>255)throw new Error('Bad BIN:'+body);return v;}
+  if(idx===3){const v=parseInt(body,8);if(isNaN(v)||v<0||v>255)throw new Error('Bad OCT:'+body);return v;}
+  if(idx===4){
+    const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    if(body.length<2)throw new Error('Bad B64:'+body);
+    const c1=B.indexOf(body[0]),c2=B.indexOf(body[1]);
+    if(c1===-1||c2===-1)throw new Error('Bad B64 chars:'+body);
+    return((c1<<2)|(c2>>4))&255;
+  }
+  if(idx===5){const v=parseInt(body,10);if(isNaN(v))throw new Error('Bad ROT:'+body);return(v-13+256)&255;}
+  if(idx===6){const v=parseInt(body,16);if(isNaN(v))throw new Error('Bad UNI:'+body);return v&255;}
+  if(idx===7){const v=parseInt(body,10);if(isNaN(v)||v<0||v>255)throw new Error('Bad NEG:'+body);return(v^255)&255;}
+  if(idx===8){if(body.length<4)throw new Error('Bad ZIG:'+body);const v=parseInt(body.slice(0,2),16);if(isNaN(v))throw new Error('Bad ZIG val:'+body);return v&255;}
+  if(idx===9){const v=parseInt(body,2);if(isNaN(v)||v<0||v>255)throw new Error('Bad MIR:'+body);let r=0;for(let i=0;i<8;i++)r=((r<<1)|(v>>i&1))>>>0;return r&255;}
+  if(idx===10){const v=parseInt(body,10);if(isNaN(v)||v<0||v>255)throw new Error('Bad INV:'+body);return(255-v)&255;}
+  if(idx===11){const g=parseInt(body,16);if(isNaN(g))throw new Error('Bad GRY:'+body);let o=g;o^=o>>4;o^=o>>2;o^=o>>1;return o&255;}
+  if(idx===12){const f=parseInt(body,10);if(isNaN(f)||f<0||f>255)throw new Error('Bad FIB:'+body);return(f*FIB_INV)&255;}
+  if(idx===13){if(body.length<2)throw new Error('Bad B85:'+body);const c1=B85.indexOf(body[0]),c2=B85.indexOf(body[1]);if(c1===-1||c2===-1)throw new Error('Bad B85 chars:'+body);return(c1*85+c2)&255;}
+  if(idx===14){const v=parseInt(body,36);if(isNaN(v)||v<0||v>255)throw new Error('Bad B36:'+body);return v&255;}
+  throw new Error('Unknown base idx:'+idx);
+}
+// XOR helpers
+function xorBytes(bytes,mk){return bytes.map((b,i)=>(b^mk[i%256])&255);}
+function xorSalt(bytes,salt,r){if(!salt)return bytes;const sb=strToBytes(salt+String(r));return bytes.map((b,i)=>(b^sb[i%sb.length])&255);}
+// Cascade
+function cascadeFwd(b){const r=b.slice();for(let i=1;i<r.length;i++)r[i]=(r[i]^r[i-1])&255;return r;}
+function cascadeBwd(b){const r=b.slice();for(let i=r.length-2;i>=0;i--)r[i]=(r[i]^r[i+1])&255;return r;}
+function cascadeFwdInv(b){const r=b.slice();for(let i=r.length-1;i>=1;i--)r[i]=(r[i]^r[i-1])&255;return r;}
+function cascadeBwdInv(b){const r=b.slice();for(let i=0;i<r.length-1;i++)r[i]=(r[i]^r[i+1])&255;return r;}
+function applyCascade(bytes){
+  const m=($('setCascade')&&$('setCascade').value)||'forward';
+  if(m==='forward')return cascadeFwd(bytes);if(m==='backward')return cascadeBwd(bytes);
+  if(m==='both')return cascadeBwd(cascadeFwd(bytes));return bytes.slice();
+}
+function applyCascadeInv(bytes){
+  const m=($('setCascade')&&$('setCascade').value)||'forward';
+  if(m==='forward')return cascadeFwdInv(bytes);if(m==='backward')return cascadeBwdInv(bytes);
+  if(m==='both')return cascadeFwdInv(cascadeBwdInv(bytes));return bytes.slice();
+}
+// Multi-round XOR
+function multiRoundEncode(bytes,mk,salt,rounds){
+  let b=bytes.slice();
+  for(let r=0;r<rounds;r++){b=xorBytes(b,mk);b=xorSalt(b,salt,r);b=applyCascade(b);}
+  return b;
+}
+function multiRoundDecode(bytes,mk,salt,rounds){
+  let b=bytes.slice();
+  for(let r=rounds-1;r>=0;r--){b=applyCascadeInv(b);b=xorSalt(b,salt,r);b=xorBytes(b,mk);}
+  return b;
+}
+// Shuffle tokens
+function shuffleTokens(tokens,seed){
+  if(!seed)return tokens;const arr=tokens.slice();const rng=createPRNG(seed+'_shuffle');
+  for(let i=arr.length-1;i>0;i--){const j=rng()%(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+function unshuffleTokens(tokens,seed){
+  if(!seed)return tokens;const rng=createPRNG(seed+'_shuffle');const swaps=[];
+  for(let i=tokens.length-1;i>0;i--)swaps.push([i,rng()%(i+1)]);
+  const arr=tokens.slice();
+  for(let k=swaps.length-1;k>=0;k--){const[i,j]=swaps[k];[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+// Core encode bytes → string
+function encodeExtremeBytes(inputBytes){
+  const keys=getKeys(),seed=$('seedInput').value||'extreme',salt=$('saltInput').value;
+  const activeBases=getActiveBases();
+  const sep=ensureSafeSep(),rounds=Math.max(1,Math.min(256,parseInt($('roundsInput').value)||3));
+  const lineWrap=parseInt(($('setLineWrap')&&$('setLineWrap').value)||'0');
+  const doShuffle=($('setShuffleOut')&&$('setShuffleOut').value)==='1';
+  const doDouble=($('setDoubleEnc')&&$('setDoubleEnc').value)==='1';
+  const useQr=layerOn('cbUseQr'),usePoly=layerOn('cbUsePoly');
+  const useBlock=layerOn('cbUseBlock'),useColTrans=layerOn('cbUseColTrans');
+  const usePlayfair=layerOn('cbUsePlayfair'),useHill=layerOn('cbUseHill');
+  const useHmac=layerOn('cbUseHmac');
+  if(usePoly) activateLayerDefaults('UsePoly');
+  if(useBlock) activateLayerDefaults('UseBlock');
+  if(useColTrans) activateLayerDefaults('UseColTrans');
+  if(usePlayfair) activateLayerDefaults('UsePlayfair');
+  if(useHill) activateLayerDefaults('UseHill');
+  const qrPat=parseInt($('qrMaskPattern').value)||0,qrRw=Math.max(1,parseInt($('qrRowWidth').value)||16);
+  const polyKey=valOr('polyCipherKey', seed);
+  const polyMode=$('polyCipherMode').value||'vigenere';
+  const blockMode=useBlock?($('blockCipherMode').value==='none'?'ctr':$('blockCipherMode').value):'none';
+  const blockIV=valOr('blockIV','defaultIV16bytes');
+  const hmacSuffix=$('hmacSuffix').value;
+  if(keys.every(k=>!k.trim()))throw new Error('At least one key is required');
+  if(!activeBases.length)throw new Error('Select at least one base');
+  const mk=combineKeys(keys);
+  lastPlainBytes=new Uint8Array(inputBytes);
+  // 1. extra transforms
+  let bytes=applyExtraTransforms(inputBytes.slice());
+  // 1b. ChaCha20-HMAC core (deterministic nonce so token decode works)
+  const aead=aeadEncrypt(bytes,keys,seed,salt);
+  bytes=aead.nonce.concat(aead.ct).concat(aead.mac); // 12 + n + 32
+  lastCipherBytes=new Uint8Array(bytes);
+  // 2. multi-round XOR obfuscation
+  bytes=multiRoundEncode(bytes,mk,salt,rounds);
+  // 3. double encoding
+  if(doDouble)bytes=multiRoundEncode(bytes,mk,salt,rounds);
+  // 4. QR mask
+  if(useQr)bytes=applyQrMask(bytes,qrPat,qrRw);
+  // 5. poly cipher
+  if(usePoly)bytes=applyPolyCipher(bytes,polyKey,polyMode);
+  // 6. block mode
+  if(useBlock&&blockMode!=='none')bytes=applyBlockMode(bytes,blockIV,blockMode);
+  // 7. columnar transposition
+  if(useColTrans)bytes=colTransposeEncode(bytes,valOr('colTransKey','ZEBRAS'));
+  // 8. playfair
+  if(usePlayfair)bytes=playfairProcess(bytes,valOr('playfairKey','MONARCHY'),true);
+  // 9. hill cipher
+  if(useHill)bytes=hillProcess(bytes,valOr('hillKey','3,3,2,5'),false);
+  // 10. HMAC append
+  if(useHmac)bytes=appendHmac(bytes,keys,seed,hmacSuffix);
+  // 11. base encode — PRNG driven
+  const nextBase=createBaseSelector(seed,activeBases);
+  let tokens=bytes.map(b=>encodeBase(b,nextBase()));
+  if(doShuffle)tokens=shuffleTokens(tokens,seed);
+  if(lineWrap>0){
+    const lines=[];
+    for(let i=0;i<tokens.length;i+=lineWrap)lines.push(tokens.slice(i,i+lineWrap).join(sep));
+    return lines.join('\n');
+  }
+  return tokens.join(sep);
+}
+// Main encode (handles steg path)
+function encodeExtreme(inputBytes){
+  const useSteg=layerOn('cbUseSteg');
+  if(useSteg) activateLayerDefaults('UseSteg');
+  const stegMode=$('stegMode').value;
+  if(useSteg&&stegMode!=='none'){
+    const keys=getKeys(),seed=$('seedInput').value||'extreme',salt=$('saltInput').value;
+    const rounds=Math.max(1,Math.min(256,parseInt($('roundsInput').value)||3));
+    const mk=combineKeys(keys);
+    const aead=aeadEncrypt(Array.from(inputBytes),keys,seed,salt);
+    let bytes=aead.nonce.concat(aead.ct).concat(aead.mac);
+    bytes=multiRoundEncode(bytes,mk,salt,rounds);
+    return stegEncode(bytes,$('stegCover').value,stegMode);
+  }
+  return encodeExtremeBytes(inputBytes);
+}
+// Main decode — strict reverse of encodeExtremeBytes
+function decodeExtremeBytes(data){
+  const keys=getKeys(),seed=$('seedInput').value||'extreme',salt=$('saltInput').value;
+  const activeBases=getActiveBases();
+  const sep=$('sepInput').value||'-',rounds=Math.max(1,Math.min(256,parseInt($('roundsInput').value)||3));
+  const doShuffle=($('setShuffleOut')&&$('setShuffleOut').value)==='1';
+  const doDouble=($('setDoubleEnc')&&$('setDoubleEnc').value)==='1';
+  const useQr=layerOn('cbUseQr'),usePoly=layerOn('cbUsePoly');
+  const useBlock=layerOn('cbUseBlock'),useColTrans=layerOn('cbUseColTrans');
+  const usePlayfair=layerOn('cbUsePlayfair'),useHill=layerOn('cbUseHill');
+  const useHmac=layerOn('cbUseHmac'),useSteg=layerOn('cbUseSteg');
+  if(usePoly) activateLayerDefaults('UsePoly');
+  if(useBlock) activateLayerDefaults('UseBlock');
+  if(useColTrans) activateLayerDefaults('UseColTrans');
+  if(usePlayfair) activateLayerDefaults('UsePlayfair');
+  if(useHill) activateLayerDefaults('UseHill');
+  if(useSteg) activateLayerDefaults('UseSteg');
+  const stegMode=$('stegMode').value,hmacSuffix=$('hmacSuffix').value;
+  const qrPat=parseInt($('qrMaskPattern').value)||0,qrRw=Math.max(1,parseInt($('qrRowWidth').value)||16);
+  const polyKey=valOr('polyCipherKey', seed);
+  const polyMode=$('polyCipherMode').value||'vigenere';
+  const blockMode=useBlock?($('blockCipherMode').value==='none'?'ctr':$('blockCipherMode').value):'none';
+  const blockIV=valOr('blockIV','defaultIV16bytes');
+  if(keys.every(k=>!k.trim()))throw new Error('Keys required for decoding');
+  if(!activeBases.length)throw new Error('Select at least one base');
+  const mk=combineKeys(keys);
+  // steg path
+  if(useSteg&&stegMode!=='none'){
+    const bytes=stegDecode(data,stegMode);
+    const raw=decodeAeadPayload(multiRoundDecode(bytes,mk,salt,rounds),keys,seed,salt);
+    lastPlainBytes=new Uint8Array(raw); return raw;
+  }
+  // 1. split tokens (prefix-aware — safe with many bases)
+  let parts=parseTokens(data, sep);
+  if(!parts.length)throw new Error('No tokens found in input');
+  // 2. unshuffle if needed
+  if(doShuffle)parts=unshuffleTokens(parts,seed);
+  // 3. base decode — same PRNG sequence as encode
+  const nextBase=createBaseSelector(seed,activeBases);
+  let bytes=parts.map(t=>{const bi=nextBase();return decodeToken(t,bi);});
+  // 4. reverse HMAC
+  if(useHmac)bytes=verifyAndStripHmac(bytes,keys,seed,hmacSuffix);
+  // 5. reverse hill
+  if(useHill)bytes=hillProcess(bytes,valOr('hillKey','3,3,2,5'),true);
+  // 6. reverse playfair
+  if(usePlayfair)bytes=playfairProcess(bytes,valOr('playfairKey','MONARCHY'),false);
+  // 7. reverse columnar transposition
+  if(useColTrans)bytes=colTransposeDecode(bytes,valOr('colTransKey','ZEBRAS'));
+  // 8. reverse block mode
+  if(useBlock&&blockMode!=='none')bytes=reverseBlockMode(bytes,blockIV,blockMode);
+  // 9. reverse poly cipher
+  if(usePoly)bytes=Array.from(applyPolyCipher(bytes,polyKey,polyMode));
+  // 10. reverse QR mask
+  if(useQr)bytes=applyQrMask(bytes,qrPat,qrRw);
+  // 11. reverse double encoding
+  if(doDouble)bytes=multiRoundDecode(bytes,mk,salt,rounds);
+  // 12. reverse multi-round XOR
+  let decoded=multiRoundDecode(bytes,mk,salt,rounds);
+  // 12b. reverse ChaCha20-HMAC core
+  decoded=decodeAeadPayload(decoded,keys,seed,salt);
+  // 13. reverse extra transforms
+  decoded=reverseExtraTransforms(decoded);
+  lastPlainBytes=new Uint8Array(decoded);
+  return decoded;
+}
+function decodeAeadPayload(bytes,keys,seed,salt){
+  if(!bytes||bytes.length<44) throw new Error('Ciphertext too short for ChaCha20-HMAC');
+  const nonce=bytes.slice(0,12);
+  const mac=bytes.slice(bytes.length-32);
+  const ct=bytes.slice(12,bytes.length-32);
+  return aeadDecrypt(ct,keys,seed,salt,nonce,mac);
+}
+function decodeExtreme(data){
+  const decoded=decodeExtremeBytes(data);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(decoded));}
+  catch(e){return new TextDecoder('utf-8',{fatal:false}).decode(new Uint8Array(decoded));}
+}
+// Process
+function process(){
+  const inText=$('input').value;
+  const large=binaryInputBytes?binaryInputBytes.length>10240:strToBytes(inText).length>10240;
+  if(large)showProgress(10,'Starting...');
+  if(currentMode==='dec'){
+    if(!inText.trim()){$('output').value='';updateInfo();hideProgress();return;}
+    try{
+      if(large)showProgress(40,'Decoding...');
+      const result=decodeExtreme(inText);
+      $('output').value=result;
+      if(large)showProgress(100,'Done!');
+      updateInfo();hideStatus();
+      addHistoryEntry({mode:'dec',inputLen:inText.length,outputLen:result.length,preview:result.slice(0,80),ts:Date.now()});
+    }catch(e){$('output').value='';showStatus('Error: '+e.message,'err');updateInfo();}
+    setTimeout(hideProgress,600);return;
+  }
+  let inputBytes;
+  if(binaryInputBytes){inputBytes=Array.from(binaryInputBytes);}
+  else{if(!inText.trim()){$('output').value='';updateInfo();hideProgress();return;}inputBytes=strToBytes(inText);}
+  if(!inputBytes.length){$('output').value='';updateInfo();hideProgress();return;}
+  try{
+    if(large)showProgress(40,'Encoding...');
+    const result=encodeExtreme(inputBytes);
+    $('output').value=result;
+    if(large)showProgress(100,'Done!');
+    updateInfo();hideStatus();
+    addHistoryEntry({mode:'enc',inputLen:inputBytes.length,outputLen:result.length,preview:result.slice(0,80),ts:Date.now()});
+  }catch(e){$('output').value='';showStatus('Error: '+e.message,'err');updateInfo();}
+  setTimeout(hideProgress,600);
+}
+let _procTimer=null;
+function maybeProcess(){
+  if(!($('setAutoProcess')&&$('setAutoProcess').value==='1')) return;
+  clearTimeout(_procTimer);
+  _procTimer=setTimeout(function(){process();},140);
+}
+// Info bar
+function updateInfo(){
+  const inp=$('input').value,out=$('output').value;
+  const inB=binaryInputBytes?binaryInputBytes.length:strToBytes(inp).length;
+  $('inChars').textContent=binaryInputBytes?'(binary)':inp.length;
+  $('inBytes').textContent=inB;$('outChars').textContent=out.length;
+  const ob=strToBytes(out).length;
+  $('outSize').textContent=ob>=1048576?(ob/1048576).toFixed(2)+' MB':ob>=1024?(ob/1024).toFixed(1)+' KB':ob+' B';
+  const sep=$('sepInput').value||'-';
+  $('outTokens').textContent=out?out.replace(/\n/g,sep).split(sep).filter(x=>x.trim().length>0).length:0;
+}
+// Security strength — 12 factors
+function charEntropy(s){
+  let hasUp=false,hasLow=false,hasDig=false,hasSym=false;
+  for(const c of s){if(c>='A'&&c<='Z')hasUp=true;else if(c>='a'&&c<='z')hasLow=true;else if(c>='0'&&c<='9')hasDig=true;else hasSym=true;}
+  let pool=0;if(hasUp)pool+=26;if(hasLow)pool+=26;if(hasDig)pool+=10;if(hasSym)pool+=32;
+  return pool>0?s.length*Math.log2(pool):0;
+}
+function calcStrength(){
+  const keys=getKeys().filter(k=>k.trim());
+  const rounds=Math.max(1,Math.min(256,parseInt($('roundsInput').value)||1));
+  const salt=$('saltInput').value.trim(),seed=$('seedInput').value.trim();
+  const activeBases=getActiveBases();
+  const cascade=($('setCascade')&&$('setCascade').value)||'forward';
+  const prng=($('setPrng')&&$('setPrng').value)||'lcg';
+  const doShuffle=($('setShuffleOut')&&$('setShuffleOut').value)==='1';
+  const useHmac=$('cbUseHmac').checked;
+  const useQr=$('cbUseQr').checked,usePoly=$('cbUsePoly').checked;
+  const useBlock=$('cbUseBlock').checked&&$('blockCipherMode').value!=='none';
+  const useColTrans=$('cbUseColTrans').checked&&$('colTransKey').value.trim();
+  const usePlayfair=$('cbUsePlayfair').checked&&$('playfairKey').value.trim();
+  const useHill=$('cbUseHill').checked&&$('hillKey').value.trim();
+  const doDouble=($('setDoubleEnc')&&$('setDoubleEnc').value)==='1';
+  const doNibble=($('setNibbleSwap')&&$('setNibbleSwap').value)==='1';
+  const bitRot=parseInt(($('setBitRotate')&&$('setBitRotate').value)||'0')>0;
+  const keyCountScore=Math.min(15,keys.length*0.7);
+  const avgLen=keys.length>0?keys.reduce((a,k)=>a+k.length,0)/keys.length:0;
+  const keyLenScore=Math.min(20,avgLen*1.1);
+  const avgEnt=keys.length>0?keys.reduce((a,k)=>a+charEntropy(k),0)/keys.length:0;
+  const keyEntropyScore=Math.min(25,avgEnt*0.1);
+  const roundsScore=Math.min(12,Math.log2(rounds+1)*2.4);
+  const saltScore=salt?Math.min(10,salt.length*0.7):0;
+  const seedScore=seed&&seed!=='extreme'&&seed.length>=4?Math.min(8,seed.length*0.5):0;
+  const baseScore=Math.min(6,activeBases.length*0.6);
+  const cascadeScore=cascade==='both'?4:cascade==='none'?0:2;
+  // extra layers score
+  let extraScore=0;
+  if(useQr)extraScore+=1.5;if(usePoly)extraScore+=1.5;if(useBlock)extraScore+=2;
+  if(useColTrans)extraScore+=1;if(usePlayfair)extraScore+=1.5;if(useHill)extraScore+=2;
+  if(doDouble)extraScore+=1;if(doNibble)extraScore+=0.5;if(bitRot)extraScore+=0.5;
+  extraScore=Math.min(10,extraScore);
+  const hmacScore=useHmac?5:0;
+  const shuffleScore=doShuffle?3:0;
+  const prngScore=prng==='mulberry'?2:prng==='xorshift'?1:0;
+  const total=keyCountScore+keyLenScore+keyEntropyScore+roundsScore+saltScore+seedScore+baseScore+cascadeScore+extraScore+hmacScore+shuffleScore+prngScore;
+  const pct=Math.min(100,Math.round((total/120)*100));
+  $('strengthFill').style.width=pct+'%';
+  let col,label;
+  if(pct<25){col='#ff3366';label='Very Weak ⚠️';}
+  else if(pct<45){col='#ff6600';label='Weak';}
+  else if(pct<60){col='#ffcc00';label='Moderate';}
+  else if(pct<78){col='#00d4ff';label='Strong';}
+  else if(pct<90){col='#00ff88';label='Very Strong';}
+  else{col='linear-gradient(90deg,#00d4ff,#ff00a0)';label='Maximum 🔐';}
+  $('strengthFill').style.background=col;
+  const badge=$('strengthBadge');
+  badge.textContent=label+' ('+pct+'%)';
+  badge.style.color=pct>=60?'var(--ok)':pct>=40?'var(--warn)':'var(--err)';
+  badge.style.borderColor=pct>=60?'rgba(0,255,136,0.4)':pct>=40?'rgba(255,204,0,0.4)':'rgba(255,51,102,0.4)';
+  const factors=[
+    {label:'Key count',score:keyCountScore,maxS:15,text:keys.length+' key'+(keys.length!==1?'s':'')},
+    {label:'Key length',score:keyLenScore,maxS:20,text:'avg '+avgLen.toFixed(1)+' chars'},
+    {label:'Key entropy',score:keyEntropyScore,maxS:25,text:avgEnt.toFixed(0)+' bits/key'},
+    {label:'Rounds',score:roundsScore,maxS:12,text:rounds+' round'+(rounds!==1?'s':'')},
+    {label:'Salt',score:saltScore,maxS:10,text:salt?salt.length+' chars':'none'},
+    {label:'Seed',score:seedScore,maxS:8,text:seed&&seed!=='extreme'?'custom':'default'},
+    {label:'Bases',score:baseScore,maxS:6,text:activeBases.length+' active'},
+    {label:'Cascade',score:cascadeScore,maxS:4,text:cascade},
+    {label:'Extra layers',score:extraScore,maxS:10,text:(useQr?'QR ':'')+(usePoly?'Poly ':'')+(useBlock?'Block ':'')+(useHill?'Hill ':'')+(usePlayfair?'PF ':'')+(useColTrans?'CT':'')||'none'},
+    {label:'HMAC',score:hmacScore,maxS:5,text:useHmac?'enabled':'disabled'},
+    {label:'Shuffle',score:shuffleScore,maxS:3,text:doShuffle?'on':'off'},
+    {label:'PRNG',score:prngScore,maxS:2,text:prng},
+  ];
+  const det=$('strengthDetails');det.innerHTML='';
+  factors.forEach(f=>{
+    const div=document.createElement('div');div.className='strength-factor'+(f.score>0?' on':'');
+    const fpct=Math.min(100,Math.round((f.score/f.maxS)*100));
+    const fc=fpct>=70?'var(--ok)':fpct>=40?'var(--warn)':'var(--err)';
+    div.innerHTML='<span class="sf-label">'+f.label+'\x3c/span>'+
+      '<div class="sf-bar"><div class="sf-fill" style="width:'+fpct+'%;background:'+fc+'">\x3c/div>\x3c/div>'+
+      '<span class="sf-val">'+f.text+' ('+Math.round(f.score*10)/10+'/'+f.maxS+')\x3c/span>';
+    det.appendChild(div);
+  });
+}
+// Status
+let statusTimer=null;
+function showStatus(msg,type){
+  const s=$('status');s.textContent=msg;s.className='status show '+(type||'info');
+  clearTimeout(statusTimer);statusTimer=setTimeout(()=>s.classList.remove('show'),5000);
+}
+function hideStatus(){$('status').classList.remove('show');}
+// Run button
+$('runBtn').onclick=()=>{process();if($('output').value)showStatus(currentMode==='enc'?'Encoded!':'Decoded!','ok');};
+// Clear
+$('clearBtn').onclick=()=>{
+  $('input').value='';$('output').value='';binaryInputBytes=null;
+  if(hexViewerActive){const hv=$('hexViewer');hv.classList.remove('show');hv.innerHTML='';}
+  updateInfo();updateModeLabels();$('input').focus();hideStatus();
+};
+$('clearAllBtn').onclick=()=>{
+  $('input').value='';$('output').value='';binaryInputBytes=null;
+  if(hexViewerActive){const hv=$('hexViewer');hv.classList.remove('show');hv.innerHTML='';}
+  updateInfo();updateModeLabels();hideStatus();showStatus('Cleared.','info');
+};
+// Copy
+$('copyBtn').onclick=()=>{
+  const o=$('output').value;if(!o)return showStatus('Nothing to copy','info');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(o).then(()=>showStatus('Copied!','ok')).catch(()=>fallbackCopy(o));
+  else fallbackCopy(o);
+};
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');ta.value=text;
+  ta.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');showStatus('Copied!','ok');}catch(e){showStatus('Copy failed — press Ctrl+C','warn');}
+  document.body.removeChild(ta);
+}
+// Load text file
+function ingestBinaryFile(file, u8){
+  binaryInputBytes=u8 instanceof Uint8Array?u8:new Uint8Array(u8);
+  lastBinaryName=file.name||'payload.bin';
+  lastPlainBytes=binaryInputBytes;
+  const pb=binaryInputBytes.slice(0,96);
+  const lines=[];
+  for(let i=0;i<pb.length;i+=16){
+    const chunk=pb.slice(i,i+16);
+    const hex=Array.from(chunk).map(b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+    const ascii=Array.from(chunk).map(b=>(b>=32&&b<127)?String.fromCharCode(b):'.').join('');
+    lines.push(i.toString(16).padStart(4,'0')+' | '+hex.padEnd(48,' ')+' | '+ascii);
+  }
+  const flag=isXe2(binaryInputBytes)?' [XE2 container]':'';
+  $('input').value='[Binary: '+file.name+']\n[Size: '+binaryInputBytes.length+' bytes]'+flag+'\n[Encoding: unchanged — raw octets]\n\n'+lines.join('\n')+(binaryInputBytes.length>96?'\n...':'');
+  updateModeLabels();updateInfo();
+  if(hexViewerActive)renderHexViewer();
+}
+$('loadFileBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    binaryInputBytes=null;$('input').value=ev.target.result;
+    lastBinaryName=file.name; lastPlainBytes=new Uint8Array(strToBytes(ev.target.result));
+    updateInfo();updateModeLabels();showStatus('Text loaded: '+file.name,'ok');maybeProcess();
+  };
+  reader.readAsText(file,'UTF-8');e.target.value='';
+};
+$('loadBinBtn').onclick=()=>$('binFileInput').click();
+$('binFileInput').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    ingestBinaryFile(file, new Uint8Array(ev.target.result));
+    showStatus('Binary imported (raw, no recoding): '+file.name+' ('+binaryInputBytes.length+' bytes)','ok');
+    if(currentMode==='enc') maybeProcess();
+  };
+  reader.readAsArrayBuffer(file);e.target.value='';
+};
+// Encrypt File — reads binary, encrypts, auto-downloads as .enc
+$('encryptFileBtn').onclick=()=>$('encryptFileInput').click();
+$('encryptFileInput').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const rawBytes=new Uint8Array(ev.target.result);
+      showProgress(30,'Encrypting with ChaCha20-HMAC...');
+      const keys=getKeys();
+      if(keys.every(k=>!k.trim())) throw new Error('At least one key is required');
+      const packed=packXe2(rawBytes, file.name, keys, $('seedInput').value||'extreme', $('saltInput').value);
+      lastCipherBytes=packed;
+      downloadBlob(new Blob([packed],{type:'application/octet-stream'}), file.name+'.xe2');
+      showProgress(100,'Done!');
+      setTimeout(hideProgress,600);
+      showStatus('Encrypted binary saved: '+file.name+'.xe2 ('+packed.length+' bytes, raw octets)','ok');
+      $('output').value='[XE2 binary '+packed.length+' bytes]\nSHA-256 '+bytesToHex(sha256(packed))+'\nOriginal: '+file.name+' ('+rawBytes.length+' bytes)';
+      updateInfo();
+      addHistoryEntry({mode:'enc',inputLen:rawBytes.length,outputLen:packed.length,preview:'[XE2: '+file.name+']',ts:Date.now()});
+    }catch(err){hideProgress();showStatus('Encrypt error: '+err.message,'err');}
+  };
+  reader.readAsArrayBuffer(file);e.target.value='';
+};
+// Decrypt File — reads .enc, decrypts, auto-downloads original
+$('decryptFileBtn').onclick=()=>$('decryptFileInput').click();
+$('decryptFileInput').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      showProgress(20,'Reading raw bytes...');
+      const raw=new Uint8Array(ev.target.result);
+      const keys=getKeys();
+      if(keys.every(k=>!k.trim())) throw new Error('Keys required for decoding');
+      let outBytes, origName=file.name.replace(/\.(enc|xe2|bin)$/i,'')||'decrypted.bin';
+      if(isXe2(raw)){
+        showProgress(50,'AEAD decrypt...');
+        const r=unpackXe2(raw, keys, $('seedInput').value||'extreme', $('saltInput').value);
+        outBytes=new Uint8Array(r.bytes);
+        if(r.filename) origName=r.filename;
+      } else {
+        showProgress(50,'Token decrypt...');
+        const text=new TextDecoder('utf-8',{fatal:false}).decode(raw);
+        let encodedData=text;
+        if(text.startsWith('XENC:')){
+          const nlIdx=text.indexOf('\n');
+          if(nlIdx>0){
+            const parts=text.slice(0,nlIdx).split(':');
+            if(parts.length>=3) origName=parts.slice(1,-1).join(':');
+            encodedData=text.slice(nlIdx+1);
+          }
+        }
+        outBytes=new Uint8Array(decodeExtremeBytes(encodedData));
+      }
+      showProgress(80,'Writing original octets...');
+      downloadBlob(new Blob([outBytes],{type:'application/octet-stream'}), origName);
+      lastPlainBytes=outBytes;
+      showProgress(100,'Done!');
+      setTimeout(hideProgress,600);
+      showStatus('Decrypted (raw bytes preserved): '+origName+' ('+outBytes.length+' bytes)','ok');
+      $('output').value='[Decrypted '+outBytes.length+' bytes → '+origName+']\nSHA-256 '+bytesToHex(sha256(outBytes));
+      updateInfo();
+      addHistoryEntry({mode:'dec',inputLen:raw.length,outputLen:outBytes.length,preview:'[File: '+origName+']',ts:Date.now()});
+    }catch(err){hideProgress();showStatus('Decrypt error: '+err.message,'err');}
+  };
+  reader.readAsArrayBuffer(file);e.target.value='';
+};
+// Drag & Drop
+['inputPanel','outputPanel'].forEach(id=>{
+  const panel=$(id);if(!panel)return;
+  panel.addEventListener('dragover',e=>{e.preventDefault();panel.classList.add('drop-zone-active');});
+  panel.addEventListener('dragleave',()=>panel.classList.remove('drop-zone-active'));
+  panel.addEventListener('drop',e=>{
+    e.preventDefault();panel.classList.remove('drop-zone-active');
+    const files=e.dataTransfer.files;if(!files||!files[0])return;
+    const file=files[0];
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const u8=new Uint8Array(ev.target.result);
+      const looksText=!isXe2(u8) && u8.length>0 && u8.every(b=>b===9||b===10||b===13||(b>=32&&b!==127)) && !/\.(bin|dat|raw|exe|png|jpg|jpeg|gif|zip|pdf|enc|xe2)$/i.test(file.name);
+      if(looksText){
+        binaryInputBytes=null;
+        $('input').value=new TextDecoder('utf-8',{fatal:false}).decode(u8);
+        lastPlainBytes=u8; lastBinaryName=file.name;
+        updateInfo();updateModeLabels();showStatus('Text dropped: '+file.name,'ok');maybeProcess();
+      } else {
+        ingestBinaryFile(file, u8);
+        showStatus('Binary dropped (encoding unchanged): '+file.name,'ok');
+        if(currentMode==='enc') maybeProcess();
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+});
+// Save TXT
+$('saveTxtBtn').onclick=()=>{
+  const o=$('output').value;if(!o)return showStatus('Nothing to save','info');
+  downloadBlob(new Blob([new TextEncoder().encode(o)],{type:'text/plain;charset=utf-8'}),'extreme-'+currentMode+'.txt');
+  showStatus('Saved as TXT','ok');
+};
+$('saveBinBtn').onclick=()=>{
+  try{
+    const keys=getKeys();
+    if(keys.every(k=>!k.trim())) throw new Error('At least one key is required');
+    let plain;
+    if(binaryInputBytes) plain=binaryInputBytes;
+    else if(currentMode==='enc'){
+      const t=$('input').value; if(!t) throw new Error('Nothing to encrypt');
+      plain=new Uint8Array(strToBytes(t));
+    } else {
+      if(lastCipherBytes){ downloadBlob(new Blob([lastCipherBytes],{type:'application/octet-stream'}),'extreme-output.bin'); showStatus('Wrote last ciphertext bytes','ok'); return; }
+      throw new Error('No binary ciphertext in memory — encode first');
+    }
+    const packed=packXe2(plain, lastBinaryName||'text.bin', keys, $('seedInput').value||'extreme', $('saltInput').value);
+    lastCipherBytes=packed;
+    downloadBlob(new Blob([packed],{type:'application/octet-stream'}),'extreme-encrypted.xe2');
+    showStatus('Exported ChaCha20-HMAC binary ('+packed.length+' bytes)','ok');
+  }catch(err){showStatus(err.message,'err');}
+};
+$('copyHexBtn').onclick=()=>{
+  const src=lastCipherBytes||(binaryInputBytes)||null;
+  if(!src){
+    const o=$('output').value; if(!o) return showStatus('Nothing to copy','info');
+    fallbackCopy(bytesToHex(strToBytes(o))); return;
+  }
+  fallbackCopy(bytesToHex(src));
+};
+// Save PDF
+$('savePdfBtn').onclick=()=>{
+  const o=$('output').value;if(!o)return showStatus('Nothing to export','info');
+  generatePDF(o);
+};
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/\x3c/g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function generatePDF(content){
+  const includeData=($('setPdfIncludeData')&&$('setPdfIncludeData').value)==='1';
+  const includeParams=($('setPdfIncludeParams')&&$('setPdfIncludeParams').value)==='1';
+  const includeKeys=($('setPdfIncludeKeys')&&$('setPdfIncludeKeys').value)==='1';
+  const chunkSize=parseInt(($('setPdfChunkSize')&&$('setPdfChunkSize').value)||'88');
+  const keys=getKeys().filter(k=>k.trim()).map((k,i)=>'Key '+(i+1)+': '+k);
+  const now=new Date().toLocaleString(),seed=$('seedInput').value||'extreme';
+  const salt=$('saltInput').value||'(none)',rounds=$('roundsInput').value||'3';
+  const sep=$('sepInput').value||'-';
+  const activeBases=getActiveBases().map(i=>['DEC','HEX','BIN','OCT','B64','ROT','UNI','NEG','ZIG','MIR','INV','GRY','FIB','B85','B36'][i]).join(', ');
+  const strength=$('strengthBadge').textContent;
+  const cascade=($('setCascade')&&$('setCascade').value)||'forward';
+  const prng=($('setPrng')&&$('setPrng').value)||'lcg';
+  const contentLines=[];for(let i=0;i<content.length;i+=chunkSize)contentLines.push(escHtml(content.slice(i,i+chunkSize)));
+  let paramsHtml='';
+  if(includeParams){
+    paramsHtml='<table><tr><th>Parameter\x3c/th><th>Value\x3c/th>\x3c/tr>'+
+      '<tr><td>Seed\x3c/td><td>'+escHtml(seed)+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Salt\x3c/td><td>'+escHtml(salt)+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Rounds\x3c/td><td>'+escHtml(rounds)+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Separator\x3c/td><td>'+escHtml(sep)+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Active bases\x3c/td><td>'+escHtml(activeBases)+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Cascade\x3c/td><td>'+escHtml(cascade)+'\x3c/td>\x3c/tr>'+
+      '<tr><td>PRNG\x3c/td><td>'+escHtml(prng)+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Keys count\x3c/td><td>'+keysCount+'\x3c/td>\x3c/tr>'+
+      '<tr><td>QR Mask\x3c/td><td>'+($('cbUseQr').checked?'Pattern '+$('qrMaskPattern').value+', width '+$('qrRowWidth').value:'disabled')+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Poly Cipher\x3c/td><td>'+($('cbUsePoly').checked&&$('polyCipherKey').value?$('polyCipherMode').value:'disabled')+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Block Mode\x3c/td><td>'+($('cbUseBlock').checked?$('blockCipherMode').value:'disabled')+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Col. Transposition\x3c/td><td>'+($('cbUseColTrans').checked?$('colTransKey').value||'(no key)':'disabled')+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Playfair\x3c/td><td>'+($('cbUsePlayfair').checked?'enabled':'disabled')+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Hill Cipher\x3c/td><td>'+($('cbUseHill').checked?$('hillKey').value:'disabled')+'\x3c/td>\x3c/tr>'+
+      '<tr><td>HMAC\x3c/td><td>'+($('cbUseHmac').checked?'enabled':'disabled')+'\x3c/td>\x3c/tr>'+
+      '<tr><td>Security\x3c/td><td>'+escHtml(strength)+'\x3c/td>\x3c/tr>'+
+      '\x3c/table>';
+  }
+  let keysHtml='';
+  if(includeKeys&&keys.length)keysHtml='<div class="keys"><h2>Keys (keep secret!)\x3c/h2>'+keys.map(k=>'<div class="kl">'+escHtml(k)+'\x3c/div>').join('')+'\x3c/div>';
+  let dataHtml='';
+  if(includeData)dataHtml='<div class="data"><h2>Data\x3c/h2><div class="dc">'+contentLines.join('\n')+'\x3c/div>\x3c/div>';
+  const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Extreme Encoder Export\x3c/title>'+
+    '<style>@page{size:A4;margin:18mm}body{font-family:Arial,sans-serif;color:#1a2040;font-size:12px;line-height:1.5;margin:0}'+
+    'h1{font-size:20px;font-weight:900;margin:0}.hdr{background:linear-gradient(135deg,#0055aa,#aa0077);color:#fff;padding:18px 22px;border-radius:8px;margin-bottom:16px}.hdr p{margin:4px 0 0;opacity:0.85;font-size:11px}'+
+    'table{width:100%;border-collapse:collapse;margin-bottom:14px}th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#6070a0;padding:5px 8px;border-bottom:2px solid #d0d8f0}'+
+    'td{padding:6px 8px;border-bottom:1px solid #e8edf8;font-size:11px}td:first-child{font-weight:700;color:#0055aa;width:130px}'+
+    '.keys{background:#f8f9ff;border:1px solid #d0d8f0;border-radius:6px;padding:12px;margin-bottom:14px}.keys h2{font-size:12px;color:#0055aa;margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid #d0d8f0}.kl{font-family:"Courier New",monospace;font-size:11px;padding:2px 0}'+
+    '.data{background:#f4f7ff;border:1px solid #d0d8f0;border-radius:6px;padding:12px}.data h2{font-size:12px;color:#0055aa;margin:0 0 8px}.dc{font-family:"Courier New",monospace;font-size:10px;word-break:break-all;white-space:pre-wrap;line-height:1.7}'+
+    '.foot{margin-top:16px;text-align:center;color:#aaa;font-size:10px;border-top:1px solid #eee;padding-top:8px}'+
+    '\x3c/style>\x3c/head><body>'+
+    '<div class="hdr"><h1>EXTREME ENCODER EXPORT\x3c/h1><p>Generated: '+now+' | Mode: '+currentMode.toUpperCase()+' | Security: '+escHtml(strength)+'\x3c/p>\x3c/div>'+
+    paramsHtml+keysHtml+dataHtml+
+    '<div class="foot">Extreme Encoder · 15 Bases · QR · Poly · CBC/CTR/GCM · Hill · Playfair · Steg · HMAC\x3c/div>'+
+    '<script>window.onload=function(){window.print();}<\/script>\x3c/body>\x3c/html>';
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const win=window.open(url,'_blank');
+  if(!win){
+    const iframe=document.createElement('iframe');
+    iframe.style.cssText='position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0';
+    iframe.src=url;document.body.appendChild(iframe);
+    iframe.onload=()=>{iframe.contentWindow.focus();iframe.contentWindow.print();setTimeout(()=>{document.body.removeChild(iframe);URL.revokeObjectURL(url);},3000);};
+  }else setTimeout(()=>URL.revokeObjectURL(url),15000);
+  showStatus('Print dialog opened — choose Save as PDF','ok');
+}
+function downloadBlob(blob,filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);document.body.removeChild(a);},400);
+}
+// Settings management
+const SETTING_IDS=['setAutoProcess','setHexCase','setBinPad','setOctPad','setKeyMask','setShuffleOut',
+  'setDecPad','setLineWrap','setPrefixStyle','setPrng','setCascade','setPdfIncludeData',
+  'setPdfChunkSize','setPdfIncludeParams','setPdfIncludeKeys','setDoubleEnc','setByteReverse',
+  'setNibbleSwap','setBitRotate'];
+function gatherSettings(){
+  const s={keysCount,keys:getKeys(),seed:$('seedInput').value,salt:$('saltInput').value,
+    sep:$('sepInput').value,rounds:$('roundsInput').value,bases:{},mode:currentMode,
+    qrMaskPattern:$('qrMaskPattern').value,qrRowWidth:$('qrRowWidth').value,
+    polyCipherKey:$('polyCipherKey').value,polyCipherMode:$('polyCipherMode').value,
+    blockCipherMode:$('blockCipherMode').value,blockIV:$('blockIV').value,
+    colTransKey:$('colTransKey').value,playfairKey:$('playfairKey').value,
+    hillKey:$('hillKey').value,stegMode:$('stegMode').value,stegCover:$('stegCover').value,
+    hmacSuffix:$('hmacSuffix').value,
+    useQr:$('cbUseQr').checked,usePoly:$('cbUsePoly').checked,useBlock:$('cbUseBlock').checked,
+    useColTrans:$('cbUseColTrans').checked,usePlayfair:$('cbUsePlayfair').checked,
+    useHill:$('cbUseHill').checked,useSteg:$('cbUseSteg').checked,useHmac:$('cbUseHmac').checked};
+  BASE_IDS.forEach(n=>{const cb=$('cb'+n);if(cb)s.bases[n.toLowerCase()]=cb.checked;});
+  SETTING_IDS.forEach(id=>{const el=$(id);if(el)s[id]=el.value;});
+  return s;
+}
+function applySettings(s){
+  if(!s)return;
+  if(s.keys&&s.keys.length)setKeys(s.keys);
+  ['seed','salt','sep','rounds'].forEach(f=>{if(s[f]!==undefined)$(f+'Input').value=s[f];});
+  if(s.bases){
+    BASE_IDS.forEach(n=>{const key=n.toLowerCase(),cb=$('cb'+n),wrap=$('cbWrap'+n);
+      if(cb&&s.bases[key]!==undefined){cb.checked=!!s.bases[key];if(wrap)wrap.classList.toggle('active',cb.checked);}});
+    ensureAtLeastOneBase();
+  }
+  SETTING_IDS.forEach(id=>{const el=$(id);if(el&&s[id]!==undefined)el.value=s[id];});
+  ['qrMaskPattern','qrRowWidth','polyCipherKey','polyCipherMode','blockCipherMode','blockIV',
+    'colTransKey','playfairKey','hillKey','stegMode','stegCover','hmacSuffix'].forEach(f=>{if(s[f]!==undefined&&$(f))$(f).value=s[f];});
+  const bools=['useQr','usePoly','useBlock','useColTrans','usePlayfair','useHill','useSteg','useHmac'];
+  bools.forEach(f=>{
+    const cap=f.charAt(0).toUpperCase()+f.slice(1);
+    const cb=$('cb'+cap),wrap=$('cbWrap'+cap);
+    if(cb&&s[f]!==undefined){cb.checked=!!s[f];if(wrap)wrap.classList.toggle('active',!!s[f]);}
+  });
+  if(s.mode){currentMode=s.mode;modeBtns.forEach(b=>b.classList.toggle('active',b.dataset.mode===currentMode));}
+  buildKeysGrid();updateModeLabels();updateExtraLayerStatus();calcStrength();process();
+}
+function applyDefaultSettings(){
+  applySettings({
+    keys:['Alpha','Bravo','Charlie','Delta','Echo','Foxtrot','Golf','Hotel','India','Juliet'],
+    keysCount:10,seed:'extreme',salt:'',sep:'-',rounds:'3',
+    bases:{dec:true,hex:true,bin:true,oct:true,b64:false,rot:false,uni:false,neg:false,
+      zig:false,mir:false,inv:false,gry:false,fib:false,b85:false,b36:false},
+    mode:'enc',setAutoProcess:'1',setHexCase:'lower',setBinPad:'8',setOctPad:'3',
+    setKeyMask:'0',setShuffleOut:'0',setDecPad:'0',setLineWrap:'0',setPrefixStyle:'colon',
+    setPrng:'lcg',setCascade:'forward',setPdfIncludeData:'1',setPdfChunkSize:'88',
+    setPdfIncludeParams:'1',setPdfIncludeKeys:'1',setDoubleEnc:'0',setByteReverse:'0',
+    setNibbleSwap:'0',setBitRotate:'0',
+    qrMaskPattern:'7',qrRowWidth:'16',polyCipherKey:'',polyCipherMode:'vigenere',
+    blockCipherMode:'none',blockIV:'',colTransKey:'',playfairKey:'',hillKey:'3,3,2,5',
+    stegMode:'none',stegCover:'',hmacSuffix:'',
+    useQr:false,usePoly:false,useBlock:false,useColTrans:false,
+    usePlayfair:false,useHill:false,useSteg:false,useHmac:false,
+  });
+}
+function saveToStorage(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(gatherSettings()));}catch(e){showStatus('Save failed: '+e.message,'err');}}
+$('saveSettingsBtn').onclick=()=>{saveToStorage();showStatus('Settings saved!','ok');};
+$('exportSettingsBtn').onclick=()=>{
+  downloadBlob(new Blob([JSON.stringify(gatherSettings(),null,2)],{type:'application/json'}),'Extreme_decoder.json');
+  showStatus('Settings exported','ok');
+};
+$('importSettingsBtn').onclick=()=>$('importFileInput').click();
+$('importFileInput').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{applySettings(JSON.parse(ev.target.result));showStatus('Settings imported! Click Save to persist.','ok');}
+    catch(err){showStatus('Invalid settings file: '+err.message,'err');}
+  };
+  reader.readAsText(file,'UTF-8');e.target.value='';
+};
+$('resetSettingsBtn').onclick=()=>{applyDefaultSettings();showStatus('Reset to defaults','info');};
+// Settings change listeners
+SETTING_IDS.forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>{maybeProcess();calcStrength();});});
+// Swap — swaps text, toggles mode, NO auto-process
+$('swapBtn').onclick=()=>{
+  const inVal=$('input').value,outVal=$('output').value;
+  $('input').value=outVal;$('output').value=inVal;
+  binaryInputBytes=null;
+  currentMode=currentMode==='enc'?'dec':'enc';
+  modeBtns.forEach(b=>b.classList.toggle('active',b.dataset.mode===currentMode));
+  updateModeLabels();updateInfo();
+};
+// Release binary on manual typing
+$('input').addEventListener('input',()=>{
+  if(binaryInputBytes){binaryInputBytes=null;updateModeLabels();}
+  updateInfo();maybeProcess();
+});
+$('seedInput').addEventListener('input',()=>{maybeProcess();calcStrength();});
+$('saltInput').addEventListener('input',()=>{maybeProcess();calcStrength();});
+$('sepInput').addEventListener('input',()=>{maybeProcess();updateInfo();});
+$('roundsInput').addEventListener('input',()=>{maybeProcess();calcStrength();});
+// Auto-load
+(function autoLoad(){
+  initHistDB().then(()=>{
+    try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){applySettings(JSON.parse(raw));return;}}catch(e){}
+    applyDefaultSettings();
+    $('input').value='Hello! Привет! Multi-key cipher test 🔐';
+    process();
+  });
+})();
+syncCbWraps();updateSliderBg();calcStrength();
+</script></body>
+</html>

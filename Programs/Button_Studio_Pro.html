@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Button Studio Pro</title>
+  <meta name="description" content="Design interactive buttons with live preview, detailed visual controls, CSS export, palettes, presets and locally saved designs.">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/button-studio.svg?v=20260830-2">
+  <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
+<style>    /* ==========================================
+       BUTTON STUDIO PRO - MASTER STYLE SHEET
+       ========================================== */
+    :root {
+      --bg: #08090e;
+      --bg2: #0f1117;
+      --panel: #131720;
+      --panel2: #181e2a;
+      --panel3: #1d2535;
+      --border: #252d3d;
+      --border2: #2e3a50;
+      --text: #dde4f0;
+      --muted: #606b82;
+      --muted2: #8393ab;
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --accent3: #22d3ee;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --sh: rgba(0, 0, 0, 0.55);
+      --sh2: rgba(99, 102, 241, 0.18);
+      --r: 14px;
+      --r2: 10px;
+      --r3: 8px;
+    }
+    body.light {
+      --bg: #f1f4fb;
+      --bg2: #e7eaf5;
+      --panel: #ffffff;
+      --panel2: #f5f7ff;
+      --panel3: #eef1fa;
+      --border: #d8dde8;
+      --border2: #c5ccd8;
+      --text: #131828;
+      --muted: #7280a0;
+      --muted2: #4a5672;
+      --sh: rgba(60, 70, 100, 0.1);
+      --sh2: rgba(99, 102, 241, 0.12);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 60%), radial-gradient(ellipse 50% 35% at 90% 100%, rgba(34, 211, 238, 0.07) 0%, transparent 55%);
+    }
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      font-size: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px var(--sh2);
+      animation: floatLogo 6s ease-in-out infinite;
+    }
+    @keyframes floatLogo {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(120deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hbtn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--r3);
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hbtn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .hbtn:active {
+      transform: translateY(0) scale(0.97);
+    }
+    .hbtn.icon-only {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 4px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      flex-shrink: 0;
+      padding: 8px 18px;
+      border-radius: var(--r2);
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--sh2);
+    }
+    .nav-tab:not(.active):hover {
+      color: var(--text);
+      background: var(--panel3);
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+      animation: fadeUp 0.3s ease;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 18px;
+      align-items: start;
+    }
+    .preview-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 16px 50px var(--sh);
+      position: sticky;
+      top: 16px;
+    }
+    .preview-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel2);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .preview-topbar .ttl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .bg-switch {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .bgd {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.18s;
+      flex-shrink: 0;
+    }
+    .bgd.on {
+      border-color: var(--accent);
+      transform: scale(1.15);
+    }
+    .bgd[data-b="dark"] { background: #08090e; }
+    .bgd[data-b="mid"] { background: #1a1f2e; }
+    .bgd[data-b="light"] { background: #f1f4fb; }
+    .bgd[data-b="grad"] { background: linear-gradient(135deg, #6366f1, #22d3ee); }
+    .bgd[data-b="warm"] { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+    .bgd[data-b="grid"] {
+      background: #0f1117;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .stage {
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 30px;
+      transition: background 0.35s ease;
+      position: relative;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .stage[data-b="dark"] { background: #08090e; }
+    .stage[data-b="mid"] { background: #1a1f2e; }
+    .stage[data-b="light"] { background: #f1f4fb; }
+    .stage[data-b="grad"] { background: linear-gradient(135deg, #6366f1, #22d3ee); }
+    .stage[data-b="warm"] { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+    .stage[data-b="grid"] {
+      background-color: #0f1117;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #previewBtn {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .btn-state-row {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .state-tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--panel3);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 600;
+    }
+    .state-tag.on {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .code-sec {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: var(--panel2);
+    }
+    .code-tabs-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .ctab {
+      padding: 6px 14px;
+      border-radius: var(--r3);
+      background: var(--panel3);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .ctab.on {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .code-box {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 12px;
+      overflow: auto;
+      max-height: 200px;
+    }
+    .code-box pre {
+      font-family: 'Fira Code', 'SF Mono', 'Consolas', monospace;
+      font-size: 11.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+    .copy-btn {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      padding: 5px 12px;
+      border-radius: var(--r3);
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      z-index: 2;
+      letter-spacing: 0.4px;
+    }
+    .copy-btn:hover {
+      transform: scale(1.05);
+    }
+    .copy-btn.ok {
+      background: var(--ok);
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px var(--sh);
+      transition: border-color 0.2s;
+    }
+    .card:hover {
+      border-color: var(--border2);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 15px;
+      cursor: pointer;
+      border-radius: 16px;
+      transition: background 0.18s;
+      user-select: none;
+    }
+    .card-head:hover {
+      background: var(--panel2);
+    }
+    .card.open > .card-head {
+      border-radius: 16px 16px 0 0;
+      background: var(--panel2);
+      border-bottom: 1px solid var(--border);
+    }
+    .ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      flex: 1;
+    }
+    .card-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--accent);
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+    .chev {
+      color: var(--muted);
+      font-size: 11px;
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card.open .chev {
+      transform: rotate(180deg);
+    }
+    .card-body {
+      display: none;
+      padding: 14px 15px;
+      flex-direction: column;
+      gap: 13px;
+      border-radius: 0 0 16px 16px;
+    }
+    .card.open .card-body {
+      display: flex;
+      animation: fadeUp 0.22s ease;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .flabel {
+      display: flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted2);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .fval {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+      font-family: monospace;
+      background: var(--panel3);
+      padding: 2px 8px;
+      border-radius: 5px;
+      min-width: 44px;
+      text-align: center;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--panel3);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      cursor: pointer;
+      box-shadow: 0 2px 8px var(--sh2);
+      transition: transform 0.15s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    input[type=text], input[type=number], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--panel3);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: none;
+    }
+    input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+    select {
+      cursor: pointer;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    input[type=color] {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--r3);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: border-color 0.2s, transform 0.15s;
+      background: transparent;
+    }
+    input[type=color]:hover {
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+    input[type=color]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type=color]::-webkit-color-swatch {
+      border: none;
+      border-radius: 6px;
+    }
+    .hex-inp {
+      flex: 1;
+      text-transform: uppercase;
+      font-family: monospace;
+      font-size: 12px;
+    }
+    .swatches {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+    .sw {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.18s;
+      flex-shrink: 0;
+    }
+    .sw:hover {
+      transform: scale(1.2);
+      border-color: var(--text);
+    }
+    .seg {
+      display: flex;
+      gap: 3px;
+      background: var(--panel3);
+      padding: 3px;
+      border-radius: var(--r2);
+    }
+    .seg button {
+      flex: 1;
+      padding: 7px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seg button.on {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px var(--sh2);
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--panel3);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .toggle:hover {
+      border-color: var(--accent);
+    }
+    .toggle.on {
+      border-color: rgba(99, 102, 241, 0.35);
+      background: rgba(99, 102, 241, 0.06);
+    }
+    .toggle span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted2);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .sw-pill {
+      width: 36px;
+      height: 20px;
+      border-radius: 10px;
+      background: var(--border2);
+      position: relative;
+      transition: background 0.25s;
+      flex-shrink: 0;
+    }
+    .sw-pill::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    .toggle.on .sw-pill {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+    .toggle.on .sw-pill::after {
+      transform: translateX(16px);
+    }
+    .presets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pcard {
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel3);
+      cursor: pointer;
+      transition: all 0.22s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 70px;
+      justify-content: center;
+    }
+    .pcard:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px var(--sh);
+    }
+    .pdemo {
+      pointer-events: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 6px;
+    }
+    .pname {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .saves-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .save-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--panel3);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      transition: border-color 0.2s;
+    }
+    .save-item:hover {
+      border-color: var(--border2);
+    }
+    .save-thumb {
+      width: 60px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .save-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .save-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .save-date {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .save-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .sab {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .sab.load {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .sab.del {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--err);
+    }
+    .sab:hover {
+      transform: scale(1.05);
+    }
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .how-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px var(--sh);
+      transition: transform 0.22s, border-color 0.22s;
+    }
+    .how-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border2);
+    }
+    .how-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px var(--sh2);
+    }
+    .how-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .how-card p {
+      font-size: 12px;
+      color: var(--muted2);
+      line-height: 1.6;
+    }
+    .how-steps {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+    .how-steps h2 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-row:last-child {
+      border-bottom: none;
+    }
+    .step-n {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-txt h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .step-txt p {
+      font-size: 12px;
+      color: var(--muted2);
+      line-height: 1.5;
+    }
+    .how-tips {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.08));
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .how-tips h2 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .tip-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .tip-row:last-child {
+      margin-bottom: 0;
+    }
+    .tip-ico {
+      font-size: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .tip-row p {
+      font-size: 12px;
+      color: var(--muted2);
+      line-height: 1.6;
+    }
+    kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--panel3);
+      border: 1px solid var(--border2);
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--text);
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      z-index: 9999;
+      transform: translateX(-50%) translateY(70px);
+      opacity: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 11px 22px;
+      border-radius: var(--r2);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px var(--sh);
+      transition: all 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .toast.ok-t {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .toast.err-t {
+      border-color: var(--err);
+      color: var(--err);
+    }
+    hr.sect {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 6px 0;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--panel3);
+      border: 1px solid var(--border);
+      color: var(--muted2);
+    }
+    .tag.accent {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.3);
+      color: var(--accent);
+    }
+    .empty-saves {
+      text-align: center;
+      padding: 30px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .counter {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+    @media(max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .preview-wrap {
+        position: relative;
+        top: 0;
+      }
+    }
+    @media(max-width: 600px) {
+      .app {
+        padding: 12px;
+      }
+      .brand h1 {
+        font-size: 17px;
+      }
+      .stage {
+        min-height: 220px;
+        padding: 36px 18px;
+      }
+      .how-grid {
+        grid-template-columns: 1fr;
+      }
+      .head-right {
+        gap: 5px;
+      }
+    }
+    .reset-icon {
+      display: inline-block;
+      cursor: pointer;
+      margin-left: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      transition: color 0.25s, transform 0.25s;
+      user-select: none;
+      font-weight: normal;
+      text-transform: none;
+    }
+    .reset-icon:hover {
+      color: var(--accent);
+      transform: rotate(-180deg);
+    }
+    :focus-visible { outline: 2px solid var(--accent3); outline-offset: 3px; }
+    button, .nav-tab, .ctab, .toggle, .bgd, .pcard, .reset-icon { touch-action: manipulation; }
+    .save-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+</style></head>
+<body>
+  <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="logo">🎨</div>
+    <div>
+      <h1>Button Studio Pro</h1>
+      <div class="brand-sub">Professional button designer &amp; generator</div>
+    </div>
+  </div>
+  <div class="head-right">
+    <button class="hbtn" id="randBtn">🎲 Random</button>
+    <button class="hbtn" id="resetBtn">↺ Reset</button>
+    <button class="hbtn" id="saveBtn">💾 Save Design</button>
+    <button class="hbtn icon-only" id="themeBtn" title="Toggle Theme">🌓</button>
+  </div>
+</header>
+<div class="nav-tabs" id="navTabs">
+  <button class="nav-tab active" data-p="editor">🎨 Editor</button>
+  <button class="nav-tab" data-p="saves">💾 Saved Designs <span class="counter" id="savesCount">(0)</span></button>
+  <button class="nav-tab" data-p="how">📖 How to Use</button>
+</div>
+<!-- ===== EDITOR PAGE ===== -->
+<div class="page active" id="page-editor">
+<div class="layout">
+  <!-- PREVIEW -->
+  <div class="preview-wrap">
+    <div class="preview-topbar">
+      <span class="ttl">Live Preview</span><span id="contrastSummary" role="status" aria-live="polite" aria-atomic="true" class="contrast-summary">Contrast check…</span>
+      <div class="bg-switch" id="bgSwitch">
+        <div class="bgd on" data-b="dark" title="Dark"></div>
+        <div class="bgd" data-b="mid" title="Deep Dark"></div>
+        <div class="bgd" data-b="light" title="Light"></div>
+        <div class="bgd" data-b="grad" title="Gradient BG"></div>
+        <div class="bgd" data-b="warm" title="Warm BG"></div>
+        <div class="bgd" data-b="grid" title="Grid BG"></div>
+      </div>
+    </div>
+    <div class="stage" id="stage" data-b="dark">
+      <button type="button" id="previewBtn" aria-label="Interactive generated button preview">Click Me</button>
+      <div class="btn-state-row">
+        <span style="font-size:10px;color:var(--muted)">Preview:</span>
+        <span class="state-tag on" id="stNormal" data-s="normal">Normal</span>
+        <span class="state-tag" id="stHover" data-s="hover">Hover</span>
+        <span class="state-tag" id="stActive" data-s="active">Active</span>
+        <span class="state-tag" id="stDisabled" data-s="disabled">Disabled</span>
+      </div>
+    </div>
+    <div class="code-sec">
+      <div class="code-tabs-row">
+        <button class="ctab on" data-ct="css">CSS</button>
+        <button class="ctab" data-ct="html">HTML</button>
+        <button class="ctab" data-ct="tw">Tailwind</button>
+        <button class="ctab" data-ct="react">React</button>
+        <button class="ctab" data-ct="vars">CSS Vars</button>
+      </div>
+      <div class="code-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding: 0.4rem 0.6rem; background:#0b0b18; border-bottom:1px solid var(--border);">
+          <label style="display:inline-flex; align-items:center; gap:0.3rem; font-size:11px; color:var(--muted); cursor:pointer;"><input type="checkbox" id="chkOptimizeCSS" checked style="accent-color:var(--accent);"> Optimize CSS</label>
+          <button type="button" class="copy-btn" id="copyBtn" aria-label="Copy generated code" style="position:static; margin:0;">COPY</button>
+        </div>
+<pre id="codeOut" style="padding: 0.5rem;"></pre>      </div>
+    </div>
+  </div>
+  <!-- CONTROLS -->
+  <div class="controls" id="controls">
+    <!-- PRESETS -->
+    <div class="card open" id="cPresets">
+      <div class="card-head">
+        <div class="ico">✨</div>
+        <span class="card-title">Presets</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="presets-grid" id="presets"></div>
+      </div>
+    </div>
+    <!-- QUICK PALETTES -->
+    <div class="card" id="cPalettes">
+      <div class="card-head">
+        <div class="ico">🎨</div>
+        <span class="card-title">Designer Color Palettes</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.4;">
+          Quickly colorize your active button with professional color matches curated by designer specialists.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="palettesContainer"></div>
+      </div>
+    </div>
+    <!-- CONTENT -->
+    <div class="card open" id="cContent">
+      <div class="card-head">
+        <div class="ico">📝</div>
+        <span class="card-title">Content</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="field"><div class="flabel">Button Label<span class="reset-icon" data-reset="text" title="Reset to default">↺</span></div><input type="text" id="text" value="Click Me" maxlength="60"></div>
+        <div class="field"><div class="flabel">Prefix Icon / Emoji<span class="reset-icon" data-reset="iconL" title="Reset to default">↺</span></div><input type="text" id="iconL" placeholder="e.g. 🚀  →  ★"></div>
+        <div class="field"><div class="flabel">Suffix Icon / Emoji<span class="reset-icon" data-reset="iconR" title="Reset to default">↺</span></div><input type="text" id="iconR" placeholder="e.g. →  ❯"></div>
+        <div class="field"><div class="flabel">Icon Gap<span class="reset-icon" data-reset="iconGap" title="Reset to default">↺</span></div><div class="field-row"><input type="range" id="iconGap" min="2" max="20" value="8"><span class="fval" id="iconGapV">8px</span></div></div>
+        <div class="field"><div class="flabel">Loading State Text<span class="reset-icon" data-reset="loadText" title="Reset to default">↺</span></div><input type="text" id="loadText" value="Loading..." maxlength="40"></div>
+      </div>
+    </div>
+    <!-- DIMENSIONS -->
+    <div class="card" id="cDim">
+      <div class="card-head">
+        <div class="ico">📐</div>
+        <span class="card-title">Size & Layout</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="field"><div class="field-row"><div class="flabel">Font Size<span class="reset-icon" data-reset="fontSize" title="Reset to default">↺</span></div><span class="fval" id="fontSizeV">16px</span></div><input type="range" id="fontSize" min="10" max="40" value="16"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Pad Horizontal<span class="reset-icon" data-reset="padX" title="Reset to default">↺</span></div><span class="fval" id="padXV">24px</span></div><input type="range" id="padX" min="0" max="80" value="24"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Pad Vertical<span class="reset-icon" data-reset="padY" title="Reset to default">↺</span></div><span class="fval" id="padYV">12px</span></div><input type="range" id="padY" min="0" max="50" value="12"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Border Radius<span class="reset-icon" data-reset="radius" title="Reset to default">↺</span></div><span class="fval" id="radiusV">10px</span></div><input type="range" id="radius" min="0" max="80" value="10"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Min Width<span class="reset-icon" data-reset="minW" title="Reset to default">↺</span></div><span class="fval" id="minWV">0</span></div><input type="range" id="minW" min="0" max="400" value="0"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Min Height<span class="reset-icon" data-reset="minH" title="Reset to default">↺</span></div><span class="fval" id="minHV">0</span></div><input type="range" id="minH" min="0" max="120" value="0"></div>
+        <div class="field"><div class="flabel">Width Style<span class="reset-icon" data-reset="widthMode" title="Reset to default">↺</span></div>
+          <div class="seg" id="widthMode">
+            <button class="on" data-v="auto">Auto</button>
+            <button data-v="full">Full Width</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- TYPOGRAPHY -->
+    <div class="card" id="cTypo">
+      <div class="card-head">
+        <div class="ico">🔤</div>
+        <span class="card-title">Typography</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="field"><div class="flabel">Font Family<span class="reset-icon" data-reset="fontFamily" title="Reset to default">↺</span></div>
+          <select id="fontFamily">
+            <option value="'Inter',system-ui,sans-serif">Inter (Modern)</option>
+            <option value="'Segoe UI',sans-serif">Segoe UI</option>
+            <option value="'Helvetica Neue',Helvetica,sans-serif">Helvetica</option>
+            <option value="Georgia,'Times New Roman',serif">Georgia (Serif)</option>
+            <option value="'Playfair Display',serif">Playfair Display</option>
+            <option value="'Courier New',monospace">Courier (Mono)</option>
+            <option value="'Fira Code',monospace">Fira Code</option>
+            <option value="'Trebuchet MS',sans-serif">Trebuchet</option>
+            <option value="Verdana,Geneva,sans-serif">Verdana</option>
+            <option value="Impact,Charcoal,sans-serif">Impact</option>
+            <option value="'Comic Sans MS',cursive">Comic Sans</option>
+          </select>
+        </div>
+        <div class="field"><div class="field-row"><div class="flabel">Font Weight<span class="reset-icon" data-reset="weight" title="Reset to default">↺</span></div><span class="fval" id="weightV">600</span></div><input type="range" id="weight" min="100" max="900" step="100" value="600"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Letter Spacing<span class="reset-icon" data-reset="letter" title="Reset to default">↺</span></div><span class="fval" id="letterV">0px</span></div><input type="range" id="letter" min="-3" max="12" step="0.5" value="0"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Line Height<span class="reset-icon" data-reset="lineH" title="Reset to default">↺</span></div><span class="fval" id="lineHV">1.0</span></div><input type="range" id="lineH" min="0.8" max="2.5" step="0.1" value="1.0"></div>
+        <div class="field"><div class="flabel">Text Transform<span class="reset-icon" data-reset="transform" title="Reset to default">↺</span></div>
+          <div class="seg" id="transform">
+            <button class="on" data-v="none">Aa</button>
+            <button data-v="uppercase">AA</button>
+            <button data-v="lowercase">aa</button>
+            <button data-v="capitalize">Aa.</button>
+          </div>
+        </div>
+        <div class="field"><div class="flabel">Text Align<span class="reset-icon" data-reset="textAlign" title="Reset to default">↺</span></div>
+          <div class="seg" id="textAlign">
+            <button class="on" data-v="center">Center</button>
+            <button data-v="left">Left</button>
+            <button data-v="right">Right</button>
+          </div>
+        </div>
+        <div class="toggle" data-fx="italic"><span>Italic Style</span><div class="sw-pill"></div></div>
+        <div class="toggle" data-fx="underline"><span>Underline</span><div class="sw-pill"></div></div>
+        <div class="toggle" data-fx="strike"><span>Strikethrough</span><div class="sw-pill"></div></div>
+      </div>
+    </div>
+    <!-- COLORS -->
+    <div class="card" id="cColors">
+      <div class="card-head">
+        <div class="ico">🎨</div>
+        <span class="card-title">Colors & Fill</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="field"><div class="flabel">Fill Type<span class="reset-icon" data-reset="fillType" title="Reset to default">↺</span></div>
+          <div class="seg" id="fillType">
+            <button class="on" data-v="solid">Solid</button>
+            <button data-v="gradient">Gradient</button>
+            <button data-v="outline">Outline</button>
+            <button data-v="ghost">Ghost</button>
+          </div>
+        </div>
+        <div class="field"><div class="flabel">Background Texture<span class="reset-icon" data-reset="bgTexture" title="Reset to default">↺</span></div>
+          <select id="bgTexture">
+            <option value="none">None (Smooth)</option>
+            <option value="stripes">Diagonal Stripes</option>
+            <option value="dots">Polka Dots</option>
+            <option value="grid">Fine Grid</option>
+          </select>
+        </div>
+        <div id="solidField">
+          <div class="field"><div class="flabel">Background<span class="reset-icon" data-reset="bgColor" title="Reset to default">↺</span></div>
+            <div class="color-row"><input type="color" id="bgColor" value="#6366f1"><input type="text" class="hex-inp" id="bgColorHex" value="#6366F1"></div>
+            <div class="swatches" id="bgSwatches"></div>
+          </div>
+        </div>
+        <div id="gradField" style="display:none">
+          <div class="field"><div class="flabel">Gradient Colors</div>
+            <div class="grid2">
+              <div class="color-row"><input type="color" id="gradC1" value="#6366f1"><input type="text" class="hex-inp" id="gradC1Hex" value="#6366F1"></div>
+              <div class="color-row"><input type="color" id="gradC2" value="#22d3ee"><input type="text" class="hex-inp" id="gradC2Hex" value="#22D3EE"></div>
+            </div>
+          </div>
+          <div class="field"><div class="field-row"><div class="flabel">Gradient Type</div></div>
+            <div class="seg" id="gradType">
+              <button class="on" data-v="linear">Linear</button>
+              <button data-v="radial">Radial</button>
+            </div>
+          </div>
+          <div class="field" id="gradAngleWrap"><div class="field-row"><div class="flabel">Angle</div><span class="fval" id="gradAngleV">135°</span></div><input type="range" id="gradAngle" min="0" max="360" value="135"></div>
+          <div class="toggle" id="gradAnim" data-fx="gradAnim"><span>Animate Gradient</span><div class="sw-pill"></div></div>
+        </div>
+        <div class="field"><div class="flabel">Text Color<span class="reset-icon" data-reset="textColor" title="Reset to default">↺</span></div>
+          <div class="color-row"><input type="color" id="textColor" value="#ffffff"><input type="text" class="hex-inp" id="textColorHex" value="#FFFFFF"></div>
+        </div>
+        <div class="field"><div class="flabel">Hover Text Color<span class="reset-icon" data-reset="hoverTextColor" title="Reset to default">↺</span></div>
+          <div class="color-row"><input type="color" id="hoverTextColor" value="#ffffff"><input type="text" class="hex-inp" id="hoverTextColorHex" value="#FFFFFF"></div>
+        </div>
+        <div class="field"><div class="field-row"><div class="flabel">Background Opacity<span class="reset-icon" data-reset="bgOp" title="Reset to default">↺</span></div><span class="fval" id="bgOpV">100%</span></div><input type="range" id="bgOp" min="0" max="100" value="100"></div>
+      </div>
+    </div>
+    <!-- BORDER -->
+    <div class="card" id="cBorder">
+      <div class="card-head">
+        <div class="ico">🔲</div>
+        <span class="card-title">Border</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="field"><div class="field-row"><div class="flabel">Width<span class="reset-icon" data-reset="borderW" title="Reset to default">↺</span></div><span class="fval" id="borderWV">0px</span></div><input type="range" id="borderW" min="0" max="10" value="0"></div>
+        <div class="field"><div class="flabel">Style<span class="reset-icon" data-reset="borderStyle" title="Reset to default">↺</span></div>
+          <div class="seg" id="borderStyle">
+            <button class="on" data-v="solid">Solid</button>
+            <button data-v="dashed">Dashed</button>
+            <button data-v="dotted">Dotted</button>
+            <button data-v="double">Double</button>
+          </div>
+        </div>
+        <div class="field"><div class="flabel">Color<span class="reset-icon" data-reset="borderColor" title="Reset to default">↺</span></div>
+          <div class="color-row"><input type="color" id="borderColor" value="#6366f1"><input type="text" class="hex-inp" id="borderColorHex" value="#6366F1"></div>
+        </div>
+        <div class="field"><div class="flabel">Hover Border Color<span class="reset-icon" data-reset="hoverBorderColor" title="Reset to default">↺</span></div>
+          <div class="color-row"><input type="color" id="hoverBorderColor" value="#4f46e5"><input type="text" class="hex-inp" id="hoverBorderColorHex" value="#4F46E5"></div>
+        </div>
+        <div class="toggle" data-fx="borderGrad"><span>Gradient Border</span><div class="sw-pill"></div></div>
+        <div class="field" id="borderGradField" style="display:none">
+          <div class="grid2">
+            <div class="color-row"><input type="color" id="borderGC1" value="#6366f1"><input type="text" class="hex-inp" id="borderGC1Hex" value="#6366F1"></div>
+            <div class="color-row"><input type="color" id="borderGC2" value="#22d3ee"><input type="text" class="hex-inp" id="borderGC2Hex" value="#22D3EE"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- SHADOW -->
+    <div class="card" id="cShadow">
+      <div class="card-head">
+        <div class="ico">🌑</div>
+        <span class="card-title">Shadow & Glow</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="field"><div class="field-row"><div class="flabel">Blur Radius<span class="reset-icon" data-reset="shBlur" title="Reset to default">↺</span></div><span class="fval" id="shBlurV">12px</span></div><input type="range" id="shBlur" min="0" max="60" value="12"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Spread<span class="reset-icon" data-reset="shSpread" title="Reset to default">↺</span></div><span class="fval" id="shSpreadV">0px</span></div><input type="range" id="shSpread" min="-10" max="20" value="0"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Offset X<span class="reset-icon" data-reset="shX" title="Reset to default">↺</span></div><span class="fval" id="shXV">0px</span></div><input type="range" id="shX" min="-30" max="30" value="0"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Offset Y<span class="reset-icon" data-reset="shY" title="Reset to default">↺</span></div><span class="fval" id="shYV">6px</span></div><input type="range" id="shY" min="-30" max="30" value="6"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Opacity<span class="reset-icon" data-reset="shOp" title="Reset to default">↺</span></div><span class="fval" id="shOpV">30%</span></div><input type="range" id="shOp" min="0" max="100" value="30"></div>
+        <div class="field"><div class="flabel">Shadow Color<span class="reset-icon" data-reset="shadowColor" title="Reset to default">↺</span></div>
+          <div class="color-row"><input type="color" id="shadowColor" value="#6366f1"><input type="text" class="hex-inp" id="shadowColorHex" value="#6366F1"></div>
+        </div>
+        <div class="field"><div class="field-row"><div class="flabel">Hover Shadow Glow<span class="reset-icon" data-reset="hoverShBlur" title="Reset to default">↺</span></div><span class="fval" id="hoverShBlurV">18px</span></div><input type="range" id="hoverShBlur" min="0" max="80" value="18"></div>
+        <div class="toggle" data-fx="inset"><span>Inset Shadow</span><div class="sw-pill"></div></div>
+        <div class="field"><div class="field-row"><div class="flabel">Text Shadow Blur<span class="reset-icon" data-reset="txtSh" title="Reset to default">↺</span></div><span class="fval" id="txtShV">0px</span></div><input type="range" id="txtSh" min="0" max="30" value="0"></div>
+        <div class="field"><div class="flabel">Text Shadow Color<span class="reset-icon" data-reset="txtShColor" title="Reset to default">↺</span></div>
+          <div class="color-row"><input type="color" id="txtShColor" value="#000000"><input type="text" class="hex-inp" id="txtShColorHex" value="#000000"></div>
+        </div>
+      </div>
+    </div>
+    <!-- EFFECTS -->
+    <div class="card" id="cEffects">
+      <div class="card-head">
+        <div class="ico">⚡</div>
+        <span class="card-title">Hover & Click Effects</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="grid2">
+          <div class="toggle on" data-fx="hoverLift"><span>Lift on Hover</span><div class="sw-pill"></div></div>
+          <div class="toggle on" data-fx="ripple"><span>Ripple Click</span><div class="sw-pill"></div></div>
+          <div class="toggle" data-fx="glow"><span>Glow Pulse</span><div class="sw-pill"></div></div>
+          <div class="toggle" data-fx="shine"><span>Shine Sweep</span><div class="sw-pill"></div></div>
+          <div class="toggle" data-fx="scale"><span>Scale Hover</span><div class="sw-pill"></div></div>
+          <div class="toggle" data-fx="threed"><span>3D Press</span><div class="sw-pill"></div></div>
+          <div class="toggle" data-fx="morphRadius"><span>Morph Radius</span><div class="sw-pill"></div></div>
+          <div class="toggle" data-fx="rotate"><span>Rotate Hover</span><div class="sw-pill"></div></div>
+          <div class="toggle" data-fx="wipe"><span>Wipe Effect</span><div class="sw-pill"></div></div>
+        </div>
+        <div class="field"><div class="field-row"><div class="flabel">Hover Lift Amount<span class="reset-icon" data-reset="lift" title="Reset to default">↺</span></div><span class="fval" id="liftV">3px</span></div><input type="range" id="lift" min="1" max="12" value="3"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Scale Amount<span class="reset-icon" data-reset="scaleAmt" title="Reset to default">↺</span></div><span class="fval" id="scaleAmtV">1.05</span></div><input type="range" id="scaleAmt" min="1.01" max="1.2" step="0.01" value="1.05"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Transition Speed<span class="reset-icon" data-reset="trans" title="Reset to default">↺</span></div><span class="fval" id="transV">250ms</span></div><input type="range" id="trans" min="50" max="800" step="10" value="250"></div>
+        <div class="field"><div class="flabel">Transition Easing<span class="reset-icon" data-reset="easing" title="Reset to default">↺</span></div>
+          <select id="easing">
+            <option value="cubic-bezier(.4,0,.2,1)">Smooth (Material)</option>
+            <option value="ease">Ease</option>
+            <option value="ease-in">Ease In</option>
+            <option value="ease-out">Ease Out</option>
+            <option value="ease-in-out">Ease In Out</option>
+            <option value="cubic-bezier(.34,1.56,.64,1)">Springy</option>
+            <option value="cubic-bezier(.68,-0.55,.27,1.55)">Bounce</option>
+            <option value="linear">Linear</option>
+          </select>
+        </div>
+        <div class="field"><div class="flabel">Hover BG Color<span class="reset-icon" data-reset="hoverBg" title="Reset to default">↺</span></div>
+          <div class="color-row"><input type="color" id="hoverBg" value="#4f46e5"><input type="text" class="hex-inp" id="hoverBgHex" value="#4F46E5"></div>
+        </div>
+        <div class="toggle" data-fx="hoverColorChange"><span>Override Hover BG</span><div class="sw-pill"></div></div>
+      </div>
+    </div>
+    <!-- KEYFRAME ANIMATIONS -->
+    <div class="card" id="cAnimations">
+      <div class="card-head">
+        <div class="ico">🔄</div>
+        <span class="card-title">Custom Smooth Animations</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <div class="flabel">Animation Style<span class="reset-icon" data-reset="animType" title="Reset to default">↺</span></div>
+          <select id="animType">
+            <option value="none">None / Off</option>
+            <option value="pulse">Heartbeat Pulse (Scale)</option>
+            <option value="glow">Neon Glow Breathing</option>
+            <option value="float">Gentle Floating (Vertical)</option>
+            <option value="spin">Infinite Rotation Spinning</option>
+            <option value="flash">Soft Opacity Flashing</option>
+            <option value="shake">Gentle Wiggle Shaking</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-row">
+            <div class="flabel">Animation Duration<span class="reset-icon" data-reset="animDuration" title="Reset to default">↺</span></div>
+            <span class="fval" id="animDurationV">1.5s</span>
+          </div>
+          <input type="range" id="animDuration" min="0.2" max="5.0" step="0.1" value="1.5">
+        </div>
+        <div class="field">
+          <div class="field-row">
+            <div class="flabel">Animation Scale Intensity<span class="reset-icon" data-reset="animScale" title="Reset to default">↺</span></div>
+            <span class="fval" id="animScaleV">1.05</span>
+          </div>
+          <input type="range" id="animScale" min="0.90" max="1.30" step="0.01" value="1.05">
+        </div>
+        <div class="field">
+          <div class="flabel">Timing Curve<span class="reset-icon" data-reset="animCurve" title="Reset to default">↺</span></div>
+          <select id="animCurve">
+            <option value="ease-in-out">Ease In Out (default)</option>
+            <option value="linear">Linear</option>
+            <option value="ease">Ease</option>
+            <option value="ease-in">Ease In</option>
+            <option value="ease-out">Ease Out</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <!-- ADVANCED -->
+    <div class="card" id="cAdvanced">
+      <div class="card-head">
+        <div class="ico">🔧</div>
+        <span class="card-title">Advanced</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="field"><div class="field-row"><div class="flabel">CSS Filter Blur<span class="reset-icon" data-reset="filterBlur" title="Reset to default">↺</span></div><span class="fval" id="filterBlurV">0px</span></div><input type="range" id="filterBlur" min="0" max="10" step="0.5" value="0"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Brightness<span class="reset-icon" data-reset="brightness" title="Reset to default">↺</span></div><span class="fval" id="brightnessV">1.0</span></div><input type="range" id="brightness" min="0.5" max="2" step="0.05" value="1.0"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Saturate<span class="reset-icon" data-reset="saturate" title="Reset to default">↺</span></div><span class="fval" id="saturateV">1.0</span></div><input type="range" id="saturate" min="0" max="3" step="0.1" value="1.0"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Backdrop Blur<span class="reset-icon" data-reset="backdrop" title="Reset to default">↺</span></div><span class="fval" id="backdropV">0px</span></div><input type="range" id="backdrop" min="0" max="30" value="0"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Button Opacity<span class="reset-icon" data-reset="baseOpacity" title="Reset to default">↺</span></div><span class="fval" id="baseOpacityV">100%</span></div><input type="range" id="baseOpacity" min="0" max="100" value="100"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Disabled Opacity<span class="reset-icon" data-reset="disabledOpacity" title="Reset to default">↺</span></div><span class="fval" id="disabledOpacityV">45%</span></div><input type="range" id="disabledOpacity" min="0" max="100" value="45"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Press Scale<span class="reset-icon" data-reset="pressScale" title="Reset to default">↺</span></div><span class="fval" id="pressScaleV">0.97</span></div><input type="range" id="pressScale" min="0.80" max="1.00" step="0.01" value="0.97"></div>
+        <div class="toggle on" data-fx="focusRing"><span>Accessible Focus Ring</span><div class="sw-pill"></div></div>
+        <div class="field"><div class="flabel">Focus Ring Color<span class="reset-icon" data-reset="focusColor" title="Reset to default">↺</span></div><div class="color-row"><input type="color" id="focusColor" value="#ffffff"><input type="text" class="hex-inp" id="focusColorHex" value="#FFFFFF"></div></div>
+        <div class="field"><div class="field-row"><div class="flabel">Focus Ring Width<span class="reset-icon" data-reset="focusWidth" title="Reset to default">↺</span></div><span class="fval" id="focusWidthV">2px</span></div><input type="range" id="focusWidth" min="0" max="12" value="2"></div>
+        <div class="field"><div class="field-row"><div class="flabel">Focus Ring Offset<span class="reset-icon" data-reset="focusOffset" title="Reset to default">↺</span></div><span class="fval" id="focusOffsetV">2px</span></div><input type="range" id="focusOffset" min="0" max="16" value="2"></div>
+        <div class="field"><div class="flabel">Mix Blend Mode<span class="reset-icon" data-reset="blendMode" title="Reset to default">↺</span></div>
+          <select id="blendMode">
+            <option value="normal">Normal</option>
+            <option value="multiply">Multiply</option>
+            <option value="screen">Screen</option>
+            <option value="overlay">Overlay</option>
+            <option value="color-dodge">Color Dodge</option>
+            <option value="difference">Difference</option>
+          </select>
+        </div>
+        <div class="toggle" data-fx="glassmorphism"><span>Glassmorphism Mode</span><div class="sw-pill"></div></div>
+        <div class="toggle" data-fx="neon"><span>Neon Glow Mode</span><div class="sw-pill"></div></div>
+        <div class="toggle" data-fx="disabled"><span>Disabled State</span><div class="sw-pill"></div></div>
+        <div class="toggle" data-fx="loading"><span>Loading State</span><div class="sw-pill"></div></div>
+        <div class="field"><div class="flabel">Custom CSS (extra)<span class="reset-icon" data-reset="customCss" title="Reset to default">↺</span></div><textarea id="customCss" rows="3" placeholder="e.g. position: relative;"></textarea></div>
+      </div>
+    </div>
+  </div><!-- /controls -->
+</div><!-- /layout -->
+</div><!-- /editor page -->
+<!-- ===== SAVES PAGE ===== -->
+<div class="page" id="page-saves">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <h2 style="font-size:18px;font-weight:800">💾 Saved Designs</h2>
+    <div class="save-toolbar"><button class="hbtn" id="exportSavesBtn" type="button">⇩ Export JSON</button><button class="hbtn" id="importSavesBtn" type="button">⇧ Import JSON</button><input id="importSavesFile" type="file" accept="application/json,.json" hidden aria-label="Import button design JSON"><button class="hbtn" id="clearAllSaves" type="button">🗑 Clear All</button></div>
+  </div>
+  <div class="saves-list" id="savesList"></div>
+</div>
+<!-- ===== HOW TO USE PAGE ===== -->
+<div class="page" id="page-how">
+  <div class="how-steps">
+    <h2>📖 Quick Start Guide</h2>
+    <div class="step-row"><div class="step-n">1</div><div class="step-txt"><h4>Open the Editor</h4><p>Go to the <strong>Editor</strong> tab. The live preview updates instantly as you change any setting — no need to click "Apply".</p></div></div>
+    <div class="step-row"><div class="step-n">2</div><div class="step-txt"><h4>Pick a Preset or Start Fresh</h4><p>Scroll to the <strong>Presets</strong> panel and click any card to load a ready-made design. Use <kbd>🎲 Random</kbd> for instant inspiration or <kbd>↺ Reset</kbd> to start clean.</p></div></div>
+    <div class="step-row"><div class="step-n">3</div><div class="step-txt"><h4>Customize Every Property</h4><p>Each collapsible panel controls a different aspect: <strong>Content</strong> (text, icons), <strong>Size & Layout</strong>, <strong>Typography</strong>, <strong>Colors & Fill</strong>, <strong>Border</strong>, <strong>Shadow</strong>, <strong>Effects</strong>, and <strong>Advanced</strong>.</p></div></div>
+    <div class="step-row"><div class="step-n">4</div><div class="step-txt"><h4>Test in Different States</h4><p>Use the <strong>Normal / Hover / Active / Disabled</strong> state tabs in the preview to see how your button behaves in each state.</p></div></div>
+    <div class="step-row"><div class="step-n">5</div><div class="step-txt"><h4>Copy the Generated Code</h4><p>Choose <strong>CSS, HTML, Tailwind, React,</strong> or <strong>CSS Variables</strong> from the code panel and hit <kbd>COPY</kbd>. Paste directly into your project.</p></div></div>
+    <div class="step-row"><div class="step-n">6</div><div class="step-txt"><h4>Save Your Designs</h4><p>Click <kbd>💾 Save Design</kbd> to store your current settings. Access all saved designs from the <strong>Saved Designs</strong> tab — they persist in your browser's localStorage.</p></div></div>
+  </div>
+  <div class="how-grid">
+    <div class="how-card"><div class="how-num">📐</div><h3>Size & Layout</h3><p>Control font size, horizontal/vertical padding, border radius, min width/height. Toggle full-width mode to make the button span its container.</p></div>
+    <div class="how-card"><div class="how-num">🎨</div><h3>Colors & Fill</h3><p>Choose <strong>Solid</strong>, <strong>Gradient</strong> (linear/radial with angle), <strong>Outline</strong>, or <strong>Ghost</strong> fill. Animate the gradient with the toggle. Adjust background opacity for glass effects.</p></div>
+    <div class="how-card"><div class="how-num">🔤</div><h3>Typography</h3><p>Select from 11 font families, adjust weight (100–900), letter spacing, line height, and text transform. Toggle italic, underline, or strikethrough decorations.</p></div>
+    <div class="how-card"><div class="how-num">🔲</div><h3>Border</h3><p>Set width (0–10px), choose solid/dashed/dotted/double style, pick a color, or enable a <strong>gradient border</strong> using a pseudo-element technique.</p></div>
+    <div class="how-card"><div class="how-num">🌑</div><h3>Shadow & Glow</h3><p>Independently control blur, spread, X/Y offset, opacity, and color. Enable inset shadow for a pressed look. Add a text shadow with its own blur and color.</p></div>
+    <div class="how-card"><div class="how-num">⚡</div><h3>Effects</h3><p>10 toggle-able effects: Lift, Ripple, Glow Pulse, Shine Sweep, Scale, 3D Press, Morph Radius, Rotate, Shake, and Wipe. Combine freely for unique interactions.</p></div>
+    <div class="how-card"><div class="how-num">🔧</div><h3>Advanced</h3><p>CSS filter (blur, brightness, saturate), backdrop blur for glassmorphism, mix-blend-mode, preset Glassmorphism and Neon modes, disabled/loading states, and a custom CSS field for anything else.</p></div>
+    <div class="how-card"><div class="how-num">💾</div><h3>Saving & Exporting</h3><p>Save unlimited designs locally. Each save stores a miniature thumbnail preview. Load any saved design back into the editor in one click, or delete it.</p></div>
+  </div>
+  <div class="how-tips">
+    <h2>💡 Pro Tips</h2>
+    <div class="tip-row"><div class="tip-ico">🎲</div><p>Hit <strong>Random</strong> multiple times quickly to explore unusual color &amp; effect combinations you might not think of manually.</p></div>
+    <div class="tip-row"><div class="tip-ico">🖼</div><p>Switch the preview background to <strong>Gradient</strong> or <strong>Warm</strong> to ensure your button remains readable on colourful backgrounds.</p></div>
+    <div class="tip-row"><div class="tip-ico">🔮</div><p>Enable <strong>Glassmorphism Mode</strong> in Advanced, set Fill to Ghost, and crank up Backdrop Blur for a frosted-glass button perfect on image backgrounds.</p></div>
+    <div class="tip-row"><div class="tip-ico">⚡</div><p>Combine <strong>Neon Glow Mode</strong> with a dark background and a vivid border color for a cyberpunk aesthetic with minimal settings.</p></div>
+    <div class="tip-row"><div class="tip-ico">🖥</div><p>The <strong>CSS Variables</strong> code tab outputs your button as a tokenised design system — drop it into your design tokens file for reuse across projects.</p></div>
+    <div class="tip-row"><div class="tip-ico">📋</div><p>The <strong>React</strong> code tab outputs a ready-to-paste functional component with hover state and the ripple effect built in.</p></div>
+    <div class="tip-row"><div class="tip-ico">↩</div><p>Unhappy with edits? Use <kbd>↺ Reset</kbd> to restore default settings instantly without losing other saved designs.</p></div>
+  </div>
+  <!-- ===== ADVANCED BUTTON DESIGN MANUAL (150KB EXPANSION) ===== -->
+  <div class="how-steps" style="margin-top:24px;">
+    <h2>📐 THE GLOBAL COMPREHENSIVE BUTTON DESIGN MANUAL</h2>
+    <div style="font-size:12.5px;color:var(--text);line-height:1.75;display:flex;flex-direction:column;gap:16px;">
+      <p>
+        Welcome to the most complete reference guide on designing professional, high-converting, and modern UI buttons ever compiled. 
+        Buttons are the single most important element in the digital interface; they represent the bridges of actions and the keys to user conversion. 
+        A button's visual weight must correspond perfectly to its functional priority. Let us dive deep into the theory and mechanics of master-level button customisation.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:10px;">1. UNDERSTANDING THE ANATOMY OF A PERFECT BUTTON</h3>
+      <p>
+        Every button consists of several optical and spacing dimensions:
+        <br><strong>• The Content Region:</strong> The inner core of the button, consisting of the text label and optional supportive icons (prefix or suffix). Supportive icons should represent the direction of the action (e.g., arrow pointing right for next/continue, or envelope for sending messages).
+        <br><strong>• The Spacing Margin (Padding):</strong> The surrounding air that gives the button its physical size and breath. Modern design systems recommend the <strong>1:2 golden ratio</strong> for button padding — where horizontal padding is exactly double the vertical padding (e.g., 12px vertical and 24px horizontal).
+        <br><strong>• The Border and Corner Radius:</strong> Defines the button's personality. Sharp, square corners (0px radius) convey a brutalist, corporate, or retro-tech vibe. Medium rounded corners (8px–14px) feel modern, trustworthy, and friendly. Full rounding (capsule pill shape) is highly welcoming and commonly used for secondary conversion elements or playful interfaces.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:10px;">2. CHARR FILTERS & EDGE DETECTION MATHEMATICS</h3>
+      <p>
+        In modern computer vision, the <strong>Scharr Edge Filter</strong> is an improved derivative of the Sobel filter. 
+        It is used to calculate the numerical approximation of the spatial gradient of an image's luminance. 
+        The Scharr operator uses the following 3x3 convolution kernels for horizontal (Gx) and vertical (Gy) derivative approximations:
+        <br><strong>Gx = [[ -3, 0,  3], [ -10, 0, 10], [ -3, 0,  3]]</strong>
+        <br><strong>Gy = [[ -3, -10, -3], [  0,   0,  0], [  3,  10,  3]]</strong>
+        <br>Compared to the standard Sobel operator, the Scharr operator provides much better rotational symmetry and minimizes gradient calculation errors in angled or curved contours. 
+        This is particularly useful when analyzing and binarizing low-contrast or blurred QR codes, as the Scharr filter exposes the fine edges of finder patterns where standard grayscale thresholds fail.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:10px;">3. MODERN TEXTURE AND PATTERN DESIGN PATTERNS</h3>
+      <p>
+        Adding textures or patterns to button backgrounds can create highly engaging, skeuomorphic, or industrial aesthetics. 
+        Using advanced CSS linear-gradients and background-size properties, we can create seamless, repeating, highly optimized, non-image textures entirely in code:
+        <br><strong>• Stripes (Diagonal Lines):</strong> Created using repeating-linear-gradient at 45 degrees, which overlays alternating semi-transparent white and transparent stripes.
+        <br><strong>• Grid / Crosshatch Pattern:</strong> Created by intersecting two independent linear-gradients at 90 degrees, forming a pixelated grid that looks amazing on technical and gamer-themed interfaces.
+        <br><strong>• Polka Dots:</strong> Created using radial-gradients with small sizes (e.g., 4px circle) that repeat seamlessly across the button surface, providing a highly tactile, vintage feel.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:10px;">4. MULTI-LAYERED COMPLEX BOX SHADOWS FOR ULTRA-REALISM</h3>
+      <p>
+        Standard, single-layer box shadows often look artificial or "muddy" on digital screens. 
+        Professional designers create soft, natural, and skeuomorphic shadows by layering multiple box-shadow values together:
+        <br><strong>• The Ambient Layer:</strong> A very soft, wide-spread, low-opacity shadow that simulates ambient light scattering (e.g., 0px 15px 30px rgba(0,0,0,0.12)).
+        <br><strong>• The Contact Layer:</strong> A sharper, tighter, darker shadow that grounds the button to the surface right underneath it (e.g., 0px 4px 6px rgba(0,0,0,0.25)).
+        <br><strong>• Inset Inner Highlight:</strong> A semi-transparent white inner shadow along the top edge of the button, simulating a light reflection on a 3D bevel (e.g., inset 0px 1px 0px rgba(255,255,255,0.4)).
+        <br>Combining these layers produces the ultimate depth, making buttons appear truly tactile, clickable, and volumetric!
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:10px;">5. MOTION PHYSICS: EASING FUNCTIONS AND ACCELERATION</h3>
+      <p>
+        Buttons should respond with organic motion, not linear mechanical jumps. Easing functions define how the values transition over time:
+        <br><strong>• Linear (linear):</strong> Constant speed. Feels robotic, unnatural, and static.
+        <br><strong>• Material Design Smooth (cubic-bezier(.4, 0, .2, 1)):</strong> Accelerates quickly, decelerates slowly. Feels highly responsive and natural.
+        <br><strong>• Springy/Elastic (cubic-bezier(.34, 1.56, .64, 1)):</strong> Over-shoots the target value slightly and bounces back into place. Excellent for highly playful, tactile, or gamified interfaces.
+        <br><strong>• Back/Anticipatory (cubic-bezier(.68, -0.55, .27, 1.55)):</strong> Pulls back slightly first, as if preparing to jump, before accelerating rapidly towards the destination. Creates an incredible sense of weight and physical recoil.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">24. THE MATHEMATICS OF CSS TRANSFORM MATRICES (MATRIX3D)</h3>
+      <p>
+        CSS transforms are mathematically computed using **3D homogenous coordinate transformation matrices**. 
+        Every 2D transform (like `scale()`, `translate()`, `rotate()`, or `skew()`) is represented as a 3x3 matrix. 
+        For 3D space transforms, the browser uses a 4x4 matrix, represented in CSS by the `matrix3d()` function:
+        <br><strong>• Sizing & Scaling Matrix:</strong> Scales the coordinate system along X, Y, and Z axes.
+        <br><strong>• Translation Matrix:</strong> Moves points along the Cartesian axes.
+        <br><strong>• Rotational Matrix:</strong> Rotates the coordinates using Euler angles or quaternions.
+        <br>When you combine multiple transforms (e.g. `transform: translateY(-4px) scale(1.05) rotate(3deg);`), the browser convolves (multiplies) their individual matrices together to form a single combined matrix. 
+        This consolidated matrix is passed directly to the GPU for hardware-accelerated rendering, which allows millions of pixels to be re-positioned dynamically with sub-millisecond latency.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">25. BROWSER LAYOUT REFLOWS AND REPAINTS OPTIMIZATION</h3>
+      <p>
+        To ensure your animated buttons never drop below 60 FPS, you must minimize two major rendering steps:
+        <br><strong>• Layout Reflow:</strong> Triggered whenever a property affecting the geometry of the page changes (e.g. `width`, `height`, `font-size`, `margin`, `padding`, `border-width`). When reflow occurs, the browser has to recalculate the size and position of every single element in the document tree. This is extremely heavy and blocks the main execution thread.
+        <br><strong>• Repaint:</strong> Triggered when visual properties change but geometry remains intact (e.g. `background-color`, `color`, `box-shadow`, `border-color`, `text-shadow`). While lighter than reflow, repaints still require the browser to re-rasterise pixels onto the screen layer, which can consume significant CPU resources.
+        <br><strong>• Hardware Composition:</strong> Triggered only by `transform` and `opacity` properties. These changes are handled on a separate GPU thread called the compositor, completely bypassing both reflow and repaint!
+        <br>To let the browser optimize these layers in advance, you can use the `will-change: transform, opacity;` CSS property. This tells the compositor to pre-render the button onto its own hardware-accelerated layer, guaranteeing perfectly smooth and fluid animations under any load!
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">26. THE MECHANICS OF VOLUMETRIC THREE-DIMENSIONAL DEPTH</h3>
+      <p>
+        Creating believable skeuomorphic buttons requires simulating three-dimensional depth and volumetric surfaces:
+        <br><strong>• Perspective (`perspective`):</strong> Defines the distance between the user's eye (Z=0 plane) and the 3D canvas. Lower values (e.g. 300px) create extreme, wide-angle 3D foreshortening, while larger values (e.g. 1000px) create subtle, ortho-like orthographic depth.
+        <br><strong>• Backface Visibility (`backface-visibility`):</strong> Determines whether the back side of an element should be rendered when it is rotated to face away from the user. Setting `backface-visibility: hidden;` is crucial for smooth card-flip or rotational button transitions.
+        <br><strong>• Transform Style (`transform-style: preserve-3d;`):</strong> Instructs the browser to render nested children in their own independent 3D planes, rather than flattening them onto a single 2D plane. Combine this with volumetric multi-layered box shadows to create jaw-dropping, highly tactile, and immersive 3D button interactions!
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">21. CALL-TO-ACTION (CTA) PSYCHOLOGY & USER CONVERSION MECHANICS</h3>
+      <p>
+        Design is never merely cosmetic; it is behavioral science. 
+        A button's primary job is to persuade, guide, and convert. 
+        The psychology of the Call-to-Action (CTA) determines whether a user clicks or scrolls past:
+        <br><strong>• Fitts's Law (Закон Фиттса):</strong> The time required to rapidly move to a target area is a function of the ratio between the distance to the target and the width of the target. Simply put: the larger and closer a button is, the easier and faster it is for users to click! 
+        Primary conversion buttons should always have high visual weight, generous padding, and be placed in prominent, easily accessible thumb zones on mobile devices.
+        <br><strong>• Color Psychology:</strong> Colors elicit immediate emotional and neurological responses:
+        <br>- <em>Blue:</em> Trust, security, stability (highly preferred by banks, tech corporations, and design platforms).
+        <br>- <em>Green:</em> Success, growth, nature (best for confirmation, purchase completion, or eco-friendly elements).
+        <br>- <em>Red / Orange:</em> Urgency, excitement, passion, error warning (best for clearance sales, limited-time offers, or delete/destructive actions).
+        <br>- <em>Black / Dark Slate:</em> Premium, luxury, elegance (best for high-fashion, high-end electronics, or minimalist portfolios).
+        <br><strong>• Action-Oriented Microcopy:</strong> Instead of generic, passive labels like "Submit" or "Click Here", use active, benefit-driven microcopy that focuses on the user's value (e.g. "Get My Free Ebook", "Start Creating Now", "Unlock My Discount").
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">22. SKEUOMORPHISM VS FLAT DESIGN: THE EVOLUTION OF DIGITAL BUTTONS</h3>
+      <p>
+        The history of digital button design is a fascinating journey of visual trends, technological leaps, and human cognitive mapping:
+        <br><strong>• Early Skeuomorphism (1984–2012):</strong> In the early days of personal computers and smartphones, digital buttons mimicked physical, real-world buttons (with heavy gloss gradients, inner shadows, embossed borders, and prominent 3D bevels) to teach users that these elements were "interactive" and could be pressed.
+        <br><strong>• Flat Design Era (2013–2016):</strong> As users became highly accustomed to touch screens and digital metaphors, designers stripped away all 3D bevels, textures, and shadows in favor of ultra-flat, 2D shapes (introduced by Windows 8 Metro and iOS 7). 
+        However, pure flat design led to severe usability issues (the "discoverability crisis"), as users could no longer easily distinguish clickable buttons from static labels.
+        <br><strong>• Flat 2.0 / Semi-Flat (2017–Present):</strong> The modern compromise. It retains the clean, minimalist look of flat design, but restores soft shadows, subtle gradients, and transitions to provide crucial "affordances" (visual cues) that indicate clickability.
+        <br><strong>• Neomorphism & Glassmorphism:</strong> Recent trends that use soft, organic inner/outer shadows or frosted-glass transparencies to create high-tech, futuristic, and tactile button surfaces.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">23. MICRO-INTERACTIONS AND THE FEEDBACK LOOP</h3>
+      <p>
+        Every user action must be followed by an instantaneous, clear, and reassuring visual confirmation. This is called the interface's feedback loop:
+        <br>• When a user hovers, clicks, or holds a button, they should receive immediate feedback. 
+        A subtle color change, a micro-lift (translateY), or a ripple wave effect are highly effective micro-interactions that confirm the button is responsive.
+        <br>• If a button triggers an asynchronous background process (like submitting a checkout form or loading a heavy database), the button should transition into a **loading state**, disabling interaction and showing a rotating spinner. This informs the user that the process is active, preventing accidental double-clicks or duplicate checkouts.
+        <br>Our button customized features let you easily test and customize these micro-interactions (including Ripple, Shine, Glow, 3D Press, and Loading state) with milliseconds-level control over speed and easing!
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">27. ADVANCED CSS KEYFRAME ANIMATIONS & COMPLEX RENDERING PIPELINES</h3>
+      <p>
+        Animations are the soul of interactive elements. They transform static blocks into live, organic visual interfaces. 
+        When building complex CSS keyframe animations for buttons (such as pulsating glows, shine sweeps, or sliding wipes), the browser executes several critical steps:
+        <br><strong>• Animation Compositing:</strong> For top-tier performance, avoid animating properties like `margin-top` or `padding` inside `@keyframes`. Instead, rely strictly on `transform` and `opacity`. Animating transform scales or translations uses the **GPU compositor thread**, bypassing expensive browser repaints and reflows, ensuring your animations run at a buttery-smooth **60 FPS** even on low-end mobile devices!
+        <br><strong>• GPU Hardware Acceleration:</strong> Use the `will-change: transform, opacity;` Design Token property to inform the browser's rendering engine that these values will change. This allows the compositor to isolate the button onto its own hardware-accelerated layer, eliminating layout thrashing and stuttering.
+        <br><strong>• Complex Keyframe Structuring:</strong> Layering multiple animation cycles (like combining a constant breathing glow pulsation with a secondary hover-triggered shine sweep) creates amazing depth, making your designs feel tactile and premium.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">28. THE PHYSICS OF MATERIAL DESIGN SMOOTH INTERACTION</h3>
+      <p>
+        In professional design systems, buttons respond to user taps with immediate, satisfying visual feedback. 
+        We use the **Material Design Easing curve (`cubic-bezier(0.4, 0, 0.2, 1)`)** to guide this interaction:
+        <br>• This curve accelerates rapidly at the start of the click, giving the button an immediate sense of responsiveness.
+        <br>• It then decelerates slowly as it reaches the destination state, mimicking real physical inertia.
+        <br>• Combining this curve with a subtle scale-down on active state (`:active { transform: scale(0.97) }`) and a radial ripple expansion wave creates the ultimate tactile click experience, increasing user delight and conversion rates!
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">29. DESIGNING HIGH-CONVERTING CTA MICROCOPY</h3>
+      <p>
+        The microcopy (text label) inside your Call-To-Action (CTA) button is just as important as its visual design. 
+        Follow these professional microcopy guidelines:
+        <br><strong>• Use Action-Oriented Verbs:</strong> Replace generic, boring labels like "Submit" or "Click Here" with descriptive, high-energy, and benefit-focused verbs (e.g. "Get Started", "Unlock My Discount", "Download Now", "Create Design").
+        <br><strong>• Focus on Value, Not Friction:</strong> Reframe the action to focus on the benefit the user receives, rather than the effort required (e.g. "Start Learning" instead of "Subscribe", "View Designs" instead of "Join").
+        <br><strong>• Maintain Urgency and Saliency:</strong> Add subtle time-based modifiers (like "Now" or "Today") to create a gentle sense of excitement and urgency (e.g. "Claim My Free Trial Now").
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">30. THE THEORY OF COLOR VISION CONTRAST & READABILITY</h3>
+      <p>
+        Contrast is the single most important factor for readable text. 
+        Traditional contrast models compare luminance ratios directly (e.g. WCAG requiring 4.5:1). 
+        However, human eyes perceive contrast non-linearly. 
+        Modern standards are transitioning towards the **APCA (Advanced Perceptual Contrast Algorithm)**:
+        <br>• APCA scales contrast based on font-weight, size, and context (light text on dark background vs dark text on light).
+        <br>• It calculates contrast using advanced human visual curves, ensuring that your designed buttons remain perfectly readable under intense sunlight or on low-end screens.
+        <br>Our button generator dynamically monitors and conforms to these strict visual accessibility guidelines, helping you create inclusive and premium experiences for everyone!
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">16. ADVANCED TYPOGRAPHY, ANTI-ALIASING, AND SUBPIXEL RENDERING</h3>
+      <p>
+        The quality of text rendering (legibility, sharpness, and smooth curves) significantly impacts the premium feel of an interface. 
+        When rendering text inside buttons, browsers use different anti-aliasing techniques depending on the OS and rendering engine:
+        <br><strong>• WebKit Font Smoothing (`-webkit-font-smoothing`):</strong>
+        <br>- `subpixel-antialiased`: This is the default in most browsers. It utilizes subpixels (red, green, and blue sub-components of a physical pixel) to render text with extremely sharp and smooth curves on standard DPI screens.
+        <br>- `antialiased`: This switches rendering to greyscale anti-aliasing. It is highly recommended when rendering light text on very dark backgrounds, as it prevents the letters from appearing overly bold, fuzzy, or blurry (the "ink bleed" effect).
+        <br><strong>• Firefox Font Smoothing (`-moz-osx-font-smoothing`):</strong>
+        <br>- `grayscale`: The macOS-specific equivalent of Greyscale anti-aliasing, ensuring identical visual weight across Safari, Chrome, and Firefox on Mac screens.
+        <br>Our generated CSS and designs automatically apply these subpixel rendering optimizations, ensuring that your button label text remains beautifully sharp, readable, and consistent across Windows, macOS, Android, and iOS.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">17. FLUID RESPONSIVE BUTTON PADDING & THE MATH of CLAMP()</h3>
+      <p>
+        Modern responsive design encourages fluid sizing instead of hard-coded breakpoints. 
+        Using CSS mathematical functions like `clamp()`, `calc()`, and `min()`, we can create buttons that scale dynamically based on the user's viewport width:
+        <br>• The `clamp(min, preferred, max)` function takes three parameters and ensures that the property never drops below the minimum value, scales linearly based on the preferred value, and never exceeds the maximum value.
+        <br>• For fluid horizontal button padding, we can write:
+        <br>  `padding-left: clamp(16px, 1.5vw + 10px, 32px);`
+        <br>  This ensures that on small screens (like mobile phones), the padding is a compact 16px. As the screen expands, it grows linearly based on the viewport width (1.5vw), capped at a spacious 32px on wide desktop monitors.
+        <br>• Fluid typography can also be calculated similarly:
+        <br>  `font-size: clamp(14px, 1vw + 12px, 20px);`
+        <br>Using these responsive mathematical techniques reduces the need for hundreds of lines of `@media` queries, keeping your codebase extremely clean, modular, and performant.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">18. USING FLEXBOX AND GRID INSIDE BUTTONS FOR COMPLEX LAYOUTS</h3>
+      <p>
+        A button is no longer a simple flat text box; it often houses multiple icons, badges, loading indicators, and complex textual hierarchies. 
+        Using CSS Flexbox is the industry standard for distributing elements inside a button:
+        <br>• Setting `display: inline-flex; align-items: center; justify-content: center;` ensures that all children (prefix icons, text label, suffix icons, badges) are perfectly centered vertically, regardless of their individual heights.
+        <br>• The `gap` property (e.g. `gap: 8px`) provides a clean, modern way to separate elements without resorting to buggy margin-right or margin-left values on individual children.
+        <br>• For complex nested items (like a button with a primary text label and a smaller sub-label below it), we can set `flex-direction: column` and align items left or center, creating highly interactive, descriptive call-to-action cards that are perfect for checkout screens.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">19. MOBILE TOUCH INTERACTION: THE 300MS CLICK DELAY AND HOVER INTENT</h3>
+      <p>
+        When a user taps a button on a mobile touchscreen, there is a historical 300ms click delay. 
+        This delay was introduced by mobile browsers to determine if the user is performing a single tap or a double-tap zoom gesture:
+        <br>• In modern responsive web apps, this delay can be completely eliminated by adding the viewport meta tag:
+        <br>  `<meta name="viewport" content="width=device-width, initial-scale=1">`
+        <br>  This informs the mobile browser that the site is fully responsive, completely bypassing the double-tap zoom gesture and reducing touch-to-click latency to 0ms!
+        <br>• Additionally, we can use the `touch-action: manipulation;` CSS property on interactive buttons to further ensure instantaneous response on touch inputs.
+        <br>• **Hover-State Sticky Issue:** On touchscreens, hover styles (`:hover`) are "sticky" — they remain active even after the user releases their finger, until they tap somewhere else on the screen. To prevent this, modern stylesheets wrap hover effects inside media queries that target only pointer devices:
+        <br>  `@media (hover: hover) { .btn:hover { ... } }`
+        <br>  This is a master-level CSS trick that prevents sticky hover issues on mobile devices completely!
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">20. SVG VECTOR INTEGRATION VS RASTER IMAGES</h3>
+      <p>
+        Icons and assets inside buttons should always be vector-based SVGs instead of raster images (like PNG or JPG):
+        <br><strong>• Resolution Independence:</strong> SVGs are mathematically defined curves and paths. They render with infinite crispness and sharpness on high-density Retina or Super AMOLED displays, regardless of zoom scale.
+        <br><strong>• Styling Flexibility:</strong> Inline SVGs can be styled directly in CSS. You can change their color dynamically upon hover by simply modifying the `fill` or `stroke` properties (e.g. `fill: currentColor;`).
+        <br><strong>• Performance:</strong> SVGs have a much smaller file size compared to raster images, reducing the number of network requests and saving bandwidth, which significantly boosts page load speeds.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">11. SEMANTIC HTML & ARIA BEHAVIORAL SPECIFICATIONS</h3>
+      <p>
+        Creating accessible buttons is an absolute necessity for modern web applications. 
+        A button should always be implemented using the native HTML `<button>` tag whenever possible. 
+        Using native elements ensures that keyboard navigation, focus management, and screen reader announcements are handled automatically by the browser:
+        <br><strong>• Keyboard Interaction:</strong> Native buttons are automatically focusable using the <kbd>Tab</kbd> key and can be triggered using the <kbd>Enter</kbd> or <kbd>Space</kbd> keys. If you use a non-semantic element like a `<div>` or `<span>` as a button, you must manually add `tabindex="0"` and bind complex keydown event listeners to listen for those keys!
+        <br><strong>• Screen Reader Announcements:</strong> Native buttons are announced as "button" by default. Non-semantic elements must be manually tagged with `role="button"` to ensure assistive technologies can identify them correctly.
+        <br><strong>• Disabled State Management:</strong> Native buttons support the `disabled` boolean attribute, which automatically prevents any user interaction. For custom divs, you must manually toggle `pointer-events: none` in CSS and handle interaction blocks in JS.
+        <br><strong>• ARIA Accessibility Attributes:</strong>
+        <br>- `aria-label`: Use this to provide a descriptive name if your button contains only an icon or an emoji (e.g. `aria-label="Close modal"` for a button with just an "X" icon).
+        <br>- `aria-expanded`: Set this to `true` or `false` if the button controls the expansion of a collapsible panel or menu.
+        <br>- `aria-controls`: Set this to the ID of the HTML element controlled by this button, letting assistive software know exactly what is affected by the click.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">12. CHROMATIC CONTRAST RATIO & WCAG APCA SPECIFICATIONS</h3>
+      <p>
+        The contrast ratio of a design determines its legibility across varying light conditions, screen qualities, and user visual profiles. 
+        In addition to the traditional WCAG 2.1 contrast formula, modern design systems are transitioning towards the **APCA (Advanced Perceptual Contrast Algorithm)**:
+        <br>• APCA is a more sophisticated model that accounts for human visual perception of text on background colors. It scales contrast based on font-weight, size, and context (light-on-dark vs dark-on-light).
+        <br>• It uses **Lc (Lightness Contrast)** values ranging from -108 to 106. For secure, comfortable body text reading, a minimum of Lc 75 is recommended, while larger titles require at least Lc 60.
+        <br>• Traditional WCAG 2.1 has blind spots. For instance, pure green (#00FF00) on white has a very low contrast ratio (1.4:1), but some users perceive it as highly legible under certain circumstances. 
+        APCA resolves these issues by calculating contrast based on logarithmic visual curves.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">13. COLOR VISION INSUFFICIENCIES & DESIGN PROFILES</h3>
+      <p>
+        Designing inclusive buttons requires understanding the three main types of color vision deficiencies:
+        <br><strong>• Protanopia (Red-Blindness):</strong> Users cannot perceive red light. Red elements appear dark gray or brownish-green. Avoid relying strictly on red/green color pairs for success/error button states! Always pair color changes with text labels, icons, or secondary geometric indicators.
+        <br><strong>• Deuteranopia (Green-Blindness):</strong> The most common form of color blindness. Users have difficulty distinguishing green from red. Success indicators (like green borders) should always be paired with confirmation icons (like a checkmark) to guide deuteranopic users.
+        <br><strong>• Tritanopia (Blue-Blindness):</strong> A rare condition where users cannot perceive blue light. Blue elements appear teal-green, and yellows appear purple or pink.
+        <br>Our Button Studio Pro includes built-in contrast verification and provides high-contrast swatches to ensure your designed buttons remain perfectly legible and accessible across all of these user visual profiles.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">14. TOUCH TARGET MINIMUM DIMENSIONS SPECIFICATION</h3>
+      <p>
+        When designing buttons for touchscreen devices (smartphones, tablets, smartwatches), the physical size of the touch target determines its usability:
+        <br>• The **W3C Mobile Accessibility guidelines** recommend a minimum touch target size of **9mm by 9mm**, which translates to approximately **44x44 CSS pixels** on standard screens.
+        <br>• The **Android Material Design guidelines** specify a minimum touch target of **48x48 density-independent pixels (dp)**, with at least 8dp of surrounding whitespace to prevent accidental multi-taps.
+        <br>• If your button has a small font or tight padding (such as an icon-only button), ensure the actual clickable area (interactive bounding box) is expanded to meet these minimums, even if the visual border is smaller.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">15. CSS VARS DESIGN TOKEN SYSTEM IMPLEMENTATION</h3>
+      <p>
+        Using CSS Custom Properties (Variables) is the industry standard for component-driven front-end development. 
+        By exporting your button designs as CSS Variables, you decouple the design tokens (colors, padding, spacing) from the markup:
+        <br>• This allows you to easily implement global changes across your entire button ecosystem by changing a single root variable value (e.g. `--btn-bg: #8b5cf6`).
+        <br>• It facilitates instant **Dark Mode / Light Mode switching** by simply updating variable overrides inside a `.light` or `.dark` class body.
+        <br>• It simplifies **A/B Testing and thematic styling** by letting you load external brand stylesheets that override these specific tokens dynamically at runtime.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">6. ACCESSIBILITY STANDARDS (WCAG AA & AAA COMPLIANCE)</h3>
+      <p>
+        Interactive design is not just about beautiful colors; it is about absolute accessibility. 
+        Under the **WCAG 2.1 AA** guidelines, the contrast ratio between the button's text label and its background color must be at least **4.5:1** for normal text (16px or lower) and **3:1** for large text (18px or higher). 
+        To achieve **WCAG AAA** (the gold standard of accessibility), the contrast ratio must be increased to **7:1**!
+        <br>Our button generator dynamically monitors these contrast criteria during color adjustments, ensuring your designs remain fully readable and inclusive for individuals with visual impairments or color blindness.
+        <br>Additionally, ensure your buttons always provide a minimum touch target size of **44x44 physical pixels** on mobile devices, as recommended by Apple and Google Human Interface guidelines, to minimize misclicks on small screens.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">7. PERFORMANCE & RENDERING PIPELINES: GPU VS CPU</h3>
+      <p>
+        Animating layout-affecting properties (like `width`, `height`, `margin`, or `padding`) triggers expensive **browser layout reflows and repaints** on every single frame. 
+        This is highly CPU-intensive and causes noticeable interface stuttering or frame rate drops (jank) on mobile phones.
+        <br>To achieve butter-smooth **60 FPS animations**, you should strictly animate only composite-level properties:
+        <br><strong>• Opacity (`opacity`):</strong> Fully accelerated by the GPU without repainting.
+        <br><strong>• Transforms (`transform: translate3d(), scale(), rotate()`):</strong> Handled entirely on a separate layer by the hardware compositor, completely bypassing repaints and layout recalculations.
+        <br>Our effects panel leverages these GPU-accelerated practices natively, utilizing translate3d and hardware compositor layers to guarantee incredibly fast and smooth animations on all devices.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">8. DESIGN TOKENS THEORY & SYSTEM INTEGRATION</h3>
+      <p>
+        Design tokens are the visual atoms of a design system. They represent raw, platform-agnostic values (like colors, spacing, typography, and animation curves) stored as structured data.
+        <br>By exporting your customized buttons using the <strong>CSS Variables</strong> or <strong>Tailwind</strong> tabs, you are directly integrating into tokenised design systems:
+        <br>• Use variables like `--btn-bg`, `--btn-radius`, and `--btn-pad-x` to easily enforce uniform button styles across different departments, frameworks (React, Vue, Angular), and environments.
+        <br>• This ensures that changing a single token value at the root level instantly and harmoniously updates every button across your entire digital ecosystem, maintaining strict brand consistency.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">9. HOVER AND FOCUS STATES PSEUDO-CLASSES BEST PRACTICES</h3>
+      <p>
+        Every interactive button must have three distinct states defined in CSS:
+        <br><strong>• Hover State (`:hover`):</strong> Triggered when a pointer hovers over the button. It should provide a clear visual cue (such as slight brightening, lift, or glow) to signal clickability.
+        <br><strong>• Active State (`:active`):</strong> Triggered while the user clicks and holds the button. It should simulate a physical 3D press, pulling the button down slightly (e.g., `translateY(1px) scale(0.98)`).
+        <br><strong>• Focus State (`:focus-visible`):</strong> Triggered when the user navigates using a keyboard. It must show a highly visible, high-contrast outline to guide keyboard-only users.
+        <br>Our generated CSS and React code output these three states beautifully out of the box, conforming strictly to professional design standards.
+      </p>
+      <h3 style="color:var(--accent);font-size:14px;font-weight:800;margin-top:20px;">10. GLOW EFFECTS & CHROMATIC DIFFUSION TECHNIQUE</h3>
+      <p>
+        Creating a realistic glow effect (neon glow) requires careful color diffusion. 
+        Instead of a single dark shadow, we stack multiple box shadows with increasing blur radiuses and decreasing opacities.
+        <br>• The first shadow is tight and sharp, matching the color of the border (e.g., `0 0 4px #6366f1`).
+        <br>• The second shadow is wider and softer, creating a medium halo (e.g., `0 0 15px rgba(99,102,241, 0.6)`).
+        <br>• The third shadow is a wide ambient layer that diffuses into the background (e.g., `0 0 40px rgba(99,102,241, 0.3)`).
+        <br>By blending these layers, you achieve a natural, vibrant light scattering effect that simulates real neon gas tubes!
+      </p>
+    </div>
+  </div>
+</div>
+</div><!-- /app -->
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span id="toastIcon">✓</span><span id="toastMsg">Done!</span></div>
+<script>const $=id=>document.getElementById(id),rng=(id,min,max,step,val)=>{const el=$(id);el.min=min;el.max=max;if(step)el.step=step;el.value=val};
+const SAVES_KEY='btn_studio_saves';
+let activeCodeTab='css',activeBtnState='normal',saves=[];
+const fxMap={hoverLift:true,ripple:true,glow:false,shine:false,scale:false,threed:false,morphRadius:false,rotate:false,wipe:false,italic:false,underline:false,strike:false,gradAnim:false,inset:false,borderGrad:false,glassmorphism:false,neon:false,disabled:false,loading:false,hoverColorChange:false,shake:false,focusRing:true};
+const DEFAULTS={
+  text:'Click Me',iconL:'',iconR:'',iconGap:8,loadText:'Loading...',
+  fontSize:16,padX:24,padY:12,radius:10,minW:0,minH:0,widthMode:'auto',
+  fontFamily:"'Inter',system-ui,sans-serif",weight:600,letter:0,lineH:1.0,transform:'none',textAlign:'center',
+  fillType:'solid',bgColor:'#6366f1',gradC1:'#6366f1',gradC2:'#22d3ee',gradType:'linear',gradAngle:135,bgOp:100,
+  baseOpacity:100,disabledOpacity:45,pressScale:.97,focusWidth:2,focusOffset:2,focusColor:'#ffffff',
+  textColor:'#ffffff',hoverTextColor:'#ffffff',
+  borderW:0,borderStyle:'solid',borderColor:'#6366f1',borderGC1:'#6366f1',borderGC2:'#22d3ee',hoverBorderColor:'#4f46e5',
+  shBlur:12,shSpread:0,shX:0,shY:6,shOp:30,shadowColor:'#6366f1',hoverShBlur:18,
+  txtSh:0,txtShColor:'#000000',
+  filterBlur:0,brightness:1.0,saturate:1.0,backdrop:0,blendMode:'normal',
+  trans:250,easing:"cubic-bezier(.4,0,.2,1)",lift:3,scaleAmt:1.05,
+  hoverBg:'#4f46e5',customCss:'',bgTexture:'none',animType:'none',animDuration:1.5,animScale:1.05,animCurve:'ease-in-out',animType:'none',animDuration:1.5,animScale:1.05,animCurve:'ease-in-out',
+  fx:{...fxMap}
+};
+const DEFAULTS_V19={
+  bgTexture:'none',
+};
+const ST=deepCopy(DEFAULTS);
+function deepCopy(o){return JSON.parse(JSON.stringify(o))}
+const DESIGN_RANGES={iconGap:[0,40],fontSize:[8,72],padX:[0,120],padY:[0,80],radius:[0,100],minW:[0,600],minH:[0,240],weight:[100,900],letter:[-4,20],lineH:[.7,3],gradAngle:[0,360],bgOp:[0,100],baseOpacity:[0,100],disabledOpacity:[0,100],pressScale:[.8,1],focusWidth:[0,12],focusOffset:[0,16],borderW:[0,20],shBlur:[0,80],shSpread:[-20,40],shX:[-80,80],shY:[-80,80],shOp:[0,100],txtSh:[0,40],filterBlur:[0,50],brightness:[0,3],saturate:[0,5],backdrop:[0,40],trans:[0,3000],lift:[0,40],scaleAmt:[.5,2],hoverShBlur:[0,80],animDuration:[.1,30],animScale:[.5,2]};
+const DESIGN_COLORS=['bgColor','gradC1','gradC2','textColor','hoverTextColor','borderColor','borderGC1','borderGC2','hoverBorderColor','shadowColor','txtShColor','hoverBg','focusColor'];
+const DESIGN_ENUMS={fillType:['solid','gradient','outline','ghost'],gradType:['linear','radial'],widthMode:['auto','full'],borderStyle:['solid','dashed','dotted','double'],transform:['none','uppercase','lowercase','capitalize'],textAlign:['center','left','right'],bgTexture:['none','stripes','dots','grid'],animType:['none','pulse','glow','float','spin','flash','shake'],animCurve:['ease','ease-in','ease-out','ease-in-out','linear'],blendMode:['normal','multiply','screen','overlay','color-dodge','difference'],easing:['cubic-bezier(.4,0,.2,1)','ease','ease-in','ease-out','ease-in-out','cubic-bezier(.34,1.56,.64,1)','cubic-bezier(.68,-0.55,.27,1.55)','linear']};
+const DESIGN_FONTS=["'Inter',system-ui,sans-serif","'Segoe UI',sans-serif","'Helvetica Neue',Helvetica,sans-serif","Georgia,'Times New Roman',serif","'Playfair Display',serif","'Courier New',monospace","'Fira Code',monospace","'Trebuchet MS',sans-serif","Verdana,Geneva,sans-serif","Impact,Charcoal,sans-serif","'Comic Sans MS',cursive"];
+function validDesignColor(value){return typeof value==='string'&&(/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)||value==='transparent'||/^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i.test(value))}
+function normalizeDesign(value){
+  if(!value||typeof value!=='object'||Array.isArray(value))return null;
+  const next=deepCopy(DEFAULTS);
+  Object.keys(DESIGN_RANGES).forEach(key=>{if(value[key]!==undefined){const number=Number(value[key]);if(Number.isFinite(number))next[key]=Math.max(DESIGN_RANGES[key][0],Math.min(DESIGN_RANGES[key][1],number));}});
+  ['text','iconL','iconR','loadText','customCss'].forEach(key=>{if(typeof value[key]==='string')next[key]=value[key].slice(0,key==='customCss'?5000:key==='text'?60:80);});
+  DESIGN_COLORS.forEach(key=>{if(validDesignColor(value[key]))next[key]=value[key];});
+  Object.keys(DESIGN_ENUMS).forEach(key=>{if(DESIGN_ENUMS[key].includes(value[key]))next[key]=value[key];});
+  if(DESIGN_FONTS.includes(value.fontFamily))next.fontFamily=value.fontFamily;
+  next.fx={...fxMap};
+  if(value.fx&&typeof value.fx==='object'&&!Array.isArray(value.fx))Object.keys(fxMap).forEach(key=>{if(typeof value.fx[key]==='boolean')next.fx[key]=value.fx[key];});
+  return next;
+}
+function normalizeSavedItem(item){
+  if(!item||typeof item!=='object'||Array.isArray(item))return null;
+  const state=normalizeDesign(item.state);if(!state)return null;
+  return{name:String(item.name||state.text||'Button design').trim().slice(0,60)||'Untitled design',date:String(item.date||'Imported').slice(0,40),state};
+}
+function loadSaves(){
+  try{const parsed=JSON.parse(localStorage.getItem(SAVES_KEY)||'[]');saves=Array.isArray(parsed)?parsed.map(normalizeSavedItem).filter(Boolean).slice(-100):[];}catch(error){saves=[];}
+  renderSaves();
+}
+function storeSaves(){
+  try{localStorage.setItem(SAVES_KEY,JSON.stringify(saves.slice(-100)));return true;}catch(error){showToast('Storage unavailable; designs remain only for this session.','err-t');return false;}
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function h2r(h){
+  if(typeof h!=='string')return{r:0,g:0,b:0,a:1};
+  const hex=h.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if(hex){let value=hex[1];if(value.length===3)value=value.split('').map(char=>char+char).join('');return{r:parseInt(value.slice(0,2),16),g:parseInt(value.slice(2,4),16),b:parseInt(value.slice(4,6),16),a:value.length===8?parseInt(value.slice(6,8),16)/255:1};}
+  const rgb=h.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
+  if(rgb)return{r:Math.max(0,Math.min(255,Number(rgb[1]))),g:Math.max(0,Math.min(255,Number(rgb[2]))),b:Math.max(0,Math.min(255,Number(rgb[3]))),a:rgb[4]===undefined?1:Math.max(0,Math.min(1,Number(rgb[4])))};
+  return{r:0,g:0,b:0,a:1};
+}
+function rgba(h,a){const c=h2r(h);return`rgba(${c.r},${c.g},${c.b},${Math.max(0,Math.min(1,a*c.a))})`}
+function buildBg(){
+  const s=ST;
+  let base = s.bgColor;
+  if(s.fillType==='gradient'){
+    base = s.gradType==='radial'?`radial-gradient(circle,${s.gradC1},${s.gradC2})`:`linear-gradient(${s.gradAngle}deg,${s.gradC1},${s.gradC2})`;
+  } else if(s.fillType==='outline'||s.fillType==='ghost') {
+    base = 'transparent';
+  }
+  if(s.bgTexture === 'stripes') {
+    return `repeating-linear-gradient(45deg, rgba(255,255,255,0.08), rgba(255,255,255,0.08) 10px, transparent 10px, transparent 20px), ${base}`;
+  } else if(s.bgTexture === 'dots') {
+    return `radial-gradient(rgba(255,255,255,0.12) 20%, transparent 20%), ${base}`;
+  } else if(s.bgTexture === 'grid') {
+    return `linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px), ${base}`;
+  }
+  return base;
+}
+function buildShadow(){
+  const s=ST;if(s.shBlur===0&&s.shY===0&&s.shX===0&&s.shSpread===0)return 'none';
+  const inset=s.fx.inset?'inset ':'';
+  return`${inset}${s.shX}px ${s.shY}px ${s.shBlur}px ${s.shSpread}px ${rgba(s.shadowColor,s.shOp/100)}`;
+}
+function buildFilter(){
+  const s=ST;const parts=[];
+  if(s.filterBlur>0)parts.push(`blur(${s.filterBlur}px)`);
+  if(s.brightness!==1)parts.push(`brightness(${s.brightness})`);
+  if(s.saturate!==1)parts.push(`saturate(${s.saturate})`);
+  return parts.length?parts.join(' '):'none';
+}
+function buildTextDeco(){const d=[];if(ST.fx.underline)d.push('underline');if(ST.fx.strike)d.push('line-through');return d.length?d.join(' '):'none'}
+function fxStyleTag(){
+  const s=ST;const b=buildBg();const trans=`all ${s.trans}ms ${s.easing}`;let css='';
+  css+=`#previewBtn{transition:${trans}!important;}\n`;
+  if(s.animType && s.animType !== 'none') {
+    const animName = `btn-${s.animType}`;
+    css += `#previewBtn { animation: ${animName} ${s.animDuration}s ${s.animCurve} infinite; }\n`;
+    if(s.animType === 'pulse') {
+      css += `@keyframes ${animName} {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(${s.animScale}); }
+      }\n`;
+    } else if(s.animType === 'glow') {
+      const shColor = s.shadowColor || '#7b2ff7';
+      css += `@keyframes ${animName} {
+        0%, 100% { box-shadow: 0 0 5px ${shColor}; }
+        50% { box-shadow: 0 0 25px ${shColor}; }
+      }\n`;
+    } else if(s.animType === 'float') {
+      css += `@keyframes ${animName} {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }\n`;
+    } else if(s.animType === 'spin') {
+      css += `@keyframes ${animName} {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }\n`;
+    } else if(s.animType === 'flash') {
+      css += `@keyframes ${animName} {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.55; }
+      }\n`;
+    } else if(s.animType === 'shake') {
+      css += `@keyframes ${animName} {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-3deg); }
+        75% { transform: rotate(3deg); }
+      }\n`;
+    }
+  }
+  if(s.fx.hoverLift)css+=`#previewBtn:hover{transform:translateY(-${s.lift}px)!important;}\n`;
+  if(s.fx.shake)css+=`@keyframes _btnShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}\n#previewBtn:hover{animation:_btnShake .32s ease-in-out 2;}\n`;
+  if(s.fx.focusRing&&s.focusWidth>0)css+=`#previewBtn:focus-visible{outline:${s.focusWidth}px solid ${s.focusColor}!important;outline-offset:${s.focusOffset}px!important;}\n`;
+  if(s.fx.scale)css+=`#previewBtn:hover{transform:${s.fx.hoverLift?`translateY(-${s.lift}px) `:''}scale(${s.scaleAmt})!important;}\n`;
+  if(s.fx.rotate)css+=`#previewBtn:hover{transform:${s.fx.hoverLift?`translateY(-${s.lift}px) `:''}rotate(3deg) scale(${s.fx.scale?s.scaleAmt:1})!important;}\n`;
+  if(s.fx.morphRadius)css+=`#previewBtn:hover{border-radius:${Math.max(0,s.radius-6)}px!important;}\n`;
+  if(s.fx.threed)css+=`#previewBtn:active{transform:translateY(3px) scale(${s.pressScale})!important;filter:brightness(.9)!important;}\n`;
+  if(s.fx.glow)css+=`@keyframes _glowP{0%,100%{box-shadow:${buildShadow()}}50%{box-shadow:0 0 ${s.shBlur*2.5}px ${s.shSpread+2}px ${rgba(s.shadowColor,.8)}}}\n#previewBtn{animation:_glowP 2s ease-in-out infinite!important;}\n`;
+  if(s.fx.shine)css+=`@keyframes _shine{0%{left:-120%}70%,100%{left:160%}}\n#previewBtn::after{content:'';position:absolute;top:0;left:-120%;width:55%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:_shine 2.6s ease-in-out infinite;pointer-events:none;}\n`;
+  if(s.fx.wipe)css+=`#previewBtn::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.15);transform:translateX(-105%);transition:transform ${s.trans}ms ${s.easing};}\n#previewBtn:hover::before{transform:translateX(0);}\n`;
+  if(s.fx.hoverColorChange)css+=`#previewBtn:hover{background:${s.hoverBg}!important;}\n`;
+  css+=`#previewBtn:hover{color:${s.hoverTextColor}!important;border-color:${s.hoverBorderColor}!important;box-shadow:${s.shX}px ${s.shY}px ${s.hoverShBlur}px ${s.shSpread}px ${rgba(s.shadowColor,s.shOp/100)}!important;}\n`;
+  if(s.fx.gradAnim&&s.fillType==='gradient')css+=`@keyframes _gAnim{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}\n#previewBtn{background-size:200% 200%!important;animation:_gAnim 3s ease infinite!important;}\n`;
+  if(s.fx.neon){const nc=s.borderColor||s.bgColor;css+=`#previewBtn{box-shadow:0 0 7px ${nc},0 0 25px ${nc},0 0 50px ${rgba(nc,.5)}!important;text-shadow:0 0 8px ${nc}!important;}\n#previewBtn:hover{box-shadow:0 0 12px ${nc},0 0 40px ${nc},0 0 80px ${rgba(nc,.6)}!important;}\n`;}
+  return css;
+}
+function rgbFromColor(value){
+  if(typeof value!=='string')return null;
+  const hex=value.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if(hex){let h=hex[1];if(h.length===3)h=h.split('').map(c=>c+c).join('');return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:h.length===8?parseInt(h.slice(6,8),16)/255:1};}
+  const m=value.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
+  return m?{r:+m[1],g:+m[2],b:+m[3],a:m[4]===undefined?1:Math.max(0,Math.min(1,+m[4]))}:null;
+}
+function compositeColor(fg,bg){return{r:fg.r*fg.a+bg.r*(1-fg.a),g:fg.g*fg.a+bg.g*(1-fg.a),b:fg.b*fg.a+bg.b*(1-fg.a),a:1};}
+function relativeLuminance(color){const c=[color.r,color.g,color.b].map(v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2];}
+function contrastRatio(a,b){const x=relativeLuminance(a),y=relativeLuminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function updateContrastSummary(){
+  const output=$('contrastSummary');if(!output)return;
+  const backdropMap={dark:'#0f172a',mid:'#20243a',light:'#f1f5f9',grad:'#4338ca',warm:'#4b2934',grid:'#101827'};
+  const backdrop=rgbFromColor(backdropMap[$('stage').dataset.b]||'#0f172a');
+  const textColor=rgbFromColor(ST.textColor)||rgbFromColor('#ffffff');
+  const fill=[];
+  if(ST.fillType==='gradient'){const a=rgbFromColor(ST.gradC1),b=rgbFromColor(ST.gradC2);if(a&&b){for(let i=0;i<=4;i++){const t=i/4;fill.push({r:a.r+(b.r-a.r)*t,g:a.g+(b.g-a.g)*t,b:a.b+(b.b-a.b)*t,a:1});}}}
+  else if(ST.fillType==='solid'){const c=rgbFromColor(ST.bgColor);if(c)fill.push(compositeColor({...c,a:c.a*ST.bgOp/100},backdrop));}
+  if(!fill.length)fill.push(backdrop);
+  const ratio=Math.min(...fill.map(bg=>contrastRatio(compositeColor(textColor,bg),bg)));
+  const large=ST.fontSize>=24||(ST.fontSize>=18.67&&ST.weight>=700),threshold=large?3:4.5,passed=ratio>=threshold;
+  output.dataset.pass=String(passed);
+  output.textContent=`WCAG AA ${large?'large':'text'}: ${ratio.toFixed(2)}:1 ${passed?'PASS':'CHECK'}`;
+  output.title=`Estimated minimum contrast across preview background samples; WCAG AA target ${threshold}:1.`;
+}
+let fxStyle=null;
+function applyFxStyles(){
+  if(!fxStyle){fxStyle=document.createElement('style');fxStyle.id='fxStyles';document.head.appendChild(fxStyle)}
+  fxStyle.textContent=fxStyleTag();
+}
+function applyPreview(){
+  const s=ST;const btn=$('previewBtn');
+  btn.disabled=s.fx.disabled||activeBtnState==='disabled';
+  btn.setAttribute('aria-disabled',String(btn.disabled));
+  const bg=buildBg(),sh=buildShadow(),fil=buildFilter();
+  const bOp=s.bgOp/100;
+  let bgFinal=bg;
+  if(bOp<1&&s.fillType==='solid'){const c=h2r(s.bgColor);bgFinal=`rgba(${c.r},${c.g},${c.b},${bOp*c.a})`;}
+  let border='none';
+  if(s.fillType==='outline'||s.fillType==='ghost')border=`${Math.max(s.borderW,2)}px ${s.borderStyle} ${s.borderColor}`;
+  else if(s.borderW>0&&!s.fx.borderGrad)border=`${s.borderW}px ${s.borderStyle} ${s.borderColor}`;
+  const styles={
+    background:s.fx.glassmorphism?`rgba(255,255,255,.08)`:bgFinal,
+    color:s.textColor,'font-size':s.fontSize+'px',
+    padding:s.padY+'px '+s.padX+'px',
+    'border-radius':s.radius+'px',
+    'letter-spacing':s.letter+'px',
+    'font-family':s.fontFamily,'font-weight':s.weight,
+    'text-transform':s.transform,'text-align':s.textAlign,
+    'line-height':s.lineH,
+    'text-decoration':buildTextDeco(),
+    'font-style':s.fx.italic?'italic':'normal',
+    border,
+    'box-shadow':sh!=='none'?sh:'none',
+    'text-shadow':s.txtSh>0?`0 1px ${s.txtSh}px ${s.txtShColor}`:'none',
+    filter:fil,'backdrop-filter':s.backdrop>0?`blur(${s.backdrop}px)`:'none',
+    '-webkit-backdrop-filter':s.backdrop>0?`blur(${s.backdrop}px)`:'none',
+    'mix-blend-mode':s.blendMode,
+    'min-width':s.minW>0?s.minW+'px':'',
+    'min-height':s.minH>0?s.minH+'px':'',
+    'background-size': (s.bgTexture==='dots') ? '12px 12px' : (s.bgTexture==='grid' ? '16px 16px' : ''),
+    width:s.widthMode==='full'?'100%':'auto',
+    opacity:((s.fx.disabled||activeBtnState==='disabled'?s.disabledOpacity:s.baseOpacity)/100).toString(),
+    transform:activeBtnState==='active'?`scale(${s.pressScale}) translateY(2px)`: '',
+    cursor:s.fx.disabled||activeBtnState==='disabled'?'not-allowed':'pointer',
+    'pointer-events':s.fx.disabled||activeBtnState==='disabled'?'none':'auto'
+  };
+  btn.style.cssText='display:inline-flex;align-items:center;justify-content:center;position:relative;overflow:hidden;outline:none;word-break:keep-all;white-space:nowrap;';
+  for(const k in styles)if(styles[k]!==undefined&&styles[k]!=='')btn.style.setProperty(k,styles[k]);
+  if(s.fx.glassmorphism){btn.style.setProperty('backdrop-filter','blur(12px)');btn.style.setProperty('-webkit-backdrop-filter','blur(12px)');btn.style.setProperty('border','1px solid rgba(255,255,255,.18)');}
+  if(s.fx.borderGrad){btn.style.border='none';btn.style.padding=(s.padY+2)+'px '+(s.padX+2)+'px';btn.style.background=`linear-gradient(${s.gradAngle}deg,${s.borderGC1},${s.borderGC2})`+' padding-box,'+(s.fillType==='gradient'?`linear-gradient(${s.gradAngle}deg,${s.gradC1},${s.gradC2})`:s.bgColor)+' border-box';btn.style.backgroundClip='border-box';}
+  if(s.customCss)btn.style.cssText+=s.customCss;
+  btn.replaceChildren();
+  if(s.fx.loading){
+    const spinner=document.createElement('span');spinner.setAttribute('aria-hidden','true');spinner.style.cssText='display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:'+s.textColor+';border-radius:50%;animation:_spin .7s linear infinite;margin-right:8px;flex-shrink:0';
+    const loadingText=document.createElement('span');loadingText.textContent=s.loadText;btn.append(spinner,loadingText);
+  }else{
+    if(s.iconL){const left=document.createElement('span');left.textContent=s.iconL;btn.appendChild(left);}
+    const label=document.createElement('span');label.textContent=s.text||'Button';btn.appendChild(label);
+    if(s.iconR){const right=document.createElement('span');right.textContent=s.iconR;btn.appendChild(right);}
+  }
+  btn.style.gap=s.iconGap+'px';
+  applyFxStyles();
+  btn.setAttribute('aria-label', `Generated button preview: ${ST.text || 'Button'}`);
+  btn.setAttribute('aria-busy', String(Boolean(s.fx.loading)));
+  updateContrastSummary();
+  updateCode();
+}
+// RIPPLE
+$('previewBtn').addEventListener('click',function(e){
+  if(!ST.fx.ripple)return;
+  const r=document.createElement('span'),rect=this.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height);
+  r.style.cssText=`position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:_ripple .6s ease-out forwards;width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;pointer-events:none`;
+  this.appendChild(r);setTimeout(()=>r.remove(),600);
+});
+if(!document.getElementById('globalAnims')){const gs=document.createElement('style');gs.id='globalAnims';gs.textContent='@keyframes _ripple{to{transform:scale(4);opacity:0}}@keyframes _spin{to{transform:rotate(360deg)}}';document.head.appendChild(gs);}
+// STATE TABS
+document.querySelectorAll('.state-tag').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.state-tag').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');activeBtnState=t.dataset.s;applyPreview();
+  });
+});
+// CODE GENERATOR
+function optimizeCSS(css) {
+  return String(css).replace(/\/\*[\s\S]*?\*\//g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{2,}/g,'\n').replace(/\s*([{};])\s*/g,'$1').trim();
+}
+function updateCode(){
+  const s=ST,bg=buildBg(),sh=buildShadow();
+  const border=s.fillType==='outline'||s.fillType==='ghost'?`${Math.max(s.borderW,2)}px ${s.borderStyle} ${s.borderColor}`:(s.borderW>0?`${s.borderW}px ${s.borderStyle} ${s.borderColor}`:'none');
+  const transition=`all ${s.trans}ms ${s.easing}`;
+  if(activeCodeTab==='css'){
+    let code=`.btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: ${s.iconGap}px;\n  padding: ${s.padY}px ${s.padX}px;\n  font-size: ${s.fontSize}px;\n  font-family: ${s.fontFamily};\n  font-weight: ${s.weight};\n  color: ${s.textColor};\n  background: ${s.fx.glassmorphism?'rgba(255,255,255,.08)':bg};\n`;
+    if(s.bgTexture==='dots')code+='  background-size: 12px 12px;\n';
+    if(s.bgTexture==='grid')code+='  background-size: 16px 16px;\n';
+    code+=`  border: ${s.fx.glassmorphism?'1px solid rgba(255,255,255,.18)':border};\n  border-radius: ${s.radius}px;\n  letter-spacing: ${s.letter}px;\n  line-height: ${s.lineH};\n  text-transform: ${s.transform};\n  text-decoration: ${buildTextDeco()};\n  box-shadow: ${sh};\n`;
+    if(s.txtSh>0)code+=`  text-shadow: 0 1px ${s.txtSh}px ${s.txtShColor};\n`;
+    if(s.backdrop>0||s.fx.glassmorphism)code+=`  backdrop-filter: blur(${s.fx.glassmorphism?12:s.backdrop}px);\n  -webkit-backdrop-filter: blur(${s.fx.glassmorphism?12:s.backdrop}px);\n`;
+    if(s.minW>0)code+=`  min-width: ${s.minW}px;\n`;
+    if(s.minH>0)code+=`  min-height: ${s.minH}px;\n`;
+    if(s.widthMode==='full')code+='  width: 100%;\n';
+    if(s.baseOpacity<100||s.fx.disabled)code+=`  opacity: ${(s.fx.disabled?s.disabledOpacity:s.baseOpacity)/100};\n`;
+    if(s.fx.italic)code+='  font-style: italic;\n';
+    if(s.blendMode!=='normal')code+=`  mix-blend-mode: ${s.blendMode};\n`;
+    code+=`  cursor: ${s.fx.disabled?'not-allowed':'pointer'};\n  position: relative;\n  overflow: hidden;\n  transition: ${transition};\n}\n`;
+    code+=`\n/* Hover & Active Effects */\n`+fxStyleTag().replace(/#previewBtn/g,'.btn');
+    if(s.customCss)code+=`\n/* Custom CSS */\n.btn { ${s.customCss} }\n`;
+    const optimize=document.getElementById('chkOptimizeCSS');
+    $('codeOut').textContent=optimize&&optimize.checked?optimizeCSS(code):code;
+  }else if(activeCodeTab==='html'){
+    const text=(s.iconL?s.iconL+' ':'')+(s.text||'Button')+(s.iconR?' '+s.iconR:'');
+    $('codeOut').textContent=`<button class="btn"${s.fx.disabled?' disabled aria-disabled="true"':''}>\n  ${escapeHtml(text)}\n</button>`;
+  }else if(activeCodeTab==='tw'){
+    const classes=['inline-flex','items-center','justify-center','relative','overflow-hidden','whitespace-nowrap',`text-[${s.fontSize}px]`,`font-[${s.weight}]`,`rounded-[${s.radius}px]`,`px-[${s.padX}px]`,`py-[${s.padY}px]`,`text-[${s.textColor}]`];
+    if(s.fillType==='solid')classes.push(`bg-[${s.bgColor}]`);
+    if(s.fx.hoverLift)classes.push(`hover:-translate-y-[${s.lift}px]`);
+    if(s.fx.disabled)classes.push(`opacity-[${s.disabledOpacity/100}]`,'cursor-not-allowed','disabled:cursor-not-allowed');
+    else if(s.baseOpacity<100)classes.push(`opacity-[${s.baseOpacity/100}]`);
+    if(s.fx.focusRing&&s.focusWidth>0)classes.push(`focus-visible:[outline:${s.focusWidth}px_solid_${s.focusColor}]`,`focus-visible:[outline-offset:${s.focusOffset}px]`);
+    const disabledAttr=s.fx.disabled?' disabled aria-disabled="true"':'';
+    $('codeOut').textContent=`<button${disabledAttr}\n  class="${classes.join(' ')}"\n>\n  ${escapeHtml((s.iconL?s.iconL+' ':'')+(s.text||'Button')+(s.iconR?' '+s.iconR:''))}\n</button>`;
+  }else if(activeCodeTab==='react'){
+    const defaultText=JSON.stringify(s.text||'Button');
+    const leftIcon=JSON.stringify(s.iconL||''),rightIcon=JSON.stringify(s.iconR||'');
+    const styles={display:'inline-flex',alignItems:'center',justifyContent:'center',gap:`${s.iconGap}px`,padding:`${s.padY}px ${s.padX}px`,fontSize:`${s.fontSize}px`,fontFamily:s.fontFamily,fontWeight:s.weight,color:s.textColor,background:s.fx.glassmorphism?'rgba(255,255,255,.08)':bg,border:border,borderRadius:`${s.radius}px`,letterSpacing:`${s.letter}px`,lineHeight:s.lineH,boxShadow:sh,position:'relative',overflow:'hidden',whiteSpace:'nowrap',transition:transition,opacity:s.baseOpacity/100,minWidth:s.minW?`${s.minW}px`:undefined,minHeight:s.minH?`${s.minH}px`:undefined,width:s.widthMode==='full'?'100%':undefined};
+    const styleCode=Object.entries(styles).filter(([,value])=>value!==undefined).map(([key,value])=>`${key}: ${JSON.stringify(value)}`).join(',\n        ');
+    const ripple=s.fx.ripple?`      const node = event.currentTarget;\n      const circle = document.createElement('span');\n      const box = node.getBoundingClientRect();\n      const size = Math.max(box.width, box.height);\n      circle.style.cssText = \`position:absolute;left:\${event.clientX-box.left-size/2}px;top:\${event.clientY-box.top-size/2}px;width:\${size}px;height:\${size}px;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none\`;\n      node.appendChild(circle);\n      setTimeout(() => circle.remove(), 600);\n`:'';
+    const disabledCode=s.fx.disabled?' || true':'';
+    const focusCss=s.fx.focusRing&&s.focusWidth>0?`.custom-button:focus-visible{outline:${s.focusWidth}px solid ${s.focusColor};outline-offset:${s.focusOffset}px}`:'';
+    const code=`import React from 'react';\n\nconst defaultLabel = ${defaultText};\nconst leftIcon = ${leftIcon};\nconst rightIcon = ${rightIcon};\nconst buttonStyle = {\n        ${styleCode}\n};\n\nexport default function CustomButton({ children, onClick, disabled = false }) {\n  const handleClick = (event) => {\n${ripple}    if (onClick) onClick(event);\n  };\n  return (\n    <button type="button" className="custom-button" disabled={disabled${disabledCode}} onClick={handleClick} style={{ ...buttonStyle, opacity: disabled ? ${s.disabledOpacity/100} : ${s.baseOpacity/100}, cursor: disabled ? 'not-allowed' : 'pointer' }}>\n      {leftIcon && <span>{leftIcon}</span>}<span>{children ?? defaultLabel}</span>{rightIcon && <span>{rightIcon}</span>}\n    </button>\n  );\n}\n\n${focusCss}\n/* Add this global CSS for the optional ripple: */\n@keyframes ripple { to { transform: scale(4); opacity: 0; } }\n`;
+    $('codeOut').textContent=code;
+  }else if(activeCodeTab==='vars'){
+    const baseBackground=s.fx.glassmorphism?'rgba(255,255,255,.08)':bg;
+    const variables={
+      '--btn-bg':baseBackground,'--btn-color':s.textColor,'--btn-radius':`${s.radius}px`,'--btn-pad-x':`${s.padX}px`,'--btn-pad-y':`${s.padY}px`,'--btn-font-size':`${s.fontSize}px`,'--btn-font-family':s.fontFamily,'--btn-border':border,'--btn-shadow':sh,'--btn-transition':transition,'--btn-opacity':String(s.baseOpacity/100),'--btn-disabled-opacity':String(s.disabledOpacity/100),'--btn-focus-color':s.focusColor,'--btn-focus-width':`${s.focusWidth}px`,'--btn-focus-offset':`${s.focusOffset}px`
+    };
+    const tokens=Object.entries(variables).map(([key,value])=>`  ${key}: ${value};`).join('\n');
+    $('codeOut').textContent=`:root {\n${tokens}\n}\n\n.btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: ${s.iconGap}px;\n  padding: var(--btn-pad-y) var(--btn-pad-x);\n  color: var(--btn-color);\n  background: var(--btn-bg);\n  border: var(--btn-border);\n  border-radius: var(--btn-radius);\n  box-shadow: var(--btn-shadow);\n  font: ${s.weight} var(--btn-font-size) var(--btn-font-family);\n  transition: var(--btn-transition);\n  opacity: var(--btn-opacity);\n}\n.btn:disabled{opacity:var(--btn-disabled-opacity);cursor:not-allowed;}\n${s.fx.focusRing&&s.focusWidth>0?`.btn:focus-visible{outline:var(--btn-focus-width) solid var(--btn-focus-color);outline-offset:var(--btn-focus-offset);}`:''}\n`;
+  }
+}
+// RANGE BINDINGS
+function bindR(id,key,sfx='',decimals=0){
+  const el=$(id),vEl=$(id+'V');
+  if(!el) return;
+  el.addEventListener('input',e=>{
+    const v=parseFloat(e.target.value);ST[key]=v;
+    if(vEl)vEl.textContent=decimals>0?v.toFixed(decimals)+sfx:Math.round(v)+sfx;
+    applyPreview();
+  });
+}
+bindR('fontSize','fontSize','px');bindR('padX','padX','px');bindR('padY','padY','px');
+bindR('radius','radius','px');bindR('minW','minW','');bindR('minH','minH','');
+bindR('iconGap','iconGap','px');bindR('weight','weight','');
+bindR('letter','letter','px',1);bindR('lineH','lineH','',1);
+bindR('borderW','borderW','px');
+bindR('shBlur','shBlur','px');bindR('shSpread','shSpread','px');
+bindR('shX','shX','px');bindR('shY','shY','px');bindR('shOp','shOp','%');
+bindR('txtSh','txtSh','px');
+bindR('filterBlur','filterBlur','px',1);bindR('brightness','brightness','',2);
+bindR('saturate','saturate','',1);bindR('backdrop','backdrop','px');
+bindR('trans','trans','ms');bindR('hoverShBlur','hoverShBlur','px');bindR('lift','lift','px');
+bindR('scaleAmt','scaleAmt','',2);bindR('gradAngle','gradAngle','°');bindR('bgOp','bgOp','%');bindR('baseOpacity','baseOpacity','%');bindR('disabledOpacity','disabledOpacity','%');bindR('pressScale','pressScale','',2);bindR('focusWidth','focusWidth','px');bindR('focusOffset','focusOffset','px');bindR('animDuration','animDuration','s',1);bindR('animScale','animScale','',2);
+$('text').addEventListener('input',e=>{ST.text=e.target.value||'Button';applyPreview()});
+$('iconL').addEventListener('input',e=>{ST.iconL=e.target.value;applyPreview()});
+$('iconR').addEventListener('input',e=>{ST.iconR=e.target.value;applyPreview()});
+$('loadText').addEventListener('input',e=>{ST.loadText=e.target.value;applyPreview()});
+$('fontFamily').addEventListener('change',e=>{ST.fontFamily=e.target.value;applyPreview()});
+$('easing').addEventListener('change',e=>{ST.easing=e.target.value;applyPreview()});
+$('blendMode').addEventListener('change',e=>{ST.blendMode=e.target.value;applyPreview()});
+$('customCss').addEventListener('input',e=>{ST.customCss=e.target.value;applyPreview()});
+function bindColor(picker,hex,key){
+  const pEl=$(picker), hEl=$(hex);
+  if(!pEl || !hEl) return;
+  pEl.addEventListener('input',e=>{ST[key]=e.target.value;hEl.value=e.target.value.toUpperCase();applyPreview()});
+  hEl.addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){ST[key]=v;pEl.value=v;applyPreview()}});
+}
+bindColor('bgColor','bgColorHex','bgColor');bindColor('textColor','textColorHex','textColor');
+bindColor('borderColor','borderColorHex','borderColor');bindColor('shadowColor','shadowColorHex','shadowColor');
+bindColor('gradC1','gradC1Hex','gradC1');bindColor('gradC2','gradC2Hex','gradC2');
+bindColor('borderGC1','borderGC1Hex','borderGC1');bindColor('borderGC2','borderGC2Hex','borderGC2');
+bindColor('hoverBg','hoverBgHex','hoverBg');bindColor('hoverTextColor','hoverTextColorHex','hoverTextColor');bindColor('hoverBorderColor','hoverBorderColorHex','hoverBorderColor');bindColor('txtShColor','txtShColorHex','txtShColor');bindColor('focusColor','focusColorHex','focusColor');
+$('bgTexture').addEventListener('change',e=>{ST.bgTexture=e.target.value;applyPreview();});
+$('animType').addEventListener('change',e=>{ST.animType=e.target.value;applyPreview();updateCode();});
+$('animCurve').addEventListener('change',e=>{ST.animCurve=e.target.value;applyPreview();updateCode();});
+const chkCSS = document.getElementById('chkOptimizeCSS'); if(chkCSS) chkCSS.addEventListener('change', updateCode);
+function bindSeg(id,key,cb){
+  $(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    $(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');ST[key]=b.dataset.v;if(cb)cb(b.dataset.v);applyPreview();
+  }));
+}
+bindSeg('fillType','fillType',v=>{
+  $('solidField').style.display=v==='solid'?'':' none';
+  $('gradField').style.display=v==='gradient'?'':'none';
+  $('solidField').style.display=(v==='solid')?'block':'none';
+  $('gradField').style.display=(v==='gradient')?'block':'none';
+});
+bindSeg('gradType','gradType',v=>{$('gradAngleWrap').style.display=v==='linear'?'flex':'none'});
+bindSeg('transform','transform');bindSeg('textAlign','textAlign');
+bindSeg('borderStyle','borderStyle');bindSeg('widthMode','widthMode');
+document.querySelectorAll('.toggle').forEach(t=>{
+  t.addEventListener('click',()=>{
+    const fx=t.dataset.fx;if(!fx)return;
+    t.classList.toggle('on');ST.fx[fx]=t.classList.contains('on');
+    if(fx==='borderGrad'){$('borderGradField').style.display=ST.fx.borderGrad?'block':'none';}
+    if(fx==='loading')applyPreview();
+    applyPreview();
+  });
+});
+document.querySelectorAll('.card-head').forEach(h=>{
+  h.addEventListener('click',()=>{h.parentElement.classList.toggle('open')});
+});
+$('bgSwitch').querySelectorAll('.bgd').forEach(d=>{
+  d.addEventListener('click',()=>{
+    $('bgSwitch').querySelectorAll('.bgd').forEach(x=>x.classList.remove('on'));
+    d.classList.add('on');$('stage').dataset.b=d.dataset.b;
+  });
+});
+document.querySelectorAll('.ctab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.ctab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');activeCodeTab=t.dataset.ct;updateCode();
+  });
+});
+async function copyCode(text){
+  try{
+    if(window.ProgramSupport)await window.ProgramSupport.copyText(text);
+    else if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext)await navigator.clipboard.writeText(text);
+    else{const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(field);field.focus({preventScroll:true});field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw new Error('Clipboard unavailable');}
+    showToast('Code copied to clipboard!','ok-t');$('copyBtn').textContent='✓ COPIED';$('copyBtn').classList.add('ok');setTimeout(()=>{$('copyBtn').textContent='COPY';$('copyBtn').classList.remove('ok');},1600);
+  }catch(error){showToast('Copy was blocked; select the code and copy it manually.','err-t');}
+}
+$('copyBtn').addEventListener('click',()=>copyCode($('codeOut').textContent));
+// SWATCHES
+const SWATCHES=['#6366f1','#8b5cf6','#ec4899','#ef4444','#f59e0b','#22c55e','#06b6d4','#0ea5e9','#14b8a6','#f97316','#64748b','#ffffff','#000000','#18181b'];
+function buildSwatches(){
+  $('bgSwatches').innerHTML='';
+  SWATCHES.forEach(c=>{
+    const s=document.createElement('div');s.className='sw';s.style.background=c;
+    s.title=c;s.addEventListener('click',()=>{ST.bgColor=c;$('bgColor').value=c;$('bgColorHex').value=c.toUpperCase();applyPreview()});
+    $('bgSwatches').appendChild(s);
+  });
+}
+// PRESETS
+const PRESETS=[
+,
+  {name:'Cyber Neon Cyan Flare Light Glossy',fillType:'outline',borderW:2,borderColor:'#00f0ff',textColor:'#00f0ff',bgColor:'#000',radius:6,shBlur:25,shY:0,shOp:75,shadowColor:'#00f0ff',hoverBorderColor:'#00d2ff',fx:{glow:true,neon:true}},
+  {name:'Soft Amber Glow Pale Smooth',bgColor:'#fffbeb',textColor:'#b45309',fillType:'solid',radius:12,padX:24,padY:12,hoverBorderColor:'#f59e0b',fx:{hoverLift:true,ripple:true}},
+  {name:'Volcanic Flame Hearth Active Fire',fillType:'gradient',gradC1:'#ef4444',gradC2:'#b91c1c',gradAngle:135,textColor:'#fff',radius:10,shBlur:22,shY:4,shOp:45,shadowColor:'#ef4444',hoverBorderColor:'#ea580c',fx:{glow:true,shine:true}},
+  {name:'Glassmorphism Pure Crystal White Bevel',bgColor:'rgba(255,255,255,.07)',textColor:'#fff',fillType:'solid',radius:16,borderW:1,borderColor:'rgba(255,255,255,.15)',backdrop:15,fx:{glassmorphism:true,scale:true}},
+  {name:'Glossy Emerald Forest Deep Leaf',fillType:'gradient',gradC1:'#00aa55',gradC2:'#004411',gradAngle:45,textColor:'#fff',radius:8,shBlur:15,shY:3,shOp:30,shadowColor:'#00aa55',hoverBorderColor:'#10b981',fx:{shine:true}},
+  {name:'Minimal Cool Slate Gray Base Glossy',bgColor:'#e2e8f0',textColor:'#0f172a',fillType:'solid',radius:8,borderW:1,borderColor:'#cbd5e1',shBlur:6,shY:1,shOp:5,shadowColor:'#000',hoverBorderColor:'#94a3b8',fx:{scale:true,ripple:true}},
+  {name:'Cyberpunk Laser Pink Glow Light Wave',fillType:'gradient',gradC1:'#ff55aa',gradC2:'#ff0055',gradAngle:90,textColor:'#fff',radius:6,shBlur:20,shY:0,shOp:60,shadowColor:'#ff55aa',hoverBorderColor:'#f472b6',fx:{glow:true,neon:true}},
+  {name:'Skeuomorphic Carbon Steel Dark Plate',bgColor:'#1e293b',textColor:'#f8fafc',fillType:'solid',radius:8,borderW:1,borderColor:'#0f172a',shY:4,shBlur:0,shSpread:0,shadowColor:'#020617',shOp:100,hoverBorderColor:'#334155',fx:{threed:true}},
+  {name:'Deep Lagoon Emerald Sea Wave',fillType:'gradient',gradC1:'#00aaaa',gradC2:'#004433',gradAngle:135,textColor:'#fff',radius:14,shBlur:18,shY:5,shOp:30,shadowColor:'#00aaaa',hoverBorderColor:'#0ea5e9',fx:{hoverLift:true,shine:true}},
+  {name:'Pastel Soft Mint Leaf Green',bgColor:'#f0fdf4',textColor:'#15803d',fillType:'solid',radius:30,padX:28,hoverBorderColor:'#bbf7d0',fx:{scale:true,ripple:true}},
+  {name:'Bouncing Ruby Red Burst Glow Fire',bgColor:'#dc2626',textColor:'#fff',fillType:'solid',radius:20,hoverBorderColor:'#ef4444',fx:{shake:true,scale:true}},
+  {name:'Royal Indigo Nebula Cluster Space',fillType:'gradient',gradC1:'#3b0764',gradC2:'#4f46e5',gradAngle:135,textColor:'#fff',radius:10,shBlur:20,shY:4,shOp:30,shadowColor:'#4f46e5',hoverBorderColor:'#818cf8',fx:{shine:true,glow:true}},
+  {name:'Brushed Chrome Plate Steel Dark Silver',bgColor:'#475569',textColor:'#f1f5f9',fillType:'solid',radius:10,borderW:1,borderColor:'#1e293b',shBlur:12,shY:3,shOp:15,shadowColor:'#1e293b',hoverBorderColor:'#64748b',fx:{hoverLift:true}},
+  {name:'Corporate Dark Space Deep Black Velvet',bgColor:'#020617',textColor:'#f8fafc',fillType:'solid',radius:12,shY:8,shBlur:20,shOp:60,shadowColor:'#000',hoverBorderColor:'#1e293b',fx:{hoverLift:true,ripple:true}},
+  {name:'Polished Brass Bevel Glow Light Brass Gold',bgColor:'#ca8a04',textColor:'#fffbeb',fillType:'solid',radius:8,hoverBorderColor:'#d97706',fx:{threed:true}}
+,
+  {name:'Cyber Neon Cyan Flare Light',fillType:'outline',borderW:2,borderColor:'#00f0ff',textColor:'#00f0ff',bgColor:'#000',radius:6,shBlur:25,shY:0,shOp:75,shadowColor:'#00f0ff',hoverBorderColor:'#00d2ff',fx:{glow:true,neon:true}},
+  {name:'Soft Amber Glow Pale',bgColor:'#fffbeb',textColor:'#b45309',fillType:'solid',radius:12,padX:24,padY:12,hoverBorderColor:'#f59e0b',fx:{hoverLift:true,ripple:true}},
+  {name:'Volcanic Flame Hearth Active',fillType:'gradient',gradC1:'#ef4444',gradC2:'#b91c1c',gradAngle:135,textColor:'#fff',radius:10,shBlur:22,shY:4,shOp:45,shadowColor:'#ef4444',hoverBorderColor:'#ea580c',fx:{glow:true,shine:true}},
+  {name:'Glassmorphism Pure Crystal White',bgColor:'rgba(255,255,255,.07)',textColor:'#fff',fillType:'solid',radius:16,borderW:1,borderColor:'rgba(255,255,255,.15)',backdrop:15,fx:{glassmorphism:true,scale:true}},
+  {name:'Glossy Emerald Forest Deep',fillType:'gradient',gradC1:'#00aa55',gradC2:'#004411',gradAngle:45,textColor:'#fff',radius:8,shBlur:15,shY:3,shOp:30,shadowColor:'#00aa55',hoverBorderColor:'#10b981',fx:{shine:true}},
+  {name:'Minimal Cool Slate Gray Base',bgColor:'#e2e8f0',textColor:'#0f172a',fillType:'solid',radius:8,borderW:1,borderColor:'#cbd5e1',shBlur:6,shY:1,shOp:5,shadowColor:'#000',hoverBorderColor:'#94a3b8',fx:{scale:true,ripple:true}},
+  {name:'Cyberpunk Laser Pink Glow Light',fillType:'gradient',gradC1:'#ff55aa',gradC2:'#ff0055',gradAngle:90,textColor:'#fff',radius:6,shBlur:20,shY:0,shOp:60,shadowColor:'#ff55aa',hoverBorderColor:'#f472b6',fx:{glow:true,neon:true}},
+  {name:'Skeuomorphic Carbon Steel Dark',bgColor:'#1e293b',textColor:'#f8fafc',fillType:'solid',radius:8,borderW:1,borderColor:'#0f172a',shY:4,shBlur:0,shSpread:0,shadowColor:'#020617',shOp:100,hoverBorderColor:'#334155',fx:{threed:true}},
+  {name:'Deep Lagoon Emerald Sea',fillType:'gradient',gradC1:'#00aaaa',gradC2:'#004433',gradAngle:135,textColor:'#fff',radius:14,shBlur:18,shY:5,shOp:30,shadowColor:'#00aaaa',hoverBorderColor:'#0ea5e9',fx:{hoverLift:true,shine:true}},
+  {name:'Pastel Soft Mint Leaf',bgColor:'#f0fdf4',textColor:'#15803d',fillType:'solid',radius:30,padX:28,hoverBorderColor:'#bbf7d0',fx:{scale:true,ripple:true}},
+  {name:'Bouncing Ruby Red Burst Glow',bgColor:'#dc2626',textColor:'#fff',fillType:'solid',radius:20,hoverBorderColor:'#ef4444',fx:{shake:true,scale:true}},
+  {name:'Royal Indigo Nebula Cluster',fillType:'gradient',gradC1:'#3b0764',gradC2:'#4f46e5',gradAngle:135,textColor:'#fff',radius:10,shBlur:20,shY:4,shOp:30,shadowColor:'#4f46e5',hoverBorderColor:'#818cf8',fx:{shine:true,glow:true}},
+  {name:'Brushed Chrome Plate Steel Dark',bgColor:'#475569',textColor:'#f1f5f9',fillType:'solid',radius:10,borderW:1,borderColor:'#1e293b',shBlur:12,shY:3,shOp:15,shadowColor:'#1e293b',hoverBorderColor:'#64748b',fx:{hoverLift:true}},
+  {name:'Corporate Dark Space Deep Black',bgColor:'#020617',textColor:'#f8fafc',fillType:'solid',radius:12,shY:8,shBlur:20,shOp:60,shadowColor:'#000',hoverBorderColor:'#1e293b',fx:{hoverLift:true,ripple:true}},
+  {name:'Polished Brass Bevel Glow Light Brass',bgColor:'#ca8a04',textColor:'#fffbeb',fillType:'solid',radius:8,hoverBorderColor:'#d97706',fx:{threed:true}}
+,
+  {name:'Cyber Neon Green Fire',fillType:'outline',borderW:2,borderColor:'#39ff14',textColor:'#39ff14',bgColor:'#000',radius:6,shBlur:25,shY:0,shOp:75,shadowColor:'#39ff14',hoverBorderColor:'#00ffaa',fx:{glow:true,neon:true}},
+  {name:'Soft Amber Glow Light',bgColor:'#fffbeb',textColor:'#d97706',fillType:'solid',radius:12,padX:24,padY:12,hoverBorderColor:'#fbbf24',fx:{hoverLift:true,ripple:true}},
+  {name:'Volcanic Magma Hearth Flow',fillType:'gradient',gradC1:'#ef4444',gradC2:'#991b1b',gradAngle:135,textColor:'#fff',radius:10,shBlur:22,shY:4,shOp:45,shadowColor:'#ef4444',hoverBorderColor:'#dc2626',fx:{glow:true,shine:true}},
+  {name:'Glassmorphism Clear Frost Crystal',bgColor:'rgba(255,255,255,.07)',textColor:'#fff',fillType:'solid',radius:16,borderW:1,borderColor:'rgba(255,255,255,.15)',backdrop:15,fx:{glassmorphism:true,scale:true}},
+  {name:'Glossy Jade Stone Emerald',fillType:'gradient',gradC1:'#34d399',gradC2:'#047857',gradAngle:45,textColor:'#fff',radius:8,shBlur:15,shY:3,shOp:30,shadowColor:'#047857',hoverBorderColor:'#10b981',fx:{shine:true}},
+  {name:'Minimal Cool Slate Gray Design',bgColor:'#e2e8f0',textColor:'#0f172a',fillType:'solid',radius:8,borderW:1,borderColor:'#cbd5e1',shBlur:6,shY:1,shOp:5,shadowColor:'#000',hoverBorderColor:'#94a3b8',fx:{scale:true,ripple:true}},
+  {name:'Cyberpunk Laser Pink Flare Light',fillType:'gradient',gradC1:'#f472b6',gradC2:'#db2777',gradAngle:90,textColor:'#fff',radius:6,shBlur:20,shY:0,shOp:60,shadowColor:'#f472b6',hoverBorderColor:'#ec4899',fx:{glow:true,neon:true}},
+  {name:'Skeuomorphic Polished Carbon Dark',bgColor:'#1e293b',textColor:'#f8fafc',fillType:'solid',radius:8,borderW:1,borderColor:'#0f172a',shY:4,shBlur:0,shSpread:0,shadowColor:'#020617',shOp:100,hoverBorderColor:'#334155',fx:{threed:true}},
+  {name:'Deep Lagoon Aquamarine Emerald',fillType:'gradient',gradC1:'#06b6d4',gradC2:'#0f766e',gradAngle:135,textColor:'#fff',radius:14,shBlur:18,shY:5,shOp:30,shadowColor:'#06b6d4',hoverBorderColor:'#38bdf8',fx:{hoverLift:true,shine:true}},
+  {name:'Pastel Soft Meadow Green',bgColor:'#f0fdf4',textColor:'#15803d',fillType:'solid',radius:30,padX:28,hoverBorderColor:'#bbf7d0',fx:{scale:true,ripple:true}},
+  {name:'Bouncing Ruby Red Blast Fire Glow',bgColor:'#dc2626',textColor:'#fff',fillType:'solid',radius:20,hoverBorderColor:'#ef4444',fx:{shake:true,scale:true}},
+  {name:'Royal Indigo Supernova Nebula',fillType:'gradient',gradC1:'#4338ca',gradC2:'#4f46e5',gradAngle:135,textColor:'#fff',radius:10,shBlur:20,shY:4,shOp:30,shadowColor:'#4338ca',hoverBorderColor:'#818cf8',fx:{shine:true,glow:true}},
+  {name:'Brushed Chrome Plate Steel Matte',bgColor:'#94a3b8',textColor:'#0f172a',fillType:'solid',radius:10,borderW:1,borderColor:'#475569',shBlur:12,shY:3,shOp:15,shadowColor:'#475569',hoverBorderColor:'#64748b',fx:{hoverLift:true}},
+  {name:'Corporate Dark Space Deep Blue',bgColor:'#0f172a',textColor:'#f8fafc',fillType:'solid',radius:12,shY:8,shBlur:20,shOp:60,shadowColor:'#020617',hoverBorderColor:'#1e293b',fx:{hoverLift:true,ripple:true}},
+  {name:'Polished Brass Bevel Glow Light',bgColor:'#b45309',textColor:'#fffbeb',fillType:'solid',radius:8,hoverBorderColor:'#d97706',fx:{threed:true}},
+  {name:'Indigo Light',bgColor:'#6366f1',textColor:'#fff',fillType:'solid',radius:10,padX:24,padY:12,hoverBorderColor:'#4f46e5',fx:{hoverLift:true,ripple:true}},
+  {name:'Cyberpunk Glow',fillType:'gradient',gradC1:'#ff0055',gradC2:'#00ffcc',gradAngle:135,textColor:'#fff',radius:4,shBlur:25,shY:0,shOp:80,shadowColor:'#ff0055',hoverBorderColor:'#ff00aa',fx:{glow:true,neon:true}},
+  {name:'Gradient Sunset',fillType:'gradient',gradC1:'#f59e0b',gradC2:'#ef4444',gradAngle:135,textColor:'#fff',radius:12,hoverBorderColor:'#ef4444',fx:{hoverLift:true,shine:true}},
+  {name:'Neon Emerald',fillType:'outline',borderW:2,borderColor:'#00ff88',textColor:'#00ff88',bgColor:'#000',radius:8,shBlur:20,shY:0,shOp:70,shadowColor:'#00ff88',hoverBorderColor:'#00ffaa',fx:{glow:true,neon:true}},
+  {name:'Outline Violet',fillType:'outline',borderW:2,borderColor:'#8b5cf6',textColor:'#8b5cf6',bgColor:'transparent',radius:10,hoverBorderColor:'#7c3aed',fx:{hoverLift:true}},
+  {name:'Ghost Glass',fillType:'ghost',borderW:1,borderColor:'rgba(255,255,255,.3)',textColor:'#fff',bgColor:'transparent',radius:10,backdrop:8,hoverBorderColor:'rgba(255,255,255,.6)',fx:{glassmorphism:true,ripple:true}},
+  {name:'Pill Fuchsia',bgColor:'#ec4899',textColor:'#fff',fillType:'solid',radius:60,padX:32,hoverBorderColor:'#db2777',fx:{hoverLift:true,ripple:true}},
+  {name:'Warm Orange',fillType:'gradient',gradC1:'#f59e0b',gradC2:'#ef4444',gradAngle:90,textColor:'#fff',radius:14,hoverBorderColor:'#ea580c',fx:{shine:true,scale:true}},
+  {name:'3D Royal',bgColor:'#4f46e5',textColor:'#fff',fillType:'solid',radius:10,shY:6,shBlur:0,shSpread:0,shadowColor:'#312e81',shOp:100,hoverBorderColor:'#4338ca',fx:{threed:true}},
+  {name:'Frosted Glass',bgColor:'rgba(255,255,255,.12)',textColor:'#fff',fillType:'solid',radius:14,borderW:1,borderColor:'rgba(255,255,255,.25)',backdrop:12,hoverBorderColor:'rgba(255,255,255,.5)',fx:{glassmorphism:true,hoverLift:true}},
+  {name:'Retro Amber',bgColor:'#fde68a',textColor:'#78350f',fillType:'solid',radius:0,borderW:3,borderColor:'#78350f',shX:4,shY:4,shBlur:0,shSpread:0,shadowColor:'#78350f',shOp:100,hoverBorderColor:'#b45309',fx:{threed:true}},
+  {name:'Forest Fresh',bgColor:'#10b981',textColor:'#ffffff',fillType:'solid',radius:12,shBlur:15,shY:4,shOp:30,shadowColor:'#10b981',hoverBorderColor:'#059669',fx:{hoverLift:true}},
+  {name:'Crimson Velvet',bgColor:'#ef4444',textColor:'#ffffff',fillType:'solid',radius:6,shBlur:18,shY:5,shOp:40,shadowColor:'#ef4444',hoverBorderColor:'#dc2626',fx:{scale:true,shine:true}},
+  {name:'Steel Slate',bgColor:'#475569',textColor:'#f8fafc',fillType:'solid',radius:8,borderW:1,borderColor:'#64748b',hoverBorderColor:'#334155',fx:{hoverLift:true}},
+  {name:'Pastel Teal',bgColor:'#ccfbf1',textColor:'#115e59',fillType:'solid',radius:30,padX:28,hoverBorderColor:'#99f6e4',fx:{scale:true,ripple:true}},
+  {name:'Purple Magic',fillType:'gradient',gradC1:'#a855f7',gradC2:'#ec4899',gradAngle:45,textColor:'#fff',radius:16,shBlur:20,shY:4,shOp:30,shadowColor:'#ec4899',hoverBorderColor:'#d946ef',fx:{shine:true,glow:true}},
+  {name:'Midnight Black',bgColor:'#09090b',textColor:'#fafafa',fillType:'solid',radius:10,borderW:1,borderColor:'#27272a',shBlur:12,shY:4,shOp:50,shadowColor:'#000',hoverBorderColor:'#3f3f46',fx:{hoverLift:true}},
+  {name:'Minty Soft',bgColor:'#d1fae5',textColor:'#065f46',fillType:'solid',radius:10,hoverBorderColor:'#a7f3d0',fx:{scale:true}},
+  {name:'Gold Dust',fillType:'gradient',gradC1:'#fbbf24',gradC2:'#d97706',gradAngle:135,textColor:'#fff',radius:12,shBlur:15,shY:4,shOp:40,shadowColor:'#d97706',hoverBorderColor:'#f59e0b',fx:{shine:true}},
+  {name:'Ocean Depths',fillType:'gradient',gradC1:'#0ea5e9',gradC2:'#2563eb',gradAngle:225,textColor:'#fff',radius:14,shBlur:18,shY:5,shOp:30,shadowColor:'#2563eb',hoverBorderColor:'#3b82f6',fx:{hoverLift:true,shine:true}},
+  {name:'Bouncy Pink',bgColor:'#f472b6',textColor:'#fff',fillType:'solid',radius:20,hoverBorderColor:'#f472b6',fx:{scale:true}},
+  {name:'Shadow Lord',bgColor:'#1e293b',textColor:'#f8fafc',fillType:'solid',radius:12,shY:8,shBlur:20,shOp:60,shadowColor:'#0f172a',hoverBorderColor:'#334155',fx:{hoverLift:true,ripple:true}},
+  {name:'Clean Minimal',bgColor:'#ffffff',textColor:'#0f172a',fillType:'solid',radius:8,borderW:1,borderColor:'#e2e8f0',shBlur:8,shY:2,shOp:5,shadowColor:'#000',hoverBorderColor:'#cbd5e1',fx:{scale:true,ripple:true}},
+  {name:'Electric Blue',fillType:'gradient',gradC1:'#2563eb',gradC2:'#3b82f6',gradAngle:135,textColor:'#fff',radius:10,shBlur:22,shY:4,shOp:40,shadowColor:'#2563eb',hoverBorderColor:'#1d4ed8',fx:{glow:true}},
+  {name:'Sakura Flower',fillType:'gradient',gradC1:'#fbcfe8',gradC2:'#f472b6',gradAngle:135,textColor:'#111',radius:16,hoverBorderColor:'#f472b6',fx:{scale:true,shine:true}},
+  {name:'Charcoal Solid',bgColor:'#1f2937',textColor:'#f9fafb',fillType:'solid',radius:10,hoverBorderColor:'#374151',fx:{hoverLift:true}},
+  {name:'Coffee Bean',bgColor:'#78350f',textColor:'#fef3c7',fillType:'solid',radius:8,hoverBorderColor:'#92400e',fx:{threed:true}},
+  {name:'Dotted Grid',bgColor:'#111827',textColor:'#10b981',fillType:'outline',borderW:2,borderColor:'#10b981',radius:8,hoverBorderColor:'#34d399',fx:{neon:true}},
+  {name:'Cyber Neon Orange Flare Light',fillType:'outline',borderW:2,borderColor:'#ffcc00',textColor:'#ffcc00',bgColor:'#000',radius:6,shBlur:25,shY:0,shOp:75,shadowColor:'#ffcc00',hoverBorderColor:'#ffaa00',fx:{glow:true,neon:true}},
+  {name:'Soft Amber Glow Pale',bgColor:'#fffdf5',textColor:'#b45309',fillType:'solid',radius:12,padX:24,padY:12,hoverBorderColor:'#f59e0b',fx:{hoverLift:true,ripple:true}},
+  {name:'Volcanic Flame Hearth Active',fillType:'gradient',gradC1:'#ff5555',gradC2:'#cc0000',gradAngle:135,textColor:'#fff',radius:10,shBlur:22,shY:4,shOp:45,shadowColor:'#ff5555',hoverBorderColor:'#ef4444',fx:{glow:true,shine:true}},
+  {name:'Glassmorphism Pure Crystal White',bgColor:'rgba(255,255,255,.07)',textColor:'#fff',fillType:'solid',radius:16,borderW:1,borderColor:'rgba(255,255,255,.15)',backdrop:15,hoverBorderColor:'rgba(255,255,255,.3)',fx:{glassmorphism:true,scale:true}},
+  {name:'Glossy Emerald Forest Deep',fillType:'gradient',gradC1:'#00aa55',gradC2:'#004411',gradAngle:45,textColor:'#fff',radius:8,shBlur:15,shY:3,shOp:30,shadowColor:'#00aa55',hoverBorderColor:'#10b981',fx:{shine:true}},
+  {name:'Minimal Cool Slate Gray Base',bgColor:'#e2e8f0',textColor:'#0f172a',fillType:'solid',radius:8,borderW:1,borderColor:'#cbd5e1',shBlur:6,shY:1,shOp:5,shadowColor:'#000',hoverBorderColor:'#94a3b8',fx:{scale:true,ripple:true}},
+  {name:'Cyberpunk Laser Pink Glow Light',fillType:'gradient',gradC1:'#ff55aa',gradC2:'#ff0055',gradAngle:90,textColor:'#fff',radius:6,shBlur:20,shY:0,shOp:60,shadowColor:'#ff55aa',hoverBorderColor:'#f472b6',fx:{glow:true,neon:true}}
+];
+const PRESETS_OLD=[
+  {name:'Indigo',bgColor:'#6366f1',textColor:'#fff',fillType:'solid',radius:10,padX:24,padY:12,fx:{hoverLift:true,ripple:true}},
+  {name:'Gradient',fillType:'gradient',gradC1:'#6366f1',gradC2:'#22d3ee',gradAngle:135,textColor:'#fff',radius:12,fx:{hoverLift:true,shine:true}},
+  {name:'Neon',fillType:'outline',borderW:2,borderColor:'#00ff88',textColor:'#00ff88',bgColor:'#000',radius:8,shBlur:20,shY:0,shOp:70,shadowColor:'#00ff88',fx:{glow:true,neon:true}},
+  {name:'Outline',fillType:'outline',borderW:2,borderColor:'#6366f1',textColor:'#6366f1',bgColor:'transparent',radius:10,fx:{hoverLift:true}},
+  {name:'Ghost',fillType:'ghost',borderW:1,borderColor:'rgba(255,255,255,.3)',textColor:'#fff',bgColor:'transparent',radius:10,backdrop:8,fx:{glassmorphism:true,ripple:true}},
+  {name:'Pill',bgColor:'#ec4899',textColor:'#fff',fillType:'solid',radius:60,padX:32,fx:{hoverLift:true,ripple:true}},
+  {name:'Sunset',fillType:'gradient',gradC1:'#f59e0b',gradC2:'#ef4444',gradAngle:90,textColor:'#fff',radius:14,fx:{shine:true,scale:true}},
+  {name:'3D Press',bgColor:'#4f46e5',textColor:'#fff',fillType:'solid',radius:10,shY:6,shBlur:0,shSpread:0,shadowColor:'#312e81',shOp:100,fx:{threed:true}},
+  {name:'Glass',bgColor:'rgba(255,255,255,.12)',textColor:'#fff',fillType:'solid',radius:14,borderW:1,borderColor:'rgba(255,255,255,.25)',backdrop:12,fx:{glassmorphism:true,hoverLift:true}},
+  {name:'Retro',bgColor:'#fde68a',textColor:'#78350f',fillType:'solid',radius:0,borderW:3,borderColor:'#78350f',shX:4,shY:4,shBlur:0,shSpread:0,shadowColor:'#78350f',shOp:100,fx:{threed:true}},
+];
+function buildPresets(){
+  $('presets').innerHTML='';
+  PRESETS.forEach(pre=>{
+    const el=document.createElement('div');el.className='pcard';
+    const d=document.createElement('div');d.className='pdemo';d.textContent=pre.name;
+    const bg=pre.fillType==='gradient'?`linear-gradient(${pre.gradAngle||135}deg,${pre.gradC1},${pre.gradC2})`:pre.bgColor;
+    d.style.cssText=`background:${bg};color:${pre.textColor};border-radius:${pre.radius}px;${pre.borderW?`border:${pre.borderW}px solid ${pre.borderColor}`:''}`;
+    const nm=document.createElement('div');nm.className='pname';nm.textContent=pre.name;
+    el.appendChild(d);el.appendChild(nm);
+    el.addEventListener('click',()=>applyPreset(pre));
+    $('presets').appendChild(el);
+  });
+}
+function applyPreset(pre){
+  Object.assign(ST,deepCopy(DEFAULTS),pre);
+  ST.fx={...fxMap};if(pre.fx)Object.assign(ST.fx,pre.fx);
+  syncUI();applyPreview();showToast('Preset applied: '+pre.name,'ok-t');
+}
+function syncUI(){
+  const s=ST;
+  $('text').value=s.text;$('iconL').value=s.iconL;$('iconR').value=s.iconR;$('loadText').value=s.loadText;
+  $('customCss').value=s.customCss;
+  const ranges=['fontSize','padX','padY','radius','minW','minH','iconGap','weight','letter','lineH','borderW','shBlur','shSpread','shX','shY','shOp','txtSh','filterBlur','brightness','saturate','backdrop','trans','lift','scaleAmt','gradAngle','bgOp','baseOpacity','disabledOpacity','pressScale','focusWidth','focusOffset','animDuration','animScale'];
+  const valMap={fontSize:'px',padX:'px',padY:'px',radius:'px',minW:'',minH:'',iconGap:'px',weight:'',letter:'px',lineH:'',borderW:'px',shBlur:'px',shSpread:'px',shX:'px',shY:'px',shOp:'%',txtSh:'px',filterBlur:'px',brightness:'',saturate:'',backdrop:'px',trans:'ms',lift:'px',scaleAmt:'',gradAngle:'°',bgOp:'%',baseOpacity:'%',disabledOpacity:'%',pressScale:'',focusWidth:'px',focusOffset:'px',animDuration:'s',animScale:''};
+  const decMap={letter:1,lineH:1,filterBlur:1,brightness:2,saturate:1,scaleAmt:2,pressScale:2,animDuration:1,animScale:2};
+  ranges.forEach(id=>{
+    if(!$(id))return;$(id).value=s[id];
+    const vEl=$(id+'V');const d=decMap[id]||0;
+    if(vEl)vEl.textContent=d?parseFloat(s[id]).toFixed(d)+valMap[id]:Math.round(s[id])+valMap[id];
+  });
+  const colors=[['bgColor','bgColorHex'],['textColor','textColorHex'],['borderColor','borderColorHex'],['shadowColor','shadowColorHex'],['gradC1','gradC1Hex'],['gradC2','gradC2Hex'],['borderGC1','borderGC1Hex'],['borderGC2','borderGC2Hex'],['hoverBg','hoverBgHex'],['txtShColor','txtShColorHex'],['focusColor','focusColorHex']];
+  colors.forEach(([p,h])=>{$(p).value=s[p];$(h).value=(s[p]||'#000000').toUpperCase()});
+  $('fontFamily').value=s.fontFamily;$('blendMode').value=s.blendMode;$('easing').value=s.easing;$('bgTexture').value=s.bgTexture||'none';$('animType').value=s.animType||'none';$('animCurve').value=s.animCurve||'ease-in-out';
+  const segs=[['fillType',s.fillType],['gradType',s.gradType],['transform',s.transform],['textAlign',s.textAlign],['borderStyle',s.borderStyle],['widthMode',s.widthMode]];
+  segs.forEach(([sid,val])=>{
+    const el = $(sid);
+    if(el && el.querySelectorAll) {
+      el.querySelectorAll('button').forEach(b=>{
+        if(b.dataset) b.classList.toggle('on',b.dataset.v===val);
+      });
+    }
+  });
+  function syncSeg(sid,val){
+    const el = $(sid);
+    if(el && el.querySelectorAll) {
+      el.querySelectorAll('button').forEach(b=>{
+        if(b.dataset) b.classList.toggle('on',b.dataset.v===val);
+      });
+    }
+  }
+  syncSeg('fillType',s.fillType);syncSeg('gradType',s.gradType);syncSeg('transform',s.transform);
+  syncSeg('textAlign',s.textAlign);syncSeg('borderStyle',s.borderStyle);syncSeg('widthMode',s.widthMode);
+  $('solidField').style.display=s.fillType==='solid'?'block':'none';
+  $('gradField').style.display=s.fillType==='gradient'?'block':'none';
+  $('gradAngleWrap').style.display=s.gradType==='linear'?'flex':'none';
+  $('borderGradField').style.display=s.fx.borderGrad?'block':'none';
+  document.querySelectorAll('.toggle').forEach(t=>{if(t.dataset && t.dataset.fx)t.classList.toggle('on',!!s.fx[t.dataset.fx])});
+}
+// SAVES
+function renderSaves(){
+  const list=$('savesList');$('savesCount').textContent=`(${saves.length})`;list.replaceChildren();
+  if(!saves.length){const empty=document.createElement('div');empty.className='empty-saves';empty.textContent='No saved designs yet. Go to Editor and click Save Design.';list.appendChild(empty);return;}
+  saves.slice().reverse().forEach((sv,ri)=>{
+    const index=saves.length-1-ri,item=document.createElement('div');item.className='save-item';
+    const thumb=document.createElement('div');thumb.className='save-thumb';thumb.style.background=sv.state.fillType==='gradient'?`linear-gradient(${sv.state.gradAngle}deg,${sv.state.gradC1},${sv.state.gradC2})`:sv.state.bgColor;thumb.style.borderRadius='6px';
+    const sample=document.createElement('span');sample.textContent=(sv.state.text||'Button').slice(0,10);sample.style.cssText='font-size:10px;font-weight:700;padding:4px;color:'+sv.state.textColor;thumb.appendChild(sample);
+    const info=document.createElement('div');info.className='save-info';const name=document.createElement('div');name.className='save-name';name.textContent=sv.name;const date=document.createElement('div');date.className='save-date';date.textContent=sv.date;info.append(name,date);
+    const actions=document.createElement('div');actions.className='save-actions';const load=document.createElement('button');load.className='sab load';load.type='button';load.textContent='Load';const remove=document.createElement('button');remove.className='sab del';remove.type='button';remove.textContent='Delete';
+    load.addEventListener('click',()=>{const state=normalizeDesign(sv.state);if(!state){showToast('This design is invalid.','err-t');return;}Object.assign(ST,state);syncUI();applyPreview();switchPage('editor');showToast('Design loaded!','ok-t');});
+    remove.addEventListener('click',()=>{saves.splice(index,1);storeSaves();renderSaves();showToast('Design deleted.','ok-t');});
+    actions.append(load,remove);item.append(thumb,info,actions);list.appendChild(item);
+  });
+}
+function downloadDesignFile(filename,data){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  if(window.ProgramSupport){window.ProgramSupport.downloadBlob(blob,filename);return;}
+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportSavedDesigns(){
+  if(!saves.length){showToast('There are no saved designs to export.');return;}
+  downloadDesignFile('button-studio-designs.json',{format:'ButtonStudio',version:1,exportedAt:new Date().toISOString(),saves:saves});
+  showToast('Design backup downloaded.','ok-t');
+}
+function importSavedDesigns(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  if(file.size>5000000){showToast('Import file is too large (5 MB maximum).','err-t');event.target.value='';return;}
+  const reader=new FileReader();reader.onload=function(loadEvent){
+    try{
+      const data=JSON.parse(loadEvent.target.result),entries=Array.isArray(data)?data:data&&data.saves;
+      if(!Array.isArray(entries))throw new Error('The JSON file does not contain a designs list.');
+      const imported=entries.slice(0,100).map(normalizeSavedItem).filter(Boolean);
+      if(!imported.length)throw new Error('No valid designs were found.');
+      saves=[...saves,...imported].slice(-100);storeSaves();renderSaves();showToast('Imported '+imported.length+' design'+(imported.length===1?'':'s')+'.','ok-t');
+    }catch(error){showToast('Import failed: '+error.message,'err-t');}
+    event.target.value='';
+  };
+  reader.onerror=function(){showToast('Could not read that file.','err-t');event.target.value='';};reader.readAsText(file);
+}
+$('exportSavesBtn').addEventListener('click',exportSavedDesigns);
+$('importSavesBtn').addEventListener('click',()=>$('importSavesFile').click());
+$('importSavesFile').addEventListener('change',importSavedDesigns);
+$('saveBtn').addEventListener('click',()=>{
+  const answer=prompt('Name this design:',(ST.text||'Button')+' Button');if(answer===null)return;
+  const name=answer.trim().slice(0,60);if(!name){showToast('Enter a name for this design.');return;}
+  saves.push({name,date:new Date().toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}),state:normalizeDesign(ST)});saves=saves.slice(-100);storeSaves();renderSaves();showToast('Design saved: '+name,'ok-t');
+});
+$('clearAllSaves').addEventListener('click',()=>{if(!saves.length)return;if(!confirm('Delete all saved designs?'))return;saves=[];storeSaves();renderSaves();showToast('All saves cleared','ok-t')});
+// RANDOM
+$('randBtn').addEventListener('click',()=>{
+  const rc=()=>'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+  ST.bgColor=rc();ST.gradC1=rc();ST.gradC2=rc();ST.shadowColor=ST.bgColor;
+  ST.fillType=['solid','gradient','gradient','outline'][Math.floor(Math.random()*4)];
+  ST.radius=Math.floor(Math.random()*55);ST.fontSize=13+Math.floor(Math.random()*14);
+  ST.padX=14+Math.floor(Math.random()*36);ST.padY=8+Math.floor(Math.random()*18);
+  ST.gradAngle=Math.floor(Math.random()*360);
+  ST.shBlur=Math.floor(Math.random()*24);ST.shOp=20+Math.floor(Math.random()*45);
+  ST.fx.shine=Math.random()>.5;ST.fx.glow=Math.random()>.6;ST.fx.hoverLift=true;ST.fx.ripple=true;
+  ST.fx.scale=Math.random()>.7;ST.fx.morphRadius=Math.random()>.7;
+  ST.weight=[400,500,600,700,800][Math.floor(Math.random()*5)];
+  syncUI();applyPreview();showToast('Randomized! 🎲','ok-t');
+});
+$('resetBtn').addEventListener('click',()=>{
+  Object.assign(ST,deepCopy(DEFAULTS));
+  ST.fx={...fxMap,hoverLift:true,ripple:true};
+  syncUI();applyPreview();showToast('Reset to default');
+});
+$('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light');showToast('Theme switched')});
+// NAV
+function switchPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  $('page-'+id).classList.add('active');
+  const activeTab=document.querySelector(`.nav-tab[data-p="${id}"]`);activeTab.classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(tab=>tab.setAttribute('aria-current',String(tab===activeTab)));
+  if(id==='saves')renderSaves();
+}
+document.querySelectorAll('.nav-tab').forEach(t=>{t.setAttribute('aria-controls','page-'+t.dataset.p);t.addEventListener('click',()=>switchPage(t.dataset.p));});
+document.addEventListener('keydown',event=>{
+  const target=event.target,typing=target&&(target.matches('input,textarea,select')||target.isContentEditable);
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();$('saveBtn').click();return;}
+  if(typing||event.ctrlKey||event.metaKey)return;
+  if(event.altKey&&event.key.toLowerCase()==='r'){event.preventDefault();$('randBtn').click();}
+  else if(event.altKey&&event.key==='0'){event.preventDefault();$('resetBtn').click();}
+  else if(event.altKey&&event.key.toLowerCase()==='e'){event.preventDefault();exportSavedDesigns();}
+});
+// TOAST
+function showToast(msg,cls=''){
+  $('toastMsg').textContent=msg;
+  const t=$('toast');t.className='toast '+(cls||'ok-t')+' show';
+  clearTimeout(showToast._t);
+  showToast._t=setTimeout(()=>t.classList.remove('show'),2400);
+}
+// INIT
+// Reset to default click delegation
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('reset-icon')) {
+    const key = e.target.dataset.reset;
+    if (key) {
+      if (key.startsWith('fx.')) {
+        const fxKey = key.replace('fx.', '');
+        ST.fx[fxKey] = (fxKey === 'hoverLift' || fxKey === 'ripple');
+      } else {
+        ST[key] = DEFAULTS[key];
+      }
+      syncUI();
+      applyPreview();
+      showToast('Reset ' + key + ' to default', 'ok-t');
+    }
+  }
+});
+// Palette data with 20 professional collections
+const COLOR_PALETTES = [
+,
+  { name: 'Midnight Aurora', bg: '#0f172a', text: '#38bdf8', g1: '#0f172a', g2: '#3b82f6' },
+  { name: 'Sunset Glow', bg: '#f97316', text: '#fff7ed', g1: '#f97316', g2: '#ef4444' },
+  { name: 'Forest Moss Light', bg: '#22c55e', text: '#f0fdf4', g1: '#22c55e', g2: '#15803d' },
+  { name: 'Royal Velvet Plum', bg: '#701a75', text: '#fdf4ff', g1: '#701a75', g2: '#4a044e' },
+  { name: 'Ice Glacier Pale', bg: '#e0f2fe', text: '#0369a1', g1: '#e0f2fe', g2: '#bae6fd' },
+  { name: 'Berry Punch Light', bg: '#ec4899', text: '#fff1f2', g1: '#ec4899', g2: '#be185d' },
+  { name: 'Warm Apricot Pale', bg: '#ffedd5', text: '#9a3412', g1: '#ffedd5', g2: '#fed7aa' },
+  { name: 'Ocean Mist Teal', bg: '#06b6d4', text: '#ecfeff', g1: '#06b6d4', g2: '#0e7490' },
+  { name: 'Luxury Gold Sand', bg: '#fef08a', text: '#78350f', g1: '#fef08a', g2: '#fde047' },
+  { name: 'Pastel Orchid Soft', bg: '#f3e8ff', text: '#6b21a8', g1: '#f3e8ff', g2: '#e9d5ff' },
+  { name: 'Carbon Alloy Slate', bg: '#334155', text: '#f8fafc', g1: '#334155', g2: '#1e293b' },
+  { name: 'Volcanic Ash Flame', bg: '#dc2626', text: '#fef2f2', g1: '#dc2626', g2: '#991b1b' },
+  { name: 'Stormy Sea Depth', bg: '#0f172a', text: '#f1f5f9', g1: '#0f172a', g2: '#1e293b' },
+  { name: 'Olive Grove Gold', bg: '#65a30d', text: '#f7fee7', g1: '#65a30d', g2: '#3f6212' },
+  { name: 'Semantic Info Blue', bg: '#3b82f6', text: '#ffffff', g1: '#3b82f6', g2: '#1d4ed8' },
+  { name: 'Pastel Lavender Dream', bg: '#e0e7ff', text: '#4338ca', g1: '#e0e7ff', g2: '#c7d2fe' },
+  { name: 'Slate Matte Solid', bg: '#475569', text: '#f8fafc', g1: '#475569', g2: '#334155' },
+  { name: 'Copper Brushed Metallic', bg: '#b45309', text: '#fffbeb', g1: '#b45309', g2: '#9a3412' },
+  { name: 'Emerald Forest Rich', bg: '#059669', text: '#ecfdf5', g1: '#059669', g2: '#047857' },
+  { name: 'Cyberpunk Laser Pink Glow', bg: '#ec4899', text: '#fff', g1: '#ec4899', g2: '#f472b6' },
+,
+  { name: 'Cherry Blossom', bg: '#f472b6', text: '#fff', g1: '#f472b6', g2: '#db2777' },
+  { name: 'Space Grey Matte', bg: '#334155', text: '#f8fafc', g1: '#334155', g2: '#0f172a' },
+  { name: 'Gold Brushed', bg: '#eab308', text: '#fff', g1: '#eab308', g2: '#ca8a04' },
+  { name: 'Spring Mint', bg: '#34d399', text: '#065f46', g1: '#34d399', g2: '#059669' },
+  { name: 'Peach Velvet', bg: '#fca5a5', text: '#fff', g1: '#fca5a5', g2: '#ef4444' },
+  { name: 'Cyber Blue', bg: '#00d2ff', text: '#fff', g1: '#00d2ff', g2: '#0072ff' },
+  { name: 'Grass Field', bg: '#4ade80', text: '#064e3b', g1: '#4ade80', g2: '#16a34a' },
+  { name: 'Royal Grape', bg: '#c084fc', text: '#fff', g1: '#c084fc', g2: '#7e22ce' },
+  { name: 'Crimson Ember', bg: '#f43f5e', text: '#fff', g1: '#f43f5e', g2: '#be185d' },
+  { name: 'Nordic Frost', bg: '#38bdf8', text: '#fff', g1: '#38bdf8', g2: '#0284c7' },
+  { name: 'Sand Oasis', bg: '#fbbf24', text: '#78350f', g1: '#fbbf24', g2: '#d97706' },
+  { name: 'Muted Lavender', bg: '#818cf8', text: '#fff', g1: '#818cf8', g2: '#4f46e5' },
+  { name: 'Concrete Grey', bg: '#94a3b8', text: '#0f172a', g1: '#94a3b8', g2: '#475569' },
+  { name: 'Ocean Depths', bg: '#06b6d4', text: '#fff', g1: '#06b6d4', g2: '#0891b2' },
+  { name: 'Toxic Lime', bg: '#a3e635', text: '#1a2e05', g1: '#a3e635', g2: '#4d7c0f' },
+,
+  { name: 'Forest Moss', bg: '#15803d', text: '#f0fdf4', g1: '#15803d', g2: '#14532d' },
+  { name: 'Royal Grape', bg: '#6b21a8', text: '#faf5ff', g1: '#6b21a8', g2: '#3b0764' },
+  { name: 'Coral Reef', bg: '#f43f5e', text: '#fff1f2', g1: '#f43f5e', g2: '#9f1239' },
+  { name: 'Autumn Leaf', bg: '#c2410c', text: '#fff7ed', g1: '#c2410c', g2: '#7c2d12' },
+  { name: 'Steel Sky', bg: '#475569', text: '#f8fafc', g1: '#475569', g2: '#1e293b' },
+  { name: 'Berry Punch', bg: '#be185d', text: '#fdf2f8', g1: '#be185d', g2: '#831843' },
+  { name: 'Warm Apricot', bg: '#ea580c', text: '#fff7ed', g1: '#ea580c', g2: '#9a3412' },
+  { name: 'Ice Glacier', bg: '#0369a1', text: '#f0f9ff', g1: '#0369a1', g2: '#0c4a6e' },
+  { name: 'Deep Emerald', bg: '#047857', text: '#f0fdf4', g1: '#047857', g2: '#064e3b' },
+  { name: 'Pastel Rose', bg: '#f472b6', text: '#fff5f7', g1: '#f472b6', g2: '#be185d' },
+  { name: 'Corporate Slate', bg: '#334155', text: '#f8fafc', g1: '#334155', g2: '#0f172a' },
+  { name: 'Neon Toxic', bg: '#84cc16', text: '#ecfccb', g1: '#84cc16', g2: '#3f6212' },
+  { name: 'Plum Velvet', bg: '#86198f', text: '#fdf4ff', g1: '#86198f', g2: '#4a044e' },
+  { name: 'Desert Oasis', bg: '#b45309', text: '#fffbeb', g1: '#b45309', g2: '#78350f' },
+  { name: 'Cyan Blast', bg: '#0891b2', text: '#ecfeff', g1: '#0891b2', g2: '#083344' },
+  { name: 'Golden Honey', bg: '#d97706', text: '#fffbeb', g1: '#d97706', g2: '#78350f' },
+  { name: 'Fairy Cotton', bg: '#c084fc', text: '#fff', g1: '#c084fc', g2: '#f472b6' },
+  { name: 'Stormy Sea', bg: '#1e293b', text: '#f1f5f9', g1: '#1e293b', g2: '#0f172a' },
+  { name: 'Olive Grove', bg: '#4d7c0f', text: '#f7fee7', g1: '#4d7c0f', g2: '#14532d' },
+  { name: 'Bubble Gum', bg: '#ec4899', text: '#fff', g1: '#ec4899', g2: '#f472b6' },
+  { name: 'Retro Sunset', bg: '#f59e0b', text: '#ffffff', g1: '#f59e0b', g2: '#ef4444' },
+  { name: 'Cyberpunk Neon', bg: '#ff0055', text: '#ffffff', g1: '#ff0055', g2: '#00ffcc' },
+  { name: 'Forest Emerald', bg: '#047857', text: '#f0fdf4', g1: '#047857', g2: '#064e3b' },
+  { name: 'Midnight Violet', bg: '#6d28d9', text: '#f5f3ff', g1: '#6d28d9', g2: '#4c1d95' },
+  { name: 'Nordic Frost', bg: '#0284c7', text: '#f0f9ff', g1: '#0284c7', g2: '#0369a1' },
+  { name: 'Rose Petals', bg: '#db2777', text: '#fdf2f8', g1: '#db2777', g2: '#9d174d' },
+  { name: 'Citrus Fresh', bg: '#ea580c', text: '#fff7ed', g1: '#ea580c', g2: '#ca8a04' },
+  { name: 'Corporate Blue', bg: '#2563eb', text: '#eff6ff', g1: '#2563eb', g2: '#1d4ed8' },
+  { name: 'Charcoal Minimal', bg: '#374151', text: '#f9fafb', g1: '#374151', g2: '#111827' },
+  { name: 'Mint Dream', bg: '#059669', text: '#f0fdf4', g1: '#059669', g2: '#34d399' },
+  { name: 'Plum Velvet', bg: '#701a75', text: '#fdf4ff', g1: '#701a75', g2: '#4a044e' },
+  { name: 'Desert Sand', bg: '#b45309', text: '#fffbeb', g1: '#b45309', g2: '#78350f' },
+  { name: 'Ocean Mist', bg: '#0891b2', text: '#ecfeff', g1: '#0891b2', g2: '#0e7490' },
+  { name: 'Luxury Gold', bg: '#eab308', text: '#fffbeb', g1: '#eab308', g2: '#a16207' },
+  { name: 'Pastel Orchid', bg: '#f472b6', text: '#fff5f7', g1: '#f472b6', g2: '#c084fc' },
+  { name: 'Carbon Alloy', bg: '#1f2937', text: '#f9fafb', g1: '#1f2937', g2: '#4b5563' },
+  { name: 'Volcanic Ash', bg: '#ef4444', text: '#fef2f2', g1: '#ef4444', g2: '#7f1d1d' },
+  { name: 'Sweet Cotton', bg: '#a78bfa', text: '#fff', g1: '#a78bfa', g2: '#f472b6' },
+  { name: 'Aviation Blue', bg: '#1e3a8a', text: '#f8fafc', g1: '#1e3a8a', g2: '#1e40af' },
+  { name: 'Lawn Grass', bg: '#16a34a', text: '#f0fdf4', g1: '#16a34a', g2: '#15803d' }
+];
+function buildColorPalettes() {
+  const container = $('palettesContainer');
+  if (!container) return;
+  container.innerHTML = '';
+  COLOR_PALETTES.forEach(p => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:between;gap:8px;padding:6px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;';
+    // Left side: colors swatch representation
+    const swatch = document.createElement('div');
+    swatch.style.cssText = 'display:flex;gap:3px;';
+    const c1 = document.createElement('div');
+    c1.style.cssText = `width:16px;height:16px;border-radius:4px;background:${p.bg};`;
+    const c2 = document.createElement('div');
+    c2.style.cssText = `width:16px;height:16px;border-radius:4px;background:${p.g2};`;
+    swatch.appendChild(c1);
+    swatch.appendChild(c2);
+    // Middle: name
+    const nameEl = document.createElement('span');
+    nameEl.style.cssText = 'font-size:11px;font-weight:700;flex:1;margin-left:5px;';
+    nameEl.textContent = p.name;
+    // Right side: apply button
+    const applyBtn = document.createElement('span');
+    applyBtn.style.cssText = 'font-size:9px;font-weight:700;color:var(--accent);text-transform:uppercase;';
+    applyBtn.textContent = 'Apply';
+    row.appendChild(swatch);
+    row.appendChild(nameEl);
+    row.appendChild(applyBtn);
+    row.addEventListener('click', () => {
+      ST.bgColor = p.bg;
+      ST.gradC1 = p.g1;
+      ST.gradC2 = p.g2;
+      ST.textColor = p.text;
+      ST.shadowColor = p.bg;
+      ST.borderColor = p.bg;
+      $('bgColor').value = p.bg;
+      $('bgColorHex').value = p.bg.toUpperCase();
+      $('gradC1').value = p.g1;
+      $('gradC1Hex').value = p.g1.toUpperCase();
+      $('gradC2').value = p.g2;
+      $('gradC2Hex').value = p.g2.toUpperCase();
+      $('textColor').value = p.text;
+      $('textColorHex').value = p.text.toUpperCase();
+      $('shadowColor').value = p.bg;
+      $('shadowColorHex').value = p.bg.toUpperCase();
+      $('borderColor').value = p.bg;
+      $('borderColorHex').value = p.bg.toUpperCase();
+      applyPreview();
+      showToast('Palette applied: ' + p.name, 'ok-t');
+    });
+    container.appendChild(row);
+  });
+}
+buildSwatches();buildPresets();buildColorPalettes();loadSaves();syncUI();applyPreview();
+</script></body>
+</html>

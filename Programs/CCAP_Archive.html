@@ -8,8 +8,7 @@
   <meta name="theme-color" content="#0b0f1a">
   <title>CCAP — Custom Compressor Archive Program</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b8cff'/%3E%3Cstop offset='0.55' stop-color='%238f6bff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='url(%23g)'/%3E%3Cline x1='32' y1='8' x2='32' y2='31' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-dasharray='4 3'/%3E%3Cg%3E%3CanimateTransform attributeName='transform' type='translate' values='0 0;0 13;0 13;0 0' keyTimes='0;0.5;0.6;1' dur='2.8s' repeatCount='indefinite'/%3E%3Crect x='27.5' y='10' width='9' height='11' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='32' cy='15.5' r='1.8' fill='%235b8cff'/%3E%3C/g%3E%3Ctext x='32' y='52' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-size='15' font-weight='800' letter-spacing='1' fill='%23fff'%3ECCAP%3C/text%3E%3C/svg%3E">
-  <style>
-    :root {
+<style>    :root {
       --bg: #0b0f1a;
       --bg-soft: rgba(255, 255, 255, 0.045);
       --bg-soft2: rgba(255, 255, 255, 0.07);
@@ -335,7 +334,7 @@
     .tune-row .tval { font-family: var(--mono); color: var(--text); min-width: 34px; text-align: right; }
     .tune-row input[type="range"] { width: 130px; accent-color: var(--accent); }
     .tune-row input[type="number"], .tune-row select { width: 76px; background: var(--bg-soft2); color: var(--text); border: 1px solid var(--line2); border-radius: 8px; padding: 4px 6px; font-family: inherit; font-size: 12.5px; }
-  </style>
+</style><link rel="icon" type="image/svg+xml" href="../resources/icons/ccap-archive.svg" sizes="any">
 </head>
 <body>
   <div class="wrap">
@@ -529,8 +528,7 @@
     <div class="sheet" id="sheetBody"></div>
   </div>
   <div class="toasts" id="toasts"></div>
-  <script>
-'use strict';
+<script>'use strict';
     class ByteWriter {
       constructor(cap) { this.buf = new Uint8Array(Math.max(64, cap || 65536)); this.len = 0; }
       ensure(n) {
@@ -6503,6 +6501,5 @@ function fmtBytes(n) {
       renderAll();
     }
     if (typeof document !== 'undefined') initUI();
-  </script>
-</body>
+</script></body>
 </html>

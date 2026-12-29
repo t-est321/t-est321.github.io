@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GLITCH // SFX GENERATOR</title>
+  <meta name="description" content="Create, preview and export glitch, retro-game and corrupted-video sound effects with editable synthesis controls. Audio is generated in your browser.">
+  <meta name="theme-color" content="#ff0055">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/glitch-sfx.svg?v=20260830-2">
+  <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
+<style>    :root {
+      --bg: #06070a;
+      --panel: #0e1118;
+      --card: #131722;
+      --border: #222838;
+      --accent: #00f0ff;
+      --accent-alt: #ff0055;
+      --accent-8bit: #22c55e;
+      --text: #f1f5f9;
+      --muted: #64748b;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.08), transparent 40%), radial-gradient(circle at 85% 85%, rgba(255, 0, 85, 0.08), transparent 40%);
+      color: var(--text);
+      font-family: 'Courier New', Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+    .container {
+      width: 100%;
+      max-width: 980px;
+      background: rgba(14, 17, 24, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-top: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 240, 255, 0.05);
+      animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    h1 {
+      font-size: 1.45rem;
+      letter-spacing: 3px;
+      color: var(--text);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    h1 span {
+      color: var(--accent-alt);
+      text-shadow: 0 0 14px rgba(255, 0, 85, 0.5);
+    }
+    .canvas-wrap {
+      width: 100%;
+      height: 124px;
+      background: #050608;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9);
+    }
+    .canvas-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .volume-control{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:11px;white-space:nowrap}
+    .volume-control input{width:96px;accent-color:var(--accent)}
+    .volume-control span{min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    button {
+      background: #171c28;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    button:hover {
+      border-color: var(--accent);
+      background: #1d2433;
+      box-shadow: 0 4px 16px rgba(0, 240, 255, 0.18);
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(0) scale(0.97);
+    }
+    button.primary {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(0, 240, 255, 0.06));
+      border-color: rgba(0, 240, 255, 0.6);
+      color: var(--accent);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+    }
+    button.primary:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 20px rgba(0, 240, 255, 0.35);
+    }
+    button.danger {
+      background: linear-gradient(135deg, rgba(255, 0, 85, 0.22), rgba(255, 0, 85, 0.06));
+      border-color: rgba(255, 0, 85, 0.6);
+      color: #ff4d88;
+      text-shadow: 0 0 8px rgba(255, 0, 85, 0.4);
+    }
+    button.danger:hover {
+      border-color: var(--accent-alt);
+      box-shadow: 0 4px 20px rgba(255, 0, 85, 0.35);
+    }
+    button.retro {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(34, 197, 94, 0.06));
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #4ade80;
+      text-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+    }
+    button.retro:hover {
+      border-color: var(--accent-8bit);
+      box-shadow: 0 4px 20px rgba(34, 197, 94, 0.35);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preset-btn {
+      padding: 6px 13px;
+      font-size: 0.72rem;
+      border-radius: 20px;
+      background: #12151f;
+      border: 1px solid #252b3b;
+      color: #94a3b8;
+    }
+    .preset-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--text);
+      background: #121622;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .checkbox-label:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+    }
+    .checkbox-label input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      background: #0a0c12;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: background 0.15s ease;
+    }
+    .checkbox-label input[type="checkbox"]::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #06070a;
+      border-radius: 2px;
+      transform: scale(0);
+      transition: transform 0.15s ease;
+    }
+    .checkbox-label input[type="checkbox"]:checked {
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+    }
+    .checkbox-label input[type="checkbox"]:checked::before {
+      transform: scale(1);
+    }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 20px;
+    }
+    @media (max-width: 700px) {
+      .sliders-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .container {
+        padding: 16px;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: 1.2rem;
+      }
+      .toolbar { grid-template-columns: repeat(2, 1fr); }
+      .volume-control{grid-column:1/-1;justify-content:space-between}.volume-control input{width:min(60vw,180px)}
+    }
+    .control-group {
+      background: var(--card);
+      border: 1px solid #1f2536;
+      border-left: 3px solid var(--accent);
+      padding: 11px 14px;
+      border-radius: 9px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .control-group:hover {
+      border-color: #333d57;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transform: translateY(-1px);
+    }
+    .control-group.video-glitch {
+      border-left-color: var(--accent-alt);
+    }
+    .control-group.retro-8bit {
+      border-left-color: var(--accent-8bit);
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 0.78rem;
+    }
+    .control-label {
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: bold;
+    }
+    .control-group.video-glitch .control-label {
+      color: #fda4af;
+    }
+    .control-group.retro-8bit .control-label {
+      color: #86efac;
+    }
+    .control-value {
+      color: var(--accent);
+      background: rgba(0, 240, 255, 0.1);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: bold;
+      min-width: 56px;
+      text-align: right;
+    }
+    .control-group.video-glitch .control-value {
+      color: #ff4d88;
+      background: rgba(255, 0, 85, 0.12);
+    }
+    .control-group.retro-8bit .control-value {
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e2433;
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0b0c10;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.75);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .control-group.video-glitch input[type="range"]::-webkit-slider-thumb {
+      background: var(--accent-alt);
+      box-shadow: 0 0 10px rgba(255, 0, 85, 0.75);
+    }
+    .control-group.retro-8bit input[type="range"]::-webkit-slider-thumb {
+      background: var(--accent-8bit);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.22);
+      background: #ffffff;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #0b0c10;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.75);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .control-group.video-glitch input[type="range"]::-moz-range-thumb {
+      background: var(--accent-alt);
+      box-shadow: 0 0 10px rgba(255, 0, 85, 0.75);
+    }
+    .control-group.retro-8bit input[type="range"]::-moz-range-thumb {
+      background: var(--accent-8bit);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: rgba(14, 17, 24, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 15px rgba(0, 240, 255, 0.2);
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    input[type="file"] {
+      display: none;
+    }
+</style></head>
+<body>
+  <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="status-dot"></div>
+        <h1>GLITCH<span>//</span>SFX</h1>
+      </div>
+      <div class="presets" id="presets"></div>
+    </header>
+    <div class="canvas-wrap">
+      <canvas id="visualizer" role="img" aria-label="Generated sound waveform preview" aria-describedby="audioSafetyNote"></canvas>
+    </div>
+    <p id="audioSafetyNote" role="note" style="margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.5">Audio is synthesized and processed locally. Start at a low volume to protect your hearing.</p>
+    <div class="toolbar">
+      <button type="button" class="primary" id="btnPlay" aria-pressed="false">&#9654; PLAY</button>
+      <button type="button" id="btnStop" disabled aria-label="Stop audio preview">■ STOP</button>
+      <label class="volume-control" for="masterVolume">Output <input type="range" id="masterVolume" min="0" max="80" value="45" aria-label="Master audio output level"><span id="masterVolumeValue" aria-live="polite">45%</span></label>
+      <button class="danger" id="btnBrokenVid">&#9888; BROKEN VID</button>
+      <button class="retro" id="btnOtherSfx">&#10022; OTHER SFX</button>
+      <button class="danger" id="btnRandom">&#9733; RANDOM</button>
+      <button class="danger" id="btnMutate">&#9889; MUTATE</button>
+      <button type="button" id="btnExportGsfx">&#8615; .GSFX</button>
+      <button type="button" id="btnImportGsfx">&#8613; .GSFX</button>
+      <button type="button" id="btnSaveLocal">Remember</button>
+      <button type="button" id="btnLoadLocal">Restore</button>
+      <button type="button" id="btnClearLocal">Forget</button>
+      <button class="primary" id="btnExportWav">&#9835; .WAV</button>
+      <input type="file" id="fileInput" accept=".gsfx,.json,application/json" aria-label="Choose a GSFX preset file">
+    </div>
+    <div class="meta-bar">
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background: var(--accent);"></span>CORE SYNTH (19)</div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--accent-alt);"></span>VIDEO CORRUPT (11)</div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--accent-8bit);"></span>8-BIT CHIP (4)</div>
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" id="chkBarMode">
+        <span>BAR CHART VIEW</span>
+      </label>
+    </div>
+    <div class="sliders-grid" id="slidersGrid"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script>    const PARAMS_CONFIG = [
+      { id: 'duration', label: 'Duration', min: 0.05, max: 2.5, step: 0.01, val: 0.45, unit: 's' },
+      { id: 'baseFreq', label: 'Base Freq', min: 40, max: 2000, step: 1, val: 320, unit: 'Hz' },
+      { id: 'waveType', label: 'Wave Shape', min: 0, max: 3, step: 1, val: 2, unit: 'type' },
+      { id: 'pitchSweep', label: 'Pitch Sweep', min: -1200, max: 1200, step: 10, val: -400, unit: 'Hz' },
+      { id: 'subOctave', label: 'Sub Bass Mix', min: 0, max: 1, step: 0.01, val: 0.15, unit: '' },
+      { id: 'fmFreq', label: 'FM Mod Freq', min: 1, max: 1000, step: 1, val: 145, unit: 'Hz' },
+      { id: 'fmDepth', label: 'FM Depth', min: 0, max: 1500, step: 5, val: 520, unit: '' },
+      { id: 'ringFreq', label: 'Ring Mod', min: 0, max: 1200, step: 5, val: 0, unit: 'Hz' },
+      { id: 'tremoloRate', label: 'Tremolo Rate', min: 0, max: 50, step: 1, val: 0, unit: 'Hz' },
+      { id: 'stutterRate', label: 'Glitch Rate', min: 1, max: 60, step: 1, val: 24, unit: 'Hz' },
+      { id: 'stutterDuty', label: 'Chop Duty', min: 0.05, max: 1, step: 0.01, val: 0.65, unit: '' },
+      { id: 'bitDepth', label: 'Bit Crush', min: 1, max: 16, step: 1, val: 5, unit: 'bit' },
+      { id: 'downsample', label: 'Sample Hold', min: 1, max: 64, step: 1, val: 12, unit: 'x' },
+      { id: 'noiseMix', label: 'Noise Burst', min: 0, max: 1, step: 0.01, val: 0.35, unit: '' },
+      { id: 'filterFreq', label: 'Filter Cutoff', min: 100, max: 12000, step: 10, val: 4200, unit: 'Hz' },
+      { id: 'filterRes', label: 'Filter Res', min: 0.1, max: 20, step: 0.1, val: 6.5, unit: 'Q' },
+      { id: 'drive', label: 'Overdrive', min: 0, max: 100, step: 1, val: 40, unit: '%' },
+      { id: 'delayTime', label: 'Echo Time', min: 0.01, max: 0.4, step: 0.01, val: 0.08, unit: 's' },
+      { id: 'delayFeedback', label: 'Echo Mix', min: 0, max: 0.85, step: 0.01, val: 0.25, unit: '' },
+      { id: 'frameFreeze', label: 'Frame Freeze', min: 0, max: 1, step: 0.01, val: 0.25, unit: '', cat: 'video' },
+      { id: 'freezeChunk', label: 'Buffer Chunk', min: 5, max: 120, step: 1, val: 35, unit: 'ms', cat: 'video' },
+      { id: 'packetLoss', label: 'Packet Drop', min: 0, max: 0.9, step: 0.01, val: 0.15, unit: '', cat: 'video' },
+      { id: 'vsyncHum', label: 'V-Sync Buzz', min: 0, max: 1, step: 0.01, val: 0.2, unit: '', cat: 'video' },
+      { id: 'tapeJitter', label: 'Tape Flutter', min: 0, max: 1, step: 0.01, val: 0.18, unit: '', cat: 'video' },
+      { id: 'codecChirp', label: 'Codec Chirp', min: 0, max: 1, step: 0.01, val: 0.3, unit: '', cat: 'video' },
+      { id: 'bufferRewind', label: 'Scrub Reverse', min: 0, max: 1, step: 0.01, val: 0.2, unit: '', cat: 'video' },
+      { id: 'dcJump', label: 'Signal Pop', min: 0, max: 1, step: 0.01, val: 0.25, unit: '', cat: 'video' },
+      { id: 'staticTear', label: 'Static Tear', min: 0, max: 1, step: 0.01, val: 0.15, unit: '', cat: 'video' },
+      { id: 'scanlineWhine', label: 'CRT Whine', min: 0, max: 1, step: 0.01, val: 0.05, unit: '', cat: 'video' },
+      { id: 'bitrateDrop', label: 'Codec Aliasing', min: 0, max: 1, step: 0.01, val: 0.15, unit: '', cat: 'video' },
+      { id: 'chipArp', label: '8-Bit Arp', min: 0, max: 24, step: 1, val: 0, unit: 'st', cat: '8bit' },
+      { id: 'chipPulse', label: '8-Bit Duty/LFSR', min: 0.05, max: 0.95, step: 0.01, val: 0.5, unit: '', cat: '8bit' },
+      { id: 'arpSpeed', label: '8-Bit Arp Speed', min: 8, max: 90, step: 1, val: 32, unit: 'Hz', cat: '8bit' },
+      { id: 'nesEnvStep', label: '8-Bit Step Env', min: 0, max: 1, step: 0.01, val: 0, unit: '', cat: '8bit' }
+    ];
+    const WAVE_NAMES = ['SINE', 'TRI', 'SAW', 'SQR'];
+    const PRESETS = {
+      'BROKEN MP4': { duration: 0.65, baseFreq: 260, waveType: 2, pitchSweep: -180, subOctave: 0.1, fmFreq: 310, fmDepth: 620, ringFreq: 180, tremoloRate: 0, stutterRate: 28, stutterDuty: 0.6, bitDepth: 5, downsample: 14, noiseMix: 0.2, filterFreq: 4800, filterRes: 7, drive: 45, delayTime: 0.05, delayFeedback: 0.25, frameFreeze: 0.65, freezeChunk: 45, packetLoss: 0.35, vsyncHum: 0.15, tapeJitter: 0.1, codecChirp: 0.75, bufferRewind: 0.45, dcJump: 0.5, staticTear: 0.2, scanlineWhine: 0.1, bitrateDrop: 0.45, chipArp: 0, chipPulse: 0.5, arpSpeed: 32, nesEnvStep: 0 },
+      'VHS JAM': { duration: 0.95, baseFreq: 140, waveType: 1, pitchSweep: -320, subOctave: 0.35, fmFreq: 55, fmDepth: 240, ringFreq: 0, tremoloRate: 9, stutterRate: 14, stutterDuty: 0.85, bitDepth: 9, downsample: 4, noiseMix: 0.3, filterFreq: 2100, filterRes: 3.5, drive: 60, delayTime: 0.09, delayFeedback: 0.3, frameFreeze: 0.3, freezeChunk: 85, packetLoss: 0.1, vsyncHum: 0.55, tapeJitter: 0.85, codecChirp: 0.05, bufferRewind: 0.6, dcJump: 0.35, staticTear: 0.65, scanlineWhine: 0.35, bitrateDrop: 0.1, chipArp: 0, chipPulse: 0.5, arpSpeed: 32, nesEnvStep: 0 },
+      '8-BIT COIN': { duration: 0.42, baseFreq: 494, waveType: 3, pitchSweep: 240, subOctave: 0, fmFreq: 1, fmDepth: 0, ringFreq: 0, tremoloRate: 0, stutterRate: 18, stutterDuty: 1, bitDepth: 4, downsample: 2, noiseMix: 0, filterFreq: 11000, filterRes: 1, drive: 10, delayTime: 0.06, delayFeedback: 0.15, frameFreeze: 0, freezeChunk: 20, packetLoss: 0, vsyncHum: 0, tapeJitter: 0, codecChirp: 0, bufferRewind: 0, dcJump: 0, staticTear: 0, scanlineWhine: 0, bitrateDrop: 0, chipArp: 12, chipPulse: 0.25, arpSpeed: 24, nesEnvStep: 0.65 },
+      'NES CRASH': { duration: 0.55, baseFreq: 330, waveType: 3, pitchSweep: -280, subOctave: 0.25, fmFreq: 40, fmDepth: 90, ringFreq: 0, tremoloRate: 14, stutterRate: 34, stutterDuty: 0.7, bitDepth: 3, downsample: 10, noiseMix: 0.45, filterFreq: 7500, filterRes: 4, drive: 35, delayTime: 0.04, delayFeedback: 0.25, frameFreeze: 0.55, freezeChunk: 30, packetLoss: 0.2, vsyncHum: 0.1, tapeJitter: 0, codecChirp: 0.15, bufferRewind: 0.3, dcJump: 0.2, staticTear: 0.15, scanlineWhine: 0.05, bitrateDrop: 0.3, chipArp: 19, chipPulse: 0.12, arpSpeed: 48, nesEnvStep: 0.8 }
+    };
+    const state = {};
+    let audioCtx = null;
+    let masterGain = null;
+    let activeSource = null;
+    let animFrameId = null;
+    let lastBuffer = null;
+    let isBarChart = false;
+    const LOCAL_STATE_KEY = 'siteHub.glitchSfx.state.v1';
+    function validateState(candidate) {
+      if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) throw new Error('Preset state must be an object.');
+      const clean = {};
+      let found = false;
+      for (const cfg of PARAMS_CONFIG) {
+        if (!Object.prototype.hasOwnProperty.call(candidate, cfg.id)) continue;
+        const value = Number(candidate[cfg.id]);
+        if (!Number.isFinite(value)) throw new Error('Invalid numeric setting: ' + cfg.label + '.');
+        clean[cfg.id] = Math.max(cfg.min, Math.min(cfg.max, value));
+        found = true;
+      }
+      if (!found) throw new Error('Preset contains no recognized sound settings.');
+      return clean;
+    }
+    function init() {
+      const grid = document.getElementById('slidersGrid');
+      PARAMS_CONFIG.forEach(p => {
+        state[p.id] = p.val;
+        const group = document.createElement('div');
+        let extraClass = '';
+        if (p.cat === 'video') extraClass = ' video-glitch';
+        else if (p.cat === '8bit') extraClass = ' retro-8bit';
+        group.className = 'control-group' + extraClass;
+        const header = document.createElement('div');
+        header.className = 'control-header';
+        const label = document.createElement('label');
+        label.className = 'control-label';
+        label.htmlFor = 'inp_' + p.id;
+        label.textContent = p.label;
+        const valDisplay = document.createElement('span');
+        valDisplay.className = 'control-value';
+        valDisplay.id = 'val_' + p.id;
+        valDisplay.textContent = formatValue(p, p.val);
+        header.appendChild(label);
+        header.appendChild(valDisplay);
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.id = 'inp_' + p.id;
+        input.setAttribute('aria-label', p.label);
+        input.min = p.min;
+        input.max = p.max;
+        input.step = p.step;
+        input.value = p.val;
+        updateSliderFill(input, p);
+        input.addEventListener('input', e => {
+          const v = parseFloat(e.target.value);
+          state[p.id] = v;
+          valDisplay.textContent = formatValue(p, v);
+          updateSliderFill(input, p);
+          renderPreview();
+        });
+        input.addEventListener('change', () => playSound());
+        group.appendChild(header);
+        group.appendChild(input);
+        grid.appendChild(group);
+      });
+      const presetsWrap = document.getElementById('presets');
+      Object.keys(PRESETS).forEach(name => {
+        const btn = document.createElement('button');
+        btn.className = 'preset-btn';
+        btn.textContent = name;
+        btn.addEventListener('click', () => {
+          applyState(PRESETS[name]);
+          playSound();
+          showToast('Loaded: ' + name);
+        });
+        presetsWrap.appendChild(btn);
+      });
+      document.getElementById('btnPlay').addEventListener('click', playSound);
+      document.getElementById('btnStop').addEventListener('click', stopSound);
+      const volumeSlider=document.getElementById('masterVolume');
+      volumeSlider.addEventListener('input',()=>{document.getElementById('masterVolumeValue').textContent=volumeSlider.value+'%';if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(Number(volumeSlider.value)/100,audioCtx.currentTime,0.02);});
+      document.getElementById('btnSaveLocal').addEventListener('click',()=>{try{localStorage.setItem(LOCAL_STATE_KEY,JSON.stringify({format:'GSFX',version:4,params:state}));showToast('Saved in this browser only.');}catch(error){showToast('Browser storage unavailable or full.');}});
+      document.getElementById('btnLoadLocal').addEventListener('click',()=>{try{const raw=localStorage.getItem(LOCAL_STATE_KEY);if(!raw){showToast('No local preset has been saved.');return;}const data=JSON.parse(raw);if(data.format!=='GSFX'||data.version!==4)throw new Error('Saved preset version is unsupported.');applyState(validateState(data.params));showToast('Restored local preset.');}catch(error){showToast(error.message||'Could not restore local preset.');}});
+      document.getElementById('btnClearLocal').addEventListener('click',()=>{try{localStorage.removeItem(LOCAL_STATE_KEY);showToast('Local preset removed.');}catch(error){showToast('Could not clear browser storage.');}});
+      document.getElementById('btnBrokenVid').addEventListener('click', generateBrokenVideo);
+      document.getElementById('btnOtherSfx').addEventListener('click', generateOtherSfx);
+      document.getElementById('btnRandom').addEventListener('click', randomizeAll);
+      document.getElementById('btnMutate').addEventListener('click', mutateParams);
+      document.getElementById('btnExportGsfx').addEventListener('click', exportGsfx);
+      document.getElementById('btnImportGsfx').addEventListener('click', () => document.getElementById('fileInput').click());
+      document.getElementById('fileInput').addEventListener('change', importGsfx);
+      document.getElementById('btnExportWav').addEventListener('click', exportWav);
+      document.getElementById('chkBarMode').addEventListener('change', e => {
+        isBarChart = e.target.checked;
+        if (lastBuffer) drawWaveform(lastBuffer.samples, 0);
+      });
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      renderPreview();
+      document.addEventListener('keydown',event=>{const target=event.target,typing=target&&(target.matches('input,textarea,select')||target.isContentEditable);if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();document.getElementById('btnSaveLocal').click();return;}if(typing||target&&target.matches('button,a'))return;if(event.key==='Escape')stopSound();else if(event.code==='Space'&&!event.repeat){event.preventDefault();playSound();}});
+      document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSound();if(audioCtx&&audioCtx.state==='running')audioCtx.suspend();}});
+      document.getElementById('btnPlay').setAttribute('aria-keyshortcuts','Space');
+    }
+    function updateSliderFill(input, cfg) {
+      const pct = ((parseFloat(input.value) - cfg.min) / (cfg.max - cfg.min)) * 100;
+      let color = '#00f0ff';
+      if (cfg.cat === 'video') color = '#ff0055';
+      else if (cfg.cat === '8bit') color = '#22c55e';
+      input.style.background = 'linear-gradient(90deg, ' + color + ' ' + pct + '%, #1e2433 ' + pct + '%)';
+    }
+    function formatValue(cfg, v) {
+      if (cfg.unit === 'type') return WAVE_NAMES[Math.round(v)] || 'SINE';
+      return (Number.isInteger(cfg.step) ? v : v.toFixed(2)) + cfg.unit;
+    }
+    function applyState(newState) {
+      PARAMS_CONFIG.forEach(p => {
+        if (newState[p.id] !== undefined) {
+          let v = parseFloat(newState[p.id]);
+          if (!Number.isNaN(v)) {
+            v = Math.max(p.min, Math.min(p.max, v));
+            state[p.id] = v;
+            const inp = document.getElementById('inp_' + p.id);
+            const disp = document.getElementById('val_' + p.id);
+            if (inp) {
+              inp.value = v;
+              updateSliderFill(inp, p);
+            }
+            if (disp) disp.textContent = formatValue(p, v);
+          }
+        }
+      });
+      renderPreview();
+    }
+    function generateOtherSfx() {
+      const archetypes = [
+        { name: 'LASER ZAP', base: { duration: 0.28, baseFreq: 1350, waveType: 2, pitchSweep: -1150, subOctave: 0.15, fmFreq: 45, fmDepth: 140, ringFreq: 0, tremoloRate: 0, stutterRate: 12, stutterDuty: 1, bitDepth: 10, downsample: 2, noiseMix: 0.05, filterFreq: 8500, filterRes: 5.5, drive: 35, delayTime: 0.06, delayFeedback: 0.25, chipArp: 0, chipPulse: 0.5, arpSpeed: 32, nesEnvStep: 0 } },
+        { name: 'POWER UP', base: { duration: 0.52, baseFreq: 280, waveType: 3, pitchSweep: 620, subOctave: 0.2, fmFreq: 12, fmDepth: 40, ringFreq: 0, tremoloRate: 16, stutterRate: 20, stutterDuty: 1, bitDepth: 6, downsample: 2, noiseMix: 0, filterFreq: 9500, filterRes: 2.5, drive: 15, delayTime: 0.08, delayFeedback: 0.35, chipArp: 16, chipPulse: 0.25, arpSpeed: 36, nesEnvStep: 0.7 } },
+        { name: 'CYBER ALARM', base: { duration: 0.68, baseFreq: 680, waveType: 3, pitchSweep: 180, subOctave: 0.3, fmFreq: 8, fmDepth: 220, ringFreq: 210, tremoloRate: 12, stutterRate: 10, stutterDuty: 0.75, bitDepth: 8, downsample: 4, noiseMix: 0.08, filterFreq: 5400, filterRes: 8, drive: 50, delayTime: 0.14, delayFeedback: 0.4, chipArp: 7, chipPulse: 0.5, arpSpeed: 16, nesEnvStep: 0.3 } },
+        { name: 'RETRO EXPLOSION', base: { duration: 0.75, baseFreq: 110, waveType: 2, pitchSweep: -90, subOctave: 0.85, fmFreq: 35, fmDepth: 420, ringFreq: 65, tremoloRate: 22, stutterRate: 28, stutterDuty: 0.85, bitDepth: 4, downsample: 14, noiseMix: 0.85, filterFreq: 1600, filterRes: 4.5, drive: 80, delayTime: 0.11, delayFeedback: 0.35, chipArp: 0, chipPulse: 0.15, arpSpeed: 20, nesEnvStep: 0.85 } },
+        { name: 'ARCADE JUMP', base: { duration: 0.24, baseFreq: 210, waveType: 3, pitchSweep: 540, subOctave: 0.1, fmFreq: 1, fmDepth: 0, ringFreq: 0, tremoloRate: 0, stutterRate: 10, stutterDuty: 1, bitDepth: 5, downsample: 2, noiseMix: 0, filterFreq: 10500, filterRes: 1.5, drive: 12, delayTime: 0.03, delayFeedback: 0.1, chipArp: 5, chipPulse: 0.3, arpSpeed: 28, nesEnvStep: 0.6 } },
+        { name: 'ALIEN SONAR', base: { duration: 0.85, baseFreq: 880, waveType: 0, pitchSweep: -320, subOctave: 0.25, fmFreq: 190, fmDepth: 380, ringFreq: 340, tremoloRate: 18, stutterRate: 8, stutterDuty: 0.9, bitDepth: 12, downsample: 2, noiseMix: 0.05, filterFreq: 3600, filterRes: 11, drive: 20, delayTime: 0.18, delayFeedback: 0.55, chipArp: 12, chipPulse: 0.5, arpSpeed: 18, nesEnvStep: 0.2 } }
+      ];
+      const pick = archetypes[Math.floor(Math.random() * archetypes.length)];
+      const next = {
+        frameFreeze: 0,
+        freezeChunk: 25,
+        packetLoss: 0,
+        vsyncHum: 0,
+        tapeJitter: 0,
+        codecChirp: 0,
+        bufferRewind: 0,
+        dcJump: 0,
+        staticTear: 0,
+        scanlineWhine: 0,
+        bitrateDrop: 0
+      };
+      Object.keys(pick.base).forEach(k => {
+        const val = pick.base[k];
+        if (k === 'waveType' || k === 'chipArp') {
+          next[k] = val;
+        } else {
+          const jitter = 1 + (Math.random() * 0.24 - 0.12);
+          next[k] = +(val * jitter).toFixed(2);
+        }
+      });
+      applyState(next);
+      playSound();
+      showToast('Generated: ' + pick.name);
+    }
+    function generateBrokenVideo() {
+      const next = {
+        duration: +(0.35 + Math.random() * 0.95).toFixed(2),
+        baseFreq: Math.round(90 + Math.random() * 650),
+        waveType: Math.random() < 0.6 ? 2 : 3,
+        pitchSweep: Math.round((Math.random() * 2 - 1) * 700),
+        subOctave: +(Math.random() * 0.4).toFixed(2),
+        fmFreq: Math.round(60 + Math.random() * 750),
+        fmDepth: Math.round(250 + Math.random() * 1150),
+        ringFreq: Math.random() < 0.5 ? Math.round(120 + Math.random() * 700) : 0,
+        tremoloRate: Math.random() < 0.4 ? Math.round(8 + Math.random() * 30) : 0,
+        stutterRate: Math.round(16 + Math.random() * 42),
+        stutterDuty: +(0.3 + Math.random() * 0.55).toFixed(2),
+        bitDepth: Math.round(2 + Math.random() * 5),
+        downsample: Math.round(8 + Math.random() * 32),
+        noiseMix: +(0.15 + Math.random() * 0.5).toFixed(2),
+        filterFreq: Math.round(1800 + Math.random() * 6500),
+        filterRes: +(3 + Math.random() * 10).toFixed(1),
+        drive: Math.round(35 + Math.random() * 55),
+        delayTime: +(0.02 + Math.random() * 0.12).toFixed(2),
+        delayFeedback: +(0.15 + Math.random() * 0.45).toFixed(2),
+        frameFreeze: +(0.45 + Math.random() * 0.55).toFixed(2),
+        freezeChunk: Math.round(14 + Math.random() * 75),
+        packetLoss: +(0.15 + Math.random() * 0.55).toFixed(2),
+        vsyncHum: +(0.15 + Math.random() * 0.65).toFixed(2),
+        tapeJitter: +(0.05 + Math.random() * 0.75).toFixed(2),
+        codecChirp: +(0.35 + Math.random() * 0.65).toFixed(2),
+        bufferRewind: +(0.25 + Math.random() * 0.65).toFixed(2),
+        dcJump: +(0.25 + Math.random() * 0.65).toFixed(2),
+        staticTear: +(0.15 + Math.random() * 0.65).toFixed(2),
+        scanlineWhine: +(0.1 + Math.random() * 0.6).toFixed(2),
+        bitrateDrop: +(0.2 + Math.random() * 0.7).toFixed(2),
+        chipArp: 0,
+        chipPulse: 0.5,
+        arpSpeed: 32,
+        nesEnvStep: 0
+      };
+      applyState(next);
+      playSound();
+      showToast('Generated Broken Video Glitch');
+    }
+    function randomizeAll() {
+      const next = {};
+      PARAMS_CONFIG.forEach(p => {
+        if (p.id === 'duration') {
+          next[p.id] = +(0.2 + Math.random() * 1.1).toFixed(2);
+        } else {
+          const r = p.min + Math.random() * (p.max - p.min);
+          next[p.id] = Number.isInteger(p.step) ? Math.round(r) : +r.toFixed(2);
+        }
+      });
+      applyState(next);
+      playSound();
+      showToast('Randomized All 34 Parameters');
+    }
+    function mutateParams() {
+      const next = {};
+      PARAMS_CONFIG.forEach(p => {
+        const span = (p.max - p.min) * 0.22;
+        const delta = (Math.random() * 2 - 1) * span;
+        let v = Math.max(p.min, Math.min(p.max, state[p.id] + delta));
+        next[p.id] = Number.isInteger(p.step) ? Math.round(v) : +v.toFixed(2);
+      });
+      applyState(next);
+      playSound();
+      showToast('Parameters Mutated');
+    }
+    function synthesizeBuffer(sampleRate) {
+      const length = Math.max(1, Math.floor(state.duration * sampleRate));
+      const raw = new Float32Array(length);
+      let phase = 0;
+      let subPhase = 0;
+      let fmPhase = 0;
+      let ringPhase = 0;
+      let tremPhase = 0;
+      let vsyncPhase = 0;
+      let whinePhase = 0;
+      let flutterPhase = 0;
+      let chirpPhase = 0;
+      let holdSample = 0;
+      let holdCounter = 0;
+      let aliasHold = 0;
+      let aliasCounter = 0;
+      let lfsr = 0x7FFF;
+      let lfsrCounter = 0;
+      let lfsrOut = 1;
+      const waveIdx = Math.round(state.waveType);
+      const stepLevels = Math.pow(2, state.bitDepth);
+      const driveAmt = 1 + (state.drive / 100) * 15;
+      let lp = 0;
+      let bp = 0;
+      const f = 2 * Math.sin(Math.PI * Math.min(state.filterFreq, sampleRate * 0.45) / sampleRate);
+      const q = 1 / Math.max(0.5, state.filterRes);
+      let glitchSeed = 12345;
+      const rand = () => {
+        glitchSeed = (glitchSeed * 16807) % 2147483647;
+        return (glitchSeed - 1) / 2147483646;
+      };
+      let currentPitchMult = 1;
+      let gateOpen = true;
+      let chirpFreq = 1200;
+      let chirpActive = 0;
+      let tearActive = 0;
+      const samplesPerStutter = Math.max(1, Math.floor(sampleRate / state.stutterRate));
+      const arpInterval = Math.max(1, Math.floor(sampleRate / Math.max(1, state.arpSpeed)));
+      const arpSteps = [0, 4, 7, 12];
+      for (let i = 0; i < length; i++) {
+        const progress = i / length;
+        if (i % samplesPerStutter === 0) {
+          gateOpen = rand() < state.stutterDuty;
+          currentPitchMult = rand() < 0.35 ? (0.5 + rand() * 1.5) : 1;
+          if (rand() < state.codecChirp) {
+            chirpFreq = 900 + rand() * 4800;
+            chirpActive = 1;
+          } else {
+            chirpActive = 0;
+          }
+          tearActive = rand() < state.staticTear * 0.45 ? 1 : 0;
+        }
+        let arpMult = 1;
+        if (state.chipArp > 0) {
+          const stepIdx = Math.floor(i / arpInterval) % arpSteps.length;
+          const semi = (arpSteps[stepIdx] / 12) * state.chipArp;
+          arpMult = Math.pow(2, semi / 12);
+        }
+        let env = progress < 0.02 ? (progress / 0.02) : Math.pow(1 - progress, 1.35);
+        if (state.nesEnvStep > 0) {
+          const steppedEnv = Math.ceil(env * 8) / 8;
+          env = env * (1 - state.nesEnvStep) + steppedEnv * state.nesEnvStep;
+        }
+        flutterPhase += (7 + Math.sin(progress * 20) * 4) / sampleRate;
+        const flutterMod = 1 + Math.sin(flutterPhase * 2 * Math.PI) * state.tapeJitter * 0.45;
+        const mod = Math.sin(fmPhase * 2 * Math.PI) * state.fmDepth;
+        fmPhase += state.fmFreq / sampleRate;
+        const freq = Math.max(20, ((state.baseFreq + state.pitchSweep * progress) * currentPitchMult * arpMult + mod) * flutterMod);
+        phase += freq / sampleRate;
+        phase %= 1;
+        subPhase += (freq * 0.5) / sampleRate;
+        subPhase %= 1;
+        let osc = 0;
+        if (waveIdx === 0) osc = Math.sin(phase * 2 * Math.PI);
+        else if (waveIdx === 1) osc = 1 - 4 * Math.abs(Math.round(phase - 0.25) - (phase - 0.25));
+        else if (waveIdx === 2) osc = 2 * phase - 1;
+        else osc = phase < state.chipPulse ? 1 : -1;
+        if (state.subOctave > 0) {
+          const subOsc = subPhase < 0.5 ? 1 : -1;
+          osc = osc * (1 - state.subOctave * 0.4) + subOsc * state.subOctave * 0.65;
+        }
+        if (state.ringFreq > 0) {
+          ringPhase += state.ringFreq / sampleRate;
+          osc *= Math.sin(ringPhase * 2 * Math.PI);
+        }
+        if (state.tremoloRate > 0) {
+          tremPhase += state.tremoloRate / sampleRate;
+          const trem = 0.5 + 0.5 * Math.sin(tremPhase * 2 * Math.PI);
+          osc *= (0.25 + 0.75 * trem);
+        }
+        let chirpSig = 0;
+        if (chirpActive && state.codecChirp > 0) {
+          chirpPhase += chirpFreq / sampleRate;
+          chirpSig = Math.sin(chirpPhase * 2 * Math.PI) * state.codecChirp * 0.55;
+        }
+        vsyncPhase += 60 / sampleRate;
+        const vsyncSig = ((vsyncPhase % 1) * 2 - 1) * state.vsyncHum * 0.45;
+        whinePhase += 15734 / sampleRate;
+        const whineSig = Math.sin(whinePhase * 2 * Math.PI) * state.scanlineWhine * 0.22;
+        if (lfsrCounter <= 0) {
+          const bit = ((lfsr >> 0) ^ (lfsr >> (state.chipPulse < 0.35 ? 6 : 1))) & 1;
+          lfsr = (lfsr >> 1) | (bit << 14);
+          lfsrOut = (lfsr & 1) ? 1 : -1;
+          lfsrCounter = Math.max(1, Math.floor(sampleRate / Math.max(120, freq * 3)));
+        }
+        lfsrCounter--;
+        const noise = lfsrOut * state.noiseMix;
+        const tearNoise = tearActive ? (rand() * 2 - 1) * state.staticTear * 0.9 : 0;
+        let sig = (osc * (1 - state.noiseMix * 0.5) + noise + chirpSig + vsyncSig + whineSig) * (gateOpen ? 1 : 0.04) + tearNoise;
+        if (state.bitrateDrop > 0) {
+          if (aliasCounter <= 0) {
+            aliasHold = sig;
+            aliasCounter = 1 + Math.floor(state.bitrateDrop * 28);
+          }
+          aliasCounter--;
+          sig = aliasHold;
+        }
+        if (holdCounter <= 0) {
+          holdSample = sig;
+          holdCounter = Math.round(state.downsample);
+        }
+        holdCounter--;
+        sig = holdSample;
+        sig = Math.round(sig * stepLevels) / stepLevels;
+        const hp = sig - lp - q * bp;
+        bp += f * hp;
+        lp += f * bp;
+        sig = lp;
+        raw[i] = Math.tanh(sig * driveAmt) * env;
+      }
+      const processed = new Float32Array(length);
+      const chunkSamples = Math.max(32, Math.floor((state.freezeChunk / 1000) * sampleRate));
+      const delaySamples = Math.max(1, Math.floor(state.delayTime * sampleRate));
+      const delayBuf = new Float32Array(delaySamples);
+      let delayIdx = 0;
+      let pos = 0;
+      let dcOffset = 0;
+      while (pos < length) {
+        const blockLen = Math.min(chunkSamples, length - pos);
+        const rAction = rand();
+        if (rand() < state.dcJump * 0.5) {
+          dcOffset = (rand() * 2 - 1) * state.dcJump * 0.45;
+        } else {
+          dcOffset *= 0.6;
+        }
+        if (rAction < state.packetLoss * 0.5) {
+          for (let j = 0; j < blockLen; j++) {
+            processed[pos + j] = dcOffset * 0.2;
+          }
+          pos += blockLen;
+        } else if (rAction < state.packetLoss * 0.5 + state.frameFreeze * 0.6) {
+          const repeats = 2 + Math.floor(rand() * 5);
+          const subLen = Math.max(16, Math.floor(blockLen / repeats));
+          const srcStart = Math.max(0, pos - subLen);
+          for (let j = 0; j < blockLen; j++) {
+            const idx = srcStart + (j % subLen);
+            processed[pos + j] = (idx < length ? raw[idx] : 0) + dcOffset;
+          }
+          pos += blockLen;
+        } else if (rand() < state.bufferRewind * 0.55) {
+          for (let j = 0; j < blockLen; j++) {
+            const revIdx = Math.min(length - 1, pos + blockLen - 1 - j);
+            processed[pos + j] = raw[revIdx] + dcOffset;
+          }
+          pos += blockLen;
+        } else {
+          for (let j = 0; j < blockLen; j++) {
+            processed[pos + j] = raw[pos + j] + dcOffset;
+          }
+          pos += blockLen;
+        }
+      }
+      const outData = new Float32Array(length);
+      for (let i = 0; i < length; i++) {
+        const dry = processed[i];
+        const delayed = delayBuf[delayIdx];
+        delayBuf[delayIdx] = dry + delayed * state.delayFeedback;
+        delayIdx = (delayIdx + 1) % delaySamples;
+        const mixed = dry + delayed * state.delayFeedback;
+        outData[i] = Math.max(-1, Math.min(1, mixed * 0.8));
+      }
+      return outData;
+    }
+    function renderPreview() {
+      const sampleRate = 44100;
+      const samples = synthesizeBuffer(sampleRate);
+      lastBuffer = { samples, sampleRate };
+      drawWaveform(samples, 0);
+    }
+    function stopSound() {
+      const source=activeSource;activeSource=null;
+      if(source){try{source.stop();source.disconnect();}catch(err){}}
+      if(animFrameId){cancelAnimationFrame(animFrameId);animFrameId=null;}
+      const playButton=document.getElementById('btnPlay'),stopButton=document.getElementById('btnStop');
+      if(playButton){playButton.setAttribute('aria-pressed','false');playButton.textContent='▶ PLAY';}
+      if(stopButton)stopButton.disabled=true;
+      if(lastBuffer)drawWaveform(lastBuffer.samples,0);
+    }
+    async function playSound() {
+      try{
+      if (!audioCtx) {
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        if(!AudioContextClass){showToast('Web Audio is not supported in this browser.');return;}
+        audioCtx = new AudioContextClass();
+        masterGain=audioCtx.createGain();masterGain.gain.value=Number(document.getElementById('masterVolume').value)/100;masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      stopSound();
+      renderPreview();
+      const buffer = audioCtx.createBuffer(1, lastBuffer.samples.length, lastBuffer.sampleRate);
+      buffer.copyToChannel(lastBuffer.samples, 0);
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(masterGain||audioCtx.destination);
+      source.start();
+      activeSource = source;
+      document.getElementById('btnPlay').setAttribute('aria-pressed','true');
+      document.getElementById('btnPlay').textContent='■ PLAYING';
+      document.getElementById('btnStop').disabled=false;
+      source.addEventListener('ended',()=>{if(activeSource===source){activeSource=null;if(animFrameId){cancelAnimationFrame(animFrameId);animFrameId=null;}document.getElementById('btnPlay').setAttribute('aria-pressed','false');document.getElementById('btnPlay').textContent='▶ PLAY';document.getElementById('btnStop').disabled=true;}});
+      const startTime = performance.now();
+      const durMs = state.duration * 1000;
+      function animatePlayhead(now) {
+        const elapsed = now - startTime;
+        const pct = Math.min(1, elapsed / durMs);
+        drawWaveform(lastBuffer.samples, pct);
+        if (pct < 1) {
+          animFrameId = requestAnimationFrame(animatePlayhead);
+        } else {
+          animFrameId = null;
+          activeSource = null;
+          drawWaveform(lastBuffer.samples, 0);
+        }
+      }
+      animFrameId = requestAnimationFrame(animatePlayhead);
+      }catch(error){stopSound();showToast('Audio preview failed. Check browser audio permissions.');}
+    }
+    function resizeCanvas() {
+      const canvas = document.getElementById('visualizer');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const scale = Math.min(1, Math.sqrt(2500000 / Math.max(1, rect.width * rect.height * dpr * dpr)));
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr * scale));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr * scale));
+      if (lastBuffer) drawWaveform(lastBuffer.samples, 0);
+    }
+    function drawWaveform(samples, playheadPct) {
+      const canvas = document.getElementById('visualizer');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const dpr = window.devicePixelRatio || 1;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#181e2c';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, '#00f0ff');
+      grad.addColorStop(0.5, '#38bdf8');
+      grad.addColorStop(1, '#ff0055');
+      if (isBarChart) {
+        const barWidth = Math.max(2, Math.floor(6 * dpr));
+        const gap = Math.max(1, Math.floor(2 * dpr));
+        const totalSlot = barWidth + gap;
+        const numBars = Math.max(1, Math.floor(w / totalSlot));
+        const bucketSize = Math.max(1, Math.floor(samples.length / numBars));
+        ctx.fillStyle = grad;
+        ctx.shadowColor = 'rgba(0, 240, 255, 0.35)';
+        ctx.shadowBlur = 5 * dpr;
+        for (let b = 0; b < numBars; b++) {
+          let peak = 0;
+          const start = b * bucketSize;
+          const end = Math.min(samples.length, start + bucketSize);
+          for (let j = start; j < end; j++) {
+            const absVal = Math.abs(samples[j]);
+            if (absVal > peak) peak = absVal;
+          }
+          const barH = Math.max(2 * dpr, peak * (h * 0.88));
+          const x = b * totalSlot;
+          const y = (h - barH) / 2;
+          ctx.fillRect(x, y, barWidth, barH);
+        }
+        ctx.shadowBlur = 0;
+      } else {
+        const step = Math.max(1, Math.floor(samples.length / w));
+        ctx.strokeStyle = grad;
+        ctx.shadowColor = 'rgba(0, 240, 255, 0.45)';
+        ctx.shadowBlur = 6 * dpr;
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const idx = Math.min(samples.length - 1, x * step);
+          const y = (1 - samples[idx]) * (h / 2);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      if (playheadPct > 0 && playheadPct < 1) {
+        const px = playheadPct * w;
+        ctx.strokeStyle = '#ffffff';
+        ctx.shadowColor = '#ff0055';
+        ctx.shadowBlur = 8 * dpr;
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, h);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+    function exportGsfx() {
+      const payload = {
+        format: 'GSFX',
+        version: 4,
+        timestamp: Date.now(),
+        params: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, 'glitch_' + Date.now() + '.gsfx');
+      showToast('Exported .GSFX preset');
+    }
+    function importGsfx(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if(file.size>256*1024){showToast('Preset file exceeds the 256 KiB limit.');e.target.value='';return;}
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data || data.format!=='GSFX' || data.version!==4) throw new Error('Unsupported GSFX file version.');
+          const clean=validateState(data.params);
+          applyState(clean);
+          playSound();
+          showToast('Imported .GSFX preset');
+        } catch (err) {
+          showToast(err.message||'Error reading .GSFX');
+        }
+        e.target.value = '';
+      };
+      reader.onerror=()=>{showToast('Could not read the selected preset.');e.target.value='';};
+      reader.readAsText(file);
+    }
+    function exportWav() {
+      if (!lastBuffer) renderPreview();
+      const samples = lastBuffer.samples;
+      const sampleRate = lastBuffer.sampleRate;
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      const blob = new Blob([view], { type: 'audio/wav' });
+      triggerDownload(blob, 'glitch_sfx_' + Date.now() + '.wav');
+      showToast('Exported .WAV audio');
+    }
+    function triggerDownload(blob, filename) {
+      if(window.ProgramSupport){window.ProgramSupport.downloadBlob(blob,filename);return;}
+      const url = URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    window.addEventListener('DOMContentLoaded', init);
+</script></body>
+</html>

@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kairox-78 Cipher Engine</title>
+  <meta name="description" content="An educational Base-78 cipher and binary-diagnostics experiment. It is not secure encryption and must not protect confidential data.">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/kairox78.svg?v=20260830-2">
+  <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
+<style>    :root {
+      --bg-dark: #070913;
+      --bg-gradient: radial-gradient(circle at 50% 50%, #0f172a 0%, #05070e 100%);
+      --card-bg: rgba(16, 22, 42, 0.72);
+      --border-glow: rgba(99, 102, 241, 0.25);
+      --accent-primary: #6366f1;
+      --accent-secondary: #06b6d4;
+      --text-main: #f1f5f9;
+      --text-label: #cbd5e1;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(9, 13, 26, 0.75);
+      --input-bg-focus: rgba(12, 18, 36, 0.92);
+      --input-border: rgba(148, 163, 184, 0.22);
+      --panel-bg: rgba(9, 13, 26, 0.45);
+      --panel-border: rgba(148, 163, 184, 0.16);
+      --divider-color: rgba(255, 255, 255, 0.08);
+      --orb-opacity: 0.45;
+      --orb-1: #4f46e5;
+      --orb-2: #0891b2;
+      --orb-3: #7c3aed;
+      --badge-bg: rgba(99, 102, 241, 0.15);
+      --badge-border: rgba(99, 102, 241, 0.35);
+      --badge-text: #c7d2fe;
+      --shield-bg: rgba(9, 13, 26, 0.72);
+      --shield-text: #fcd34d;
+      --error-bg: rgba(239, 68, 68, 0.12);
+      --error-border: rgba(239, 68, 68, 0.45);
+      --error-text: #fca5a5;
+      --error-badge-bg: rgba(239, 68, 68, 0.28);
+      --error-badge-text: #ffffff;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(16, 185, 129, 0.45);
+      --success-text: #6ee7b7;
+      --modal-backdrop: rgba(3, 6, 16, 0.78);
+      --modal-bg: #11182d;
+      --bin-bg: rgba(6, 10, 22, 0.85);
+      --bin-border: rgba(6, 182, 212, 0.32);
+      --bin-accent: #38bdf8;
+    }
+    body.light-theme {
+      --bg-dark: #eef2ff;
+      --bg-gradient: radial-gradient(circle at 50% 50%, #f8fafc 0%, #e0e7ff 100%);
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --border-glow: rgba(99, 102, 241, 0.28);
+      --accent-primary: #4f46e5;
+      --accent-secondary: #0284c7;
+      --text-main: #0f172a;
+      --text-label: #334155;
+      --text-muted: #64748b;
+      --input-bg: rgba(248, 250, 252, 0.9);
+      --input-bg-focus: #ffffff;
+      --input-border: rgba(100, 116, 139, 0.28);
+      --panel-bg: rgba(241, 245, 249, 0.8);
+      --panel-border: rgba(100, 116, 139, 0.2);
+      --divider-color: rgba(15, 23, 42, 0.09);
+      --orb-opacity: 0.32;
+      --orb-1: #818cf8;
+      --orb-2: #38bdf8;
+      --orb-3: #c084fc;
+      --badge-bg: rgba(79, 70, 229, 0.1);
+      --badge-border: rgba(79, 70, 229, 0.3);
+      --badge-text: #3730a3;
+      --shield-bg: rgba(241, 245, 249, 0.82);
+      --shield-text: #b45309;
+      --error-bg: rgba(239, 68, 68, 0.1);
+      --error-border: rgba(220, 38, 38, 0.4);
+      --error-text: #991b1b;
+      --error-badge-bg: #dc2626;
+      --error-badge-text: #ffffff;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(5, 150, 105, 0.4);
+      --success-text: #065f46;
+      --modal-backdrop: rgba(15, 23, 42, 0.48);
+      --modal-bg: #ffffff;
+      --bin-bg: rgba(241, 245, 249, 0.94);
+      --bin-border: rgba(2, 132, 199, 0.32);
+      --bin-accent: #0284c7;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    /* Animated Ambient Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: var(--bg-gradient);
+      transition: background 0.4s ease;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: var(--orb-opacity);
+      animation: floatOrb 18s infinite alternate ease-in-out;
+      transition: background 0.4s ease, opacity 0.4s ease;
+    }
+    .orb-1 {
+      width: 45vw;
+      height: 45vw;
+      max-width: 500px;
+      max-height: 500px;
+      background: var(--orb-1);
+      top: -10%;
+      left: -10%;
+    }
+    .orb-2 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 450px;
+      max-height: 450px;
+      background: var(--orb-2);
+      bottom: -10%;
+      right: -10%;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 30vw;
+      height: 30vw;
+      max-width: 350px;
+      max-height: 350px;
+      background: var(--orb-3);
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -12s;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -40px) scale(1.08); }
+      100% { transform: translate(-25px, 35px) scale(0.95); }
+    }
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 860px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .container.privacy-active {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 25px 60px -12px rgba(245, 158, 11, 0.18);
+    }
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--divider-color);
+    }
+    .title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .header-top-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .alphabet-badge {
+      font-family: monospace;
+      font-size: 0.73rem;
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      color: var(--badge-text);
+    }
+    .btn-theme-toggle,
+    .btn-privacy-master {
+      flex: 0 0 auto;
+      min-width: auto;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-main);
+      border: 1px solid var(--input-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+    .btn-theme-toggle:hover,
+    .btn-privacy-master:hover {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(99, 102, 241, 0.45);
+      transform: translateY(-1px);
+    }
+    .btn-privacy-master.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #f59e0b;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
+    }
+    .btn-theme-toggle svg,
+    .btn-privacy-master svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .shortcut-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    kbd {
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid var(--input-border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: monospace;
+      font-size: 0.7rem;
+      color: var(--text-main);
+    }
+    /* Collapsible Quick Session Tools */
+    .quick-bar {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    .quick-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      gap: 10px;
+    }
+    .quick-bar-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-label);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .storage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+    .btn-collapse-tools {
+      flex: 0 0 auto;
+      min-width: auto;
+      padding: 4px 10px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-label);
+      border: 1px solid var(--input-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-collapse-tools:hover {
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--text-main);
+    }
+    .btn-collapse-tools svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      transition: transform 0.3s ease;
+    }
+    .quick-bar.collapsed .btn-collapse-tools svg {
+      transform: rotate(-90deg);
+    }
+    .quick-bar-body {
+      max-height: 220px;
+      opacity: 1;
+      overflow: hidden;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--divider-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, margin-top 0.3s ease, padding-top 0.3s ease;
+    }
+    .quick-bar.collapsed .quick-bar-body {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+      padding-top: 0;
+      border-top-color: transparent;
+    }
+    .quick-bar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-bar-checks {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .storage-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .storage-toggle-wrap input[type="checkbox"] {
+      accent-color: var(--accent-primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .chip-btn {
+      flex: 0 0 auto;
+      min-width: auto;
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 8px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--badge-border);
+      transition: all 0.2s ease;
+    }
+    .chip-btn:hover {
+      background: rgba(99, 102, 241, 0.28);
+      border-color: rgba(99, 102, 241, 0.5);
+      transform: translateY(-1px);
+    }
+    .chip-btn.danger-chip {
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+    .chip-btn.danger-chip:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 20px;
+      }
+      .header-meta {
+        align-items: flex-start;
+      }
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-label);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hint {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+    .input-with-tools {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.3s ease;
+      outline: none;
+    }
+    .input-with-tools input {
+      padding-right: 78px;
+    }
+    .input-with-single-tool input {
+      padding-right: 46px;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    textarea:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      background: var(--input-bg-focus);
+    }
+    /* Privacy Blur Masking for Crypto Keys & Result Output ONLY (Input Payload excluded) */
+    .security-note{max-width:760px;margin:8px 0 0;padding:8px 10px;border:1px solid #f59e0b66;border-radius:8px;background:#3b280f;color:#ffe6ad;font-size:11px;line-height:1.5}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:760px){.security-note{font-size:10px}}
+    .crypto-masked {
+      filter: blur(7px);
+      user-select: none;
+      letter-spacing: 2px;
+    }
+    .crypto-masked:focus {
+      filter: blur(5px);
+    }
+    .textarea-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .privacy-shield {
+      position: absolute;
+      inset: 1px;
+      border-radius: 11px;
+      background: var(--shield-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--shield-text);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 2;
+    }
+    .privacy-shield svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+    .container.privacy-active .privacy-shield.has-content {
+      opacity: 1;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .field-tools {
+      position: absolute;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+    }
+    .icon-btn {
+      flex: 0 0 auto;
+      min-width: auto;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-label);
+      border: 1px solid var(--input-border);
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover {
+      background: rgba(99, 102, 241, 0.28);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    /* Key Strength Bar */
+    .strength-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .strength-track {
+      flex: 1;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #ef4444;
+      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease;
+    }
+    .strength-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      min-width: 54px;
+      text-align: right;
+    }
+    textarea {
+      min-height: 118px;
+      resize: vertical;
+      font-family: 'Consolas', 'Monaco', monospace;
+      line-height: 1.5;
+    }
+    /* HexXor Toggle Box */
+    .hexxor-wrapper {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+    .hexxor-wrapper.active {
+      border-color: rgba(6, 182, 212, 0.5);
+      background: rgba(6, 182, 212, 0.07);
+    }
+    .toggle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .layer-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(6, 182, 212, 0.16);
+      color: #06b6d4;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+    .sr-only-checkbox {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+      transition: background 0.3s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
+    }
+    .sr-only-checkbox:focus-visible + .switch {
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.4);
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .sr-only-checkbox:checked + .switch {
+      background: var(--accent-secondary);
+    }
+    .sr-only-checkbox:checked + .switch::after {
+      transform: translateX(20px);
+    }
+    .hexxor-input-area {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.35s ease, opacity 0.3s ease, margin-top 0.35s ease;
+    }
+    .hexxor-wrapper.active .hexxor-input-area {
+      max-height: 100px;
+      opacity: 1;
+      margin-top: 12px;
+    }
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      min-width: 140px;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    .btn-encode {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.55);
+    }
+    .btn-encode:hover {
+      box-shadow: 0 12px 24px -4px rgba(99, 102, 241, 0.75);
+      transform: translateY(-2px);
+    }
+    .btn-decode {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+      color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(6, 182, 212, 0.5);
+    }
+    .btn-decode:hover {
+      box-shadow: 0 12px 24px -4px rgba(6, 182, 212, 0.7);
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      flex: 0 0 auto;
+      min-width: auto;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-main);
+      border: 1px solid var(--input-border);
+    }
+    .btn-secondary:hover {
+      background: rgba(148, 163, 184, 0.25);
+    }
+    /* Status / Error Banner */
+    .status-box {
+      border-radius: 12px;
+      padding: 0 16px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-bottom: 0;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .status-box.visible {
+      padding: 14px 16px;
+      max-height: 260px;
+      opacity: 1;
+      margin-bottom: 18px;
+    }
+    .status-box.error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    .status-box.success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+    .error-code {
+      display: inline-block;
+      font-family: monospace;
+      font-weight: 700;
+      background: var(--error-badge-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 8px;
+      color: var(--error-badge-text);
+    }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+    .output-header,
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .output-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mini-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .mini-btn {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      min-width: auto;
+      border-radius: 8px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--badge-border);
+    }
+    .mini-btn:hover {
+      background: rgba(99, 102, 241, 0.28);
+    }
+    .mini-btn.copied {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #10b981;
+    }
+    /* Hex & Frame Diagnostics Inspector Panel */
+    .binary-panel {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      border-radius: 14px;
+      background: var(--bin-bg);
+      border: 1px solid transparent;
+      transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, margin-top 0.35s ease, padding 0.35s ease, border-color 0.3s ease;
+    }
+    .binary-panel.open {
+      max-height: 520px;
+      opacity: 1;
+      margin-top: 16px;
+      padding: 16px;
+      border-color: var(--bin-border);
+    }
+    .binary-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--divider-color);
+    }
+    .binary-panel-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--bin-accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .binary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .binary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .bin-block {
+      background: rgba(148, 163, 184, 0.06);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bin-block.full-span {
+      grid-column: 1 / -1;
+    }
+    .bin-block-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bin-code {
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      word-break: break-all;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+    .bin-code.error-highlight {
+      color: #f87171;
+    }
+    /* Telemetry Footer Bar */
+    .telemetry-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--divider-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .telemetry-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .telemetry-pill {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      color: var(--text-label);
+    }
+    .telemetry-pill span {
+      color: var(--accent-secondary);
+      font-weight: 600;
+    }
+    /* Custom Confirmation Modal for Panic Wipe All */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--modal-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      transform: scale(0.94) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-overlay.open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ef4444;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-desc {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-label);
+      margin-bottom: 20px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .btn-danger-solid {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(239, 68, 68, 0.55);
+    }
+    .btn-danger-solid:hover {
+      box-shadow: 0 10px 22px -4px rgba(239, 68, 68, 0.75);
+      transform: translateY(-1px);
+    }
+</style></head>
+<body>
+  <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <main class="container" id="mainContainer">
+    <header>
+      <div class="title-group">
+        <h1>KAIROX-78 CIPHER ENGINE</h1>
+        <p>Experimental educational cipher playground · local-only processing</p>
+        <p class="security-note" role="note"><strong>Not secure encryption:</strong> this home-grown cipher is not independently reviewed and must not protect real passwords, private messages, or financial/medical data. If enabled, auto-save stores keys as readable text in this browser’s localStorage.</p>
+      </div>
+      <div class="header-meta">
+        <div class="header-top-tools">
+          <div class="alphabet-badge" title="78-Character Target Set">
+            0-9 A-Z a-z +-/:!@#$%^&amp;*=~?
+          </div>
+          <button type="button" class="btn-theme-toggle" id="btnToggleTheme" title="Switch Light / Dark Theme">
+            <svg id="themeIcon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span id="themeText">Light</span>
+          </button>
+          <button type="button" class="btn-privacy-master" id="btnTogglePrivacy" title="Hide or reveal keys, salts, and Result Output (Alt+H)">
+            <svg id="privacyMasterIcon" viewBox="0 0 24 24">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span id="privacyMasterText">Hide Crypto Data</span>
+          </button>
+        </div>
+        <div class="shortcut-hint">
+          <kbd>Ctrl</kbd>+<kbd>Enter</kbd> Encode &nbsp;·&nbsp; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> Decode &nbsp;·&nbsp; <kbd>Alt</kbd>+<kbd>H</kbd> Hide Data
+        </div>
+      </div>
+    </header>
+    <div class="quick-bar" id="quickToolsBar">
+      <div class="quick-bar-header" id="quickToolsHeader">
+        <div class="quick-bar-title">
+          <span class="storage-dot" id="storageIndicatorDot" role="status" aria-live="polite" aria-label="Key auto-save is off" title="LocalStorage Auto-Save Status"></span>
+          <span>Quick Session Tools</span>
+        </div>
+        <button type="button" class="btn-collapse-tools" id="btnCollapseTools" aria-expanded="true">
+          <span id="collapseToolsText">Collapse</span>
+          <svg viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="quick-bar-body">
+        <div class="quick-bar-actions">
+          <button type="button" class="chip-btn" id="btnGenFullSuite">Generate Full Key Suite</button>
+          <button type="button" class="chip-btn" id="btnCopyBundle">Copy Key Config</button>
+          <button type="button" class="chip-btn danger-chip" id="btnWipeAll">Panic Wipe All</button>
+        </div>
+        <div class="quick-bar-checks">
+          <label class="storage-toggle-wrap" for="autoSaveKeys">
+            <input type="checkbox" id="autoSaveKeys" aria-describedby="autoSaveWarning">
+            <span class="sr-only" id="autoSaveWarning">Off by default. Enabling this stores secret keys as readable text in this browser origin; unchecking removes them.</span>
+            <span>Remember keys in localStorage (plain text)</span>
+          </label>
+          <label class="storage-toggle-wrap" for="showBinaryDiag" title="Inspect hex bytes, frame header, and decrypted text hex dump">
+            <input type="checkbox" id="showBinaryDiag">
+            <span>Show Hex Diagnostics</span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="controls-grid">
+      <div class="input-group">
+        <label for="secretKey">
+          Secret Passphrase
+          <span class="hint">Required (min 4 chars)</span>
+        </label>
+        <div class="input-with-tools">
+          <input type="password" id="secretKey" maxlength="256" placeholder="Enter secret key..." autocomplete="off" aria-describedby="strengthLabel">
+          <div class="field-tools">
+            <button type="button" class="icon-btn" id="btnTogglePass" title="Show or hide passphrase" aria-label="Show passphrase" aria-pressed="false">
+              <svg id="eyeIcon" viewBox="0 0 24 24">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="btnGenPass" title="Generate random strong passphrase" aria-label="Generate random passphrase">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="2" width="20" height="20" rx="4" ry="4"></rect>
+                <circle cx="8" cy="8" r="1.2" fill="currentColor"></circle>
+                <circle cx="16" cy="8" r="1.2" fill="currentColor"></circle>
+                <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+                <circle cx="8" cy="16" r="1.2" fill="currentColor"></circle>
+                <circle cx="16" cy="16" r="1.2" fill="currentColor"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="strength-meter" title="Passphrase entropy estimation">
+          <div class="strength-track">
+            <div class="strength-fill" id="strengthFill" role="meter" aria-label="Passphrase strength estimate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Empty"></div>
+          </div>
+          <span class="strength-label" id="strengthLabel" role="status" aria-live="polite">Empty</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="saltInput">
+          Custom Salt / Nonce
+          <span class="hint">Optional (max 128 chars)</span>
+        </label>
+        <div class="input-with-tools input-with-single-tool">
+          <input type="text" id="saltInput" maxlength="128" placeholder="e.g. session-2026" autocomplete="off">
+          <div class="field-tools">
+            <button type="button" class="icon-btn" id="btnGenSalt" title="Generate random salt" aria-label="Generate random salt">
+              <svg viewBox="0 0 24 24">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hexxor-wrapper" id="hexXorBox">
+      <label class="toggle-header" for="enableHexXor">
+        <span class="toggle-label">
+          <span>Enable HexXor Pre/Post Masking Layer</span>
+          <span class="layer-tag">Dual-Layer</span>
+        </span>
+        <input type="checkbox" id="enableHexXor" class="sr-only-checkbox">
+        <span class="switch"></span>
+      </label>
+      <div class="hexxor-input-area">
+        <div class="input-with-tools input-with-single-tool">
+          <input type="text" id="hexXorKey" maxlength="256" placeholder="Enter valid Hex string (e.g., 4A9F0C1E or 0xDEADBEEF)..." autocomplete="off">
+          <div class="field-tools">
+            <button type="button" class="icon-btn" id="btnGenHex" title="Generate random 64-bit Hex mask" aria-label="Generate random Hex mask">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="2" width="20" height="20" rx="4" ry="4"></rect>
+                <circle cx="8" cy="8" r="1.2" fill="currentColor"></circle>
+                <circle cx="16" cy="8" r="1.2" fill="currentColor"></circle>
+                <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+                <circle cx="8" cy="16" r="1.2" fill="currentColor"></circle>
+                <circle cx="16" cy="16" r="1.2" fill="currentColor"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="statusBanner" class="status-box" role="alert" aria-live="assertive" aria-atomic="true"></div>
+    <div class="input-group">
+      <div class="input-header">
+        <div class="output-label-wrap">
+          <label for="inputText">Input Payload</label>
+          <span class="hint" id="inputStats">0 chars · 0 B</span>
+        </div>
+        <div class="mini-actions">
+          <button type="button" class="mini-btn" id="btnPasteInput">Paste</button>
+        </div>
+      </div>
+      <div class="textarea-wrap">
+<textarea id="inputText" maxlength="524288" spellcheck="false" aria-label="Cipher input or plaintext, maximum 512 KiB" placeholder="Type plain text to encode, or paste Kairox-78 ciphertext to decode..."></textarea>      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-encode" id="btnEncode">
+        <span>Encode Text</span>
+      </button>
+      <button type="button" class="btn-decode" id="btnDecode">
+        <span>Decode Cipher</span>
+      </button>
+      <button type="button" class="btn-secondary" id="btnClear" title="Clear input and output fields">
+        Clear
+      </button>
+    </div>
+    <div class="input-group">
+      <div class="output-header">
+        <div class="output-label-wrap">
+          <label for="outputText">Result Output</label>
+          <span class="hint" id="outputStats">0 chars · 0 B</span>
+        </div>
+        <div class="mini-actions">
+          <button type="button" class="mini-btn" id="btnSwap">Move to Input ↑</button>
+          <button type="button" class="mini-btn" id="btnCopy">Copy Result</button>
+        </div>
+      </div>
+      <div class="textarea-wrap">
+<textarea id="outputText" readonly placeholder="Encrypted or decrypted output will appear here..."></textarea>        <div class="privacy-shield" id="outputPrivacyShield" title="Click to reveal hidden Result Output">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Result Output Hidden · Click to Reveal</span>
+        </div>
+      </div>
+    </div>
+    <!-- Hex & Frame Diagnostics Inspector Panel -->
+    <div class="binary-panel" id="binaryDiagPanel" aria-live="polite">
+      <div class="binary-panel-header">
+        <div class="binary-panel-title">
+          <span>Hex &amp; Frame Diagnostics</span>
+        </div>
+        <button type="button" class="mini-btn" id="btnCopyBinary">Copy Hex Dump</button>
+      </div>
+      <div class="binary-grid">
+        <div class="bin-block">
+          <div class="bin-block-label">
+            <span>Key &amp; Seed State (HEX)</span>
+            <span id="binKeyMeta">0 B</span>
+          </div>
+          <div class="bin-code" id="binKeyDump">Waiting for key material...</div>
+        </div>
+        <div class="bin-block">
+          <div class="bin-block-label">
+            <span>Frame Header / Checksum (HEX)</span>
+            <span id="binFrameMeta">No Frame</span>
+          </div>
+          <div class="bin-code" id="binFrameDump">Run Encode or Decode to inspect 4-byte frame header...</div>
+        </div>
+        <div class="bin-block full-span">
+          <div class="bin-block-label">
+            <span>Input Payload Hex Dump (UTF-8 Bytes)</span>
+            <span id="binInputMeta">0 B</span>
+          </div>
+          <div class="bin-code" id="binInputDump">—</div>
+        </div>
+        <div class="bin-block full-span">
+          <div class="bin-block-label">
+            <span>Decrypted Text Hex Dump (UTF-8 Bytes)</span>
+            <span id="binOutputMeta">0 B</span>
+          </div>
+          <div class="bin-code" id="binOutputDump">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="telemetry-bar">
+      <div class="telemetry-pills">
+        <div class="telemetry-pill">Mode: <span id="teleMode">Standby</span></div>
+        <div class="telemetry-pill">Ratio: <span id="teleRatio">—</span></div>
+        <div class="telemetry-pill">Privacy Shield: <span id="telePrivacy">Visible</span></div>
+      </div>
+      <div>Kairox-78 v2.5 · Zero-Dependency Engine</div>
+    </div>
+  </main>
+  <!-- Confirmation Modal for Panic Wipe All -->
+  <div class="modal-overlay" id="wipeModal" role="dialog" aria-modal="true" aria-labelledby="wipeModalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="wipeModalTitle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Confirm Panic Wipe</span>
+      </div>
+      <p class="modal-desc">
+        Are you sure you want to wipe all data? This will permanently erase your Secret Passphrase, Salt, HexXor key, saved localStorage credentials, and all text payloads. This action cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnCancelWipe">Cancel</button>
+        <button type="button" class="btn-danger-solid" id="btnConfirmWipe">Yes, Wipe Everything</button>
+      </div>
+    </div>
+  </div>
+<script>    /**
+     * KAIROX-78 CUSTOM CRYPTOGRAPHIC ENGINE
+     * -------------------------------------------------------------------------
+     * Expanded 78-Character Alphabet:
+     * 0-9 (10) + A-Z (26) + a-z (26) + +-/:!@#$%^&*=~? (16) = 78 unique symbols
+     */
+    const BASE78_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-/:!@#$%^&*=~?";
+    const MAGIC_SIGNATURE = 0x4E; // 'N' for Kairox-78
+    const STORAGE_KEY_DATA = "kairox78_saved_credentials";
+    const STORAGE_KEY_UI = "kairox78_ui_prefs";
+    const MAX_PAYLOAD_BYTES = 524288; // 512 KB hard safety limit
+    // Stores latest cryptographic frame trace for Hex Diagnostics
+    const lastDiagTrace = {
+      operation: "IDLE",
+      status: "OK",
+      errorCode: null,
+      headerBytes: null,
+      encryptedBytes: null,
+      decryptedBytes: null,
+      notes: "No operation executed yet."
+    };
+    class KairoxError extends Error {
+      constructor(code, message) {
+        super(message);
+        this.name = "KairoxError";
+        this.code = code;
+      }
+    }
+    const ERROR_CODES = {
+      ERR_EMPTY_INPUT: "ERR_EMPTY_INPUT",
+      ERR_PAYLOAD_TOO_LARGE: "ERR_PAYLOAD_TOO_LARGE",
+      ERR_KEY_MISSING: "ERR_KEY_MISSING",
+      ERR_KEY_TOO_SHORT: "ERR_KEY_TOO_SHORT",
+      ERR_KEY_TOO_LONG: "ERR_KEY_TOO_LONG",
+      ERR_KEY_CONTROL_CHARS: "ERR_KEY_CONTROL_CHARS",
+      ERR_SALT_TOO_LONG: "ERR_SALT_TOO_LONG",
+      ERR_HEXXOR_EMPTY: "ERR_HEXXOR_EMPTY",
+      ERR_HEXXOR_INVALID_CHAR: "ERR_HEXXOR_INVALID_CHAR",
+      ERR_HEXXOR_ODD_LENGTH: "ERR_HEXXOR_ODD_LENGTH",
+      ERR_HEXXOR_TOO_LONG: "ERR_HEXXOR_TOO_LONG",
+      ERR_HEXXOR_ALL_ZERO: "ERR_HEXXOR_ALL_ZERO",
+      ERR_HEXXOR_KEY_MISMATCH: "ERR_HEXXOR_KEY_MISMATCH",
+      ERR_CIPHER_INVALID_CHAR: "ERR_CIPHER_INVALID_CHAR",
+      ERR_CIPHER_WHITESPACE: "ERR_CIPHER_WHITESPACE",
+      ERR_CIPHER_TOO_SHORT: "ERR_CIPHER_TOO_SHORT",
+      ERR_UNSUPPORTED_VERSION: "ERR_UNSUPPORTED_VERSION",
+      ERR_AUTH_OR_KEY_MISMATCH: "ERR_AUTH_OR_KEY_MISMATCH",
+      ERR_CHECKSUM_CORRUPTED: "ERR_CHECKSUM_CORRUPTED",
+      ERR_UTF8_DECODE_FAILED: "ERR_UTF8_DECODE_FAILED",
+      ERR_STORAGE_UNAVAILABLE: "ERR_STORAGE_UNAVAILABLE",
+      ERR_NOTHING_TO_COPY: "ERR_NOTHING_TO_COPY",
+      ERR_NOTHING_TO_SWAP: "ERR_NOTHING_TO_SWAP"
+    };
+    // Custom 32-bit PRNG (Mulberry32 + SplitMix32 mixer)
+    function createPRNG(seedStr) {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < seedStr.length; i++) {
+        const ch = seedStr.charCodeAt(i);
+        const shift = i & 7;
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ((ch << shift) | (ch >>> (8 - shift))) & 0xFFFF;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      let state = (h1 ^ h2) >>> 0;
+      return function nextUint32() {
+        state = (state + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(state ^ (state >>> 15), 1 | state);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0);
+      };
+    }
+    // Generate keyed permutation of the 78-character alphabet & 256-byte S-Box
+    function deriveKeyMaterial(passphrase, salt) {
+      if (!passphrase || passphrase.trim().length === 0) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_KEY_MISSING,
+          "Secret Passphrase is required to initialize the cipher engine."
+        );
+      }
+      if (/[\x00-\x1F\x7F]/.test(passphrase)) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_KEY_CONTROL_CHARS,
+          "Secret Passphrase contains non-printable ASCII control characters."
+        );
+      }
+      const trimmedPass = passphrase.trim();
+      if (trimmedPass.length < 4) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_KEY_TOO_SHORT,
+          "Secret Passphrase must contain at least 4 non-space characters."
+        );
+      }
+      if (passphrase.length > 256) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_KEY_TOO_LONG,
+          "Secret Passphrase exceeds maximum allowed length of 256 characters."
+        );
+      }
+      const normalizedSalt = (salt || "").trim();
+      if (normalizedSalt.length > 128) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_SALT_TOO_LONG,
+          "Custom Salt exceeds maximum allowed length of 128 characters."
+        );
+      }
+      const combinedSeed = `P${passphrase.length}:${passphrase}|S${normalizedSalt.length}:${normalizedSalt}|KAIROX78`;
+      const rand = createPRNG(combinedSeed);
+      const alphaArr = BASE78_ALPHABET.split("");
+      for (let i = alphaArr.length - 1; i > 0; i--) {
+        const j = rand() % (i + 1);
+        const tmp = alphaArr[i];
+        alphaArr[i] = alphaArr[j];
+        alphaArr[j] = tmp;
+      }
+      const keyedAlphabet = alphaArr.join("");
+      const reverseMap = new Map();
+      for (let i = 0; i < keyedAlphabet.length; i++) {
+        reverseMap.set(keyedAlphabet[i], i);
+      }
+      const sbox = new Uint8Array(256);
+      const invSbox = new Uint8Array(256);
+      for (let i = 0; i < 256; i++) sbox[i] = i;
+      for (let i = 255; i > 0; i--) {
+        const j = rand() % (i + 1);
+        const tmp = sbox[i];
+        sbox[i] = sbox[j];
+        sbox[j] = tmp;
+      }
+      for (let i = 0; i < 256; i++) {
+        invSbox[sbox[i]] = i;
+      }
+      return { keyedAlphabet, reverseMap, sbox, invSbox, rand };
+    }
+    // Parse and validate HexXor string into Uint8Array
+    function parseHexXorMask(hexInput) {
+      if (!hexInput || hexInput.trim().length === 0) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_HEXXOR_EMPTY,
+          "HexXor is enabled, but no Hex key was provided."
+        );
+      }
+      const cleaned = hexInput.trim().replace(/^0x/i, "").replace(/\s+/g, "");
+      if (cleaned.length === 0) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_HEXXOR_EMPTY,
+          "HexXor key cannot consist solely of a '0x' prefix."
+        );
+      }
+      if (cleaned.length > 256) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_HEXXOR_TOO_LONG,
+          "HexXor key exceeds maximum limit of 256 hex characters (128 bytes)."
+        );
+      }
+      if (!/^[0-9a-fA-F]+$/.test(cleaned)) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_HEXXOR_INVALID_CHAR,
+          "HexXor key contains non-hexadecimal characters. Only 0-9 and A-F are allowed."
+        );
+      }
+      if (cleaned.length % 2 !== 0) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_HEXXOR_ODD_LENGTH,
+          "HexXor key must have an even number of hex digits (complete byte pairs)."
+        );
+      }
+      if (/^0+$/.test(cleaned)) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_HEXXOR_ALL_ZERO,
+          "Null HexXor mask (all zeros) provides zero XOR diffusion and is rejected."
+        );
+      }
+      const mask = new Uint8Array(cleaned.length / 2);
+      for (let i = 0; i < cleaned.length; i += 2) {
+        mask[i / 2] = parseInt(cleaned.substring(i, i + 2), 16);
+      }
+      return mask;
+    }
+    // Apply cyclic HexXor over byte array
+    function applyHexXor(bytes, maskBytes) {
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) {
+        out[i] = bytes[i] ^ maskBytes[i % maskBytes.length];
+      }
+      return out;
+    }
+    // Compute 16-bit integrity checksum over plaintext bytes
+    function computeChecksum16(bytes) {
+      let c1 = 0x5A;
+      let c2 = 0xA5;
+      for (let i = 0; i < bytes.length; i++) {
+        c1 = (c1 + bytes[i] + ((i * 17) & 0xFF)) & 0xFF;
+        c2 = (c2 ^ ((c1 << 3) | (c1 >>> 5)) ^ bytes[i]) & 0xFF;
+      }
+      return [c1, c2];
+    }
+    // Convert Uint8Array to Base-78 String using BigInt arithmetic
+    function bytesToBase78(bytes, keyedAlphabet) {
+      let leadingZeros = 0;
+      while (leadingZeros < bytes.length && bytes[leadingZeros] === 0) {
+        leadingZeros++;
+      }
+      let num = 0n;
+      for (let i = 0; i < bytes.length; i++) {
+        num = (num << 8n) | BigInt(bytes[i]);
+      }
+      const base = 78n;
+      let encoded = "";
+      while (num > 0n) {
+        const rem = Number(num % base);
+        encoded = keyedAlphabet[rem] + encoded;
+        num = num / base;
+      }
+      return keyedAlphabet[0].repeat(leadingZeros) + encoded;
+    }
+    // Convert Base-78 String back to Uint8Array
+    function base78ToBytes(cipherStr, reverseMap, zeroChar) {
+      if (/\s/.test(cipherStr)) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_CIPHER_WHITESPACE,
+          "Ciphertext contains internal whitespace or line breaks. Provide a contiguous Kairox-78 token."
+        );
+      }
+      for (let i = 0; i < cipherStr.length; i++) {
+        if (!reverseMap.has(cipherStr[i])) {
+          throw new KairoxError(
+            ERROR_CODES.ERR_CIPHER_INVALID_CHAR,
+            `Invalid symbol '${cipherStr[i]}' at index ${i}. Expected only Kairox-78 alphabet characters.`
+          );
+        }
+      }
+      let leadingZeros = 0;
+      while (leadingZeros < cipherStr.length && cipherStr[leadingZeros] === zeroChar) {
+        leadingZeros++;
+      }
+      let num = 0n;
+      const base = 78n;
+      for (let i = leadingZeros; i < cipherStr.length; i++) {
+        const val = BigInt(reverseMap.get(cipherStr[i]));
+        num = num * base + val;
+      }
+      const tempBytes = [];
+      while (num > 0n) {
+        tempBytes.push(Number(num & 0xFFn));
+        num >>= 8n;
+      }
+      tempBytes.reverse();
+      const result = new Uint8Array(leadingZeros + tempBytes.length);
+      result.set(tempBytes, leadingZeros);
+      return result;
+    }
+    // Main Encryption Routine
+    function encryptKairox78(plainText, passphrase, salt, useHexXor, hexXorStr) {
+      lastDiagTrace.operation = "ENCODE";
+      lastDiagTrace.status = "OK";
+      lastDiagTrace.errorCode = null;
+      lastDiagTrace.headerBytes = null;
+      lastDiagTrace.encryptedBytes = null;
+      lastDiagTrace.decryptedBytes = null;
+      if (!plainText || plainText.length === 0) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_EMPTY_INPUT,
+          "Input text cannot be empty when encoding."
+        );
+      }
+      const rawBytes = new TextEncoder().encode(plainText);
+      if (rawBytes.length > MAX_PAYLOAD_BYTES) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_PAYLOAD_TOO_LARGE,
+          `Input payload (${rawBytes.length} bytes) exceeds the 512 KB engine limit.`
+        );
+      }
+      const { keyedAlphabet, sbox, rand } = deriveKeyMaterial(passphrase, salt);
+      const hexMask = useHexXor ? parseHexXorMask(hexXorStr) : null;
+      const [chk1, chk2] = computeChecksum16(rawBytes);
+      const payload = hexMask ? applyHexXor(rawBytes, hexMask) : rawBytes;
+      const flags = useHexXor ? 0x01 : 0x00;
+      const frame = new Uint8Array(4 + payload.length);
+      frame[0] = MAGIC_SIGNATURE;
+      frame[1] = flags;
+      frame[2] = chk1;
+      frame[3] = chk2;
+      frame.set(payload, 4);
+      lastDiagTrace.headerBytes = frame.slice(0, 4);
+      const encrypted = new Uint8Array(frame.length);
+      let prevCipher = rand() & 0xFF;
+      for (let i = 0; i < frame.length; i++) {
+        const keystreamByte = rand() & 0xFF;
+        const mixed = (frame[i] ^ keystreamByte ^ prevCipher) & 0xFF;
+        const sub = sbox[mixed];
+        const finalByte = (sub + ((i * 13) & 0xFF)) & 0xFF;
+        encrypted[i] = finalByte;
+        prevCipher = finalByte;
+      }
+      lastDiagTrace.encryptedBytes = encrypted;
+      lastDiagTrace.notes = `Frame built: Magic=0x${MAGIC_SIGNATURE.toString(16).toUpperCase()}, Flags=0x0${flags}, Checksum=0x${chk1.toString(16).padStart(2, "0").toUpperCase()}${chk2.toString(16).padStart(2, "0").toUpperCase()}`;
+      return bytesToBase78(encrypted, keyedAlphabet);
+    }
+    // Main Decryption Routine
+    function decryptKairox78(cipherText, passphrase, salt, useHexXor, hexXorStr) {
+      lastDiagTrace.operation = "DECODE";
+      lastDiagTrace.status = "OK";
+      lastDiagTrace.errorCode = null;
+      lastDiagTrace.headerBytes = null;
+      lastDiagTrace.encryptedBytes = null;
+      lastDiagTrace.decryptedBytes = null;
+      const cleanedCipher = cipherText.trim();
+      if (!cleanedCipher) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_EMPTY_INPUT,
+          "Ciphertext cannot be empty when decoding."
+        );
+      }
+      if (cleanedCipher.length > MAX_PAYLOAD_BYTES * 2) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_PAYLOAD_TOO_LARGE,
+          "Ciphertext exceeds maximum allowed frame size."
+        );
+      }
+      const { keyedAlphabet, reverseMap, invSbox, rand } = deriveKeyMaterial(passphrase, salt);
+      const hexMask = useHexXor ? parseHexXorMask(hexXorStr) : null;
+      const encrypted = base78ToBytes(cleanedCipher, reverseMap, keyedAlphabet[0]);
+      lastDiagTrace.encryptedBytes = encrypted;
+      if (encrypted.length < 5) {
+        throw new KairoxError(
+          ERROR_CODES.ERR_CIPHER_TOO_SHORT,
+          "Ciphertext is truncated or too short to contain a valid Kairox-78 frame."
+        );
+      }
+      const frame = new Uint8Array(encrypted.length);
+      let prevCipher = rand() & 0xFF;
+      for (let i = 0; i < encrypted.length; i++) {
+        const keystreamByte = rand() & 0xFF;
+        const currentCipher = encrypted[i];
+        const unrotated = (currentCipher - ((i * 13) & 0xFF) + 256) & 0xFF;
+        const unsub = invSbox[unrotated];
+        frame[i] = (unsub ^ keystreamByte ^ prevCipher) & 0xFF;
+        prevCipher = currentCipher;
+      }
+      const magic = frame[0];
+      const flags = frame[1];
+      const expectedChk1 = frame[2];
+      const expectedChk2 = frame[3];
+      lastDiagTrace.headerBytes = frame.slice(0, 4);
+      const maskedPayload = frame.slice(4);
+      const rawBytes = hexMask ? applyHexXor(maskedPayload, hexMask) : maskedPayload;
+      lastDiagTrace.decryptedBytes = rawBytes;
+      if (magic === 0x4B) {
+        lastDiagTrace.notes = `Detected Magic=0x4B (Legacy Kairox-66), expected 0x4E.`;
+        throw new KairoxError(
+          ERROR_CODES.ERR_UNSUPPORTED_VERSION,
+          "Legacy Kairox-66 frame detected. This engine expects a Kairox-78 (0x4E) ciphertext."
+        );
+      }
+      if (magic !== MAGIC_SIGNATURE) {
+        lastDiagTrace.notes = `Magic mismatch: got 0x${magic.toString(16).padStart(2, "0").toUpperCase()}, expected 0x4E. Key or Salt differs.`;
+        throw new KairoxError(
+          ERROR_CODES.ERR_AUTH_OR_KEY_MISMATCH,
+          "Decryption failed: Invalid Passphrase, wrong Salt, or corrupted ciphertext."
+        );
+      }
+      const cipherUsedHexXor = (flags & 0x01) === 0x01;
+      if (cipherUsedHexXor !== useHexXor) {
+        lastDiagTrace.notes = `Flags byte=0x${flags.toString(16).padStart(2, "0").toUpperCase()} indicates HexXor=${cipherUsedHexXor ? "ON" : "OFF"}, UI is ${useHexXor ? "ON" : "OFF"}.`;
+        throw new KairoxError(
+          ERROR_CODES.ERR_AUTH_OR_KEY_MISMATCH,
+          cipherUsedHexXor
+            ? "This ciphertext requires HexXor to be ENABLED with the matching Hex key."
+            : "This ciphertext was encoded WITHOUT HexXor. Disable HexXor to decode."
+        );
+      }
+      const [actualChk1, actualChk2] = computeChecksum16(rawBytes);
+      if (actualChk1 !== expectedChk1 || actualChk2 !== expectedChk2) {
+        lastDiagTrace.notes = `Checksum mismatch: header has 0x${expectedChk1.toString(16).padStart(2, "0").toUpperCase()}${expectedChk2.toString(16).padStart(2, "0").toUpperCase()}, computed 0x${actualChk1.toString(16).padStart(2, "0").toUpperCase()}${actualChk2.toString(16).padStart(2, "0").toUpperCase()}.`;
+        if (useHexXor) {
+          throw new KairoxError(
+            ERROR_CODES.ERR_HEXXOR_KEY_MISMATCH,
+            "HexXor verification failed: The Hex key does not match the key used during encoding, or data is corrupted."
+          );
+        }
+        throw new KairoxError(
+          ERROR_CODES.ERR_CHECKSUM_CORRUPTED,
+          "Integrity checksum failed: Ciphertext has been altered or truncated."
+        );
+      }
+      try {
+        const decoder = new TextDecoder("utf-8", { fatal: true });
+        const textOut = decoder.decode(rawBytes);
+        lastDiagTrace.notes = `Verified Magic=0x4E, Flags=0x0${flags}, Checksum=0x${actualChk1.toString(16).padStart(2, "0").toUpperCase()}${actualChk2.toString(16).padStart(2, "0").toUpperCase()}.`;
+        return textOut;
+      } catch (e) {
+        lastDiagTrace.notes = `UTF-8 fatal decode error across ${rawBytes.length} payload bytes.`;
+        throw new KairoxError(
+          ERROR_CODES.ERR_UTF8_DECODE_FAILED,
+          "UTF-8 decoding failed: Decrypted byte sequence is not valid UTF-8 text."
+        );
+      }
+    }
+    // Cryptographically Random Token Helpers
+    function randomFromCharset(length, charset) {
+      if(!Number.isInteger(length)||length<1||!charset)throw new Error('Invalid random token request.');
+      if(!window.crypto||!crypto.getRandomValues)throw new Error('Secure random generation is unavailable in this browser.');
+      const ceiling=Math.floor(0x100000000/charset.length)*charset.length;
+      const out=[];
+      while(out.length<length){
+        const batch=new Uint32Array(Math.max(16,Math.min(256,(length-out.length)*2)));
+        crypto.getRandomValues(batch);
+        for(const value of batch){if(value<ceiling){out.push(charset[value%charset.length]);if(out.length===length)break;}}
+      }
+      return out.join('');
+    }
+    function randomHex(byteLength) {
+      if(!window.crypto||!crypto.getRandomValues||!Number.isInteger(byteLength)||byteLength<1||byteLength>128)throw new Error('Secure random generation is unavailable or the requested length is invalid.');
+      const rnd = new Uint8Array(byteLength);
+      crypto.getRandomValues(rnd);
+      return Array.from(rnd, (b) => b.toString(16).padStart(2, "0").toUpperCase()).join("");
+    }
+    // UI Controller & Event Bindings
+    const ui = {
+      mainContainer: document.getElementById("mainContainer"),
+      btnToggleTheme: document.getElementById("btnToggleTheme"),
+      themeIcon: document.getElementById("themeIcon"),
+      themeText: document.getElementById("themeText"),
+      btnTogglePrivacy: document.getElementById("btnTogglePrivacy"),
+      privacyMasterText: document.getElementById("privacyMasterText"),
+      privacyMasterIcon: document.getElementById("privacyMasterIcon"),
+      outputPrivacyShield: document.getElementById("outputPrivacyShield"),
+      quickToolsBar: document.getElementById("quickToolsBar"),
+      quickToolsHeader: document.getElementById("quickToolsHeader"),
+      btnCollapseTools: document.getElementById("btnCollapseTools"),
+      collapseToolsText: document.getElementById("collapseToolsText"),
+      storageIndicatorDot: document.getElementById("storageIndicatorDot"),
+      autoSaveKeys: document.getElementById("autoSaveKeys"),
+      showBinaryDiag: document.getElementById("showBinaryDiag"),
+      binaryDiagPanel: document.getElementById("binaryDiagPanel"),
+      btnCopyBinary: document.getElementById("btnCopyBinary"),
+      binKeyMeta: document.getElementById("binKeyMeta"),
+      binKeyDump: document.getElementById("binKeyDump"),
+      binFrameMeta: document.getElementById("binFrameMeta"),
+      binFrameDump: document.getElementById("binFrameDump"),
+      binInputMeta: document.getElementById("binInputMeta"),
+      binInputDump: document.getElementById("binInputDump"),
+      binOutputMeta: document.getElementById("binOutputMeta"),
+      binOutputDump: document.getElementById("binOutputDump"),
+      btnGenFullSuite: document.getElementById("btnGenFullSuite"),
+      btnCopyBundle: document.getElementById("btnCopyBundle"),
+      btnWipeAll: document.getElementById("btnWipeAll"),
+      wipeModal: document.getElementById("wipeModal"),
+      btnCancelWipe: document.getElementById("btnCancelWipe"),
+      btnConfirmWipe: document.getElementById("btnConfirmWipe"),
+      secretKey: document.getElementById("secretKey"),
+      saltInput: document.getElementById("saltInput"),
+      enableHexXor: document.getElementById("enableHexXor"),
+      hexXorBox: document.getElementById("hexXorBox"),
+      hexXorKey: document.getElementById("hexXorKey"),
+      inputText: document.getElementById("inputText"),
+      outputText: document.getElementById("outputText"),
+      inputStats: document.getElementById("inputStats"),
+      outputStats: document.getElementById("outputStats"),
+      statusBanner: document.getElementById("statusBanner"),
+      strengthFill: document.getElementById("strengthFill"),
+      strengthLabel: document.getElementById("strengthLabel"),
+      btnTogglePass: document.getElementById("btnTogglePass"),
+      eyeIcon: document.getElementById("eyeIcon"),
+      btnGenPass: document.getElementById("btnGenPass"),
+      btnGenSalt: document.getElementById("btnGenSalt"),
+      btnGenHex: document.getElementById("btnGenHex"),
+      btnPasteInput: document.getElementById("btnPasteInput"),
+      btnEncode: document.getElementById("btnEncode"),
+      btnDecode: document.getElementById("btnDecode"),
+      btnClear: document.getElementById("btnClear"),
+      btnSwap: document.getElementById("btnSwap"),
+      btnCopy: document.getElementById("btnCopy"),
+      teleMode: document.getElementById("teleMode"),
+      teleRatio: document.getElementById("teleRatio"),
+      telePrivacy: document.getElementById("telePrivacy")
+    };
+    const utf8Encoder = new TextEncoder();
+    // Safely convert a single byte to 2-digit uppercase HEX
+    function byteToHex(byteVal) {
+      const safe = Number.isFinite(byteVal) ? (byteVal & 0xFF) : 0;
+      return safe.toString(16).padStart(2, "0").toUpperCase();
+    }
+    // Format Uint8Array to Hex dump representation only
+    function formatBytesToHex(bytes, maxBytes = 64) {
+      if (!bytes || typeof bytes.length !== "number" || bytes.length === 0) {
+        return "— (0 bytes)";
+      }
+      const limit = Math.min(bytes.length, maxBytes);
+      const hexParts = [];
+      for (let i = 0; i < limit; i++) {
+        hexParts.push(byteToHex(bytes[i]));
+      }
+      const suffix = bytes.length > maxBytes ? ` ... (+${bytes.length - maxBytes} B truncated)` : "";
+      return `HEX: ${hexParts.join(" ")}${suffix}`;
+    }
+    // Refresh Hex Diagnostics Panel when checkbox is checked
+    function renderBinaryDiagnostics() {
+      const isVisible = ui.showBinaryDiag.checked;
+      ui.binaryDiagPanel.classList.toggle("open", isVisible);
+      if (!isVisible) return;
+      // 1. Key & Seed State (HEX)
+      const passBytes = utf8Encoder.encode(ui.secretKey.value || "");
+      const saltBytes = utf8Encoder.encode((ui.saltInput.value || "").trim());
+      const hexRaw = (ui.hexXorKey.value || "").trim().replace(/^0x/i, "").replace(/\s+/g, "");
+      const hasCtrlChars = /[\x00-\x1F\x7F]/.test(ui.secretKey.value || "");
+      ui.binKeyMeta.textContent = `Key ${passBytes.length}B · Salt ${saltBytes.length}B`;
+      const keyLines = [
+        `Passphrase: ${passBytes.length} B${hasCtrlChars ? " [CTRL_CHAR_DETECTED]" : ""}`,
+        `Salt: ${saltBytes.length} B | HexXor: ${ui.enableHexXor.checked ? `ON (${hexRaw.length} hex digits)` : "OFF"}`
+      ];
+      if (passBytes.length > 0 && isCryptoHidden) {
+        keyLines.push('Passphrase bytes: [hidden by privacy mode]');
+      } else if (passBytes.length > 0) {
+        const prefixLimit = Math.min(passBytes.length, 12);
+        const prefixParts = [];
+        for (let i = 0; i < prefixLimit; i++) {
+          prefixParts.push(byteToHex(passBytes[i]));
+        }
+        keyLines.push(`Key Prefix HEX: ${prefixParts.join(" ")}${passBytes.length > 12 ? " ..." : ""}`);
+      }
+      ui.binKeyDump.textContent = keyLines.join("\n");
+      ui.binKeyDump.classList.toggle("error-highlight", hasCtrlChars || (passBytes.length > 0 && ui.secretKey.value.trim().length < 4));
+      // 2. Frame Header & Checksum Trace (HEX)
+      ui.binFrameMeta.textContent = lastDiagTrace.errorCode
+        ? `${lastDiagTrace.operation} · ${lastDiagTrace.errorCode}`
+        : `${lastDiagTrace.operation} · ${lastDiagTrace.status}`;
+      const frameLines = [lastDiagTrace.notes || "Ready."];
+      if (lastDiagTrace.headerBytes && lastDiagTrace.headerBytes.length > 0) {
+        const hParts = [];
+        for (let i = 0; i < lastDiagTrace.headerBytes.length; i++) {
+          hParts.push(byteToHex(lastDiagTrace.headerBytes[i]));
+        }
+        frameLines.push(`Header HEX: ${hParts.join(" ")}`);
+      }
+      ui.binFrameDump.textContent = frameLines.join("\n");
+      ui.binFrameDump.classList.toggle("error-highlight", Boolean(lastDiagTrace.errorCode));
+      // 3. Input Payload Hex Dump
+      const inBytes = utf8Encoder.encode(ui.inputText.value || "");
+      ui.binInputMeta.textContent = `${inBytes.length} B`;
+      ui.binInputDump.textContent = formatBytesToHex(inBytes, 64);
+      // 4. Decrypted Text Hex Dump (UTF-8 Bytes)
+      if (lastDiagTrace.decryptedBytes && lastDiagTrace.decryptedBytes.length > 0) {
+        ui.binOutputMeta.textContent = `${lastDiagTrace.decryptedBytes.length} B${lastDiagTrace.errorCode ? " (Unverified)" : " (Verified)"}`;
+        ui.binOutputDump.textContent = formatBytesToHex(lastDiagTrace.decryptedBytes, 64);
+        ui.binOutputDump.classList.toggle("error-highlight", Boolean(lastDiagTrace.errorCode));
+      } else {
+        ui.binOutputMeta.textContent = "0 B";
+        ui.binOutputDump.textContent = "— (Run Decode Cipher to inspect decrypted text hex dump)";
+        ui.binOutputDump.classList.remove("error-highlight");
+      }
+    }
+    // LocalStorage Persistence Helpers
+    function saveCredentialsToStorage() {
+      if (!ui.autoSaveKeys.checked) return;
+      try {
+        const payload = {
+          passphrase: ui.secretKey.value,
+          salt: ui.saltInput.value,
+          useHexXor: ui.enableHexXor.checked,
+          hexXorKey: ui.hexXorKey.value
+        };
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(payload));
+        ui.storageIndicatorDot.style.background = "#10b981";
+        ui.storageIndicatorDot.style.boxShadow = "0 0 8px rgba(16, 185, 129, 0.6)";
+        ui.storageIndicatorDot.setAttribute('aria-label','Plaintext keys are saved in this browser localStorage');
+      } catch (e) {
+        ui.storageIndicatorDot.style.background = "#ef4444";
+        ui.storageIndicatorDot.setAttribute('aria-label','Could not save plaintext keys to localStorage');
+        showStatus('warning','Browser storage is unavailable. Keys were not saved.');
+      }
+    }
+    function saveUiPrefsToStorage() {
+      try {
+        const prefs = {
+          theme: document.body.classList.contains("light-theme") ? "light" : "dark",
+          toolsCollapsed: ui.quickToolsBar.classList.contains("collapsed"),
+          autoSave: ui.autoSaveKeys.checked,
+          showBinary: ui.showBinaryDiag.checked
+        };
+        localStorage.setItem(STORAGE_KEY_UI, JSON.stringify(prefs));
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+    function loadFromStorage() {
+      try {
+        const rawPrefs = localStorage.getItem(STORAGE_KEY_UI);
+        if (rawPrefs) {
+          const prefs = JSON.parse(rawPrefs);
+          if (prefs.theme === "light") {
+            applyTheme("light", false);
+          }
+          if (prefs.toolsCollapsed) {
+            setQuickToolsCollapsed(true, false);
+          }
+          if (typeof prefs.autoSave === "boolean") {
+            ui.autoSaveKeys.checked = prefs.autoSave;
+          }
+          if (typeof prefs.showBinary === "boolean") {
+            ui.showBinaryDiag.checked = prefs.showBinary;
+          }
+        }
+        if (ui.autoSaveKeys.checked) {
+          const rawCreds = localStorage.getItem(STORAGE_KEY_DATA);
+          if (rawCreds) {
+            const creds = JSON.parse(rawCreds);
+            if (typeof creds.passphrase === "string"&&creds.passphrase.length<=256) ui.secretKey.value = creds.passphrase;
+            if (typeof creds.salt === "string"&&creds.salt.length<=128) ui.saltInput.value = creds.salt;
+            if (typeof creds.useHexXor === "boolean") {
+              ui.enableHexXor.checked = creds.useHexXor;
+              ui.hexXorBox.classList.toggle("active", creds.useHexXor);
+            }
+            if (typeof creds.hexXorKey === "string"&&creds.hexXorKey.length<=256) ui.hexXorKey.value = creds.hexXorKey;
+          }
+        } else {
+          ui.storageIndicatorDot.style.background = "#94a3b8";
+          ui.storageIndicatorDot.style.boxShadow = "none";
+        }
+      } catch (e) {
+        // Ignore malformed JSON or blocked storage
+      }
+    }
+    // Theme Switcher (Dark / Light)
+    function applyTheme(mode, persist = true) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light-theme", isLight);
+      ui.themeText.textContent = isLight ? "Dark" : "Light";
+      ui.themeIcon.innerHTML = isLight
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+        : '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      if (persist) saveUiPrefsToStorage();
+    }
+    ui.btnToggleTheme.addEventListener("click", () => {
+      const next = document.body.classList.contains("light-theme") ? "dark" : "light";
+      applyTheme(next, true);
+    });
+    // Collapsible Quick Session Tools
+    function setQuickToolsCollapsed(collapsed, persist = true) {
+      ui.quickToolsBar.classList.toggle("collapsed", collapsed);
+      ui.btnCollapseTools.setAttribute("aria-expanded", String(!collapsed));
+      ui.collapseToolsText.textContent = collapsed ? "Expand" : "Collapse";
+      if (persist) saveUiPrefsToStorage();
+    }
+    ui.quickToolsHeader.addEventListener("click", () => {
+      const isCollapsed = ui.quickToolsBar.classList.contains("collapsed");
+      setQuickToolsCollapsed(!isCollapsed, true);
+    });
+    ui.autoSaveKeys.addEventListener("change", () => {
+      if (ui.autoSaveKeys.checked) {
+        ui.storageIndicatorDot.setAttribute('aria-label','Plaintext keys will be saved in this browser localStorage');
+        saveCredentialsToStorage();
+        showStatus("success", "Keys and settings will be saved automatically in localStorage.");
+      } else {
+        try {
+          localStorage.removeItem(STORAGE_KEY_DATA);
+        } catch (e) {}
+        ui.storageIndicatorDot.style.background = "#94a3b8";
+        ui.storageIndicatorDot.style.boxShadow = "none";
+        ui.storageIndicatorDot.setAttribute('aria-label','Key auto-save is off; saved keys were removed');
+        showStatus("success", "Removed saved keys from localStorage. Auto-save disabled.");
+      }
+      saveUiPrefsToStorage();
+    });
+    ui.showBinaryDiag.addEventListener("change", () => {
+      renderBinaryDiagnostics();
+      saveUiPrefsToStorage();
+    });
+    ui.btnCopyBinary.addEventListener("click", () => {
+      const dump = [
+        "=== KAIROX-78 HEX DIAGNOSTICS ===",
+        `[Keys] ${ui.binKeyDump.textContent}`,
+        `[Frame] ${ui.binFrameDump.textContent}`,
+        `[Input] ${ui.binInputDump.textContent}`,
+        `[Decrypted Text] ${ui.binOutputDump.textContent}`
+      ].join("\n\n");
+      copyTextFallback(dump, "Hex diagnostics dump copied to clipboard.");
+    });
+    function formatByteSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+    function updatePrivacyShields() {
+      // Only Result Output is shielded; Input Payload remains visible
+      if (ui.outputText.value.length > 0) {
+        ui.outputPrivacyShield.classList.add("has-content");
+      } else {
+        ui.outputPrivacyShield.classList.remove("has-content");
+      }
+    }
+    function updateCounters() {
+      const inVal = ui.inputText.value;
+      const outVal = ui.outputText.value;
+      const inBytes = utf8Encoder.encode(inVal).length;
+      const outBytes = utf8Encoder.encode(outVal).length;
+      ui.inputStats.textContent = `${inVal.length} char${inVal.length === 1 ? "" : "s"} · ${formatByteSize(inBytes)}`;
+      ui.outputStats.textContent = `${outVal.length} char${outVal.length === 1 ? "" : "s"} · ${formatByteSize(outBytes)}`;
+      if (inBytes > 0 && outBytes > 0) {
+        const ratio = ((outBytes / inBytes) * 100).toFixed(0);
+        ui.teleRatio.textContent = `${ratio}% (${inBytes}B → ${outBytes}B)`;
+      } else {
+        ui.teleRatio.textContent = "—";
+      }
+      updatePrivacyShields();
+      renderBinaryDiagnostics();
+    }
+    function updateStrengthMeter() {
+      const val = ui.secretKey.value.trim();
+      if (!val) {
+        ui.strengthFill.style.width = "0%";
+        ui.strengthFill.setAttribute('aria-valuenow','0');
+        ui.strengthFill.setAttribute('aria-valuetext','Empty');
+        ui.strengthLabel.textContent = "Empty";
+        ui.strengthLabel.style.color = "var(--text-muted)";
+        return;
+      }
+      let score = 0;
+      if (val.length >= 4) score += 20;
+      if (val.length >= 8) score += 20;
+      if (val.length >= 14) score += 20;
+      if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score += 15;
+      if (/\d/.test(val)) score += 10;
+      if (/[^A-Za-z0-9]/.test(val)) score += 15;
+      let label = "Weak";
+      let color = "#ef4444";
+      if (score >= 80) {
+        label = "Strong";
+        color = "#10b981";
+      } else if (score >= 55) {
+        label = "Good";
+        color = "#06b6d4";
+      } else if (score >= 35) {
+        label = "Fair";
+        color = "#f59e0b";
+      }
+      const boundedScore=Math.min(100,score);
+      ui.strengthFill.style.width = `${boundedScore}%`;
+      ui.strengthFill.setAttribute('aria-valuenow',String(boundedScore));
+      ui.strengthFill.setAttribute('aria-valuetext',label+' estimate (not a cryptographic guarantee)');
+      ui.strengthFill.style.backgroundColor = color;
+      ui.strengthLabel.textContent = label+' estimate';
+      ui.strengthLabel.style.color = color;
+    }
+    function showStatus(type, message, code = null) {
+      ui.statusBanner.className = `status-box visible ${type}`;
+      ui.statusBanner.textContent = "";
+      if (code) {
+        const badge = document.createElement("span");
+        badge.className = "error-code";
+        badge.textContent = code;
+        ui.statusBanner.appendChild(badge);
+      }
+      ui.statusBanner.appendChild(document.createTextNode(message));
+    }
+    function clearStatus() {
+      ui.statusBanner.className = "status-box";
+      ui.statusBanner.textContent = "";
+    }
+    // Master Privacy Mode Toggle (Masks Keys, Salt, HexXor, and Result Output; keeps Input Payload visible)
+    let isCryptoHidden = false;
+    function setCryptoPrivacyMode(hidden) {
+      isCryptoHidden = hidden;
+      ui.mainContainer.classList.toggle("privacy-active", hidden);
+      ui.btnTogglePrivacy.classList.toggle("active", hidden);
+      ui.btnTogglePrivacy.setAttribute('aria-pressed',String(hidden));
+      ui.secretKey.classList.toggle("crypto-masked", hidden);
+      ui.saltInput.classList.toggle("crypto-masked", hidden);
+      ui.hexXorKey.classList.toggle("crypto-masked", hidden);
+      ui.outputText.classList.toggle("crypto-masked", hidden);
+      ui.privacyMasterText.textContent = hidden ? "Show Crypto Data" : "Hide Crypto Data";
+      ui.telePrivacy.textContent = hidden ? "Masked" : "Visible";
+      ui.telePrivacy.style.color = hidden ? "#f59e0b" : "var(--accent-secondary)";
+      ui.privacyMasterIcon.innerHTML = hidden
+        ? '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>'
+        : '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>';
+      updatePrivacyShields();
+      renderBinaryDiagnostics();
+    }
+    ui.btnTogglePrivacy.setAttribute('aria-pressed','false');
+    ui.btnTogglePrivacy.addEventListener("click", () => {
+      setCryptoPrivacyMode(!isCryptoHidden);
+    });
+    ui.outputPrivacyShield.addEventListener("click", () => setCryptoPrivacyMode(false));
+    // Passphrase visibility toggle
+    let isPassHidden = ui.secretKey.type === "password";
+    ui.btnTogglePass.setAttribute('aria-pressed',String(!isPassHidden));
+    ui.btnTogglePass.setAttribute('aria-label',isPassHidden?'Show passphrase':'Hide passphrase');
+    ui.btnTogglePass.addEventListener("click", () => {
+      isPassHidden = !isPassHidden;
+      ui.secretKey.type = isPassHidden ? "password" : "text";
+      ui.btnTogglePass.setAttribute('aria-pressed',String(!isPassHidden));
+      ui.btnTogglePass.setAttribute('aria-label',isPassHidden?'Show passphrase':'Hide passphrase');
+      ui.eyeIcon.innerHTML = isPassHidden
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+    });
+    // Random key, salt & hex generators
+    ui.btnGenPass.addEventListener("click", () => {
+      try{ui.secretKey.value=randomFromCharset(18,BASE78_ALPHABET);updateStrengthMeter();saveCredentialsToStorage();renderBinaryDiagnostics();clearStatus();}
+      catch(error){showStatus('error',error.message||'Secure random generation is unavailable in this browser.');}
+    });
+    ui.btnGenSalt.addEventListener("click", () => {
+      try{ui.saltInput.value=`kx-${randomFromCharset(8,'0123456789abcdef')}`;saveCredentialsToStorage();renderBinaryDiagnostics();clearStatus();}
+      catch(error){showStatus('error',error.message||'Could not generate a random salt.');}
+    });
+    ui.btnGenHex.addEventListener("click", () => {
+      try{ui.hexXorKey.value=randomHex(8);saveCredentialsToStorage();renderBinaryDiagnostics();clearStatus();}
+      catch(error){showStatus('error',error.message||'Could not generate a random HexXor key.');}
+    });
+    // Quick Session Tools
+    ui.btnGenFullSuite.addEventListener("click", () => {
+      try{
+        ui.secretKey.value=randomFromCharset(20,BASE78_ALPHABET);
+        ui.saltInput.value=`kx-${randomFromCharset(8,'0123456789abcdef')}`;
+        ui.enableHexXor.checked=true;ui.hexXorBox.classList.add('active');ui.hexXorKey.value=randomHex(8);
+        updateStrengthMeter();saveCredentialsToStorage();renderBinaryDiagnostics();
+        showStatus('success','Generated a demo key suite. This custom cipher is not secure for protecting secrets.');
+      }catch(error){showStatus('error',error.message||'Secure random generation is unavailable in this browser.');}
+    });
+    ui.btnCopyBundle.addEventListener("click", () => {
+      if(!confirm('This action copies readable passphrase and salt values to the clipboard. Continue only if the clipboard and destination are trusted.'))return;
+      if (!ui.secretKey.value.trim()) {
+        showStatus("error", "Secret Passphrase is empty. Nothing to export.", ERROR_CODES.ERR_KEY_MISSING);
+        return;
+      }
+      const lines = [
+        `Kairox-78 Key Configuration`,
+        `Passphrase: ${ui.secretKey.value}`,
+        `Salt: ${ui.saltInput.value || "(none)"}`,
+        `HexXor: ${ui.enableHexXor.checked ? (ui.hexXorKey.value || "(enabled/empty)") : "Disabled"}`
+      ];
+      copyTextFallback(lines.join("\n"), "Key configuration copied to clipboard.");
+    });
+    // Panic Wipe All with Confirmation Modal
+    let wipeReturnFocus=null;
+    ui.wipeModal.setAttribute('role','dialog');ui.wipeModal.setAttribute('aria-modal','true');
+    ui.wipeModal.setAttribute('aria-labelledby','wipeModalTitle');
+    function openWipeModal() {
+      wipeReturnFocus=document.activeElement;
+      ui.wipeModal.classList.add("open");
+      ui.btnCancelWipe.focus();
+    }
+    function closeWipeModal() {
+      ui.wipeModal.classList.remove("open");
+      if(wipeReturnFocus&&wipeReturnFocus.isConnected){wipeReturnFocus.focus({preventScroll:true});wipeReturnFocus=null;}
+    }
+    ui.wipeModal.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeWipeModal();}else if(event.key==='Tab'){const buttons=[ui.btnCancelWipe,ui.btnConfirmWipe];if(event.shiftKey&&document.activeElement===buttons[0]){event.preventDefault();buttons[1].focus();}else if(!event.shiftKey&&document.activeElement===buttons[1]){event.preventDefault();buttons[0].focus();}}});
+    function executePanicWipe() {
+      ui.secretKey.value = "";
+      ui.saltInput.value = "";
+      ui.hexXorKey.value = "";
+      ui.enableHexXor.checked = false;
+      ui.hexXorBox.classList.remove("active");
+      ui.inputText.value = "";
+      ui.outputText.value = "";
+      ui.teleMode.textContent = "Standby";
+      lastDiagTrace.operation = "WIPED";
+      lastDiagTrace.status = "OK";
+      lastDiagTrace.errorCode = null;
+      lastDiagTrace.headerBytes = null;
+      lastDiagTrace.encryptedBytes = null;
+      lastDiagTrace.decryptedBytes = null;
+      lastDiagTrace.notes = "All memory buffers and localStorage credentials wiped.";
+      try {
+        localStorage.removeItem(STORAGE_KEY_DATA);
+      } catch (e) {}
+      updateStrengthMeter();
+      updateCounters();
+      closeWipeModal();
+      showStatus("success", "All keys, salts, saved credentials, and payloads have been permanently wiped.");
+    }
+    ui.btnWipeAll.addEventListener("click", openWipeModal);
+    ui.btnCancelWipe.addEventListener("click", closeWipeModal);
+    ui.btnConfirmWipe.addEventListener("click", executePanicWipe);
+    ui.wipeModal.addEventListener("click", (e) => {
+      if (e.target === ui.wipeModal) closeWipeModal();
+    });
+    // Persist changes on user input
+    ui.secretKey.addEventListener("input", () => {
+      updateStrengthMeter();
+      saveCredentialsToStorage();
+      renderBinaryDiagnostics();
+    });
+    ui.saltInput.addEventListener("input", () => {
+      saveCredentialsToStorage();
+      renderBinaryDiagnostics();
+    });
+    ui.hexXorKey.addEventListener("input", () => {
+      saveCredentialsToStorage();
+      renderBinaryDiagnostics();
+    });
+    // Toggle HexXor drawer smoothly
+    ui.enableHexXor.addEventListener("change", () => {
+      if (ui.enableHexXor.checked) {
+        ui.hexXorBox.classList.add("active");
+        ui.hexXorKey.focus();
+      } else {
+        ui.hexXorBox.classList.remove("active");
+      }
+      saveCredentialsToStorage();
+      renderBinaryDiagnostics();
+      clearStatus();
+    });
+    // Update live character & byte count
+    ui.inputText.addEventListener("input", updateCounters);
+    // Paste helper
+    ui.btnPasteInput.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clip = await navigator.clipboard.readText();
+          if (clip) {
+            if(utf8Encoder.encode(clip).length>MAX_PAYLOAD_BYTES){showStatus('error','Clipboard text exceeds the 512 KiB payload limit.','ERR_PAYLOAD_TOO_LARGE');return;}
+            ui.inputText.value = clip;
+            updateCounters();
+            clearStatus();
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback when iframe blocks clipboard read
+      }
+      ui.inputText.focus();
+      showStatus("error", "Browser blocked automatic clipboard read. Press Ctrl+V inside Input Payload.", "ERR_CLIPBOARD_READ");
+    });
+    // Encode Action
+    function handleEncode() {
+      clearStatus();
+      try {
+        const encoded = encryptKairox78(
+          ui.inputText.value,
+          ui.secretKey.value,
+          ui.saltInput.value,
+          ui.enableHexXor.checked,
+          ui.hexXorKey.value
+        );
+        ui.outputText.value = encoded;
+        ui.teleMode.textContent = ui.enableHexXor.checked ? "Encoded (HexXor+78)" : "Encoded (Base-78)";
+        updateCounters();
+        showStatus(
+          "success",
+          `Successfully encoded ${ui.inputText.value.length} chars into ${encoded.length} Kairox-78 symbols.`
+        );
+      } catch (err) {
+        lastDiagTrace.status = "ERROR";
+        lastDiagTrace.errorCode = err instanceof KairoxError ? err.code : "ERR_INTERNAL";
+        if (!lastDiagTrace.notes || lastDiagTrace.notes.startsWith("Verified") || lastDiagTrace.notes.startsWith("Frame built")) {
+          lastDiagTrace.notes = err.message || "Unexpected encryption failure.";
+        }
+        renderBinaryDiagnostics();
+        if (err instanceof KairoxError) {
+          showStatus("error", err.message, err.code);
+        } else {
+          showStatus("error", err.message || "Unexpected encryption failure.", "ERR_INTERNAL");
+        }
+      }
+    }
+    // Decode Action
+    function handleDecode() {
+      clearStatus();
+      try {
+        const decoded = decryptKairox78(
+          ui.inputText.value,
+          ui.secretKey.value,
+          ui.saltInput.value,
+          ui.enableHexXor.checked,
+          ui.hexXorKey.value
+        );
+        ui.outputText.value = decoded;
+        ui.teleMode.textContent = "Decoded & Verified";
+        updateCounters();
+        showStatus(
+          "success",
+          `Integrity verified. Decoded ${decoded.length} characters successfully.`
+        );
+      } catch (err) {
+        lastDiagTrace.status = "ERROR";
+        lastDiagTrace.errorCode = err instanceof KairoxError ? err.code : "ERR_INTERNAL";
+        if (!lastDiagTrace.notes || lastDiagTrace.notes.startsWith("Verified") || lastDiagTrace.notes.startsWith("Frame built")) {
+          lastDiagTrace.notes = err.message || "Unexpected decryption failure.";
+        }
+        renderBinaryDiagnostics();
+        if (err instanceof KairoxError) {
+          showStatus("error", err.message, err.code);
+        } else {
+          showStatus("error", err.message || "Unexpected decryption failure.", "ERR_INTERNAL");
+        }
+      }
+    }
+    ui.btnEncode.addEventListener("click", handleEncode);
+    ui.btnDecode.addEventListener("click", handleDecode);
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && ui.wipeModal.classList.contains("open")) {
+        closeWipeModal();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleDecode();
+        } else {
+          handleEncode();
+        }
+      } else if (e.altKey && (e.key === "h" || e.key === "H" || e.code === "KeyH")) {
+        e.preventDefault();
+        setCryptoPrivacyMode(!isCryptoHidden);
+      }
+    });
+    // Swap Output -> Input
+    ui.btnSwap.addEventListener("click", () => {
+      if (!ui.outputText.value) {
+        showStatus("error", "Result output is empty. Nothing to move to input.", ERROR_CODES.ERR_NOTHING_TO_SWAP);
+        return;
+      }
+      ui.inputText.value = ui.outputText.value;
+      ui.outputText.value = "";
+      ui.teleMode.textContent = "Swapped";
+      updateCounters();
+      clearStatus();
+    });
+    // Cross-iframe safe clipboard copy helper
+    async function copyTextFallback(text, successMsg, onSuccess = null) {
+      let copied=false;
+      try{if(window.ProgramSupport){await window.ProgramSupport.copyText(text);copied=true;}}catch(error){}
+      if(!copied&&navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){try{await navigator.clipboard.writeText(text);copied=true;}catch(error){}}
+      if(!copied){
+        const previous=document.activeElement,tempArea=document.createElement('textarea');
+        tempArea.value=text;tempArea.setAttribute('readonly','');tempArea.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(tempArea);
+        tempArea.focus({preventScroll:true});tempArea.select();
+        try{copied=document.execCommand('copy');}catch(error){copied=false;}
+        tempArea.remove();if(previous&&previous.isConnected)previous.focus({preventScroll:true});
+      }
+      if(copied){showStatus('success',successMsg);if(onSuccess)onSuccess();}
+      else showStatus('error','Unable to copy automatically. Please select the result and copy it manually.','ERR_CLIPBOARD');
+    }
+    // Copy Output to Clipboard
+    let copyResetTimer = null;
+    ui.btnCopy.addEventListener("click", () => {
+      if (!ui.outputText.value) {
+        showStatus("error", "Result output is empty. Nothing to copy.", ERROR_CODES.ERR_NOTHING_TO_COPY);
+        return;
+      }
+      copyTextFallback(ui.outputText.value, "Result copied to clipboard.", () => {
+        ui.btnCopy.textContent = "Copied ✓";
+        ui.btnCopy.classList.add("copied");
+        clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          ui.btnCopy.textContent = "Copy Result";
+          ui.btnCopy.classList.remove("copied");
+        }, 1800);
+      });
+    });
+    // Clear Input/Output Fields
+    ui.btnClear.addEventListener("click", () => {
+      ui.inputText.value = "";
+      ui.outputText.value = "";
+      ui.teleMode.textContent = "Standby";
+      lastDiagTrace.headerBytes = null;
+      lastDiagTrace.encryptedBytes = null;
+      lastDiagTrace.decryptedBytes = null;
+      lastDiagTrace.errorCode = null;
+      lastDiagTrace.notes = "Payloads cleared.";
+      updateCounters();
+      clearStatus();
+    });
+    // Initialize saved data, counters, and strength meter on load
+    loadFromStorage();
+    if(ui.autoSaveKeys.checked)ui.storageIndicatorDot.setAttribute('aria-label','Plaintext keys are saved in this browser localStorage');
+    else ui.storageIndicatorDot.setAttribute('aria-label','Key auto-save is off');
+    ui.statusBanner.setAttribute('aria-atomic','true');
+    updateCounters();
+    updateStrengthMeter();
+</script></body>
+</html>

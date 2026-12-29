@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crypto Vault Ultimate Pro</title>
+  <meta name="description" content="A browser-local encrypted notebook with IndexedDB, passcode lock, search, attachments and backups. Change the initial PIN; local browser storage has security limits.">
+  <meta name="theme-color" content="#fbbf24">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/crypto-vault.svg?v=20260830-2">
+  <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
+<style>    :root { --bg: #0b1120; --bg2: #1e293b; --p: rgba(30, 41, 59, 0.88); --p2: rgba(15, 23, 42, 0.7); --t: #f8fafc; --m: #94a3b8; --a: #3b82f6; --ah: #2563eb; --d: #ef4444; --s: #10b981; --w: #f59e0b; --b: rgba(255, 255, 255, 0.12); --sh: 0 12px 32px rgba(0,0,0,0.55); --fs: 16px; --lh: 1.65; --ff: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body.light { --bg: #f1f5f9; --bg2: #cbd5e1; --p: rgba(255, 255, 255, 0.92); --p2: rgba(241, 245, 249, 0.85); --t: #0f172a; --m: #475569; --a: #2563eb; --ah: #1d4ed8; --b: rgba(0, 0, 0, 0.12); --sh: 0 12px 32px rgba(0,0,0,0.12); }
+    body.oled { --bg: #000000; --bg2: #0a0a0a; --p: rgba(12, 12, 12, 0.96); --p2: rgba(5, 5, 5, 0.95); --t: #ffffff; --m: #737373; --a: #38bdf8; --ah: #0284c7; --b: rgba(255, 255, 255, 0.16); }
+    body.matrix { --bg: #000400; --bg2: #001800; --p: rgba(0, 18, 0, 0.92); --p2: rgba(0, 10, 0, 0.9); --t: #00ff41; --m: #008f11; --a: #00cc33; --ah: #00ff41; --b: rgba(0, 255, 65, 0.25); }
+    body.sunset { --bg: #18091a; --bg2: #2d1230; --p: rgba(42, 16, 46, 0.88); --p2: rgba(26, 9, 28, 0.85); --t: #fdf2f8; --m: #f472b6; --a: #ec4899; --ah: #db2777; --b: rgba(244, 114, 182, 0.22); }
+    body.nord { --bg: #2e3440; --bg2: #3b4252; --p: rgba(59, 66, 82, 0.9); --p2: rgba(46, 52, 64, 0.85); --t: #eceff4; --m: #d8dee9; --a: #88c0d0; --ah: #81a1c1; --b: rgba(236, 239, 244, 0.15); }
+    body.dracula { --bg: #1e1f29; --bg2: #282a36; --p: rgba(40, 42, 54, 0.9); --p2: rgba(30, 31, 41, 0.85); --t: #f8f8f2; --m: #bd93f9; --a: #ff79c6; --ah: #ff92d0; --b: rgba(189, 147, 249, 0.2); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    ::selection { background: var(--a); color: #ffffff; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--b); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--m); }
+    body, html { margin: 0; padding: 0; height: 100%; width: 100%; background: radial-gradient(circle at top right, var(--bg2), var(--bg)); color: var(--t); font-family: var(--ff); overflow: hidden; transition: background 0.4s ease, color 0.3s ease; }
+    .hidden { display: none !important; }
+    .screen { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    .shake { animation: shake 0.35s ease-in-out; }
+    .card { background: var(--p); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 26px; border-radius: 24px; width: 100%; max-width: 370px; text-align: center; border: 1px solid var(--b); box-shadow: var(--sh); transition: transform 0.3s ease; max-height: 90vh; overflow-y: auto; }
+    .sidebar { position: fixed; left: -320px; top: 0; bottom: 0; width: 300px; max-width: 86vw; background: var(--p); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 2000; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); padding: 14px; display: flex; flex-direction: column; border-right: 1px solid var(--b); box-shadow: var(--sh); }
+    .sidebar.open { transform: translateX(320px); }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(3px); z-index: 1500; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+    .main { display: flex; flex-direction: column; height: 100%; width: 100%; transition: opacity 0.3s ease, filter 0.3s ease; }
+    .main.blurred { filter: blur(5px); pointer-events: none; user-select: none; }
+    .header { display: flex; gap: 6px; padding: 10px 12px; background: var(--p); backdrop-filter: blur(12px); align-items: center; border-bottom: 1px solid var(--b); width: 100%; flex-wrap: nowrap; z-index: 10; }
+    .header input { min-width: 0; flex: 1; background: var(--p2); border: 1px solid var(--b); font-weight: 600; }
+    .header button { padding: 8px 10px; flex-shrink: 0; }
+    .focus-mode .header, .focus-mode .toolbar, .focus-mode .status-bar, .focus-mode .find-bar { display: none !important; }
+    .focus-exit { position: fixed; top: 14px; right: 14px; z-index: 100; opacity: 0.4; transition: opacity 0.2s; padding: 8px 12px; font-size: 12px; }
+    .focus-exit:hover { opacity: 1; }
+    .save-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--s); flex-shrink: 0; transition: all 0.3s ease; box-shadow: 0 0 8px var(--s); }
+    .save-dot.saving { background: var(--w); box-shadow: 0 0 12px var(--w); transform: scale(1.35); }
+    .save-dot.error { background: var(--d); box-shadow: 0 0 12px var(--d); }
+    .find-bar { display: flex; gap: 6px; padding: 6px 12px; background: var(--p2); border-bottom: 1px solid var(--b); align-items: center; flex-wrap: wrap; animation: slideUp 0.2s ease; }
+    .find-bar input { padding: 6px 10px; font-size: 12px; flex: 1; min-width: 100px; }
+    .find-bar button { padding: 6px 10px; font-size: 12px; }
+    .editor-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    textarea, #pv { flex: 1; border: none; background: transparent; color: var(--t); padding: 18px 20px; font-size: var(--fs); font-family: inherit; outline: none; resize: none; overflow-y: auto; line-height: var(--lh); transition: opacity 0.2s ease; word-break: break-word; }
+    .mono-font textarea, .mono-font #pv { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    #pv h1, #pv h2, #pv h3 { margin: 12px 0 6px; color: var(--a); line-height: 1.3; }
+    #pv h1 { font-size: 1.5em; border-bottom: 1px solid var(--b); padding-bottom: 4px; }
+    #pv h2 { font-size: 1.25em; }
+    #pv h3 { font-size: 1.1em; }
+    #pv img { max-width: 100%; border-radius: 12px; margin: 10px 0; box-shadow: var(--sh); cursor: zoom-in; }
+    #pv blockquote { border-left: 3px solid var(--a); margin: 8px 0; padding: 4px 12px; color: var(--m); background: rgba(128,128,128,0.06); border-radius: 0 8px 8px 0; }
+    #pv code { background: rgba(128,128,128,0.2); padding: 2px 6px; border-radius: 6px; font-family: monospace; font-size: 0.9em; }
+    #pv hr { border: none; border-top: 1px solid var(--b); margin: 14px 0; }
+    #pv mark { background: var(--w); color: #000; padding: 1px 4px; border-radius: 4px; }
+    .chk-item { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 2px 0; }
+    .note-item { padding: 11px 12px; border-radius: 12px; background: rgba(128,128,128,0.07); margin-bottom: 7px; cursor: pointer; border-left: 4px solid transparent; position: relative; transition: all 0.2s ease; }
+    .note-item:hover { background: rgba(128,128,128,0.14); transform: translateX(3px); }
+    .note-item.active { background: rgba(59,130,246,0.18); border-left-color: var(--a); }
+    .note-item.pinned::after { content: '📌'; position: absolute; top: 9px; right: 9px; font-size: 11px; }
+    .note-preview { font-size: 11px; color: var(--m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; opacity: 0.85; }
+    .tag-pill { display: inline-block; font-size: 9px; padding: 1px 6px; border-radius: 8px; background: rgba(59,130,246,0.2); color: var(--a); margin-right: 4px; font-weight: 600; }
+    .progress-box { width: 100%; height: 8px; background: rgba(128,128,128,0.2); border-radius: 4px; margin: 12px 0; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; transition: width 0.25s ease, background 0.3s ease; border-radius: 4px; }
+    button, input, select { background: var(--p2); color: var(--t); border: 1px solid var(--b); padding: 9px 12px; border-radius: 12px; font-size: 14px; cursor: pointer; transition: all 0.18s ease; outline: none; }
+    button:hover { border-color: var(--a); transform: translateY(-1px); }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.4; pointer-events: none; }
+    .btn-a { background: var(--a); color: #ffffff; border: none; font-weight: 600; width: 100%; margin-top: 8px; box-shadow: 0 4px 12px rgba(59,130,246,0.28); }
+    .btn-a:hover { background: var(--ah); }
+    .btn-d { background: var(--d); color: #ffffff; border: none; font-weight: 600; }
+    .btn-w { background: var(--w); color: #000000; border: none; font-weight: 600; }
+    .btn-s { background: var(--s); color: #ffffff; border: none; font-weight: 600; }
+    .toolbar { display: flex; padding: 7px 10px; gap: 5px; background: var(--p); backdrop-filter: blur(12px); border-top: 1px solid var(--b); overflow-x: auto; white-space: nowrap; }
+    .toolbar button { padding: 7px 11px; font-size: 13px; flex-shrink: 0; }
+    .cp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; padding: 14px; background: var(--p); backdrop-filter: blur(20px); border: 1px solid var(--a); position: fixed; bottom: 82px; left: 12px; border-radius: 16px; z-index: 3000; box-shadow: var(--sh); width: 274px; animation: slideUp 0.2s ease; }
+    .dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--b); cursor: pointer; transition: transform 0.2s ease; }
+    .dot:hover { transform: scale(1.15); }
+    .dot.empty { border: 2px dashed var(--m); background: transparent; }
+    .status-bar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 4px 14px; color: var(--m); background: var(--p2); border-top: 1px solid var(--b); gap: 8px; }
+    #toast-box { position: fixed; top: 16px; right: 16px; z-index: 9000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 85vw; }
+    .toast { background: var(--p); backdrop-filter: blur(16px); color: var(--t); border: 1px solid var(--a); padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 500; box-shadow: var(--sh); animation: slideUp 0.25s ease; }
+    .pin-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .pin-eye { position: absolute; right: 8px; background: transparent; border: none; padding: 4px 8px; font-size: 15px; opacity: 0.7; }
+    .pin-eye:hover { opacity: 1; transform: none; }
+    .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .numpad button { padding: 12px; font-size: 16px; font-weight: 600; border-radius: 14px; background: var(--p2); }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0; text-align: left; }
+    .stat-card { background: var(--p2); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--b); }
+    .stat-card small { color: var(--m); font-size: 10px; display: block; }
+    .stat-card b { font-size: 16px; color: var(--a); }
+    .drop-zone { position: fixed; inset: 12px; border: 3px dashed var(--a); border-radius: 24px; background: rgba(11, 17, 32, 0.88); backdrop-filter: blur(8px); z-index: 8000; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--t); font-size: 18px; font-weight: bold; pointer-events: none; }
+    @media (max-width: 520px) {
+      .header { padding: 8px; gap: 4px; }
+      .header button { padding: 7px 8px; font-size: 13px; }
+      .header input { font-size: 14px; padding: 7px 8px; }
+      textarea, #pv { padding: 14px; font-size: 15px; }
+      .status-bar { font-size: 10px; padding: 4px 10px; }
+    }
+</style></head>
+<body>
+  <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
+  <div id="toast-box" role="status" aria-live="polite" aria-atomic="false"></div>
+  <div id="drop-zone" class="drop-zone hidden">
+    <div style="font-size:40px; margin-bottom:10px">📥</div>
+    <div>Drop .alnsj, .onsj, or Image file here</div>
+  </div>
+  <div id="overlay" class="overlay" onclick="menu(false)"></div>
+  <div id="scr-login" class="screen">
+    <div class="card" id="login-card">
+      <h2 style="color:var(--a); margin:0 0 6px">🔐 Vault Login</h2>
+      <p role="note" style="font-size:12px; color:var(--w); margin:0 0 14px">If you have never set a PIN, the legacy initial PIN is <strong>0000</strong>; change it immediately. This browser-local vault is not a substitute for a dedicated password manager or a separate backup.</p>
+      <div class="pin-wrap">
+        <input type="password" id="login-pin" maxlength="128" autocomplete="current-password" placeholder="Enter PIN or passphrase" style="width:100%; text-align:center; font-size:18px; letter-spacing:4px; padding-right:38px" onkeydown="if(event.key==='Enter') auth()">
+        <button type="button" class="pin-eye" onclick="togglePinVis('login-pin', this)" title="Show/Hide PIN">👁️</button>
+      </div>
+      <div id="lockout-msg" class="hidden" style="color:var(--d); font-size:12px; font-weight:bold; margin-top:10px"></div>
+      <div class="numpad" id="login-pad">
+        <button type="button" onclick="padType('1')">1</button>
+        <button type="button" onclick="padType('2')">2</button>
+        <button type="button" onclick="padType('3')">3</button>
+        <button type="button" onclick="padType('4')">4</button>
+        <button type="button" onclick="padType('5')">5</button>
+        <button type="button" onclick="padType('6')">6</button>
+        <button type="button" onclick="padType('7')">7</button>
+        <button type="button" onclick="padType('8')">8</button>
+        <button type="button" onclick="padType('9')">9</button>
+        <button type="button" onclick="padClear()" style="color:var(--d)">C</button>
+        <button type="button" onclick="padType('0')">0</button>
+        <button type="button" onclick="padBack()">⌫</button>
+      </div>
+      <button id="btn-unlock" onclick="auth()" class="btn-a" style="margin-top:12px">UNLOCK VAULT</button>
+      <button onclick="showScreen('scr-forgot')" style="background:transparent; border:none; margin-top:10px; font-size:12px; color:var(--m)">Forgot PIN or Recovery?</button>
+    </div>
+  </div>
+  <div id="scr-pin-change" class="screen hidden">
+    <div class="card">
+      <h3 style="color:var(--a); margin-top:0">🔑 Set New PIN</h3>
+      <p style="font-size:12px; color:var(--m)">Your notes will be re-encrypted with the new PIN.</p>
+      <div class="pin-wrap" style="margin-bottom:8px">
+        <input type="password" id="new-pin" maxlength="128" minlength="8" autocomplete="new-password" placeholder="New PIN or passphrase" style="width:100%; text-align:center; font-size:16px; padding-right:38px" oninput="checkStrength(this.value)">
+        <button type="button" class="pin-eye" onclick="togglePinVis('new-pin', this)">👁️</button>
+      </div>
+      <div class="pin-wrap">
+        <input type="password" id="new-pin-conf" maxlength="128" minlength="8" autocomplete="new-password" placeholder="Confirm new PIN or passphrase" style="width:100%; text-align:center; font-size:16px; padding-right:38px" onkeydown="if(event.key==='Enter') requestPinChange()">
+        <button type="button" class="pin-eye" onclick="togglePinVis('new-pin-conf', this)">👁️</button>
+      </div>
+      <div class="progress-box"><div id="strength-bar" class="progress-bar"></div></div>
+      <div id="strength-text" style="font-size:11px; color:var(--m); margin-bottom:10px">Strength: Empty</div>
+      <button onclick="requestPinChange()" class="btn-a">UPDATE PIN (10s)</button>
+      <button onclick="hideScreens()" style="background:transparent; border:none; margin-top:10px; color:var(--m)">Cancel</button>
+    </div>
+  </div>
+  <div id="scr-pin-wait" class="screen hidden">
+    <div class="card">
+      <h3 id="wait-title" style="color:var(--a); margin-top:0">Security Process...</h3>
+      <div class="progress-box"><div id="p-bar" class="progress-bar" style="background:var(--a)"></div></div>
+      <div id="p-timer" style="font-weight:bold; font-size:20px; margin:8px 0">00:00</div>
+      <p style="font-size:11px; color:var(--m); margin-bottom:0">Please keep this tab open until complete.</p>
+    </div>
+  </div>
+  <div id="scr-forgot" class="screen hidden">
+    <div class="card">
+      <h3 style="color:var(--a); margin-top:0">🛡️ Vault Recovery</h3>
+      <p style="font-size:12px; color:var(--m)">Resetting PIN preserves encrypted data for legacy recovery.</p>
+      <button onclick="startRec(15, 'reset')" class="btn-a">Reset PIN to Default (15s)</button>
+      <button onclick="startRec(10, 'wipe')" class="btn-d" style="width:100%; margin-top:10px">WIPE ALL DATA (10s)</button>
+      <button onclick="showScreen('scr-login')" style="background:transparent; border:none; margin-top:14px; color:var(--m)">Back to Login</button>
+    </div>
+  </div>
+  <div id="scr-legacy" class="screen hidden">
+    <div class="card">
+      <h3 style="color:var(--w); margin-top:0">♻️ Recover Old Notes</h3>
+      <p style="font-size:12px; color:var(--m)">Enter your previous PIN to decrypt and merge old notes into your current vault.</p>
+      <div class="pin-wrap">
+        <input type="password" id="legacy-pin" maxlength="128" autocomplete="current-password" placeholder="Previous PIN or passphrase" style="width:100%; text-align:center; font-size:16px; padding-right:38px" onkeydown="if(event.key==='Enter') recoverLegacy()">
+        <button type="button" class="pin-eye" onclick="togglePinVis('legacy-pin', this)">👁️</button>
+      </div>
+      <button onclick="recoverLegacy()" class="btn-w" style="width:100%; margin-top:12px">DECRYPT & MERGE</button>
+      <button onclick="deleteLegacy()" style="background:transparent; border:none; margin-top:10px; font-size:11px; color:var(--d)">Discard Old Data</button>
+      <button onclick="hideScreens()" style="background:transparent; border:none; margin-top:6px; font-size:12px; color:var(--m)">Close</button>
+    </div>
+  </div>
+  <div id="scr-import-pin" class="screen hidden">
+    <div class="card">
+      <h3 style="color:var(--a); margin-top:0">🔐 Encrypted File</h3>
+      <p style="font-size:12px; color:var(--m)">Enter the PIN used to encrypt this backup file.</p>
+      <div class="pin-wrap">
+        <input type="password" id="import-pin-val" maxlength="128" autocomplete="current-password" placeholder="File PIN or passphrase" style="width:100%; text-align:center; font-size:16px; padding-right:38px" onkeydown="if(event.key==='Enter') confirmImport()">
+        <button type="button" class="pin-eye" onclick="togglePinVis('import-pin-val', this)">👁️</button>
+      </div>
+      <button onclick="confirmImport()" class="btn-a">UNLOCK & IMPORT</button>
+      <button onclick="cancelImport()" style="background:transparent; border:none; margin-top:10px; color:var(--m)">Cancel</button>
+    </div>
+  </div>
+  <div id="scr-confirm" class="screen hidden">
+    <div class="card">
+      <h3 id="conf-title" style="color:var(--a); margin-top:0">Confirm Action</h3>
+      <p id="conf-msg" style="font-size:13px; color:var(--m); margin-bottom:18px"></p>
+      <div style="display:flex; gap:10px">
+        <button id="conf-yes" class="btn-d" style="flex:1">Confirm</button>
+        <button onclick="hideScreens()" style="flex:1">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div id="scr-stats" class="screen hidden">
+    <div class="card">
+      <h3 style="color:var(--a); margin-top:0">📊 Vault & Editor Settings</h3>
+      <div class="stat-grid">
+        <div class="stat-card"><small>Total Notes</small><b id="st-notes">0</b></div>
+        <div class="stat-card"><small>Total Words</small><b id="st-words">0</b></div>
+        <div class="stat-card"><small>Storage Used</small><b id="st-size">0 KB</b></div>
+        <div class="stat-card"><small>Reading Time</small><b id="st-read">0 min</b></div>
+      </div>
+      <div style="text-align:left; display:flex; flex-direction:column; gap:8px; margin-bottom:14px">
+        <label for="fs-range" style="font-size:12px; color:var(--m)">Editor font size: <span id="fs-val">16px</span></label>
+        <input type="range" id="fs-range" min="13" max="24" value="16" aria-label="Editor font size, 13 to 24 pixels" oninput="setFontSize(this.value)" style="padding:0">
+        <div style="display:flex; gap:6px; margin-top:4px">
+          <button onclick="toggleMono()" id="mono-btn" style="flex:1; font-size:12px">🔤 Monospace: Off</button>
+          <button onclick="reseedGuides()" style="flex:1; font-size:12px">📘 Add Guides</button>
+        </div>
+      </div>
+      <button onclick="hideScreens()" class="btn-a">Done</button>
+    </div>
+  </div>
+  <div id="scr-img-zoom" class="screen hidden" onclick="hideScreens()">
+    <img id="zoomed-img" src="" style="max-width:94vw; max-height:90vh; border-radius:16px; box-shadow:var(--sh)">
+  </div>
+  <div class="sidebar" id="sd">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+      <b style="color:var(--a); font-size:16px; letter-spacing:1px">🛡️ VAULT PRO</b>
+      <div style="display:flex; gap:4px">
+        <button onclick="menu(false); openStats()" style="padding:6px 9px" title="Stats & Settings">⚙️</button>
+        <button onclick="menu(false)" style="padding:6px 10px" title="Close Menu">✕</button>
+      </div>
+    </div>
+    <div style="position:relative; margin-bottom:8px">
+      <input type="search" id="search-box" aria-label="Search vault notes by title, text, or tag" placeholder="🔍 Search title, text or #tag..." oninput="render()" style="width:100%; font-size:13px; padding:8px 28px 8px 10px">
+      <span onclick="g('search-box').value=''; render()" style="position:absolute; right:9px; top:8px; cursor:pointer; color:var(--m); font-size:13px">✕</span>
+    </div>
+    <div style="display:flex; gap:6px; margin-bottom:8px">
+      <button onclick="add()" class="btn-a" style="margin-top:0; flex:1">+ NEW NOTE</button>
+      <select id="sort-sel" onchange="render()" style="padding:8px; font-size:12px">
+        <option value="newest">Newest</option>
+        <option value="oldest">Oldest</option>
+        <option value="az">A-Z</option>
+        <option value="pinned">Pinned</option>
+      </select>
+    </div>
+    <button id="btn-legacy-open" onclick="menu(false); showScreen('scr-legacy')" class="btn-w hidden" style="width:100%; margin-bottom:8px; font-size:12px">♻️ Restore Old Notes</button>
+    <div id="list" style="flex:1; overflow-y:auto; padding-right:2px"></div>
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--b); padding-top:10px">
+      <div style="display:flex; gap:6px">
+        <button onclick="togglePrivacy()" id="priv-btn" style="flex:1; font-size:11px; padding:8px">👁 Hide Titles</button>
+        <select id="theme-sel" aria-label="Vault color theme" onchange="setTheme(this.value)" style="flex:1; font-size:11px; padding:8px">
+          <option value="dark">🌌 Deep Space</option>
+          <option value="light">☀️ Daylight</option>
+          <option value="oled">🖤 OLED Pure</option>
+          <option value="matrix">💻 Matrix</option>
+          <option value="sunset">🌆 Cyber Sunset</option>
+          <option value="nord">❄️ Nord Frost</option>
+          <option value="dracula">🧛 Dracula</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:6px">
+        <button onclick="exportAll()" style="flex:1; font-size:11px; padding:8px">💾 Backup (.alnsj)</button>
+        <button onclick="openImport()" style="flex:1; font-size:11px; padding:8px">📂 Import</button>
+      </div>
+      <div id="db-size" style="font-size:10px; color:var(--m); text-align:center">IndexedDB: Calculating...</div>
+    </div>
+  </div>
+  <div class="main hidden" id="app">
+    <button id="focus-exit-btn" class="focus-exit hidden" onclick="toggleFocus()">✕ Exit Focus</button>
+    <div class="header">
+      <button onclick="menu(true)" title="Menu">☰</button>
+      <input type="text" id="nt" maxlength="200" placeholder="Note Title..." oninput="upd()">
+      <div id="save-dot" class="save-dot" title="Encrypted & Saved"></div>
+      <button onclick="toggleFind()" title="Find & Replace">🔍</button>
+      <button onclick="togglePinNote()" id="pin-btn" title="Pin Note">📌</button>
+      <button onclick="clearNote()" style="color:var(--d)" title="Clear Content">🗑️</button>
+      <button onclick="showScreen('scr-pin-change')" title="Change PIN">🔑</button>
+      <button onclick="lockVault()" title="Lock Vault">🔒</button>
+    </div>
+    <div id="find-bar" class="find-bar hidden">
+      <input type="text" id="find-q" placeholder="Find text...">
+      <input type="text" id="rep-q" placeholder="Replace with...">
+      <button onclick="replaceNext()">Replace</button>
+      <button onclick="replaceAll()">All</button>
+      <button onclick="toggleFind()" style="color:var(--m)">✕</button>
+    </div>
+    <div class="editor-wrap">
+<textarea id="ed" placeholder="Start writing securely... (Use #tags to organize)" oninput="upd()" onkeydown="handleEditorKeys(event)"></textarea>      <div id="pv" class="hidden" onclick="handlePreviewClick(event)"></div>
+    </div>
+    <div id="color-picker" class="cp hidden">
+      <div id="preset-colors" style="display:grid; grid-template-columns:repeat(6,1fr); gap:6px; border-bottom:1px solid var(--b); padding-bottom:10px; grid-column: span 6"></div>
+      <div id="custom-colors" style="display:grid; grid-template-columns:repeat(6,1fr); gap:6px; grid-column: span 6; margin-top:8px"></div>
+      <div style="grid-column: span 6; display:flex; flex-direction:column; gap:6px; margin-top:10px">
+        <button onclick="g('color-hex').click()" style="font-size:11px; background:var(--a); color:#fff; border:none">+ Add Custom Color</button>
+        <div style="display:flex; gap:6px">
+          <button onclick="exportPal()" style="flex:1; font-size:10px; padding:6px">💾 Save Pal</button>
+          <button onclick="g('pal-input').click()" style="flex:1; font-size:10px; padding:6px">📂 Load Pal</button>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button onclick="undoEdit()" id="undo-btn" title="Undo (Ctrl+Z)" disabled>↩️</button>
+      <button onclick="tag('**','**')" title="Bold (Ctrl+B)"><b>B</b></button>
+      <button onclick="tag('*','*')" title="Italic (Ctrl+I)"><i>I</i></button>
+      <button onclick="tag('==','==')" title="Highlight">🖍️</button>
+      <button onclick="tag('`','`')" title="Inline Code">&lt;/&gt;</button>
+      <button onclick="tag('\n# ','')" title="Heading">H1</button>
+      <button onclick="tag('\n> ','')" title="Quote">❝</button>
+      <button onclick="tag('\n- [ ] ','')" title="Checklist">☑️</button>
+      <button onclick="tag('\n---\n','')" title="Divider">➖</button>
+      <button onclick="g('color-picker').classList.toggle('hidden')" title="Text Color">🎨</button>
+      <button onclick="dt()" title="Insert Timestamp">📅</button>
+      <button onclick="g('fi').click()" title="Insert Image">🖼️</button>
+      <button onclick="md()" id="mb" title="Toggle Preview">👁️ View</button>
+      <button onclick="toggleFocus()" title="Zen Focus Mode">🧘</button>
+      <button onclick="copy()" title="Copy Text">📋</button>
+      <button onclick="downloadTxt()" title="Download an unencrypted plain-text copy">📄</button>
+    </div>
+    <div class="status-bar">
+      <span id="word-count">0 words | 0 chars | 0m read</span>
+      <span id="tm-box">Auto-lock: 05:00</span>
+    </div>
+    <input type="file" id="fi" class="hidden" accept="image/*" onchange="img(this)">
+    <input type="file" id="pal-input" class="hidden" accept=".json" onchange="importPal(this)">
+    <input type="color" id="color-hex" class="hidden" onchange="saveColorAtNextSlot(this.value)">
+  </div>
+  <input type="file" id="f-input" class="hidden" accept=".alnsj,.onsj,.json,application/json" aria-label="Choose encrypted vault backup">
+<script>    const g = id => document.getElementById(id);
+    let notes = [], activeId = null, key = null, autoTimer = 300, isMD = false, privacy = false, isFocus = false, isMono = false;
+    let recTimer = null, recType = null, recEnd = null, pendingImportData = null, pendingImportType = null;
+    let lastActivityAt=Date.now();
+    let undoStack = [], saveQueue = Promise.resolve(), saveDebounce = null, authInProgress = false;
+    let customPal = Array(12).fill(null);
+    const presets = ['#ef4444','#f97316','#f59e0b','#10b981','#059669','#06b6d4','#0284c7','#3b82f6','#6366f1','#8b5cf6','#ec4899','#ffffff','#cbd5e1','#64748b','#334155','#000000','#f43f5e','#d946ef','#a855f7','#4f46e5','#0ea5e9','#14b8a6','#22c55e','#eab308'];
+    const DB_NAME = 'CryptoVaultDB', STORE_NAME = 'vault_store';
+    let noteIdCounter=0;
+    function createNoteId(){const token=window.crypto&&typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'_'+(++noteIdCounter).toString(36)+'_'+Math.random().toString(36).slice(2,10);return 'n_'+token.replace(/[^A-Za-z0-9_-]/g,'');}
+    const MAX_IMPORT_BYTES=32*1024*1024, MAX_NOTES=5000, MAX_NOTE_BYTES=1024*1024, MAX_VAULT_TEXT_BYTES=20*1024*1024, MAX_IMAGE_BYTES=10*1024*1024, MAX_IMAGE_PIXELS=1500000, MAX_IMAGE_DATA_BYTES=850*1024;
+    let dbInstance = null;
+    function openDB() {
+      if(dbInstance) return Promise.resolve(dbInstance);
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => { e.target.result.createObjectStore(STORE_NAME); };
+        req.onsuccess = e => { dbInstance = e.target.result; resolve(dbInstance); };
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+    async function dbGet(k) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(k);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbSet(k, v) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const req = tx.objectStore(STORE_NAME).put(v, k);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbDel(k) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const req = tx.objectStore(STORE_NAME).delete(k);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbClear() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const req = tx.objectStore(STORE_NAME).clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function toast(msg, isErr = false) {
+      const box = g('toast-box');
+      while(box.children.length >= 3) box.firstChild.remove();
+      const el = document.createElement('div');
+      el.className = 'toast';
+      if (isErr) el.style.borderColor = 'var(--d)';
+      el.innerText = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+    let screenReturnFocus=null;
+    document.querySelectorAll('.screen').forEach((screen,index)=>{
+      screen.setAttribute('role','dialog');screen.setAttribute('aria-modal','true');
+      const heading=screen.querySelector('h2,h3');
+      if(heading){if(!heading.id)heading.id='vaultScreenTitle'+index;screen.setAttribute('aria-labelledby',heading.id);}
+    });
+    function showScreen(id) {
+      const active=document.activeElement;
+      if(!document.querySelector('.screen:not(.hidden)')&&active&&active!==document.body)screenReturnFocus=active;
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      const screen=g(id);screen.classList.remove('hidden');
+      const target=screen.querySelector('input:not([disabled]),button:not([disabled]),select,textarea,[tabindex="0"]');
+      if(target)requestAnimationFrame(()=>{if(!screen.classList.contains('hidden'))target.focus({preventScroll:true});});
+    }
+    function hideScreens() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      if(screenReturnFocus&&screenReturnFocus.isConnected){const target=screenReturnFocus;screenReturnFocus=null;requestAnimationFrame(()=>{if(!target.closest('.hidden'))target.focus({preventScroll:true});});}
+    }
+    document.addEventListener('keydown',event=>{
+      if(event.key!=='Tab')return;
+      const screen=document.querySelector('.screen:not(.hidden)');if(!screen)return;
+      const items=[...screen.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length);
+      if(!items.length){event.preventDefault();return;}
+      const first=items[0],last=items[items.length-1];
+      if(event.shiftKey&&(document.activeElement===first||!screen.contains(document.activeElement))){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&(document.activeElement===last||!screen.contains(document.activeElement))){event.preventDefault();first.focus();}
+    });
+    function togglePinVis(inputId, btn) {
+      const inp = g(inputId);
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      btn.innerText = isPass ? '🙈' : '👁️';
+    }
+    function padType(d) {
+      const inp = g('login-pin');
+      if(!inp.disabled && inp.value.length < 16) inp.value += d;
+    }
+    function padBack() {
+      const inp = g('login-pin');
+      if(!inp.disabled) inp.value = inp.value.slice(0, -1);
+    }
+    function padClear() {
+      const inp = g('login-pin');
+      if(!inp.disabled) inp.value = '';
+    }
+    function askConfirm(title, msg, onYes) {
+      g('conf-title').innerText = title;
+      g('conf-msg').innerText = msg;
+      g('conf-yes').onclick = () => { hideScreens(); onYes(); };
+      showScreen('scr-confirm');
+    }
+    window.addEventListener('beforeunload', (e) => {
+      if (recEnd && (Date.now() < recEnd)) { e.preventDefault(); e.returnValue = ''; }
+    });
+    async function getK(p) {
+      const b = await crypto.subtle.importKey("raw", new TextEncoder().encode(p), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey({name:"PBKDF2", salt:new TextEncoder().encode('vault_salt_v3'), iterations:120000, hash:"SHA-256"}, b, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+    }
+    async function enc(t, k) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const buf = await crypto.subtle.encrypt({name:"AES-GCM", iv}, k, new TextEncoder().encode(t));
+      return JSON.stringify({iv:Array.from(iv), d:Array.from(new Uint8Array(buf))});
+    }
+    async function dec(s, k) {
+      try {
+        const parsed = typeof s === 'string' ? JSON.parse(s) : s;
+        if(!parsed || !Array.isArray(parsed.iv) || !Array.isArray(parsed.d)) return null;
+        const r = await crypto.subtle.decrypt({name:"AES-GCM", iv:new Uint8Array(parsed.iv)}, k, new Uint8Array(parsed.d));
+        return new TextDecoder().decode(r);
+      } catch(e) { return null; }
+    }
+    function validateVaultNotes(input, regenerateIds=false) {
+      if(!Array.isArray(input)) throw new Error('Vault data must be a list of notes.');
+      if(input.length>MAX_NOTES) throw new Error('Backup contains more than 5,000 notes.');
+      let totalBytes=0;
+      const seen=new Set();
+      return input.map((item,index)=>{
+        if(!item||typeof item!=='object'||Array.isArray(item)) throw new Error('Note '+(index+1)+' is invalid.');
+        const title=typeof item.title==='string'?item.title.slice(0,200):'Untitled';
+        const content=typeof item.content==='string'?item.content:'';
+        const bytes=new TextEncoder().encode(content).length;
+        if(bytes>MAX_NOTE_BYTES) throw new Error('Note '+(index+1)+' exceeds the 1 MiB limit.');
+        totalBytes+=bytes+new TextEncoder().encode(title).length;
+        if(totalBytes>MAX_VAULT_TEXT_BYTES) throw new Error('Backup text exceeds the 20 MiB total limit.');
+        let id=typeof item.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(item.id)?item.id:'';
+        if(regenerateIds||!id||seen.has(id)) id=createNoteId();
+        while(seen.has(id))id=createNoteId();
+        seen.add(id);
+        return {id,title,content,ts:Number.isFinite(Number(item.ts))?Number(item.ts):Date.now(),pinned:Boolean(item.pinned)};
+      });
+    }
+    function checkStrength(p) {
+      let s = 0;
+      if(p.length >= 4) s++;
+      if(p.length >= 8) s++;
+      if(/[A-Z]/.test(p) && /[a-z]/.test(p)) s++;
+      if(/[0-9]/.test(p)) s++;
+      if(/[^A-Za-z0-9]/.test(p)) s++;
+      const colors = ['#ef4444', '#f97316', '#f59e0b', '#10b981', '#3b82f6'];
+      const labels = ['Weak', 'Fair', 'Moderate', 'Strong', 'Very strong'];
+      const idx = Math.min(4, Math.max(0, s - 1));
+      g('strength-bar').style.width = p.length ? Math.min(100, (s * 20)) + '%' : '0%';
+      g('strength-bar').style.background = colors[idx];
+      g('strength-text').innerText = p.length ? `Strength: ${labels[idx]}` : 'Strength: Empty';
+    }
+    let lockInterval = null;
+    async function checkLockout() {
+      const lockUntil = (await dbGet('lock_until')) || 0;
+      const now = Date.now();
+      if (lockUntil > now) {
+        g('login-pin').disabled = true;
+        g('btn-unlock').disabled = true;
+        g('lockout-msg').classList.remove('hidden');
+        clearInterval(lockInterval);
+        lockInterval = setInterval(async () => {
+          const rem = Math.ceil((lockUntil - Date.now()) / 1000);
+          if (rem > 0) {
+            g('lockout-msg').innerText = `Too many attempts! Locked for ${rem}s`;
+          } else {
+            clearInterval(lockInterval);
+            await dbSet('fail_count', 0);
+            await dbSet('lock_until', 0);
+            g('login-pin').disabled = false;
+            g('btn-unlock').disabled = false;
+            g('lockout-msg').classList.add('hidden');
+          }
+        }, 400);
+        return true;
+      }
+      return false;
+    }
+    function getSystemNotes() {
+      const now = Date.now();
+      return [
+        {
+          id: 'sys_tut_' + now.toString(36) + '_' + (++noteIdCounter).toString(36),
+          title: '📘 Tutorial: Getting Started #guide',
+          content: '# Welcome to Crypto Vault Pro!\n\nThis browser-local vault encrypts notes with **AES-256-GCM** before writing them to IndexedDB. It cannot protect you from malicious scripts running on this same origin, compromised browsers, weak PINs, or lost backups.\n\n- **Rich Formatting**: Use **Bold**, *Italic*, ==Highlights==, `Code`, # Headings, and interactive Checklists.\n- **Interactive Checklists**: In **👁️ View** mode, tap checkboxes to toggle tasks live!\n- **Drag & Drop**: Drag `.alnsj`, `.onsj`, or image files directly into the window.\n- **Zen Mode**: Tap **🧘** in the toolbar for distraction-free writing.\n- **Tags**: Add `#tags` anywhere in your note to filter instantly in the sidebar.',
+          ts: now + 100,
+          pinned: true
+        },
+        {
+          id: 'sys_ins_' + now.toString(36) + '_' + (++noteIdCounter).toString(36),
+          title: '🛡️ Security & Recovery Rules #security',
+          content: '# Security & Recovery Rules\n\n1. **Legacy initial PIN**: `0000`. Change it immediately via the **🔑** button; never reuse a short PIN.\n2. **Encryption at rest**: AES-256-GCM in this browser is not protection against same-origin scripts, device compromise, or a weak PIN. Keep an encrypted backup somewhere separate.\n3. **Brute-Force Shield**: 3 failed PIN attempts trigger a 30-second hardware-persisted lockout.\n4. **Auto-Lock**: Automatically locks after 5 minutes without pointer, keyboard, or text-input activity.\n5. **Legacy Note Recovery**: Changing or resetting your PIN archives the prior encrypted vault. Tap **♻️ Restore Old Notes** in the sidebar to decrypt and merge them anytime.\n6. **Portable Backups**: `.onsj` appends single notes without overwriting; `.alnsj` restores full vaults while preserving your current PIN.',
+          ts: now + 50,
+          pinned: true
+        }
+      ];
+    }
+    async function auth() {
+      if (authInProgress || await checkLockout()) return;
+      const p = g('login-pin').value;
+      if(!p || !p.trim()) {
+        g('login-card').classList.add('shake');
+        setTimeout(() => g('login-card').classList.remove('shake'), 350);
+        return toast("Please enter a PIN", true);
+      }
+      authInProgress = true;
+      g('btn-unlock').disabled = true;
+      try {
+        const k = await getK(p);
+        const stored = await dbGet('v_data');
+        const initDone = await dbGet('v_init');
+        if(stored) {
+          const r = await dec(stored, k);
+          if(!r) {
+            let fails = ((await dbGet('fail_count')) || 0) + 1;
+            await dbSet('fail_count', fails);
+            g('login-card').classList.add('shake');
+            setTimeout(() => g('login-card').classList.remove('shake'), 350);
+            g('login-pin').value = '';
+            if (fails >= 3) {
+              await dbSet('lock_until', Date.now() + 30000);
+              await checkLockout();
+              return toast("3 failed attempts! Locked for 30s", true);
+            }
+            return toast(`Wrong PIN! Attempts left: ${3 - fails}`, true);
+          }
+          notes = validateVaultNotes(JSON.parse(r),false);
+        } else {
+          notes = !initDone ? getSystemNotes() : [];
+          await dbSet('v_init', true);
+        }
+        await dbSet('fail_count', 0);
+        await dbSet('lock_until', 0);
+        key = k;
+        if (!stored) await flushSave();
+        if (notes.length > 0 && !activeId) activeId = notes[0].id;
+        await checkLegacyState();
+        const savedPal = await dbGet('v_pal');
+        if(Array.isArray(savedPal)&&savedPal.length<=12&&savedPal.every(color=>color===null||typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color))){customPal=savedPal.slice();while(customPal.length<12)customPal.push(null);}
+        else if(savedPal)toast('Saved palette was invalid; using the built-in colors.',true);
+        g('login-pin').value = '';
+        hideScreens();
+        g('app').classList.remove('hidden');
+        render();
+        startAutoLock();
+        if(g('app').classList.contains('hidden')===false)requestAnimationFrame(()=>g('ed').focus({preventScroll:true}));
+        toast("Vault Unlocked");
+      } catch(error) {
+        toast('Could not unlock the vault. Check browser encryption/storage support and backup status.',true);
+      } finally {
+        authInProgress = false;
+        try { if(!(await dbGet('lock_until') > Date.now())) g('btn-unlock').disabled = false; } catch(error) { g('btn-unlock').disabled = false; }
+      }
+    }
+    async function checkLegacyState() {
+      const legacy = await dbGet('v_legacy');
+      if (legacy) g('btn-legacy-open').classList.remove('hidden');
+      else g('btn-legacy-open').classList.add('hidden');
+    }
+    let lockTicker = null;
+    function markVaultActivity() {
+      if(!key)return;
+      lastActivityAt=Date.now();autoTimer=300;
+    }
+    document.addEventListener('pointerdown',markVaultActivity,{passive:true});
+    document.addEventListener('keydown',markVaultActivity,{passive:true});
+    document.addEventListener('input',markVaultActivity,{passive:true});
+    function startAutoLock() {
+      clearInterval(lockTicker);
+      lastActivityAt=Date.now();autoTimer=300;
+      lockTicker = setInterval(() => {
+        if(!key){clearInterval(lockTicker);return;}
+        autoTimer=Math.max(0,300-Math.floor((Date.now()-lastActivityAt)/1000));
+        g('tm-box').innerText = `Auto-lock: ${Math.floor(autoTimer/60).toString().padStart(2,'0')}:${(autoTimer%60).toString().padStart(2,'0')}`;
+        if(autoTimer<=0)lockVault();
+      }, 1000);
+    }
+    function lockVault(savePendingChanges=true) {
+      clearInterval(lockTicker);
+      if(key&&savePendingChanges)flushSave();
+      key = null;
+      notes = [];
+      activeId = null;
+      undoStack = [];
+      pendingImportData = null;
+      pendingImportType = null;
+      ['import-pin-val','legacy-pin','new-pin','new-pin-conf','login-pin'].forEach(id=>{const field=g(id);if(field)field.value='';});
+      if(isFocus) toggleFocus();
+      if(isMD) md();
+      g('ed').value = '';
+      g('nt').value = '';
+      g('find-bar').classList.add('hidden');
+      g('color-picker').classList.add('hidden');
+      menu(false);
+      g('app').classList.add('hidden');
+      showScreen('scr-login');
+      toast("Vault Locked");
+    }
+    function extractTags(txt) {
+      const m = (txt || '').match(/#[a-zA-Z0-9_-]+/g);
+      return m ? [...new Set(m)].slice(0, 3) : [];
+    }
+    function render() {
+      const q = (g('search-box').value || '').toLowerCase();
+      const sortMode = g('sort-sel').value;
+      let filtered = notes.filter(n => (n.title || '').toLowerCase().includes(q) || (n.content || '').toLowerCase().includes(q));
+      filtered.sort((a, b) => {
+        if ((b.pinned ? 1 : 0) !== (a.pinned ? 1 : 0)) return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+        if (sortMode === 'oldest') return a.ts - b.ts;
+        if (sortMode === 'az') return (a.title || '').localeCompare(b.title || '');
+        return b.ts - a.ts;
+      });
+      g('list').innerHTML = filtered.length ? filtered.map(n => {
+        const tags = extractTags((n.title || '') + ' ' + (n.content || ''));
+        const snippet = (n.content || '').replace(/!\[.*?\]\(.*?\)/g, '[Image]').replace(/[#*`>]/g, '').trim().slice(0, 48);
+        return `
+        <div class="note-item ${n.id === activeId ? 'active' : ''} ${n.pinned ? 'pinned' : ''}" role="button" tabindex="0" aria-label="Open note: ${escHtml(n.title || 'Untitled')}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();sel('${n.id}')}" onclick="sel('${n.id}')">
+          <div style="font-weight:600; padding-right:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${privacy ? '••••••••' : escHtml(n.title || 'Untitled')}</div>
+          ${!privacy && snippet ? `<div class="note-preview">${escHtml(snippet)}</div>` : ''}
+          ${!privacy && tags.length ? `<div style="margin-top:4px">${tags.map(t => `<span class="tag-pill" onclick="filterTag('${escHtml(t)}', event)">${escHtml(t)}</span>`).join('')}</div>` : ''}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px">
+            <small style="color:var(--m); font-size:10px">${new Date(n.ts).toLocaleDateString()}</small>
+            <div style="display:flex; gap:10px; font-size:13px">
+              <span onclick="exportS('${n.id}', event)" title="Export Single Note (.onsj)">💾</span>
+              <span onclick="dupNote('${n.id}', event)" title="Duplicate Note">📑</span>
+              <span onclick="delNote('${n.id}', event)" style="color:var(--d)" title="Delete Note">✕</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : `<div style="text-align:center; color:var(--m); font-size:12px; margin-top:20px">No notes found</div>`;
+      const cur = notes.find(n => n.id === activeId);
+      if (cur) {
+        g('ed').disabled = false;
+        g('nt').disabled = false;
+        g('ed').value = cur.content;
+        g('nt').value = cur.title;
+        g('pin-btn').style.borderColor = cur.pinned ? 'var(--a)' : 'var(--b)';
+      } else {
+        g('ed').value = '';
+        g('nt').value = '';
+        g('ed').disabled = true;
+        g('nt').disabled = true;
+      }
+      updateStats();
+      renderPal();
+      updateDbSize();
+    }
+    function filterTag(t, e) {
+      e.stopPropagation();
+      g('search-box').value = t;
+      render();
+    }
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function updateStats() {
+      const txt = g('ed').value || '';
+      const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+      const mins = Math.max(1, Math.ceil(words / 200));
+      g('word-count').innerText = `${words} words | ${txt.length} chars | ${words ? mins + 'm' : '0m'} read`;
+    }
+    async function updateDbSize() {
+      const data = await dbGet('v_data');
+      const bytes = data ? new Blob([data]).size : 0;
+      g('db-size').innerText = `IndexedDB: ${(bytes / 1024).toFixed(2)} KB`;
+    }
+    function pushUndo() {
+      const cur = notes.find(n => n.id === activeId);
+      if(!cur) return;
+      if(undoStack.length === 0 || undoStack[undoStack.length - 1].val !== cur.content) {
+        undoStack.push({ id: cur.id, val: cur.content });
+        if(undoStack.length > 30) undoStack.shift();
+        g('undo-btn').disabled = false;
+      }
+    }
+    function undoEdit() {
+      if(!undoStack.length) return;
+      const last = undoStack.pop();
+      const target = notes.find(n => n.id === last.id);
+      if(target) {
+        target.content = last.val;
+        if(activeId === target.id) g('ed').value = last.val;
+        updateStats();
+        scheduleSave();
+      }
+      g('undo-btn').disabled = undoStack.length === 0;
+    }
+    function upd() {
+      const cur = notes.find(n => n.id === activeId);
+      if(!cur) return;
+      pushUndo();
+      const nextTitle=g('nt').value.slice(0,200),nextContent=g('ed').value;
+      if(new TextEncoder().encode(nextContent).length>MAX_NOTE_BYTES){g('ed').value=cur.content;toast('This note is limited to 1 MiB of UTF-8 text.',true);return;}
+      cur.title = nextTitle;
+      cur.content = nextContent;
+      cur.ts = Date.now();
+      updateStats();
+      scheduleSave();
+    }
+    function scheduleSave() {
+      if(!key) return;
+      g('save-dot').classList.add('saving');
+      clearTimeout(saveDebounce);
+      saveDebounce = setTimeout(() => flushSave(), 300);
+    }
+    function flushSave() {
+      clearTimeout(saveDebounce);
+      if(!key) return Promise.resolve();
+      const snapshot = JSON.stringify(notes);
+      if(new TextEncoder().encode(snapshot).length>MAX_VAULT_TEXT_BYTES){g('save-dot').classList.remove('saving');g('save-dot').classList.add('error');toast('Vault exceeds the 20 MiB encrypted text limit. Export or remove large notes.',true);return Promise.resolve();}
+      const activeKey = key;
+      saveQueue = saveQueue.then(async () => {
+        try {
+          const data = await enc(snapshot, activeKey);
+          await dbSet('v_data', data);
+          await updateDbSize();
+          g('save-dot').classList.remove('saving', 'error');
+        } catch(e) {
+          g('save-dot').classList.add('error');
+        }
+      });
+      return saveQueue;
+    }
+    function renderPal() {
+      g('preset-colors').innerHTML = presets.map(c => `<div class="dot" style="background:${c}" onclick="pickColor('${c}')"></div>`).join('');
+      g('custom-colors').innerHTML = customPal.map((c, i) => `<div class="dot ${c?'':'empty'}" style="background:${c||''}" onclick="cClick(${i})" oncontextmenu="resetC(${i},event)" title="Click to apply, Right-click to clear"></div>`).join('');
+    }
+    function cClick(i) { if(customPal[i]) pickColor(customPal[i]); }
+    async function resetC(i, e) {
+      e.preventDefault();
+      customPal[i] = null;
+      await dbSet('v_pal', customPal);
+      renderPal();
+    }
+    async function saveColorAtNextSlot(c) {
+      let idx = customPal.findIndex(x => x === null);
+      if(idx === -1) idx = 0;
+      customPal[idx] = c;
+      await dbSet('v_pal', customPal);
+      renderPal();
+      toast("Custom color saved");
+    }
+    function exportPal() {
+      const b = new Blob([JSON.stringify(customPal)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'vault_palette.json';
+      a.click();
+    }
+    function importPal(i) {
+      if(!i.files[0]) return;
+      if(i.files[0].size>64*1024){i.value='';return toast('Palette file exceeds the 64 KiB limit.',true);}
+      const r = new FileReader();
+      r.onload = async e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if(Array.isArray(parsed)&&parsed.length<=12&&parsed.every(color=>color===null||typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color))) {
+            customPal = parsed.slice(0, 12);
+            while(customPal.length < 12) customPal.push(null);
+            await dbSet('v_pal', customPal);
+            renderPal();
+            toast("Palette imported");
+          }
+        } catch(err) { toast("Invalid palette file", true); }
+      };
+      r.readAsText(i.files[0]);
+      i.value = '';
+    }
+    function requestPinChange() {
+      const p = g('new-pin').value;
+      const pc = g('new-pin-conf').value;
+      if(!p || !p.trim()) return toast("Enter a valid PIN", true);
+      if(p.length<8) return toast("Choose a new PIN or passphrase with at least 8 characters.",true);
+      if(p==='0000'||/^([0-9])\1+$/.test(p)) return toast("Choose a less predictable PIN; repeated digits and 0000 are not accepted.",true);
+      if(p !== pc) return toast("PINs do not match!", true);
+      recType = 'change';
+      recEnd = Date.now() + 10000;
+      showScreen('scr-pin-wait');
+      clearInterval(recTimer);
+      recTimer = setInterval(async () => {
+        let rem = Math.ceil((recEnd - Date.now()) / 1000);
+        if(rem > 0) {
+          g('wait-title').innerText = "Re-encrypting Vault...";
+          g('p-timer').innerText = `00:${rem.toString().padStart(2,'0')}`;
+          g('p-bar').style.width = (100 - (rem / 10 * 100)) + '%';
+        } else {
+          clearInterval(recTimer);
+          if(key) {
+            await flushSave();
+            const oldData = await dbGet('v_data');
+            if(oldData && notes.length > 0) {
+              await dbSet('v_legacy', oldData);
+            }
+            const newK = await getK(p);
+            key = newK;
+            await flushSave();
+          }
+          g('new-pin').value = '';
+          g('new-pin-conf').value = '';
+          await checkLegacyState();
+          hideScreens();
+          toast("PIN Updated & Vault Re-encrypted!");
+        }
+      }, 250);
+    }
+    function startRec(s, type) {
+      const run = () => {
+        recType = type;
+        recEnd = Date.now() + (s * 1000);
+        showScreen('scr-pin-wait');
+        clearInterval(recTimer);
+        recTimer = setInterval(async () => {
+          let rem = Math.ceil((recEnd - Date.now()) / 1000);
+          if(rem > 0) {
+            g('wait-title').innerText = recType === 'reset' ? "Resetting PIN..." : "Wiping Vault Data...";
+            g('p-timer').innerText = `00:${rem.toString().padStart(2,'0')}`;
+            g('p-bar').style.width = (100 - (rem / s * 100)) + '%';
+          } else {
+            clearInterval(recTimer);
+            if(recType === 'reset') {
+              const curData = await dbGet('v_data');
+              if(curData) await dbSet('v_legacy', curData);
+              await dbDel('v_data');
+              await dbSet('fail_count', 0);
+              await dbSet('lock_until', 0);
+              toast("PIN Reset to 0000. Old notes saved for recovery.");
+            }
+            if(recType === 'wipe') {
+              await dbClear();
+              toast("All data permanently wiped.");
+            }
+            lockVault(recType!=='reset'&&recType!=='wipe');
+          }
+        }, 250);
+      };
+      if(type === 'wipe') {
+        askConfirm('Wipe Everything?', 'This will permanently delete all notes, settings, and keys. This cannot be undone.', run);
+      } else {
+        run();
+      }
+    }
+    async function recoverLegacy() {
+      const oldP = g('legacy-pin').value;
+      if(!oldP) return toast("Enter previous PIN", true);
+      try {
+        const legacyData = await dbGet('v_legacy');
+        if(!legacyData) return toast("No legacy data found", true);
+        const oldK = await getK(oldP);
+        const decrypted = await dec(legacyData, oldK);
+        if(!decrypted) return toast("Incorrect old PIN", true);
+        const recovered=validateVaultNotes(JSON.parse(decrypted),true);
+        if(notes.length+recovered.length>MAX_NOTES)return toast('Recovery would exceed the 5,000-note limit.',true);
+        const merged=validateVaultNotes([...notes,...recovered.map(note=>({...note,title:(note.title||'Recovered')+' (Restored)',pinned:false}))],false);
+        notes=merged;
+        await flushSave();await dbDel('v_legacy');await checkLegacyState();
+        g('legacy-pin').value='';hideScreens();render();toast(`Successfully restored ${recovered.length} note(s)!`);
+      } catch(error) { toast(error.message||"Corrupted or oversized legacy data", true); }
+    }
+    function deleteLegacy() {
+      askConfirm('Discard Old Notes?', 'Permanently delete the unrecovered legacy backup?', async () => {
+        await dbDel('v_legacy');
+        await checkLegacyState();
+        toast("Legacy data discarded");
+      });
+    }
+    function md() {
+      isMD = !isMD;
+      g('ed').classList.toggle('hidden', isMD);
+      g('pv').classList.toggle('hidden', !isMD);
+      g('mb').innerText = isMD ? '🖋️ Edit' : '👁️ View';
+      if(isMD) {
+        let chkIdx = 0;
+        let html = escHtml(g('ed').value)
+          .replace(/^### (.*)$/gm, '<h3>$1</h3>')
+          .replace(/^## (.*)$/gm, '<h2>$1</h2>')
+          .replace(/^# (.*)$/gm, '<h1>$1</h1>')
+          .replace(/^---$/gm, '<hr>')
+          .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+          .replace(/\*(.*?)\*/g, '<i>$1</i>')
+          .replace(/==(.*?)==/g, '<mark>$1</mark>')
+          .replace(/`(.*?)`/g, '<code>$1</code>')
+          .replace(/^&gt;\s?(.*)$/gm, '<blockquote>$1</blockquote>')
+          .replace(/^- \[ \] (.*)$/gm, () => `<span class="chk-item" data-chk="${chkIdx++}">☐ $1</span>`)
+          .replace(/^- \[x\] (.*)$/gim, () => `<span class="chk-item" data-chk="${chkIdx++}">☑️ <s>$1</s></span>`)
+          .replace(/&lt;color=(#?[a-zA-Z0-9]+)&gt;([\s\S]*?)&lt;\/color&gt;/g, '<span style="color:$1">$2</span>')
+          .replace(/!\[(.*?)\]\((data:image\/[a-zA-Z0-9+]+;base64,[a-zA-Z0-9+/=]+)\)/g, '<img src="$2" alt="$1">')
+          .replace(/\n/g, '<br>');
+        g('pv').innerHTML = html;
+      }
+    }
+    function handlePreviewClick(e) {
+      if(e.target.tagName === 'IMG') {
+        g('zoomed-img').src = e.target.src;
+        showScreen('scr-img-zoom');
+        return;
+      }
+      const chk = e.target.closest('.chk-item');
+      if(chk) {
+        const targetIdx = parseInt(chk.getAttribute('data-chk'), 10);
+        let curIdx = 0;
+        g('ed').value = g('ed').value.replace(/^- \[([ xX])\] (.*)$/gm, (match, state, text) => {
+          if(curIdx++ === targetIdx) {
+            return `- [${state === ' ' ? 'x' : ' '}] ${text}`;
+          }
+          return match;
+        });
+        upd();
+        md();
+        md();
+      }
+    }
+    function sel(id) {
+      activeId = id;
+      undoStack = [];
+      g('undo-btn').disabled = true;
+      if(isMD) md();
+      render();
+      menu(false);
+    }
+    function add() {
+      if(notes.length>=MAX_NOTES)return toast('The vault is limited to 5,000 notes.',true);
+      const n = { id: createNoteId(), title: 'New Note', content: '', ts: Date.now(), pinned: false };
+      notes.unshift(n);
+      activeId = n.id;
+      undoStack = [];
+      g('undo-btn').disabled = true;
+      if(isMD) md();
+      render();
+      flushSave();
+      menu(false);
+      g('nt').focus();
+    }
+    function reseedGuides() {
+      const guides = getSystemNotes();
+      notes.unshift(...guides);
+      activeId = guides[0].id;
+      render();
+      flushSave();
+      hideScreens();
+      toast("Tutorial & Instructions added");
+    }
+    function dupNote(id, e) {
+      e.stopPropagation();
+      const orig = notes.find(n => n.id === id);
+      if(!orig) return;
+      if(notes.length>=MAX_NOTES)return toast('The vault is limited to 5,000 notes.',true);
+      const copy = { id: createNoteId(), title: orig.title + ' (Copy)', content: orig.content, ts: Date.now(), pinned: false };
+      notes.unshift(copy);
+      activeId = copy.id;
+      render();
+      flushSave();
+      toast("Note duplicated");
+    }
+    function delNote(id, e) {
+      e.stopPropagation();
+      askConfirm('Delete Note?', 'Are you sure you want to delete this encrypted note?', () => {
+        notes = notes.filter(n => n.id !== id);
+        if(activeId === id) activeId = notes.length ? notes[0].id : null;
+        render();
+        flushSave();
+        toast("Note deleted");
+      });
+    }
+    function clearNote() {
+      if(!activeId) return;
+      askConfirm('Clear Content?', 'Clear all text in the current note?', () => {
+        pushUndo();
+        g('ed').value = '';
+        upd();
+        toast("Note cleared");
+      });
+    }
+    function togglePinNote() {
+      const cur = notes.find(n => n.id === activeId);
+      if(!cur) return;
+      cur.pinned = !cur.pinned;
+      render();
+      flushSave();
+      toast(cur.pinned ? "Note pinned" : "Note unpinned");
+    }
+    function tag(p, s) {
+      if(isMD || g('ed').disabled) return;
+      pushUndo();
+      const e = g('ed'), st = e.selectionStart, en = e.selectionEnd;
+      e.setRangeText(p + e.value.substring(st, en) + s, st, en, 'select');
+      e.focus();
+      upd();
+    }
+    function handleEditorKeys(e) {
+      if(e.key === 'Tab') {
+        e.preventDefault();
+        tag('  ', '');
+      } else if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        tag('**', '**');
+      } else if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        tag('*', '*');
+      } else if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleFind();
+      }
+    }
+    function toggleFind() {
+      const fb = g('find-bar');
+      fb.classList.toggle('hidden');
+      if(!fb.classList.contains('hidden')) g('find-q').focus();
+    }
+    function replaceNext() {
+      const fq = g('find-q').value, rq = g('rep-q').value;
+      if(!fq || g('ed').disabled) return;
+      const val = g('ed').value;
+      const idx = val.indexOf(fq);
+      if(idx === -1) return toast("Text not found", true);
+      pushUndo();
+      g('ed').value = val.slice(0, idx) + rq + val.slice(idx + fq.length);
+      upd();
+      toast("Replaced 1 occurrence");
+    }
+    function replaceAll() {
+      const fq = g('find-q').value, rq = g('rep-q').value;
+      if(!fq || g('ed').disabled) return;
+      const val = g('ed').value;
+      if(!val.includes(fq)) return toast("Text not found", true);
+      pushUndo();
+      const count = val.split(fq).length - 1;
+      g('ed').value = val.split(fq).join(rq);
+      upd();
+      toast(`Replaced ${count} occurrence(s)`);
+    }
+    function toggleFocus() {
+      isFocus = !isFocus;
+      g('app').classList.toggle('focus-mode', isFocus);
+      g('focus-exit-btn').classList.toggle('hidden', !isFocus);
+    }
+    async function setFontSize(sz) {
+      const value=Number(sz);if(!Number.isFinite(value))return;
+      const safe=Math.round(Math.min(24,Math.max(13,value)));
+      document.documentElement.style.setProperty('--fs',safe+'px');g('fs-val').innerText=safe+'px';g('fs-range').value=String(safe);
+      try{await dbSet('v_fs',safe);}catch(error){toast('Font size changed for this session but could not be saved.',true);}
+    }
+    async function toggleMono() {
+      isMono = !isMono;
+      document.body.classList.toggle('mono-font', isMono);
+      g('mono-btn').innerText = `🔤 Monospace: ${isMono ? 'On' : 'Off'}`;
+      await dbSet('v_mono', isMono);
+    }
+    function openStats() {
+      const totalWords = notes.reduce((acc, n) => acc + ((n.content || '').trim() ? n.content.trim().split(/\s+/).length : 0), 0);
+      g('st-notes').innerText = notes.length;
+      g('st-words').innerText = totalWords;
+      g('st-size').innerText = g('db-size').innerText.replace('IndexedDB: ', '');
+      g('st-read').innerText = Math.max(1, Math.ceil(totalWords / 200)) + ' min';
+      showScreen('scr-stats');
+    }
+    function pickColor(c) {
+      tag(`<color=${c}>`, `</color>`);
+      g('color-picker').classList.add('hidden');
+    }
+    function dt() {
+      tag(new Date().toLocaleString(), '');
+    }
+    async function copy() {
+      const text=g('ed').value;let copied=false;
+      try{if(window.ProgramSupport){await window.ProgramSupport.copyText(text);copied=true;}}catch(error){}
+      if(!copied&&navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(text);copied=true;}catch(error){}}
+      if(!copied){
+        const field=document.createElement('textarea'),previous=document.activeElement;field.value=text;field.setAttribute('readonly','');field.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(field);field.focus({preventScroll:true});field.select();
+        try{copied=document.execCommand('copy');}catch(error){copied=false;}field.remove();if(previous&&previous.isConnected)previous.focus({preventScroll:true});
+      }
+      if(copied)toast('Copied note text to clipboard');else toast('Could not copy automatically. Select the note text and copy it manually.',true);
+    }
+    function downloadTxt() {
+      const cur=notes.find(n=>n.id===activeId);if(!cur)return;
+      if(!confirm('This creates an unencrypted plain-text file. Anyone who can access the downloaded file can read this note. Continue?'))return;
+      const blob=new Blob([`${cur.title}\n\n${cur.content}`],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=`${(cur.title||'note').replace(/[^a-z0-9_-]/gi,'_').slice(0,80)||'note'}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      toast('Downloaded an unencrypted plain-text copy.');
+    }
+    function menu(forceState) {
+      const sd = g('sd'), ov = g('overlay'), app = g('app');
+      const open = typeof forceState === 'boolean' ? forceState : !sd.classList.contains('open');
+      sd.classList.toggle('open', open);
+      ov.classList.toggle('open', open);
+      app.classList.toggle('blurred', open);
+      if(open) {
+        g('ed').blur();
+        g('nt').blur();
+        g('color-picker').classList.add('hidden');
+      }
+    }
+    const VAULT_THEMES=new Set(['dark','light','oled','matrix','sunset','nord','dracula']);
+    async function setTheme(v) {
+      if(!VAULT_THEMES.has(v)){toast('Unknown theme; the current appearance was kept.',true);return;}
+      document.body.classList.remove('dark','light','oled','matrix','sunset','nord','dracula');document.body.classList.add(v);
+      try{await dbSet('v_theme',v);}catch(error){toast('Theme changed for this session but could not be saved.',true);}
+    }
+    function togglePrivacy() {
+      privacy = !privacy;
+      g('priv-btn').innerText = privacy ? '🔒 Show Titles' : '👁 Hide Titles';
+      render();
+    }
+    function compressImage(file, maxW = 1280, quality = 0.78) {
+      return new Promise((resolve,reject) => {
+        if(!file||file.size>MAX_IMAGE_BYTES)return reject(new Error('Images are limited to 10 MiB.'));
+        const reader=new FileReader();
+        reader.onload=e=>{
+          const image=new Image();
+          image.onload=()=>{
+            try{
+              if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>25000000)throw new Error('Image dimensions exceed the safe 25-megapixel input limit.');
+              const scale=Math.min(1,maxW/image.naturalWidth,maxW/image.naturalHeight,Math.sqrt(MAX_IMAGE_PIXELS/(image.naturalWidth*image.naturalHeight)));
+              const width=Math.max(1,Math.round(image.naturalWidth*scale)),height=Math.max(1,Math.round(image.naturalHeight*scale));
+              const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+              const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas image processing is unavailable.');
+              ctx.drawImage(image,0,0,width,height);
+              canvas.toBlob(blob=>{
+                if(!blob)return reject(new Error('The browser could not compress this image.'));
+                if(blob.size>MAX_IMAGE_DATA_BYTES)return reject(new Error('Compressed image exceeds the 850 KiB note attachment limit.'));
+                const output=new FileReader();output.onload=()=>resolve(String(output.result||''));output.onerror=()=>reject(new Error('Could not read the compressed image.'));output.readAsDataURL(blob);
+              },'image/jpeg',quality);
+            }catch(error){reject(error);}
+          };
+          image.onerror=()=>reject(new Error('The selected image could not be decoded.'));
+          image.src=e.target.result;
+        };
+        reader.onerror=()=>reject(new Error('Could not read the image file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+    async function img(input) {
+      const file=input.files&&input.files[0];input.value='';if(!file)return;
+      if(isMD)md();
+      try{const dataUrl=await compressImage(file);tag(`\n![img](${dataUrl})\n`,'');toast('Image optimized and embedded');}
+      catch(error){toast(error.message||'Could not add this image.',true);}
+    }
+    async function exportS(id, e) {
+      e.stopPropagation();
+      const note = notes.find(n => n.id === id);
+      if(!note) return;
+      const payload = await enc(JSON.stringify([note]), key);
+      const b = new Blob([payload], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = `note_${Date.now()}.onsj`;
+      a.click();
+      toast("Single note exported (.onsj)");
+    }
+    async function exportAll() {
+      try{
+        await flushSave();const data=await dbGet('v_data');
+        if(!data)return toast('Nothing to export',true);
+        if(data.length>MAX_IMPORT_BYTES)return toast('Encrypted backup exceeds the 32 MiB portable-file limit.',true);
+        const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');
+        a.href=url;a.download=`vault_backup_${new Date().toISOString().slice(0,10)}.alnsj`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        toast('Full encrypted vault exported');
+      }catch(error){toast('Could not export the vault. Check browser storage and try again.',true);}
+    }
+    function processImportedFile(file) {
+      if(!file || !key) return;
+      if(file.type.startsWith('image/')) {
+        if(isMD)md();
+        compressImage(file).then(d => { tag(`\n![img](${d})\n`, ''); toast("Image optimized and embedded"); }).catch(error=>toast(error.message,true));
+        return;
+      }
+      if(file.size>MAX_IMPORT_BYTES){toast('Backup file exceeds the 25 MiB import limit.',true);return;}
+      const isSingle = file.name.toLowerCase().endsWith('.onsj');
+      const r = new FileReader();
+      r.onload = async x => {
+        try {
+          const raw = String(x.target.result||'');
+          const tryCur = await dec(raw, key);
+          if(tryCur) await applyImportedNotes(JSON.parse(tryCur), isSingle);
+          else {pendingImportData=raw;pendingImportType=isSingle;g('import-pin-val').value='';menu(false);showScreen('scr-import-pin');}
+        } catch(error) { toast('Could not import this backup: '+(error.message||'invalid data'),true); }
+      };
+      r.onerror=()=>toast('Could not read the selected backup.',true);
+      r.readAsText(file);
+    }
+    function openImport() {
+      g('f-input').onchange = e => {
+        processImportedFile(e.target.files[0]);
+        e.target.value = '';
+      };
+      g('f-input').click();
+    }
+    function cancelImport() {
+      pendingImportData = null;
+      pendingImportType = null;
+      g('import-pin-val').value='';
+      hideScreens();
+    }
+    async function confirmImport() {
+      try {
+        const p = g('import-pin-val').value;
+        if(!p) return toast("Enter PIN for file", true);
+        const fileKey = await getK(p);
+        const decData = await dec(pendingImportData, fileKey);
+        if(!decData) return toast("Wrong PIN for this file!", true);
+        const imported=JSON.parse(decData);
+        const applied=await applyImportedNotes(imported,pendingImportType);
+        if(applied){pendingImportData=null;pendingImportType=null;g('import-pin-val').value='';hideScreens();}
+      } catch(error) { toast('Import failed: '+(error.message||'invalid backup data'),true); }
+    }
+    async function applyImportedNotes(importedArr, isSingle, confirmed=false) {
+      let clean;
+      try { clean=validateVaultNotes(importedArr,true); }
+      catch(error) { toast(error.message||'Invalid vault format',true); return false; }
+      if(!isSingle&&!confirmed){
+        askConfirm('Replace current vault?',`This full backup contains ${clean.length} note(s) and will replace the current vault. Export a backup first if you need a rollback. Continue?`,async()=>{
+          const applied=await applyImportedNotes(clean,false,true);
+          if(applied){pendingImportData=null;pendingImportType=null;g('import-pin-val').value='';hideScreens();}
+        });
+        return false;
+      }
+      if(isSingle) {
+        if(notes.length+clean.length>MAX_NOTES)return toast('Import would exceed the 5,000-note limit.',true),false;
+        try{notes=validateVaultNotes([...clean,...notes],false);}catch(error){toast(error.message||'Import exceeds the vault size limit.',true);return false;}
+        if(notes.length)activeId=notes[0].id;
+        toast(`Added ${clean.length} note(s) to vault`);
+      } else {
+        notes=clean;
+        activeId=notes.length?notes[0].id:null;
+        toast("Full vault restored (Current PIN preserved)");
+      }
+      await flushSave();render();menu(false);return true;
+    }
+    window.addEventListener('dragover', e => {
+      if(!key) return;
+      e.preventDefault();
+      g('drop-zone').classList.remove('hidden');
+    });
+    window.addEventListener('dragleave', e => {
+      if(e.relatedTarget === null) g('drop-zone').classList.add('hidden');
+    });
+    window.addEventListener('drop', e => {
+      e.preventDefault();
+      g('drop-zone').classList.add('hidden');
+      if(key && e.dataTransfer.files.length) processImportedFile(e.dataTransfer.files[0]);
+    });
+    window.addEventListener('DOMContentLoaded', async () => {
+      try{
+        const savedTheme=await dbGet('v_theme');
+        if(VAULT_THEMES.has(savedTheme)){document.body.classList.add(savedTheme);g('theme-sel').value=savedTheme;}
+        else if(savedTheme)await dbDel('v_theme');
+        const savedFs=await dbGet('v_fs');
+        if(savedFs!==null&&savedFs!==undefined)await setFontSize(savedFs);
+        const savedMono=await dbGet('v_mono');
+        if(savedMono===true){isMono=true;document.body.classList.add('mono-font');g('mono-btn').innerText='🔤 Monospace: On';}
+        await checkLockout();
+      }catch(error){toast('Browser storage settings could not be loaded. Vault data is unchanged.',true);}
+    });
+    ['click', 'keydown', 'touchstart', 'mousemove'].forEach(evt => {
+      window.addEventListener(evt, () => { if(key) autoTimer = 300; }, {passive: true});
+    });
+</script></body>
+</html>

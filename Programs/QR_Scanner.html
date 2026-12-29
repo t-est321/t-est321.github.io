@@ -8,8 +8,7 @@
   <meta name="theme-color" content="#08080d">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237b2ff7'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4'%3E%3Crect x='10' y='10' width='14' height='14'/%3E%3Crect x='40' y='10' width='14' height='14'/%3E%3Crect x='10' y='40' width='14' height='14'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Crect x='14' y='14' width='6' height='6'/%3E%3Crect x='44' y='14' width='6' height='6'/%3E%3Crect x='14' y='44' width='6' height='6'/%3E%3Crect x='42' y='42' width='5' height='5'/%3E%3Crect x='50' y='42' width='5' height='5'/%3E%3Crect x='42' y='50' width='5' height='5'/%3E%3C/g%3E%3Cline x1='8' y1='32' x2='56' y2='32' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <title>QR/Barcode Scanner Pro</title>
-  <script>
-  var _jsQRLoaded=false,_jsQRLoadingPromise=null,_zxingLoaded=false,_zxingLoadingPromise=null,_scanFloatLoaded=false,_scanFloatLoadingPromise=null,_instascanLoaded=false,_instascanLoadingPromise=null;
+<script>  var _jsQRLoaded=false,_jsQRLoadingPromise=null,_zxingLoaded=false,_zxingLoadingPromise=null,_scanFloatLoaded=false,_scanFloatLoadingPromise=null,_instascanLoaded=false,_instascanLoadingPromise=null;
   var LIB_LOAD_STATUS={},LIB_LOAD_RETRY_AFTER={};
   function libStatus(name){return LIB_LOAD_STATUS[name]||'not-loaded'}
   function libRetryAllowed(name,forceRetry){return !!forceRetry||Date.now()>=(LIB_LOAD_RETRY_AFTER[name]||0)}
@@ -191,9 +190,7 @@
     promise.then(function(ok){if(!ok&&_scanFloatLoadingPromise===promise)_scanFloatLoadingPromise=null;},function(){if(_scanFloatLoadingPromise===promise)_scanFloatLoadingPromise=null;});
     return promise;
   }
-  </script>
-  <style>
-    :root {
+</script><style>    :root {
       --bg-color: #08080d;
       --text-color: #e0e0e0;
       --card-bg: rgba(13, 13, 26, 0.7);
@@ -238,6 +235,11 @@
     .status.error{color:#ff6b6b}
     .status.success{color:#38ef7d}
     .controls{display:flex;gap:0.45rem;flex-wrap:wrap}
+    .camera-guide-hint{margin:.05rem 0 0;color:var(--text-muted);font-size:.74rem;line-height:1.45;text-align:center}
+    .camera-quick-status{min-height:1.1rem;color:#8ca0b8;font-size:.7rem;text-align:center;letter-spacing:.025em}
+    .video-wrap.live+.status{color:#00d2ff}
+    @media(max-width:520px){.camera-guide-hint{font-size:.7rem}}
+    @media(max-width:360px){#logPanel #logHeader{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;gap:.25rem}#logPanel #logArrow{grid-column:1;grid-row:1}#logPanel #lblLogTitle{grid-column:2/4;grid-row:1;min-width:0}#logPanel #btnCopyLogs,#logPanel #btnExportLogs,#logPanel #btnClearLogs{width:100%!important;min-width:0!important;flex:initial!important;margin:0!important;white-space:normal;justify-content:center}#logPanel #btnCopyLogs{grid-column:1;grid-row:2}#logPanel #btnExportLogs{grid-column:2;grid-row:2}#logPanel #btnClearLogs{grid-column:3;grid-row:2}}
     .btn:disabled{opacity:0.3;cursor:not-allowed}
     .btn-start{background:linear-gradient(135deg,#7b2ff7,#00d2ff);color:#fff}
     .btn-stop{background:linear-gradient(135deg,#ff416c,#ff4b2b);color:#fff}
@@ -506,22 +508,24 @@
       .container{
         width:100%;max-width:1320px;display:grid;
         grid-template-columns:minmax(360px,0.92fr) minmax(480px,1.08fr);
-        grid-template-rows:auto auto auto auto auto auto auto auto auto;
+        grid-template-rows:auto auto auto auto auto auto auto auto auto auto auto;
         align-items:start;gap:1rem 1.4rem;
       }
       .video-wrap{grid-column:1;grid-row:1;aspect-ratio:4/3;max-height:560px}
       .status{grid-column:1;grid-row:2}
       #scanProgressBox{grid-column:1;grid-row:3;align-self:start}
       .controls{grid-column:1;grid-row:4;align-self:start}
-      #extraBtnContainer{grid-column:1;grid-row:5}
-      #shortcutsHelp{grid-column:1;grid-row:6}
-      #helpRow{grid-column:1;grid-row:7}
-      .credits{grid-column:1;grid-row:8}
+      #cameraGuideHint{grid-column:1;grid-row:5}
+      #cameraQuickStatus{grid-column:1;grid-row:6}
+      #extraBtnContainer{grid-column:1;grid-row:7}
+      #shortcutsHelp{grid-column:1;grid-row:8}
+      #helpRow{grid-column:1;grid-row:9}
+      .credits{grid-column:1;grid-row:10}
       #optsRow{grid-column:2;grid-row:1}
       #settingsPanel{grid-column:2;grid-row:2}
       #resBox{grid-column:2;grid-row:3}
       #histWrap{grid-column:2;grid-row:4}
-      #appFooter{grid-column:1/-1;grid-row:9;max-width:none}
+      #appFooter{grid-column:1/-1;grid-row:11;max-width:none}
       .container>.options-row{align-self:start}
       .debug-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     }
@@ -573,7 +577,6 @@
     input:checked + .slider:before {
       transform: translateX(22px);
     }
-  
     /* Scoped light theme: fix the legacy hard-coded dark surfaces as well as CSS variables. */
     html.theme-light{color-scheme:light;--bg-color:#f4f5f7;--text-color:#1f2937;--card-bg:#fff;--card-border:#d1d5db;--data-bg:#f9fafb;--data-border:#e5e7eb;--data-text:#111827;--text-muted:#4b5563;--input-bg:#fff;--input-border:#cbd5e1;--input-text:#111827;--shadow:0 4px 12px rgba(15,23,42,.08)}
     html.theme-light body{background:#f4f5f7!important;color:#1f2937!important}
@@ -596,7 +599,7 @@
     html.theme-light #variablesPanel .variables-subtitle{color:#475569!important}
     html.theme-light #variablesUpdated,html.theme-light #variablesInterval{color:#0f766e!important}
     html.theme-light #variablesPanel .variables-header,html.theme-light #variablesPanel .variables-footer{border-color:#d6dce5!important}
-</style>
+</style><link rel="icon" type="image/svg+xml" href="../resources/icons/qr-scanner.svg" sizes="any">
 </head>
 <body>
   <div style="display:none;">
@@ -699,6 +702,7 @@
         <label class="toggle-wrap y"><input type="checkbox" id="chkRangeScan"><div class="toggle-track"></div><span class="toggle-label">Range<span class="tl-desc">Restrict scanning boundaries</span></span></label>
         <label class="toggle-wrap m"><input type="checkbox" id="chkUltra"><div class="toggle-track"></div><span class="toggle-label">Ultra<span class="tl-desc">High-precision scanner mode</span></span></label>
         <label class="toggle-wrap c"><input type="checkbox" id="chkUseECC" checked><div class="toggle-track"></div><span class="toggle-label">ECC<span class="tl-desc">Reed-Solomon error correction</span></span></label>
+        <label class="toggle-wrap r"><input type="checkbox" id="chkStopOnECCFailure"><div class="toggle-track"></div><span class="toggle-label">Stop on ECC failure<span class="tl-desc">Stop scanning when Reed–Solomon correction fails</span></span></label>
         <label class="toggle-wrap o"><input type="checkbox" id="chkRawOnly"><div class="toggle-track"></div><span class="toggle-label">Raw only<span class="tl-desc">Display pure raw codewords</span></span></label>
       </div>
       <div class="opts-extra" id="optsExtra" style="display:none">
@@ -769,6 +773,10 @@
             <label class="toggle-wrap p"><input type="checkbox" id="chkScanEan13" checked><div class="toggle-track"></div><span class="toggle-label">EAN-13<span class="tl-desc">European article number</span></span></label>
             <label class="toggle-wrap c"><input type="checkbox" id="chkScanUpcA" checked><div class="toggle-track"></div><span class="toggle-label">UPC-A<span class="tl-desc">Universal product code</span></span></label>
             <label class="toggle-wrap r"><input type="checkbox" id="chkScanItf" checked><div class="toggle-track"></div><span class="toggle-label">ITF<span class="tl-desc">Interleaved 2 of 5</span></span></label>
+            <label class="toggle-wrap y"><input type="checkbox" id="chkScanCode49" checked><div class="toggle-track"></div><span class="toggle-label">Code 49<span class="tl-desc">Stacked 2–8 row symbol</span></span></label>
+            <label class="toggle-wrap m"><input type="checkbox" id="chkScanCode16K" checked><div class="toggle-track"></div><span class="toggle-label">Code 16K<span class="tl-desc">Stacked 2–16 row symbol</span></span></label>
+            <label class="toggle-wrap g"><input type="checkbox" id="chkScanCodablockF" checked><div class="toggle-track"></div><span class="toggle-label">Codablock F<span class="tl-desc">Stacked Code 128, 2–44 rows</span></span></label>
+            <label class="toggle-wrap p"><input type="checkbox" id="chkScanPharmacode" checked><div class="toggle-track"></div><span class="toggle-label">Pharmacode<span class="tl-desc">Single-track pharmaceutical barcode</span></span></label>
             <label class="toggle-wrap g"><input type="checkbox" id="chkUseLibs" checked><div class="toggle-track"></div><span class="toggle-label">Use Libs<span class="tl-desc">Enable external scan libraries</span></span></label>
           </div>
         </div>
@@ -786,11 +794,13 @@
       </div>    </div>
     <div class="credits">Authors: t-est321 (PewPew Live, GitHub), AI</div>
     <div class="controls">
-      <button class="btn btn-start" id="btnStart">▶ Start</button>
-      <button class="btn btn-stop" id="btnStop" disabled>⏹ Stop</button>
-      <button class="btn btn-file" id="btnFile">📁 File</button>
-      <button class="btn btn-settings btn-sm" id="btnSettings" style="flex:none;min-width:auto">⚙️</button>
+      <button class="btn btn-start" id="btnStart" type="button">▶ Start</button>
+      <button class="btn btn-stop" id="btnStop" type="button" disabled>⏹ Stop</button>
+      <button class="btn btn-file" id="btnFile" type="button">📁 File</button>
+      <button class="btn btn-settings btn-sm" id="btnSettings" type="button" style="flex:none;min-width:auto">⚙️</button>
     </div>
+    <p class="camera-guide-hint" id="cameraGuideHint" role="note">Center the code in the frame and hold steady. Keep the whole code visible; the camera preview is analyzed locally.</p>
+    <p class="camera-quick-status" id="cameraQuickStatus" role="status" aria-live="polite" aria-atomic="true">Rear camera · Ready</p>
     <div class="settings-panel" id="settingsPanel">
       <h4>⚙️ Settings & Info</h4>
       <div class="settings-group">
@@ -928,8 +938,7 @@
   <canvas class="hidden" id="cvs"></canvas>
   <canvas class="hidden" id="gridCvs"></canvas>
   <div id="html5qr_dummy" style="display:none;"></div>
-  <script>
-  // ===== DOM =====
+<script>  // ===== DOM =====
   const $=id=>document.getElementById(id);
   const vid=$('vid'),cvs=$('cvs'),cx=cvs.getContext('2d',{willReadFrequently:true});
   const gridCvs=$('gridCvs'),gridCx=gridCvs.getContext('2d');
@@ -972,7 +981,7 @@
   const chkSkipDupFrames=$('chkSkipDupFrames'),chkCapFrame=$('chkCapFrame'),chkIdleLog=$('chkIdleLog'),chkFastHist=$('chkFastHist');
   const chkBackgroundOps=$('chkBackgroundOps');
   const chkNoWakeLock=$('chkNoWakeLock'),chkMuteToasts=$('chkMuteToasts'),chkScanHalfRes=$('chkScanHalfRes'),chkDiagEveryN=$('chkDiagEveryN');
-  const chkBatch=$('chkBatch'),chkPreventDup=$('chkPreventDup'),chkRangeScan=$('chkRangeScan'),chkUltra=$('chkUltra'),chkUseECC=$('chkUseECC');
+  const chkBatch=$('chkBatch'),chkPreventDup=$('chkPreventDup'),chkRangeScan=$('chkRangeScan'),chkUltra=$('chkUltra'),chkUseECC=$('chkUseECC'),chkStopOnECCFailure=$('chkStopOnECCFailure');
   const chkMirrorScan=$('chkMirrorScan'),chkLowLight=$('chkLowLight'),chkAutoZoom=$('chkAutoZoom'),chkHighPerformance=$('chkHighPerformance'),chkStrictQuietZone=$('chkStrictQuietZone');
   const chkUltraContrastPrep=$('chkUltraContrastPrep'),chkUltraInvertRetry=$('chkUltraInvertRetry'),chkUltraRotateSweep=$('chkUltraRotateSweep'),chkUltraMirrorRetry=$('chkUltraMirrorRetry');
   const setUltraFinderBoost=$('setUltraFinderBoost'),setUltraDeskewTrigger=$('setUltraDeskewTrigger'),setUltraAdaptiveSpan=$('setUltraAdaptiveSpan');
@@ -1179,6 +1188,7 @@
     }
   };
   const chkScanCode128=$('chkScanCode128'),chkScanCode39=$('chkScanCode39'),chkScanEan13=$('chkScanEan13'),chkScanUpcA=$('chkScanUpcA'),chkScanItf=$('chkScanItf');
+  const chkScanCode49=$('chkScanCode49'),chkScanCode16K=$('chkScanCode16K'),chkScanCodablockF=$('chkScanCodablockF'),chkScanPharmacode=$('chkScanPharmacode');
   const setBeepFreq=$('setBeepFreq'),setBeepDur=$('setBeepDur'),setVibrateDur=$('setVibrateDur'),setFps=$('setFps'),setDownscale=$('setDownscale'),setLang=$('setLang');
   const setCamFacing=$('setCamFacing'),setCamRes=$('setCamRes');
   const setScanDelay=$('setScanDelay'),setBinBlock=$('setBinBlock');
@@ -1214,6 +1224,8 @@
   let _historyMemorySnapshot=false,_historyMemoryDirty=false,_pendingHistoryClear=false,_historyClearVersion=0;
   const _memoryHistoryWriteIds=new Set();
   let _lastPersistedSettings=null,_settingsSavePromise=null,_settingsSaveRequested=false,_memoryStorageWarningShown=false;
+  function detectQRScannerLanguage(){const candidates=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:[navigator.language||''];for(const candidate of candidates){const code=String(candidate||'').toLowerCase().split(/[-_]/)[0];if(code==='ru'||code==='en')return code}return'en'}
+  let qrLanguageExplicit=false;
   const DEFAULT_SETTINGS={
     strict:true,multi:false,enhanced:true,
     autoOpen:false,autoCopy:false,sound:true,vibrate:true,
@@ -1229,11 +1241,11 @@
     batch:false,preventDup:false,rangeScan:false,
     mirrorScan:false,lowLight:false,autoZoom:false,highPerformance:false,strictQuietZone:false,
     adaptiveGauss:false,sobelFilter:false,medianFilter:false,clahe:false,erosion:false,dilation:false,
-    scanCode128:true,scanCode39:true,scanEan13:true,scanUpcA:true,scanItf:true,
+    scanCode128:true,scanCode39:true,scanEan13:true,scanUpcA:true,scanItf:true,scanCode49:true,scanCode16K:true,scanCodablockF:true,scanPharmacode:true,
     barcodeDetectorFirst:true,nativeFirst:true,
     beepFreq:1200,beepDur:150,vibrateDur:100,fps:'30',downscale:'1.0',
     ultraScanlines:17,ultra1DCoverage:70,ultra1DThresholdBias:0,ultra1DMinContrast:12,ultra1DConsensus:15,ultra1DSkew:6,ultra1DVertical:true,
-    collapseFormats:false,noWakeLock:false,muteToasts:false,scanHalfRes:false,diagEveryN:false,camLowRes:false,stickyRoi:false,skipEnrich:false,logDomCap:false,disableOffsetView:false,idbPulse:false,plainErrView:false,skipColorLive:false,ultraPasses:0,ultraDenoiseAmt:0,lang:'en',
+    collapseFormats:false,noWakeLock:false,muteToasts:false,scanHalfRes:false,diagEveryN:false,camLowRes:false,stickyRoi:false,skipEnrich:false,logDomCap:false,disableOffsetView:false,idbPulse:false,plainErrView:false,skipColorLive:false,ultraPasses:0,ultraDenoiseAmt:0,lang:detectQRScannerLanguage(),langExplicit:false,
     ultra:false
   };
   let _dbOpenLogged=false;
@@ -1486,6 +1498,8 @@
       scanCode128:chkScanCode128.checked,scanCode39:chkScanCode39.checked,
       scanEan13:chkScanEan13.checked,scanUpcA:chkScanUpcA.checked,
       scanItf:chkScanItf.checked,
+      scanCode49:chkScanCode49.checked,scanCode16K:chkScanCode16K.checked,
+      scanCodablockF:chkScanCodablockF.checked,scanPharmacode:chkScanPharmacode.checked,
       beepFreq:intOrZero(setBeepFreq.value),
       beepDur:intOrZero(setBeepDur.value),
       vibrateDur:intOrZero(setVibrateDur.value),
@@ -1524,6 +1538,7 @@
       ultraAdaptiveSpan:intOrZero((typeof setUltraAdaptiveSpan!=='undefined'&&setUltraAdaptiveSpan)?setUltraAdaptiveSpan.value:'0'),
       ultraGridTolerance:intOrZero(setUltraGridTolerance.value),
       useECC:chkUseECC.checked,
+      stopOnECCFailure:chkStopOnECCFailure.checked,
       ultraRepairShapes:chkUltraRepairShapes.checked,
       ultraEnhanced:chkUltraEnhanced.checked,
       ultraStringMode:chkUltraStringMode.checked,
@@ -1543,7 +1558,7 @@
       bockKozic:chkBockKozic.checked,
       ridge:chkRidge.checked,
       claheGrayscale:chkClaheGrayscale.checked,
-    lang:setLang.value||'en'
+    lang:setLang.value||detectQRScannerLanguage(),langExplicit:qrLanguageExplicit
     };
     return s;
   }
@@ -1699,7 +1714,11 @@
     chkScanCode39.checked=!!getS('scanCode39', false);
     chkScanEan13.checked=!!getS('scanEan13', false);
     chkScanUpcA.checked=!!getS('scanUpcA', false);
-    chkScanItf.checked=!!getS('scanItf', false);
+    chkScanItf.checked=!!getS('scanItf', true);
+    chkScanCode49.checked=!!getS('scanCode49', true);
+    chkScanCode16K.checked=!!getS('scanCode16K', true);
+    chkScanCodablockF.checked=!!getS('scanCodablockF', true);
+    chkScanPharmacode.checked=!!getS('scanPharmacode', true);
     setBeepFreq.value=getS('beepFreq', 1200);
     setBeepDur.value=getS('beepDur', 150);
     setVibrateDur.value=getS('vibrateDur', 100);
@@ -1740,6 +1759,7 @@
     if(setUltraAdaptiveSpan) setUltraAdaptiveSpan.value=getS('ultraAdaptiveSpan', 0);
     setUltraGridTolerance.value=getS('ultraGridTolerance', 0);
     chkUseECC.checked=!!getS('useECC', false);
+    chkStopOnECCFailure.checked=!!getS('stopOnECCFailure', false);
     chkLibJsQR.checked=!!getS('libJsQR', false);
     chkLibZXing.checked=!!getS('libZXing', false);
     chkLibQuagga.checked=!!getS('libQuagga', false);
@@ -1808,9 +1828,12 @@
     chkBockKozic.checked=!!s.bockKozic;
     chkRidge.checked=!!s.ridge;
     chkClaheGrayscale.checked=!!s.claheGrayscale;
-    setLang.value=getS('lang', 'en');
+    const detectedLang=detectQRScannerLanguage();
+    const storedLang=getS('lang',detectedLang);
+    qrLanguageExplicit=getS('langExplicit',false)===true;
+    setLang.value=qrLanguageExplicit&&(storedLang==='ru'||storedLang==='en')?storedLang:detectedLang;
     optsOpen=!!s.optsOpen;
-    applyLanguage(s.lang||'en');
+    s.lang=setLang.value;s.langExplicit=qrLanguageExplicit;applyLanguage(setLang.value);
     updateOptsUI();
     applyTheme(s.theme||'dark');
     try{ _lastSavedSettings=buildSettingsObject(); }catch(eSn){ _lastSavedSettings=null; }
@@ -1987,16 +2010,19 @@
       optScanAztec: "Aztec", optScanAztecDesc: "ISO/IEC 24778 matrix code",
       optScanPDF417: "PDF417", optScanPDF417Desc: "2D stacked barcode",
       optScanCode128: "Code 128", optScanCode128Desc: "Standard linear barcode",
-      optScanCode39: "Code 39", optScanCode39Desc: "Alphanumeric linear barcode",
-      optScanEan13: "EAN-13", optScanEan13Desc: "European Article Number",
-      optScanUpcA: "UPC-A", optScanUpcADesc: "Universal Product Code",
+      optScanCode39: "Code 39 / Code 93 / Codabar", optScanCode39Desc: "Alphanumeric 1D formats",
+      optScanEan13: "EAN-13 / EAN-8", optScanEan13Desc: "European retail codes",
+      optScanUpcA: "UPC-A / UPC-E", optScanUpcADesc: "Universal retail codes",
       optScanItf: "ITF", optScanItfDesc: "Interleaved 2 of 5",
+      optScanCode49: "Code 49", optScanCode49Desc: "Stacked 2–8 row symbol; in-house decoder",
+      optScanCode16K: "Code 16K", optScanCode16KDesc: "Stacked 2–16 row symbol; in-house decoder",
+      optScanCodablockF: "Codablock F", optScanCodablockFDesc: "Stacked Code 128, 2–44 rows; in-house decoder",
+      optScanPharmacode: "Pharmacode", optScanPharmacodeDesc: "Single-track pharmaceutical barcode; in-house decoder",
       optScanRGB: "RGB Channel Scan", optScanRGBDesc: "Separate R/G/B passes; live camera scanning is throttled",
       lblResultTitle: "Result",
       lblBtnCopyLogs: "📋 Copy", lblBtnExportLogs: "📤 Export", lblBtnClearLogs: "🗑️ Clear",
       headScanOpts: "📷 Barcode & QR Scan Options", headEnhancements: "🔬 Barcode & QR Enhancement",
       headFormats: "📦 Supported Formats", headLibs: "📚 Libraries (CDN Engines)",
-
       optUseLibsDesc: "Enable external scan libraries",
       lblCamFacing: "Camera facing",
       lblCamFacingDesc: "Rear (environment) or front (user) camera",
@@ -2109,6 +2135,7 @@
       optUltraDewarpDesc: "Reconstruct flat grids from cylindrical curves",
       optUseECC: "ECC",
       optUseECCDesc: "Reed-Solomon correction for QR scans only",
+      optStopOnECCFailure: "Stop on ECC failure", optStopOnECCFailureDesc: "Stop scanning and report an error when Reed–Solomon correction fails",
       optUltraRepairShapes: "Repair Custom Markers",
       optDisableFastOpen: "Disable Instant Start",
       optDisableFastOpenDesc: "Do not start the camera when the viewfinder is tapped",
@@ -2324,16 +2351,19 @@
       optScanAztec: "Aztec", optScanAztecDesc: "Матричный код ISO/IEC 24778",
       optScanPDF417: "PDF417", optScanPDF417Desc: "Двумерный стековый штрихкод",
       optScanCode128: "Code 128", optScanCode128Desc: "Стандартный линейный штрихкод",
-      optScanCode39: "Code 39", optScanCode39Desc: "Буквенно-цифровой линейный штрихкод",
-      optScanEan13: "EAN-13", optScanEan13Desc: "Европейский товарный номер",
-      optScanUpcA: "UPC-A", optScanUpcADesc: "Универсальный товарный код",
+      optScanCode39: "Code 39 / Code 93 / Codabar", optScanCode39Desc: "Буквенно-цифровые форматы 1D",
+      optScanEan13: "EAN-13 / EAN-8", optScanEan13Desc: "Европейские товарные коды",
+      optScanUpcA: "UPC-A / UPC-E", optScanUpcADesc: "Универсальные товарные коды",
       optScanItf: "ITF", optScanItfDesc: "Чередующийся код 2 из 5",
+      optScanCode49: "Code 49", optScanCode49Desc: "Стековый код, 2–8 строк; встроенный декодер",
+      optScanCode16K: "Code 16K", optScanCode16KDesc: "Стековый код, 2–16 строк; встроенный декодер",
+      optScanCodablockF: "Codablock F", optScanCodablockFDesc: "Стековый Code 128, 2–44 строки; встроенный декодер",
+      optScanPharmacode: "Pharmacode", optScanPharmacodeDesc: "Однодорожечный фармацевтический код; встроенный декодер",
       optScanRGB: "Сканирование каналов RGB", optScanRGBDesc: "Раздельный анализ каналов R/G/B; камера сканирует с ограниченной частотой",
       lblResultTitle: "Результат",
       lblBtnCopyLogs: "📋 Копировать", lblBtnExportLogs: "📤 Экспорт", lblBtnClearLogs: "🗑️ Очистить",
       headScanOpts: "📷 Параметры сканирования", headEnhancements: "🔬 Улучшение QR и штрихкодов",
       headFormats: "📦 Поддерживаемые форматы", headLibs: "📚 Библиотеки (движки CDN)",
-
       optUseLibsDesc: "Использовать внешние движки",
       lblCamFacing: "Выбор камеры",
       lblCamFacingDesc: "Задняя или фронтальная камера",
@@ -2446,6 +2476,7 @@
       optUltraDewarpDesc: "Математическое распрямление изгибов цилиндрических кодов",
       optUseECC: "Коррекция ECC",
       optUseECCDesc: "Рид-Соломон при сканировании QR/штрихкодов",
+      optStopOnECCFailure: "Остановить при сбое ECC", optStopOnECCFailureDesc: "Остановить сканирование с ошибкой, если коррекция Рида — Соломона не удалась",
       optUltraRepairShapes: "Восстановление маркеров",
       optUltraRepairShapesDesc: "Распознавание нестандартных округлых или точечных маркеров",
       optDisableFastOpen: "Отключить мгновенный старт",
@@ -2542,6 +2573,7 @@
     updateToggleLabel('#chkRangeScan', t.optRange, t.optRangeDesc);
     updateToggleLabel('#chkUltra', t.optUltra, t.optUltraDesc);
     updateToggleLabel('#chkUseECC', t.optUseECC, t.optUseECCDesc);
+    updateToggleLabel('#chkStopOnECCFailure', t.optStopOnECCFailure, t.optStopOnECCFailureDesc);
     updateToggleLabel('#chkAutoOpen', t.optAutoOpen, t.optAutoOpenDesc);
     updateToggleLabel('#chkShowPxDamageOverlay', t.optShowPxDamageOverlay, t.optShowPxDamageOverlayDesc);
   updateToggleLabel('#chkCompress2x', t.optCompress2x, t.optCompress2xDesc);
@@ -2615,6 +2647,10 @@
     updateToggleLabel('#chkScanEan13',t.optScanEan13,t.optScanEan13Desc);
     updateToggleLabel('#chkScanUpcA',t.optScanUpcA,t.optScanUpcADesc);
     updateToggleLabel('#chkScanItf',t.optScanItf,t.optScanItfDesc);
+    updateToggleLabel('#chkScanCode49',t.optScanCode49,t.optScanCode49Desc);
+    updateToggleLabel('#chkScanCode16K',t.optScanCode16K,t.optScanCode16KDesc);
+    updateToggleLabel('#chkScanCodablockF',t.optScanCodablockF,t.optScanCodablockFDesc);
+    updateToggleLabel('#chkScanPharmacode',t.optScanPharmacode,t.optScanPharmacodeDesc);
     updateToggleLabel('#chkScanRGB',t.optScanRGB,t.optScanRGBDesc);
     document.querySelectorAll('.settings-group').forEach(g => {
       const h5 = g.querySelector('h5');
@@ -2695,6 +2731,7 @@
     } else {
       stEl.textContent = t.stScanning;
     }
+    syncCameraQuickControls();
   }
   function applyTheme(t){
     const r = document.documentElement;
@@ -2743,7 +2780,7 @@
     chkBatch,chkPreventDup,chkRangeScan,
     chkMirrorScan,chkLowLight,chkAutoZoom,chkHighPerformance,chkStrictQuietZone,
     chkAdaptiveGauss,chkSobelFilter,chkMedianFilter,chkClahe,chkErosion,chkDilation,
-    chkScanCode128,chkScanCode39,chkScanEan13,chkScanUpcA,chkScanItf,chkUltra,chkUseECC,
+    chkScanCode128,chkScanCode39,chkScanEan13,chkScanUpcA,chkScanItf,chkScanCode49,chkScanCode16K,chkScanCodablockF,chkScanPharmacode,chkUltra,chkUseECC,chkStopOnECCFailure,
     chkLibJsQR,chkLibZXing,chkLibQuagga,chkLibHtml5QR,chkLibInstascan,chkLibScanFloat,
     chkSlimHistory,chkLogErrorsOnly,chkPauseOnHidden,chkSkipDupFrames,chkCapFrame,chkIdleLog,chkFastHist,
     setBeepFreq,setBeepDur,setVibrateDur,setFps,setDownscale,setLang
@@ -2753,6 +2790,7 @@
   chkDisableBlur.addEventListener('change',()=>{if(chkDisableBlur.checked)document.body.classList.add('no-blur');else document.body.classList.remove('no-blur')});
   allSettingsInputs.forEach(el=>{
     el.addEventListener('change',()=>{
+      if(el===setLang)qrLanguageExplicit=true;
       saveSettings();
       if(el===setTheme)applyTheme(el.value);
       if(el===setLang)applyLanguage(el.value);
@@ -3146,7 +3184,8 @@
     const want=[
       [chkScanQR,'qr_code'],[chkScanMicroQR,'micro_qr'],[chkScanMicroQR,'micro_qr_code'],[chkScanDataMatrix,'data_matrix'],[chkScanAztec,'aztec'],[chkScanPDF417,'pdf417'],
       [chkScanCode128,'code_128'],[chkScanCode39,'code_39'],[chkScanCode39,'code_93'],[chkScanEan13,'ean_13'],[chkScanEan13,'ean_8'],
-      [chkScanUpcA,'upc_a'],[chkScanUpcA,'upc_e'],[chkScanItf,'itf'],[chkScanCode39,'codabar']
+      [chkScanUpcA,'upc_a'],[chkScanUpcA,'upc_e'],[chkScanItf,'itf'],[chkScanCode39,'codabar'],
+      [chkScanCode49,'code_49'],[chkScanCode16K,'code_16k'],[chkScanCodablockF,'codablock_f'],[chkScanPharmacode,'pharmacode']
     ];
     const requested=Array.from(new Set(want.filter(function(x){return x[0]&&x[0].checked;}).map(function(x){return x[1];})));
     const promise=nativeSupportedFormats().then(function(sup){
@@ -3198,7 +3237,7 @@
     }
   }
   initNativeDet();
-  [chkScanQR,chkScanMicroQR,chkScanDataMatrix,chkScanAztec,chkScanPDF417,chkScanCode128,chkScanCode39,chkScanEan13,chkScanUpcA,chkScanItf,chkUseLibs].forEach(function(c){
+  [chkScanQR,chkScanMicroQR,chkScanDataMatrix,chkScanAztec,chkScanPDF417,chkScanCode128,chkScanCode39,chkScanEan13,chkScanUpcA,chkScanItf,chkScanCode49,chkScanCode16K,chkScanCodablockF,chkScanPharmacode,chkUseLibs].forEach(function(c){
     c.addEventListener('change',function(){initNativeDet();if(typeof refreshRuntimeInfo==='function')refreshRuntimeInfo();});
   });
   // ===== Binarization algorithms =====
@@ -4242,7 +4281,7 @@
     const data=String(r&&r.data||'');let dh=2166136261;for(let i=0;i<data.length;i++)dh=Math.imul(dh^data.charCodeAt(i),16777619);
     const compact=(a)=>Array.isArray(a)?a.map(x=>String(x&&((x.t||x.code)||x)||'')).join(','):'';
     const d1=_last1DDiag||{};
-    return [w,h,fh,data.length,dh>>>0,r&&r.isQR?1:0,r&&r.ok?1:0,r&&r.broken?1:0,String(r&&r.nativeFormat||r&&r.mode||''),compact(r&&r.err),compact(r&&r.wrn),d1.nearMiss||0,d1.pitchCV||0,d1.fncBad||0,d1.ean8parity||0,d1.upcEsys||0].join('|');
+    return [w,h,fh,data.length,dh>>>0,r&&r.isQR?1:0,r&&r.ok?1:0,r&&r.broken?1:0,String(r&&r.nativeFormat||r&&r.mode||''),compact(r&&r.err),compact(r&&r.wrn),d1.nearMiss||0,d1.pitchCV||0,d1.fncBad||0,d1.ean8parity||0,d1.upcEsys||0,d1.code49Rows||0,d1.code16kRows||0,d1.codablockFRows||0,d1.pharmacodeVotes||0,d1.pharmacodeRequiredVotes||0].join('|');
   }
   function analyzeColor(imgData,w,h,grid,sz){
     try{
@@ -4842,7 +4881,6 @@
     if(out) return out;
     return {ok:false,isQR:false,error:logP+'Decoding failed after reconstruction.'};
   }
-
   function ultraBuildVariantList(imgData,w,h){
     const passCap=Math.max(1,Math.min(8,parseInt((typeof setUltraPasses!=='undefined'&&setUltraPasses)?setUltraPasses.value:3,10)||3));
     const list=[{tag:'Base',imgData:cloneImageDataDeep(imgData,w,h),w:w,h:h}];
@@ -4862,7 +4900,6 @@
     if(chkUltraPerspectiveWarp&&chkUltraPerspectiveWarp.checked&&!(typeof chkDisablePerspectiveCorrection!=='undefined'&&chkDisablePerspectiveCorrection.checked)) push('Binary',function(work){ recGray(work); recOtsu(work); });
     return list.slice(0,passCap);
   }
-
   async function customDecUltra(imgData, w, h, scanOptions) {
     const variants=ultraBuildVariantList(imgData,w,h);
     let first=null;
@@ -5112,6 +5149,7 @@
       else if(f==='code128'||f==='code128b'||f==='code128a'||f==='code128c'){bits=encodeCode128(text);label='Code 128';key='code128'}
       else if(f==='code39'){bits=encodeCode39(text);label='Code 39';key='code39'}
       else if(f==='itf'||f==='i2of5'||f==='2of5'||f==='interleaved2of5'){bits=encodeITF(text);label='ITF (Interleaved 2 of 5)';key='itf'}
+      else if(f==='pharmacode'){bits=encodePharmacode(text);label='Pharmacode';key='pharmacode'}
       if(!bits||bits.length<10)return null;
       return{bits,label,key,format:fmt,textVal:String(text)};
     }catch(e){return null}
@@ -5151,6 +5189,532 @@
   const EAN_RREV=(()=>{const m={};EAN_R.forEach((p,i)=>m[p]=i);return m})();
   const EAN_PARREV=(()=>{const m={};EAN_PAR.forEach((p,i)=>m[p]=i);return m})();
   const ITF_REV=(()=>{const m={};for(const k in ITF_W)m[ITF_W[k]]=k;return m})();
+  // Shared run-width normalization for stacked symbols and Code 128-based rows.
+  function normalizedRunModules(runs,targetTotal,maxModule){
+    if(!Array.isArray(runs)||runs.length<4)return null;
+    const widths=runs.map(function(run){return Number(run&&run.w)||0;});
+    if(widths.some(function(width){return !(width>0);}))return null;
+    const sorted=widths.slice().sort(function(a,b){return a-b;});
+    const fractions=[0,0.06,0.12,0.19,0.27,0.36];
+    const bases=new Set();
+    fractions.forEach(function(f){bases.add(sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*f))]);});
+    let best=null,bestScore=Infinity;
+    for(const base of bases){
+      if(!(base>0))continue;
+      for(const tweak of [0.92,0.96,0.99,1,1.01,1.04,1.08]){
+        const unit=base*tweak;
+        const mods=widths.map(function(width){return Math.max(1,Math.round(width/unit));});
+        if(maxModule&&mods.some(function(value){return value>maxModule;}))continue;
+        const total=mods.reduce(function(sum,value){return sum+value;},0);
+        if(targetTotal!=null&&total!==targetTotal)continue;
+        const error=widths.reduce(function(sum,width,index){
+          return sum+Math.abs(width-mods[index]*unit)/Math.max(1,unit);
+        },0)/widths.length;
+        const score=error+(targetTotal==null?unit*0.00001:0);
+        if(score<bestScore){bestScore=score;best={mods:mods,total:total,unit:unit,error:error};}
+      }
+    }
+    return best?best.mods:null;
+  }
+  const C16K_START_STOP=['3211','2221','2122','1411','1132','1231','1114','3112'];
+  const C16K_STOP_VALUES=[0,1,2,3,4,5,6,7,4,5,6,7,0,1,2,3];
+  function decodeCode16KRow(runs){
+    const mods=normalizedRunModules(runs,70,4);
+    if(!mods||mods.length!==39||mods[4]!==1)return null;
+    const startValue=C16K_START_STOP.indexOf(mods.slice(0,4).join(''));
+    const stopValue=C16K_START_STOP.indexOf(mods.slice(35,39).join(''));
+    if(startValue<0||stopValue<0)return null;
+    let rowIndex=-1;
+    for(let i=0;i<16;i++)if(i%8===startValue&&C16K_STOP_VALUES[i]===stopValue){rowIndex=i;break;}
+    if(rowIndex<0)return null;
+    const codewords=[];
+    for(let i=0;i<5;i++){
+      const value=C128REV[mods.slice(5+i*6,11+i*6).join('')];
+      if(value===undefined||value>105)return null;
+      codewords.push(value);
+    }
+    return {format:'code_16k',rowIndex:rowIndex,codewords:codewords,signature:'16k|'+rowIndex+'|'+codewords.join(',')};
+  }
+  function decodeCode128RunValues(runs){
+    if(!runs||runs.length<31||(runs.length-7)%6!==0)return null;
+    const mods=normalizedRunModules(runs,null,4);
+    if(!mods||mods.length!==runs.length||mods.slice(-7).join('')!==C128STOP)return null;
+    const values=[];
+    for(let pos=0;pos<mods.length-7;pos+=6){
+      const value=C128REV[mods.slice(pos,pos+6).join('')];
+      if(value===undefined||value>105)return null;
+      values.push(value);
+    }
+    if(values.length<5||values[0]!==103)return null;
+    let sum=values[0];
+    for(let i=1;i<values.length-1;i++)sum+=i*values[i];
+    if(sum%103!==values[values.length-1])return null;
+    return values;
+  }
+  function decodeCodablockSumCodeword(value,set){
+    if(set==='C')return value>=0&&value<=85?value:null;
+    if(value>=64&&value<=95)return value-64;
+    if(value>=0&&value<=15)return value+32;
+    if(value>=26&&value<=63)return value+22;
+    return null;
+  }
+  function decodeCodablockRow(runs){
+    const values=decodeCode128RunValues(runs);
+    if(!values||values.length<8)return null;
+    const modeCode=values[1],startSet=modeCode===98?'A':(modeCode===100?'B':(modeCode===99?'C':''));
+    if(values[0]!==103||!startSet)return null;
+    // The row indicator is encoded with the Codablock F SumASCII mapping.
+    const rowValue=decodeCodablockSumCodeword(values[2],startSet==='C'?'C':'B');
+    if(rowValue==null||rowValue<0||rowValue>85)return null;
+    const isFirst=rowValue<=42;
+    const rowIndex=isFirst?0:rowValue-42;
+    const rowsTotal=isFirst?rowValue+2:null;
+    if(isFirst&&(rowsTotal<2||rowsTotal>44))return null;
+    if(!isFirst&&(rowIndex<1||rowIndex>43))return null;
+    const useColumns=values.length-4;
+    if(useColumns<4||useColumns>62)return null;
+    return {format:'codablock_f',rowIndex:rowIndex,rowsTotal:rowsTotal,modeCode:modeCode,startSet:startSet,values:values,useColumns:useColumns,signature:'cbf|'+rowIndex+'|'+values.join(',')};
+  }
+  /*
+   * Code 49 pattern and ASCII mapping tables are derived from libzint's code49.h
+   * and the ANSI/AIM-BC6-2000 tables.
+   * Copyright (C) 2009-2022 Robin Stuart <rstuart114@gmail.com>.
+   *
+   * Redistribution and use in source and binary forms, with or without
+   * modification, are permitted provided that the following conditions are met:
+   * 1. Source redistributions must retain the above copyright notice, this list
+   *    of conditions and the following disclaimer.
+   * 2. Binary redistributions must reproduce the above copyright notice, this
+   *    list of conditions and the following disclaimer in the documentation
+   *    and/or other materials provided with the distribution.
+   * 3. Neither the name of the project nor the names of its contributors may be
+   *    used to endorse or promote products derived from this software without
+   *    specific prior written permission.
+   *
+   * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+   * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+   * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+   * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+   * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+   * POSSIBILITY OF SUCH DAMAGE.
+   * SPDX-License-Identifier: BSD-3-Clause
+   */
+  const C49_EVEN_BITS=[48732,49518,34524,49446,34380,40668,50982,40524,57126,33484,33348,36556,49954,36420,48844,53026,48708,49506,34500,51042,40644,57186,33070,34606,40750,33646,33574,36718,36646,49006,33126,33058,34662,34594,40806,40738,33634,36706,48994,41696,59576,64046,54128,62684,53552,62540,44768,60344,64238,42592,59800,64102,41504,59528,64034,55088,62924,54032,62660,44576,60296,64226,37232,58460,55480,63022,51640,62062,45936,51352,61990,45360,60492,38768,58844,37680,58572,37136,58436,55432,63010,52120,62182,46896,51592,62050,45840,60612,38672,58820,56200,63202,35000,57902,52316,47288,60974,50396,39352,50252,39064,58918,56396,35768,58094,35224,57958,48056,34952,57890,47512,52292,47240,60962,50636,39832,50372,39304,58978,56516,35720,58082,52676,48008,61154,33884,50734,40028,56878,49774,36060,49702,35916,48348,52774,48204,34268,33996,40412,33860,40140,50722,40004,56866,49894,36300,49762,36036,48588,52834,48324,34244,50914,40388,57058,33326,36398,34414,34342,40558,40486,33518,33382,36590,33314,36454,48878,36386,48742,34534,34402,40678,40546,33506,36578,48866,41328,59484,53688,62574,53400,62502,42864,59868,41776,59596,41232,59460,55224,62958,54168,62694,53640,62562,44848,60364,42768,59844,55176,62946,37048,58414,55388,51420,45496,51276,45208,60454,37816,58606,37272,58470,37000,58402,55364,52188,47032,51660,45976,51396,45448,60514,38808,58854,37768,58594,55748,52164,46984,60898,34908,52270,47196,50286,39132,50214,38988,56358,35292,35020,47580,34884,47308,52258,47172,50670,39900,50406,39372,50274,39108,56418,35788,35268,48076,52450,47556,50658,39876,56802,33838,39982,35950,35878,48238,34030,33894,40174,33826,40038,39970,36334,36070,48622,35938,48358,48226,34278,34018,40422,40162,36322,48610,41144,59438,53468,53324,41912,59630,41368,59494,41096,59426,54236,53708,53444,44984,60398,42904,59878,41864,59618,55244,54212,36956,55342,51310,45276,51238,45132,37340,37068,36932,55330,51694,46044,51430,45516,51298,45252,38876,37836,37316,55522,52198,47052,51682,46020,34862,39022,38950,35054,34918,47342,34850,47206,39406,39142,39010,35822,35302,48110,35042,47590,47330,39910,39394,41052,53358,53286,41436,41164,41028,53742,53478,53346,42972,41932,41412,55278,54246,53730,36910,45166,37102,36966,36898,45550,45286,45154,37870,37350,37090,47086,46054,45538,43456,60016,64156,54368,62744,64838,43072,59920,64132,60792,64350,38112,58680,63822,55920,63132,51760,62092,46176,60696,64326,37920,58632,63810,55824,63108,39664,59068,56696,63326,35440,58012,52536,62286,47728,61084,50456,61766,39472,59020,56600,63302,35344,57988,52488,62274,47632,61060,36216,58206,52924,48504,61278,34104,57678,50844,40248,59214,56988,49804,36120,58182,52876,48408,61254,34056,57666,50820,40200,59202,56964,34492,51038,40636,57182,33436,49998,36508,53070,48796,49478,34444,51014,40588,57158,33412,49986,36484,53058,48772,33630,36702,48990,33102,34638,40782,33606,36678,48966,33090,34626,40770,54000,62652,44512,60280,64222,42208,59704,64078,54896,62876,53808,62604,44128,60184,64198,42016,59656,64066,54800,62852,51576,62046,45808,60604,38640,58812,37488,58524,55608,63054,52024,62158,46704,51480,62022,45616,60556,38448,58764,37392,58500,55560,63042,51976,62146,46608,60804,50364,39288,58974,56508,35704,58078,35128,57934,47992,52380,47416,61006,50588,39736,50316,39192,58950,56460,35608,58054,35080,57922,47896,52356,47368,60994,50564,39688,59074,56708,49758,36028,52830,48316,34236,33948,40380,50766,40092,56910,49870,36252,49734,35980,48540,52806,48268,34188,33924,40332,50754,40068,56898,49858,36228,52930,48516,34398,40542,33502,33358,36574,36430,48862,48718,34510,34374,40654,40518,33478,33346,36550,36418,48838,48706,34498,40642,53624,62558,42736,59836,41584,59548,55160,62942,54072,62670,53528,62534,44656,60316,42544,59788,41488,59524,55064,62918,54024,62658,44560,60292,51388,45432,60510,37752,58590,37176,58446,55452,52156,46968,51612,45880,51340,45336,60486,38712,58830,37656,58566,37128,58434,55428,52108,46872,51588,45832,60610,38664,58818,56196,50270,39100,56414,35260,34972,47548,52302,47260,50654,39868,50382,39324,50246,39052,56390,35740,35212,48028,34948,47500,52290,47236,50630,39820,50370,39300,56514,35716,52674,48004,35934,48222,34014,33870,40158,40014,36318,36046,48606,35910,48334,48198,34254,33990,40398,33858,40134,40002,36294,36034,48582,48322,34242,40386,53436,41848,59614,41272,59470,54204,53660,53388,44920,60382,42808,59854,41752,59590,41224,59458,55196,54156,53636,44824,60358,42760,59842,51294,45244,37308,37020,55374,51678,46012,51406,45468,51270,45196,38844,37788,37260,36996,55362,52174,47004,51654,45964,51394,45444,38796,37764,55746,39006,35038,34894,47326,47182,39390,39118,38982,35806,35278,48094,35014,47566,34882,47302,47170,39886,39366,39106,35782,35266,48070,47554,53342,41404,41116,53726,53454,53318,42940,41884,41356,41092,55262,54222,53702,53442,44956,42892,41860,45150,37086,36942,45534,45262,45126,37854,37326,37062,36930,47070,46030,45510,45250,38862,37830,37314,41182,41038,41950,41422,41158,41026,45022,42958,41926,41410,54512,62780,43232,59960,64142,54320,62732,43040,59912,64130,56056,63166,51832,62110,46320,60732,38000,58652,55864,63118,51736,62086,46128,60684,37904,58628,55816,63106,52604,47864,61118,50492,39544,59038,56636,35384,57998,52508,47672,61070,50444,39448,59014,56588,35336,57986,52484,47624,61058,50878,40316,57022,49822,36156,52894,48444,34076,50830,40220,56974,49798,36108,52870,48396,34052,50818,40196,56962,36542,48830,34462,40606,33422,36494,48782,34438,40582,33410,36482,48770,59772,55032,62910,53880,62622,44272,60220,42096,59676,54840,62862,53784,62598,44080,60172,42000,59652,54792,62850,37624,58558,55676,52092,46840,51516,45688,60574,38520,58782,37432,58510,55580,51996,46648,51468,45592,60550,38424,58758,37384,58498,55556,51972,46600,60802,35196,52414,47484,50622,39804,50334,39228,56478,35644,35100,47932,52366,47388,50574,39708,50310,39180,56454,35596,35076,47884,52354,47364,50562,39684,56706,33982,40126,36286,35998,48574,48286,34206,33934,40350,40078,36238,35974,48526,48262,34182,33922,40326,40066,36226,48514,41720,59582,54140,53564,44792,60350,42616,59806,41528,59534,55100,54044,53516,44600,60302,42520,59782,41480,59522,55052,54020,37244,55486,51646,45948,51358,45372,38780,37692,37148,55438,52126,46908,51598,45852,51334,45324,38684,37644,37124,55426,52102,46860,51586,45828,35006,47294,39358,39070,35774,35230,48062,34958,47518,47246,39838,39310,39046,35726,35206,48014,34946,47494,47234,39814,39298,41340,53694,53406,42876,41788,41244,55230,54174,53646,53382,44860,42780,41740,41220,55182,54150,53634,37054,45502,45214,37822,37278,37006,47038,45982,45454,45190,38814,37774,37254,36994,46990,45958,45442,41150,41918,41374,41102,44990,42910,41870,41350,41090,43504,60028,54392,62750,43120,59932,54296,62726,43024,59908,60798,38136,58686,55932,51772,46200,60702,37944,58638,55836,51724,46104,60678,37896,58626,55812,39676,56702,35452,52542,47740,50462,39484,56606,35356,52494,47644,50438,39436,56582,35332,52482,47620,36222,48510,34110,40254,36126,48414,34062,40206,36102,48390,34050,40194,54012,44536,60286,42232,59710,54908,53820,44152,60190,42040,59662,54812,53772,44056,60166,41992,59650,51582,45820,38652,37500,55614,52030,46716,51486,45628,38460,37404,55566,51982,46620,51462,45580,38412,37380,55554,39294,35710,35134,47998,47422,58528,63784,55616,63056,64916,52032,62160,60832,64360,35136,57936,52384,62248,47424,61008,64404,50592,61800,39744,59088,63924,56736,63336,64986,33952,57640,50768,61844,40096,59176,63946,56912,63380,49872,36256,58216,52944,62388,48544,61288,64474,33360,49960,36432,58260,53032,62410,48720,61332,49512,34512,57780,51048,61914,40656,59316,57192,63450,33064,49556,34600,57802,51092,40744,59338,33640,50100,36712,58330,53172,49000,61402,59552,64040,54080,62672,64820,60320,64232,37184,58448,63764,55456,63016,64906,51616,62056,45888,60624,64308,38720,58832,63860,56224,63208,64954,34976,57896,52304,62228,47264,60968,64394,50384,61748,39328,58984,63898,56528,63284,35744,58088,52688,62324,48032,61160,64442,33872,57620,50728,61834,40016,59156,56872,63370,49768,36048,58164,52840,62362,48336,61236,34256,57716,50920,61882,40400,59252,57064,63418,33320,49940,36392,58250,53012,49460,34408,57754,50996,40552,59290,57140,33512,50036,36584,58298,53108,48872,61370,33044,49546,34580,51082,33588,50074,36660,53146,33140,49594,34676,51130,40820,57274,41280,59472,64020,53664,62568,64794,42816,59856,64116,55200,62952,64890,37024,58408,63754,55376,62996,51408,62004,45472,60520,64282,37792,58600,63802,55760,63092,52176,62196,47008,60904,64378,34896,57876,52264,62218,47184,60948,50280,61722,39120,58932,56424,63258,35280,57972,52456,62266,47568,61044,50664,61818,39888,59124,56808,63354,33832,57610,50708,39976,59146,49716,35944,58138,52788,48232,61210,34024,57658,50804,40168,59194,56948,49908,36328,58234,52980,48616,61306,33300,49930,36372,49434,34356,50970,40500,33396,49978,36468,53050,48756,49530,34548,51066,40692,57210,33034,34570,33562,36634,33082,34618,40762,33658,36730,49018,41120,59432,64010,53456,62516,41888,59624,64058,54224,62708,44960,60392,64250,36944,58388,55336,62986,51304,61978,45264,60468,37328,58484,55528,63034,51688,62074,46032,60660,38864,58868,56296,63226,34856,57866,52244,50228,39016,58906,56372,35048,57914,52340,47336,60986,50420,39400,59002,56564,35816,58106,52724,48104,61178,33812,50698,49690,35892,52762,33908,50746,40052,56890,49786,36084,52858,48372,34292,50938,40436,57082,33290,34330,33338,36410,34426,40570,33530,36602,48890,41040,59412,53352,62490,41424,59508,53736,62586,42960,59892,55272,62970,36904,58378,51252,45160,60442,37096,58426,55412,51444,45544,60538,37864,58618,55796,52212,47080,60922,34836,50202,38964,34932,52282,47220,50298,39156,56442,35316,52474,47604,50682,39924,56826,33802,35866,33850,39994,35962,48250,34042,40186,36346,48634,59968,64144,60768,64344,58656,63816,55872,63120,64932,39616,59056,63916,56672,63320,64982,35392,58000,52512,62280,47680,61072,64420,36192,58200,52912,62380,48480,61272,64470,34080,57672,50832,61860,40224,59208,63954,56976,63396,34480,57772,51032,61910,40624,59308,57176,63446,33424,49992,36496,58276,53064,62418,48784,61348,33624,50092,36696,58326,53164,48984,61398,33096,49572,34632,57810,51108,40776,59346,57252,53952,62640,64812,60256,64216,59680,64072,54848,62864,64868,51552,62040,45760,60592,64300,38592,58800,63852,37440,58512,63780,55584,63048,64914,52000,62152,46656,60816,64356,50352,61740,39264,58968,63894,56496,63276,35680,58072,35104,57928,47968,52368,62244,47392,61000,64402,50576,61796,39712,59080,63922,56720,63332,49752,36016,58156,52824,62358,48304,61228,34224,57708,33936,57636,40368,50760,61842,40080,59172,56904,63378,49864,36240,58212,52936,62386,48528,61284,49452,34392,57750,50988,40536,59286,57132,33496,33352,36568,49956,36424,58258,48856,53028,48712,61330,49508,34504,57778,51044,40648,59314,57188,33580,50070,36652,53142,33132,33060,34668,49554,34596,40812,51090,40740,33636,50098,36708,53170,48996,53600,62552,64790,42688,59824,64108,41536,59536,64036,55136,62936,64886,54048,62664,64818,44608,60304,64228,51376,61996,45408,60504,64278,37728,58584,63798,37152,58440,63762,55440,63012,52144,62188,46944,51600,62052,45856,60616,64306,38688,58824,63858,56208,63204,50264,61718,39088,58924,56408,63254,35248,57964,34960,57892,47536,52296,62226,47248,60964,50648,61814,39856,50376,61746,39312,58980,56520,63282,35728,58084,52680,62322,48016,61156,49708,35928,58134,52780,48216,61206,34008,57654,33864,57618,40152,50724,40008,59154,56868,49900,36312,49764,36040,58162,48600,52836,48328,61234,34248,57714,50916,40392,59250,57060,49430,34348,50966,40492,33388,33316,36460,49938,36388,48748,53010,49526,34540,49458,34404,40684,50994,40548,57138,33508,50034,36580,53106,48868,33558,36630,33078,33042,34614,34578,40758,33654,33586,36726,36658,49014,33138,34674,40818,53424,62508,41824,59608,64054,41248,59464,64018,54192,62700,53648,62564,44896,60376,64246,42784,59848,64114,55184,62948,51288,61974,45232,60460,37296,58476,37008,58404,55368,62994,51672,62070,46000,51400,62002,45456,60516,38832,58860,37776,58596,55752,63090,52168,62194,46992,60900,50220,39000,58902,56364,35032,57910,34888,57874,47320,52260,47176,60946,50412,39384,50276,39112,58930,56420,35800,58102,35272,57970,48088,52452,47560,61042,50660,39880,59122,56804,49686,35884,52758,33900,33828,40044,50706,39972,49782,36076,49714,35940,48364,52786,48228,34284,34020,40428,50802,40164,56946,49906,36324,52978,48612,34326,33334,33298,36406,36370,34422,34354,40566,40498,33526,33394,36598,36466,48886,48754,34546,40690,53336,62486,41392,59500,41104,59428,53720,62582,53448,62514,42928,59884,41872,59620,55256,62966,54216,62706,44944,60388,51244,45144,60438,37080,58422,36936,58386,55332,51436,45528,51300,45256,60466,37848,58614,37320,58482,55524,52204,47064,51684,46024,60658,38856,58866,56292,50198,38956,34924,34852,47212,52242,50294,39148,50226,39012,56370,35308,35044,47596,52338,47332,50678,39916,50418,39396,56562,35812,52722,48100,35862,33846,33810,39990,35958,35890,48246,34038,33906,40182,40050,36342,36082,48630,48370,34290,40434,53292,41176,59446,41032,59410,53484,53348,41944,59638,41416,59506,54252,53732,45016,60406,42952,59890,51222,36972,36900,51318,45292,51250,45156,37356,37092,55410,51702,46060,51442,45540,38892,37860,55794,34870,34834,39030,38962,35062,34930,47350,47218,39414,39154,35830,35314,48118,47602,54464,62768,64844,59936,64136,56032,63160,64942,51808,62104,46272,60720,64332,37952,58640,63812,55840,63112,64930,52592,62300,47840,61112,64430,50480,61772,39520,59032,63910,56624,63308,35360,57992,52496,62276,47648,61064,64418,50872,61870,40304,59228,57016,63406,49816,36144,58188,52888,62374,48432,61260,34064,57668,50824,61858,40208,59204,56968,63394,50012,36536,58286,53084,48824,61358,49484,34456,57766,51020,40600,59302,57164,33416,49988,36488,58274,53060,48776,61346,49582,34652,51118,40796,57262,33612,50086,36684,53158,48972,33092,49570,34628,51106,40772,57250,59760,64092,55008,62904,64878,53856,62616,64806,44224,60208,64204,42048,59664,64068,54816,62856,64866,37600,58552,63790,55664,63068,52080,62172,46816,51504,62028,45664,60568,64294,38496,58776,63846,37408,58504,63778,55568,63044,51984,62148,46624,60808,64354,35184,57948,52408,62254,47472,61020,50616,61806,39792,50328,61734,39216,58956,56472,63270,35632,58060,35088,57924,47920,52360,62242,47376,60996,50568,61794,39696,59076,56712,63330,33976,57646,50780,40120,59182,56924,49884,36280,49740,35992,58150,48568,52812,48280,61222,34200,57702,33928,57634,40344,50756,40072,59170,56900,49860,36232,58210,52932,48520,61282,33372,49966,36444,53038];
+  const C49_ODD_BITS=[51520,62032,60576,64296,58784,63848,56128,63184,64948,50336,61736,39232,58960,63892,56480,63272,64970,35648,58064,52640,62312,47936,61136,64436,49744,36000,58152,52816,62356,48288,61224,64458,34208,57704,50896,61876,40352,59240,63962,57040,63412,49448,34384,57748,50984,61898,40528,59284,57128,63434,33488,50024,36560,58292,53096,62426,48848,61364,33576,50068,36648,58314,53140,33128,49588,34664,57818,51124,40808,59354,57268,53568,62544,64788,59808,64104,55104,62928,64884,51360,61992,45376,60496,64276,37696,58576,63796,55712,63080,64922,52128,62184,46912,60880,64372,50256,61716,39072,58920,63882,56400,63252,35232,57960,52432,62260,47520,61032,64410,50640,61812,39840,59112,63930,56784,63348,49704,35920,58132,52776,62346,48208,61204,34000,57652,50792,61850,40144,59188,56936,63386,49896,36304,58228,52968,62394,48592,61300,49428,34344,57738,50964,40488,59274,33384,49972,36456,58266,53044,48744,61338,49524,34536,57786,51060,40680,59322,57204,33556,50058,36628,33076,49562,34612,51098,40756,33652,50106,36724,53178,49012,53408,62504,64778,41792,59600,64052,54176,62696,64826,44864,60368,64244,51280,61972,45216,60456,64266,37280,58472,63770,55504,63028,51664,62068,45984,60648,64314,38816,58856,63866,56272,63220,50216,61706,38992,58900,56360,63242,35024,57908,52328,62234,47312,60980,50408,61754,39376,58996,56552,63290,35792,58100,52712,62330,48080,61172,49684,35880,58122,52756,33896,57626,50740,40040,59162,56884,49780,36072,58170,52852,48360,61242,34280,57722,50932,40424,59258,57076,49418,34324,50954,33332,49946,36404,53018,49466,34420,51002,40564,57146,33524,50042,36596,53114,48884,33546,33050,34586,33594,36666,33146,34682,40826,53328,62484,41376,59496,64026,53712,62580,42912,59880,64122,55248,62964,51240,61962,45136,60436,37072,58420,55400,63002,51432,62010,45520,60532,37840,58612,55784,63098,52200,62202,47056,60916,50196,38952,58890,34920,57882,52276,47208,60954,50292,39144,58938,56436,35304,57978,52468,47592,61050,50676,39912,59130,56820,49674,35860,33844,50714,39988,49722,35956,52794,48244,34036,50810,40180,56954,49914,36340,52986,48628,34314,33306,36378,34362,40506,33402,36474,48762,34554,40698,53288,62474,41168,59444,53480,62522,41936,59636,54248,62714,45008,60404,51220,36968,58394,55348,51316,45288,60474,37352,58490,55540,51700,46056,60666,38888,58874,56308,50186,34868,52250,50234,39028,56378,35060,52346,47348,50426,39412,56570,35828,52730,48116,33818,35898,33914,40058,36090,48378,34298,40442,62752,64840,56000,63152,64940,51776,62096,60704,64328,52576,62296,47808,61104,64428,50464,61768,39488,59024,63908,56608,63304,64978,50864,61868,40288,59224,63958,57008,63404,49808,36128,58184,52880,62372,48416,61256,64466,50008,36528,58284,53080,62422,48816,61356,49480,34448,57764,51016,61906,40592,59300,57160,63442,49580,34648,57814,51116,40792,59350,57260,33608,50084,36680,58322,53156,48968,61394,59744,64088,54976,62896,64876,53824,62608,64804,60192,64200,37568,58544,63788,55648,63064,64918,52064,62168,46784,51488,62024,45632,60560,64292,38464,58768,63844,56096,63176,64946,35168,57944,52400,62252,47456,61016,64406,50608,61804,39776,50320,61732,39200,58952,63890,56464,63268,35616,58056,52624,62308,47904,61128,64434,33968,57644,50776,61846,40112,59180,56920,63382,49880,36272,49736,35984,58148,48560,52808,62354,48272,61220,34192,57700,50888,61874,40336,59236,57032,63410,33368,49964,36440,58262,53036,48728,61334,49516,34520,49444,34376,57746,40664,50980,40520,59282,57124,33480,50020,36552,58290,53092,48840,61362,33068,49558,34604,51094,40748,33644,33572,36716,50066,36644,49004,53138,33124,49586,34660,51122,40804,57266,41664,59568,64044,54112,62680,64822,53536,62536,64786,44736,60336,64236,42560,59792,64100,55072,62920,64882,37216,58456,63766,55472,63020,51632,62060,45920,51344,61988,45344,60488,64274,38752,58840,63862,37664,58568,63794,55696,63076,52112,62180,46880,60872,64370,34992,57900,52312,62230,47280,60972,50392,61750,39344,50248,61714,39056,58916,56392,63250,35760,58092,35216,57956,48048,52424,62258,47504,61028,50632,61810,39824,59108,56776,63346,33880,57622,50732,40024,59158,56876,49772,36056,49700,35912,58130,48344,52772,48200,61202,34264,57718,33992,57650,40408,50788,40136,59186,56932,49892,36296,58226,52964,48584,61298,33324,49942,36396,53014,49462,34412,49426,34340,40556,50962,40484,33516,33380,36588,49970,36452,48876,53042,48740,49522,34532,51058,40676,57202,33046,34582,33590,33554,36662,36626,33142,33074,34678,34610,40822,40754,33650,36722,49010,41312,59480,64022,53680,62572,53392,62500,42848,59864,64118,41760,59592,64050,55216,62956,54160,62692,44832,60360,64242,37040,58412,55384,62998,51416,62006,45488,51272,61970,45200,60452,37808,58604,37264,58468,55496,63026,52184,62198,47024,51656,62066,45968,60644,38800,58852,56264,63218,34904,57878,52268,47192,60950,50284,39128,50212,38984,58898,56356,35288,57974,35016,57906,47576,52324,47304,60978,50668,39896,50404,39368,58994,56548,35784,58098,52708,48072,61170,33836,50710,39980,49718,35948,49682,35876,48236,52754,34028,33892,40172,50738,40036,56882,49910,36332,49778,36068,48620,52850,48356,34276,50930,40420,57074,33302,36374,34358,34322,40502,33398,33330,36470,36402,48758,34550,34418,40694,40562,33522,36594,48882,41136,59436,53464,62518,53320,62482,41904,59628,41360,59492,54232,62710,53704,62578,44976,60396,42896,59876,55240,62962,36952,58390,55340,51308,45272,51236,45128,60434,37336,58486,37064,58418,55396,51692,46040,51428,45512,60530,38872,58870,37832,58610,55780,52196,47048,60914,34860,52246,50230,39020,50194,38948,35052,34916,47340,52274,47204,50422,39404,50290,39140,56434,35820,35300,48108,52466,47588,50674,39908,56818,33814,35894,35858,33910,33842,40054,39986,36086,35954,48374,48242,34294,34034,40438,40178,36338,48626,41048,59414,53356,53284,41432,59510,41160,59442,53740,53476,42968,59894,41928,59634,55276,54244,36908,51254,45164,51218,37100,36964,55346,51446,45548,51314,45284,37868,37348,55538,52214,47084,51698,46052,34838,38966,34934,34866,47222,39158,39026,35318,35058,47606,47346,39926,39410,60000,64152,54336,62736,64836,60784,64348,38080,58672,63820,55904,63128,64934,51744,62088,46144,60688,64324,39648,59064,63918,56688,63324,35424,58008,52528,62284,47712,61080,64422,50448,61764,39456,59016,63906,56592,63300,36208,58204,52920,62382,48496,61276,34096,57676,50840,61862,40240,59212,56984,63398,49800,36112,58180,52872,62370,48400,61252,34488,57774,51036,40632,59310,57180,33432,49996,36504,58278,53068,48792,61350,49476,34440,57762,51012,40584,59298,57156,33628,50094,36700,53166,48988,33100,49574,34636,51110,40780,57254,33604,50082,36676,53154,48964,53984,62648,64814,44480,60272,64220,42176,59696,64076,54880,62872,64870,53792,62600,64802,44096,60176,64196,51568,62044,45792,60600,64302,38624,58808,63854,37472,58520,63782,55600,63052,52016,62156,46688,51472,62020,45600,60552,64290,38432,58760,63842,56080,63172,50360,61742,39280,58972,56504,63278,35696,58076,35120,57932,47984,52376,62246,47408,61004,50584,61798,39728,50312,61730,39184,58948,56456,63266,35600,58052,52616,62306,47888,61124,49756,36024,58158,52828,48312,61230,34232,57710,33944,57638,40376,50764,40088,59174,56908,49868,36248,49732,35976,58146,48536,52804,48264,61218,34184,57698,50884,40328,59234,57028,49454,34396,50990,40540,57134,33500,33356,36572,49958,36428,48860,53030,48716,49510,34508,49442,34372,40652,50978,40516,57122,33476,50018,36548,53090,48836,33582,36654,33134,33062,34670,34598,40814,40742,33638,33570,36710,36642,48998,33122,34658,40802,53616,62556,42720,59832,64110,41568,59544,64038,55152,62940,54064,62668,53520,62532,44640,60312,64230,42528,59784,64098,55056,62916,51384,61998,45424,60508,37744,58588,37168,58444,55448,63014,52152,62190,46960,51608,62054,45872,51336,61986,45328,60484,38704,58828,37648,58564,55688,63074,52104,62178,46864,60868,50268,39096,58926,56412,35256,57966,34968,57894,47544,52300,47256,60966,50652,39864,50380,39320,50244,39048,58914,56388,35736,58086,35208,57954,48024,52420,47496,61026,50628,39816,59106,56772,49710,35932,52782,48220,34012,33868,40156,50726,40012,56870,49902,36316,49766,36044,49698,48604,35908,48332,52770,48196,34252,33988,40396,50786,40132,56930,49890,36292,52962,48580,34350,40494,33390,33318,36462,36390,48750,34542,34406,40686,34338,40550,40482,33510,33378,36582,36450,48870,48738,34530,40674,53432,62510,41840,59612,41264,59468,54200,62702,53656,62566,53384,62498,44912,60380,42800,59852,41744,59588,55192,62950,54152,62690,44816,60356,51292,45240,60462,37304,58478,37016,58406,55372,51676,46008,51404,45464,51268,45192,60450,38840,58862,37784,58598,37256,58466,55492,52172,47000,51652,45960,60642,38792,58850,56260,50222,39004,56366,35036,34892,47324,52262,47180,50414,39388,50278,39116,50210,38980,56354,35804,35276,48092,35012,47564,52322,47300,50662,39884,50402,39364,56546,35780,52706,48068,35886,33902,33830,40046,39974,36078,35942,48366,35874,48230,34286,34022,40430,33890,40166,40034,36326,36066,48614,48354,34274,40418,53340,41400,59502,41112,59430,53724,53452,53316,42936,59886,41880,59622,41352,59490,55260,54220,53700,44952,60390,42888,59874,51246,45148,37084,36940,55334,51438,45532,51302,45260,51234,45124,37852,37324,37060,55394,52206,47068,51686,46028,51426,45508,38860,37828,55778,38958,34926,34854,47214,39150,39014,38946,35310,35046,47598,34914,47334,47202,39918,39398,39138,35814,35298,48102,47586,53294,41180,41036,53486,53350,53282,41948,41420,41156,54254,53734,53474,45020,42956,41924,36974,36902,45294,45158,37358,37094,36962,46062,45542,45282,38894,37862,37346,54496,62776,64846,43200,59952,64140,54304,62728,64834,56048,63164,51824,62108,46304,60728,64334,37984,58648,63814,55856,63116,51728,62084,46112,60680,64322,52600,62302,47856,61116,50488,61774,39536,59036,56632,63310,35376,57996,52504,62278,47664,61068,50440,61762,39440,59012,56584,63298,50876,40312,59230,57020,49820,36152,58190,52892,48440,61262,34072,57670,50828,40216,59206,56972,49796,36104,58178,52868,48392,61250,50014,36540,53086,48828,49486,34460,51022,40604,57166,33420,49990,36492,53062,48780,49474,34436,51010,40580,57154,34654,40798,33614,36686,48974,33094,34630,40774,33602,36674,48962,59768,64094,55024,62908,53872,62620,44256,60216,64206,42080,59672,64070,54832,62860,53776,62596,44064,60168,64194,37616,58556,55672,63070,52088,62174,46832,51512,62030,45680,60572,38512,58780,37424,58508,55576,63046,51992,62150,46640,51464,62018,45584,60548,38416,58756,56072,63170,35192,57950,52412,47480,61022,50620,39800,50332,39224,58958,56476,35640,58062,35096,57926,47928,52364,47384,60998,50572,39704,50308,39176,58946,56452,35592,58050,52612,47880,61122,33980,50782,40124,56926,49886,36284,49742,35996,48572,52814,48284,34204,33932,40348,50758,40076,56902,49862,36236,49730,35972,48524,52802,48260,34180,50882,40324,57026,33374,36446,48734,34526,34382,40670,40526,33486,33350,36558,36422,48846,48710,34502,34370,40646,40514,33474,36546,48834,41712,59580,54136,62686,53560,62542,44784,60348,42608,59804,41520,59532,55096,62926,54040,62662,53512,62530,44592,60300,42512,59780,55048,62914,37240,58462,55484,51644,45944,51356,45368,60494,38776,58846,37688,58574,37144,58438,55436,52124,46904,51596,45848,51332,45320,60482,38680,58822,37640,58562,55684,52100,46856,60866,35004,52318,47292,50398,39356,50254,39068,56398,35772,35228,48060,34956,47516,52294,47244,50638,39836,50374,39308,50242,39044,56386,35724,35204,48012,52418,47492,50626,39812,56770,33886,40030,36062,35918,48350,48206,34270,33998,40414,33862,40142,40006,36302,36038,48590,35906,48326,48194,34246,33986,40390,40130,36290,48578,41336,59486,53692,53404,42872,59870,41784,59598,41240,59462,55228,54172,53644,53380,44856,60366,42776,59846,41736,59586,55180,54148,37052,55390,51422,45500,51278,45212,37820,37276,37004,55366,52190,47036,51662,45980,51398,45452,51266,45188,38812,37772,37252,55490,52166,46988,51650,45956,34910,47198,39134,38990,35294,35022,47582,34886,47310,47174,39902,39374,39110,38978,35790,35270,48078,35010,47558,47298,39878,39362,41148,53470,53326,41916,41372,41100,54238,53710,53446,53314,44988,42908,41868,41348,55246,54214,53698,36958,45278,45134,37342,37070,36934,46046,45518,45254,45122,38878,37838,37318,37058,47054,46022,45506,41054,41438,41166,41030,42974,41934,41414,41154,43488,60024,64158,54384,62748,43104,59928,64134,54288,62724,60796,38128,58684,55928,63134,51768,62094,46192,60700,37936,58636,55832,63110,51720,62082,46096,60676,39672,59070,56700,35448,58014,52540,47736,61086,50460,39480,59022,56604,35352,57990,52492,47640,61062,50436,39432,59010,56580,36220,52926,48508,34108,50846,40252,56990,49806,36124,52878,48412,34060,50822,40204,56966,49794,36100,52866,48388,34494,40638,33438,36510,48798,34446,40590,33414,36486,48774,34434,40578,54008,62654,44528,60284,42224,59708,54904,62878,53816,62606,44144,60188,42032,59660,54808,62854,53768,62594,44048,60164,51580,45816,60606,38648,58814,37496,58526,55612,52028,46712,51484,45624,60558,38456,58766,37400,58502,55564,51980,46616,51460,45576,60546,38408,58754,56068,50366,39292,56510,35708,35132,47996,52382,47420,50590,39740,50318,39196,56462,35612,35084,47900,52358,47372,50566,39692,50306,39172,56450,35588,52610,47876,36030,48318,34238,33950,40382,40094,36254,35982,48542,48270,34190,33926,40334,40070,36230,35970,48518,48258,34178,40322,53628,42744,59838,41592,59550,55164,54076,53532,44664,60318,42552,59790,41496,59526,55068,54028,53508,44568,60294,42504,59778,51390,45436,37756,37180,55454,52158,46972,51614,45884,51342,45340,38716,37660,37132,55430,52110,46876,51590,45836,51330,45316,38668,37636,55682,39102,35262,34974,47550,47262,39870,39326,39054,35742,35214,48030,34950,47502,47238,39822,39302,39042,35718,35202,48006,47490,53438,41852,41276,54206,53662,53390,44924,42812,41756,41228,55198,54158,53638,53378,44828,42764,41732,45246,37310,37022,46014,45470,45198,38846,37790,37262,36998,47006,45966,45446,45186,38798,37766,37250,41406,41118,42942,41886,41358,41094,44958,42894,41862,41346,54520,62782,43248,59964,54328,62734,43056,59916,54280,62722,56060,51836,46328,60734,38008,58654,55868,51740,46136,60686,37912,58630,55820,51716,46088,60674,52606,47868,50494,39548,56638,35388,52510,47676,50446,39452,56590,35340,52486,47628,50434,39428,56578,40318,36158,48446,34078,40222,36110,48398,34054,40198,36098,48386,59774,55036,53884,44280,60222,42104,59678,54844,53788,44088,60174,42008,59654,54796,53764,37628,55678,52094,46844,51518,45692,38524,37436,55582,51998,46652,51470,45596,38428,37388,55558,51974,46604,51458,45572,35198,47486,39806,39230,35646,35102,47934,47390,39710,39182,35598,35078,47886,47366,39686,39170,41724,54142,53566,44796];
+  const C49_X_WEIGHT=[1,9,31,26,2,12,17,23,37,18,22,6,27,44,15,43,39,11,13,5,41,33,36,8,4,32,3,19,40,25,29,10];
+  const C49_Y_WEIGHT=[9,31,26,2,12,17,23,37,18,22,6,27,44,15,43,39,11,13,5,41,33,36,8,4,32,3,19,40,25,29,10,24];
+  const C49_Z_WEIGHT=[31,26,2,12,17,23,37,18,22,6,27,44,15,43,39,11,13,5,41,33,36,8,4,32,3,19,40,25,29,10,24,30];
+  const C49_ROW_PARITY=['OEEO','EOEO','OOEE','EEOO','OEOE','EOOE','OOOO','EEEE'];
+  const C49_ASCII_ENC=["! ","!A","!B","!C","!D","!E","!F","!G","!H","!I","!J","!K","!L","!M","!N","!O","!P","!Q","!R","!S","!T","!U","!V","!W","!X","!Y","!Z","!1","!2","!3","!4","!5"," ","!6","!7","!8","$","%","!9","!0","!-","!.","!$","+","!/","-",".","/","0","1","2","3","4","5","6","7","8","9","!+","&1","&2","&3","&4","&5","&6","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","&7","&8","&9","&0","&-","&.","&A","&B","&C","&D","&E","&F","&G","&H","&I","&J","&K","&L","&M","&N","&O","&P","&Q","&R","&S","&T","&U","&V","&W","&X","&Y","&Z","&$","&/","&+","&%","& "];
+  const C49_INSET='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%!&*';
+  const C49_EVEN_REV=new Map(),C49_ODD_REV=new Map(),C49_ASCII_REV=new Map();
+  C49_EVEN_BITS.forEach(function(pattern,value){C49_EVEN_REV.set(pattern,value);});
+  C49_ODD_BITS.forEach(function(pattern,value){C49_ODD_REV.set(pattern,value);});
+  C49_ASCII_ENC.forEach(function(sequence,code){if(sequence&&!C49_ASCII_REV.has(sequence))C49_ASCII_REV.set(sequence,code);});
+  function decodeCode49Row(runs){
+    const mods=normalizedRunModules(runs,70,16);
+    if(!mods)return null;
+    let bits='';
+    for(let i=0;i<mods.length;i++)bits+=(runs[i].bar?'1':'0').repeat(mods[i]);
+    if(bits.length!==70||bits.slice(0,2)!=='10'||bits.slice(66)!=='1111')return null;
+    const codeChars=[],parity=[];
+    for(let i=0;i<4;i++){
+      const pattern=parseInt(bits.slice(2+i*16,18+i*16),2);
+      const even=C49_EVEN_REV.get(pattern),odd=C49_ODD_REV.get(pattern);
+      let value,par;
+      if(even!==undefined){value=even;par='E';}
+      else if(odd!==undefined){value=odd;par='O';}
+      else return null;
+      codeChars.push(Math.floor(value/49),value%49);parity.push(par);
+    }
+    const parityKey=parity.join(''),rowHint=C49_ROW_PARITY.indexOf(parityKey);
+    if(rowHint<0)return null;
+    let check=0;for(let i=0;i<7;i++)check+=codeChars[i];
+    if(check%49!==codeChars[7])return null;
+    return {format:'code_49',rowIndexHint:rowHint,isLast:parityKey==='EEEE',codeChars:codeChars,signature:'49|'+parityKey+'|'+codeChars.join(',')};
+  }
+  function verifyCode49Symbol(selected,rowsTotal,indicator){
+    if(rowsTotal<2||rowsTotal>8)return false;
+    const last=selected[rowsTotal-1].codeChars;
+    const mode=indicator%7;
+    if(indicator!==7*(rowsTotal-2)+mode||![0,2,4,5].includes(mode))return false;
+    let x=indicator*20,y=indicator*16,z=indicator*38,pos=0;
+    for(let row=0;row<rowsTotal-1;row++){
+      const chars=selected[row].codeChars;
+      for(let k=0;k<4;k++){
+        const value=chars[k*2]*49+chars[k*2+1];
+        x+=C49_X_WEIGHT[pos]*value;y+=C49_Y_WEIGHT[pos]*value;z+=C49_Z_WEIGHT[pos]*value;pos++;
+      }
+    }
+    const pair0=49*last[0]+last[1];
+    if(rowsTotal>6&&((z%2401)+2401)%2401!==pair0)return false;
+    x+=C49_X_WEIGHT[pos]*pair0;y+=C49_Y_WEIGHT[pos]*pair0;pos++;
+    const pairY=49*last[2]+last[3];
+    if(((y%2401)+2401)%2401!==pairY)return false;
+    x+=C49_X_WEIGHT[pos]*pairY;pos++;
+    const pairX=49*last[4]+last[5];
+    return ((x%2401)+2401)%2401===pairX;
+  }
+  function decodeC49NumericSegment(values){
+    let out='',pos=0;
+    while(pos<values.length){
+      const remain=values.length-pos;
+      if(remain>=3){
+        const packed=values[pos]*2304+values[pos+1]*48+values[pos+2];
+        if(packed>=100000&&packed<=109999){out+=String(packed-100000).padStart(4,'0');pos+=3;}
+        else if(packed<100000){out+=String(packed).padStart(5,'0');pos+=3;}
+        else return null;
+      }else if(remain===2){
+        const packed=values[pos]*48+values[pos+1];
+        if(packed>999)return null;
+        out+=String(packed).padStart(3,'0');pos+=2;
+      }else{
+        if(values[pos]>9)return null;
+        out+=String(values[pos]);pos++;
+      }
+    }
+    return out;
+  }
+  function decodeCode49Data(codewords,mode){
+    const words=codewords.slice();
+    while(words.length&&words[words.length-1]===48)words.pop();
+    let text='',pos=0,pendingShift=mode===4?'!':(mode===5?'&':'');
+    let initialNumeric=mode===2;
+    function decodeCharSequence(sequence){
+      const code=C49_ASCII_REV.get(sequence);
+      return code===undefined?null:String.fromCharCode(code);
+    }
+    while(pos<words.length){
+      if(initialNumeric||words[pos]===48){
+        if(!initialNumeric)pos++;
+        const start=pos;
+        while(pos<words.length&&words[pos]!==48)pos++;
+        const numberText=decodeC49NumericSegment(words.slice(start,pos));
+        if(numberText==null||!numberText.length)return null;
+        text+=numberText;
+        if(pos<words.length&&words[pos]===48)pos++;
+        initialNumeric=false;pendingShift='';continue;
+      }
+      let value=words[pos++];
+      if(value===45){text+='\x1D';pendingShift='';continue;}
+      if(value===43||value===44){pendingShift=value===43?'!':'&';if(pos>=words.length)return null;value=words[pos++];}
+      if(value<0||value>=C49_INSET.length)return null;
+      const sequence=(pendingShift||'')+C49_INSET[value],decoded=decodeCharSequence(sequence);
+      if(decoded==null)return null;
+      text+=decoded;pendingShift='';
+    }
+    return pendingShift?null:text;
+  }
+  function decodeC128DataWords(values,startSet){
+    let text='',set=startSet||'B',upperLatch=false,nextUpper=false;
+    function emit(value,activeSet){
+      if(value<0||value>95)return false;
+      let code=activeSet==='A'?(value<64?value+32:value-64):value+32;
+      if(upperLatch!==nextUpper)code=(code+128)&255;
+      nextUpper=false;text+=String.fromCharCode(code);return true;
+    }
+    for(let i=0;i<values.length;i++){
+      const value=values[i];
+      if(set==='C'){
+        if(value<=99){text+=String(value).padStart(2,'0');continue;}
+        if(value===100){set='B';continue;}
+        if(value===101){set='A';continue;}
+        if(value===102){text+='\x1D';continue;}
+        return {text:text,set:set,invalid:true};
+      }
+      if(value<=95){if(!emit(value,set))return {text:text,set:set,invalid:true};continue;}
+      if(value===98){
+        if(i+1>=values.length||values[i+1]>95)return {text:text,set:set,invalid:true};
+        if(!emit(values[++i],set==='A'?'B':'A'))return {text:text,set:set,invalid:true};
+        continue;
+      }
+      if(value===99){set='C';continue;}
+      if(set==='A'&&value===100){set='B';continue;}
+      if(set==='B'&&value===101){set='A';continue;}
+      if((set==='A'&&value===101)||(set==='B'&&value===100)){
+        const fnc4=set==='A'?101:100;
+        if(i+1<values.length&&values[i+1]===fnc4){upperLatch=!upperLatch;nextUpper=false;i++;}
+        else nextUpper=!upperLatch;
+        continue;
+      }
+      if(value===102){text+='\x1D';continue;}
+      // FNC2/FNC3 carry non-text semantics; avoid silently manufacturing a payload.
+      return {text:text,set:set,invalid:true};
+    }
+    return {text:text,set:set,invalid:false};
+  }
+  function decodeCode16KData(values,mode){
+    const data=values.slice();
+    while(data.length&&data[data.length-1]===103)data.pop();
+    if(mode===5){
+      if(data.length<2)return null;
+      const first=decodeC128DataWords(data.slice(0,1),'B');
+      const rest=decodeC128DataWords(data.slice(1),'C');
+      return first.invalid||rest.invalid?null:first.text+rest.text;
+    }
+    if(mode===6){
+      if(data.length<3)return null;
+      const first=decodeC128DataWords(data.slice(0,2),'B');
+      const rest=decodeC128DataWords(data.slice(2),'C');
+      return first.invalid||rest.invalid?null:first.text+rest.text;
+    }
+    const set=mode===0?'A':(mode===2||mode===4?'C':'B');
+    if(mode===3||mode===4){
+      const decoded=decodeC128DataWords(data,set);
+      return decoded.invalid?null:'\x1D'+decoded.text;
+    }
+    if(mode<0||mode>2)return null;
+    const decoded=decodeC128DataWords(data,set);
+    return decoded.invalid?null:decoded.text;
+  }
+  function pickRowCombination(byRow,rowsTotal,minVotes,maxChoices,maxAttempts,validator){
+    const chosen=[];let attempts=0,result=null;
+    function visit(row){
+      if(attempts>=maxAttempts||result)return;
+      if(row===rowsTotal){
+        attempts++;
+        const candidate=chosen.slice();
+        if(validator(candidate))result=candidate;
+        return;
+      }
+      const options=(byRow.get(row)||[]).filter(function(record){return record.count>=minVotes;}).slice(0,maxChoices);
+      for(const item of options){chosen.push(item);visit(row+1);chosen.pop();if(result||attempts>=maxAttempts)return;}
+    }
+    visit(0);
+    return result;
+  }
+  function decodeCodablockPayload(chosen,rowsTotal){
+    if(!chosen||chosen.length!==rowsTotal)return null;
+    const rows=chosen.map(function(record){return record.item;});
+    if(!rows[0]||rows[0].rowsTotal!==rowsTotal)return null;
+    if(rows.some(function(row,index){return !row||row.rowIndex!==index||row.useColumns!==rows[0].useColumns;}))return null;
+    const columns=rows[0].values.length,useColumns=columns-4;
+    if(useColumns<4||useColumns>62)return null;
+    const final=rows[rowsTotal-1],finalVals=final.values;
+    const finalData=finalVals.slice(3,finalVals.length-3);
+    const finalDecoded=decodeC128DataWords(finalData,final.startSet);
+    if(finalDecoded.invalid)return null;
+    const checkSet=finalDecoded.set==='C'?'C':'B';
+    const k1=decodeCodablockSumCodeword(finalVals[finalVals.length-3],checkSet);
+    const k2=decodeCodablockSumCodeword(finalVals[finalVals.length-2],checkSet);
+    if(k1==null||k2==null)return null;
+    let text='';
+    for(let row=0;row<rowsTotal;row++){
+      const item=rows[row],vals=item.values,isLast=row===rowsTotal-1;
+      const end=isLast?vals.length-3:vals.length-1;
+      if(end<3)return null;
+      const decoded=decodeC128DataWords(vals.slice(3,end),item.startSet);
+      if(decoded.invalid)return null;
+      text+=decoded.text;
+    }
+    if(!text.length)return null;
+    const bytes=[];for(let i=0;i<text.length;i++)bytes.push(text.charCodeAt(i)&255);
+    let sum1=0,sum2=0;
+    for(let i=0;i<bytes.length;i++){sum1=(sum1+(i+1)*bytes[i])%86;sum2=(sum2+i*bytes[i])%86;}
+    if(sum1!==k1||sum2!==k2)return null;
+    return {text:text,k1:k1,k2:k2,columns:useColumns+5,useColumns:useColumns};
+  }
+  function decodeCodablockSymbol(chosen,rowsTotal,rowsTried){
+    const payload=decodeCodablockPayload(chosen,rowsTotal);
+    if(!payload)return null;
+    const votes=chosen.reduce(function(total,record){return total+record.count;},0);
+    const result=build1DResult(payload.text,'codablock_f',votes,rowsTried);
+    result.binMethod='Custom-Codablock-F';
+    result.stacked1d={rows:rowsTotal,columns:payload.columns,useColumns:payload.useColumns,checks:{k1:payload.k1,k2:payload.k2}};
+    result.info.push({t:'STACKED_1D',ic:'▤',sv:'info',sm:'Codablock F stacked symbol decoded',dt:'Decoded '+rowsTotal+' rows; every Code 128 row checksum and both modulo-86 data checks passed.'});
+    return result;
+  }
+  function decodeStackedExtraSymbols(records,rowsTried,minVotes){
+    const c16=bestExtraRows(records,'code_16k',minVotes,function(item){return item.rowIndex;});
+    const first16=(c16.get(0)||[]).filter(function(record){return record.count>=minVotes;});
+    for(const start of first16){
+      const rowIndicator=start.item.codewords[0],rowsTotal=Math.floor(rowIndicator/7)+2,mode=rowIndicator%7;
+      if(rowsTotal<2||rowsTotal>16||mode>6)continue;
+      const selected=pickRowCombination(c16,rowsTotal,minVotes,3,768,function(combo){
+        const values=[];combo.forEach(function(record){values.push.apply(values,record.item.codewords);});
+        if(values.length!==rowsTotal*5)return false;
+        const n=values.length-2;let c1=0,c2=0;
+        for(let i=0;i<n;i++){c1+=(i+2)*values[i];c2+=(i+1)*values[i];}
+        c1%=107;c2=(c2+c1*(n+1))%107;
+        return c1===values[n]&&c2===values[n+1]&&values[0]===rowIndicator;
+      });
+      if(!selected)continue;
+      const values=[];selected.forEach(function(record){values.push.apply(values,record.item.codewords);});
+      const n=values.length-2,payload=values.slice(1,n);
+      const text=decodeCode16KData(payload,mode);
+      if(text==null||!text.length)continue;
+      const votes=selected.reduce(function(total,record){return total+record.count;},0);
+      const result=build1DResult(text,'code_16k',votes,rowsTried);
+      result.binMethod='Custom-Code-16K';
+      result.stacked1d={rows:rowsTotal,mode:mode,checks:{c1:values[n],c2:values[n+1]}};
+      result.info.push({t:'STACKED_1D',ic:'▤',sv:'info',sm:'Code 16K stacked symbol decoded',dt:'Decoded '+rowsTotal+' rows; start/stop row indicators and both modulo-107 checks passed.'});
+      return result;
+    }
+    const cbf=bestExtraRows(records,'codablock_f',minVotes,function(item){return item.rowIndex;});
+    const firstCbf=(cbf.get(0)||[]).filter(function(record){return record.count>=minVotes&&record.item.rowsTotal>=2;});
+    for(const start of firstCbf){
+      const rowsTotal=start.item.rowsTotal;
+      const chosen=pickRowCombination(cbf,rowsTotal,minVotes,3,768,function(combo){
+        return !!decodeCodablockPayload(combo,rowsTotal);
+      });
+      if(chosen){const result=decodeCodablockSymbol(chosen,rowsTotal,rowsTried);if(result)return result;}
+    }
+    const c49=bestExtraRows(records,'code_49',minVotes,function(item){return item.isLast?7:item.rowIndexHint;});
+    const lastRows=(c49.get(7)||[]).filter(function(record){return record.count>=minVotes;});
+    for(const lastRecord of lastRows){
+      const lastChars=lastRecord.item.codeChars,indicator=lastChars[6],rowsTotal=Math.floor(indicator/7)+2,mode=indicator%7;
+      if(rowsTotal<2||rowsTotal>8||![0,2,4,5].includes(mode))continue;
+      const selected=pickRowCombination(c49,rowsTotal-1,minVotes,4,1200,function(prefix){
+        const rows=prefix.map(function(record){return record.item;}).concat([lastRecord.item]);
+        if(rows.some(function(row,index){return index<rowsTotal-1?row.rowIndexHint!==index:!row.isLast;}))return false;
+        const rowCheckOK=rows.every(function(row){let sum=0;for(let i=0;i<7;i++)sum+=row.codeChars[i];return sum%49===row.codeChars[7];});
+        return rowCheckOK&&verifyCode49Symbol(rows,rowsTotal,indicator);
+      });
+      if(!selected)continue;
+      const rows=selected.map(function(record){return record.item;}).concat([lastRecord.item]);
+      const dataWords=[];
+      for(let row=0;row<rowsTotal-1;row++)dataWords.push.apply(dataWords,rows[row].codeChars.slice(0,7));
+      const text=decodeCode49Data(dataWords,mode);
+      if(text==null||!text.length)continue;
+      const votes=selected.reduce(function(total,record){return total+record.count;},lastRecord.count);
+      const result=build1DResult(text,'code_49',votes,rowsTried);
+      result.binMethod='Custom-Code-49';
+      result.stacked1d={rows:rowsTotal,mode:mode,rowChecks:true,symbolChecks:{x:true,y:true,z:rowsTotal>6}};
+      result.info.push({t:'STACKED_1D',ic:'▤',sv:'info',sm:'Code 49 stacked symbol decoded',dt:'Decoded '+rowsTotal+' rows; row parity/checks and X/Y symbol checks passed'+(rowsTotal>6?', including the Z check.':'.')});
+      return result;
+    }
+    return null;
+  }
+  function bestExtraRows(records,format,minVotes,indexFn){
+    const map=new Map();
+    records.forEach(function(record){
+      if(record.format!==format||record.count<minVotes)return;
+      const index=indexFn(record.item);
+      if(index==null)return;
+      const list=map.get(index)||[];list.push(record);map.set(index,list);
+    });
+    map.forEach(function(list){list.sort(function(a,b){return b.count-a.count;});});
+    return map;
+  }
+  function decodePharmacodeRuns(runs){
+    if(!runs||runs.length<3||runs.length>31||runs.length%2===0)return null;
+    const barRuns=[],gapRuns=[];
+    for(let i=0;i<runs.length;i++){
+      if((i%2===0)!==!!runs[i].bar)return null;
+      if(i%2===0)barRuns.push(Number(runs[i].w)||0);else gapRuns.push(Number(runs[i].w)||0);
+    }
+    if(barRuns.length<2||barRuns.length>16||gapRuns.length!==barRuns.length-1||barRuns.concat(gapRuns).some(function(w){return !(w>0);}))return null;
+    const candidates=new Set();
+    barRuns.forEach(function(w){candidates.add(w);candidates.add(w/3);});
+    gapRuns.forEach(function(w){candidates.add(w/2);});
+    let best=null,bestScore=Infinity;
+    for(const unit of candidates){
+      if(!(unit>0))continue;
+      const classes=[];let score=0,valid=true;
+      for(const width of barRuns){
+        const ratio=width/unit,errN=Math.abs(ratio-1),errW=Math.abs(ratio-3)/3;
+        if(errN<=errW){if(ratio<0.55||ratio>1.60){valid=false;break;}classes.push(1);score+=errN;}
+        else{if(ratio<1.80||ratio>4.60){valid=false;break;}classes.push(2);score+=errW;}
+      }
+      if(!valid)continue;
+      for(const width of gapRuns){
+        const ratio=width/unit;
+        if(ratio<1.15||ratio>6.60){valid=false;break;}
+        score+=Math.abs(ratio-2)/Math.max(2,ratio);
+      }
+      if(!valid)continue;
+      score/=barRuns.length+gapRuns.length;
+      if(score<bestScore){bestScore=score;best={classes:classes,unit:unit,score:score};}
+    }
+    if(!best||best.score>0.48)return null;
+    const valueOf=function(classes){let value=0,weight=1;for(let i=classes.length-1;i>=0;i--){value+=classes[i]*weight;weight*=2;}return value;};
+    const value=valueOf(best.classes),mirrorValue=valueOf(best.classes.slice().reverse());
+    if(value<3||value>131070)return null;
+    return {format:'pharmacode',value:value,mirrorValue:mirrorValue,bars:barRuns.length,classes:best.classes,unit:best.unit,score:best.score,signature:'pharmacode|'+value};
+  }
+  function encodePharmacode(text){
+    const value=Number(String(text).trim());
+    if(!Number.isInteger(value)||value<3||value>131070)return null;
+    let n=value,bars=[];
+    while(n>0){if(n%2===0){bars.push(3);n=(n-2)/2;}else{bars.push(1);n=(n-1)/2;}}
+    bars.reverse();
+    let bits='000000';
+    bars.forEach(function(width,index){bits+='1'.repeat(width);if(index<bars.length-1)bits+='00';});
+    bits+='000000';
+    return bits;
+  }
+  function customDec1DExtras(imgData,w,h,quality){
+    if(!imgData||!imgData.data||!w||!h)return null;
+    const wantStack=chkScanCode49.checked||chkScanCode16K.checked||chkScanCodablockF.checked;
+    const wantPharmacode=chkScanPharmacode.checked;
+    if(!wantStack&&!wantPharmacode)return null;
+    const ultra=!!(quality&&quality.ultra);
+    const requested=ultra?Math.max(3,Math.min(41,parseInt(quality.scanlines,10)||17)):Math.min(160,Math.max(1,Math.ceil(h*0.9)));
+    const rowsTried=Math.min(Math.max(1,h),requested),biases=ultra&&Array.isArray(quality.biases)&&quality.biases.length?quality.biases:[0];
+    const minContrast=ultra?Math.max(0,Number(quality.minContrast)||0):0;
+    const minStackVotes=ultra?1:2;
+    const consensus=ultra?Math.max(5,Math.min(60,Number(quality.consensus)||15)):0;
+    const minPharmaVotes=ultra?Math.max(2,Math.ceil(rowsTried*consensus/100)):2;
+    function collect(invert){
+      const stackMap=new Map(),pharmaMap=new Map();
+      for(let k=0;k<rowsTried;k++){
+        const y=rowsTried===1?Math.floor((h-1)/2):Math.round((h-1)*k/(rowsTried-1));
+        const atY=new Map();
+        for(const bias of biases){
+          const runs=rowRuns1D(imgData,w,y,invert,{thresholdBias:bias,minContrast:minContrast});
+          if(!runs)continue;
+          if(wantPharmacode){const pharma=decodePharmacodeRuns(runs);if(pharma)atY.set(pharma.signature,{format:'pharmacode',text:String(pharma.value),item:pharma});}
+          if(wantStack&&chkScanCode49.checked){const row49=decodeCode49Row(runs);if(row49)atY.set(row49.signature,{format:'code_49',item:row49});}
+          if(wantStack&&chkScanCode16K.checked){const row16=decodeCode16KRow(runs);if(row16)atY.set(row16.signature,{format:'code_16k',item:row16});}
+          if(wantStack&&chkScanCodablockF.checked){const rowCF=decodeCodablockRow(runs);if(rowCF)atY.set(rowCF.signature,{format:'codablock_f',item:rowCF});}
+        }
+        atY.forEach(function(entry,key){
+          const target=entry.format==='pharmacode'?pharmaMap:stackMap,existing=target.get(key);
+          if(existing)existing.count++;
+          else target.set(key,{key:key,format:entry.format,item:entry.item,text:entry.text,count:1});
+        });
+      }
+      return {stack:Array.from(stackMap.values()),pharma:Array.from(pharmaMap.values())};
+    }
+    function mergeRecords(a,b){
+      const merged=new Map();
+      a.concat(b).forEach(function(record){const current=merged.get(record.key);if(!current||record.count>current.count)merged.set(record.key,record);});
+      return Array.from(merged.values());
+    }
+    const normal=collect(false);let stackRecords=normal.stack,pharmaRecords=normal.pharma;
+    const tryInvert=ultra?quality.tryInvert===true:chkInvertScan.checked;
+    if(tryInvert){const inverse=collect(true);stackRecords=mergeRecords(stackRecords,inverse.stack);pharmaRecords=mergeRecords(pharmaRecords,inverse.pharma);}
+    if(_last1DDiag&&typeof _last1DDiag==='object'){
+      const distinctRows=function(format,keyFn){return new Set(stackRecords.filter(function(record){return record.format===format;}).map(function(record){return keyFn(record.item);})).size;};
+      _last1DDiag.code49Rows=Math.max(_last1DDiag.code49Rows||0,distinctRows('code_49',function(item){return item.isLast?'last':item.rowIndexHint;}));
+      _last1DDiag.code16kRows=Math.max(_last1DDiag.code16kRows||0,distinctRows('code_16k',function(item){return item.rowIndex;}));
+      _last1DDiag.codablockFRows=Math.max(_last1DDiag.codablockFRows||0,distinctRows('codablock_f',function(item){return item.rowIndex;}));
+      const bestPharma=pharmaRecords.reduce(function(best,record){return !best||record.count>best.count?record:best;},null);
+      _last1DDiag.pharmacodeVotes=Math.max(_last1DDiag.pharmacodeVotes||0,bestPharma?bestPharma.count:0);
+      _last1DDiag.pharmacodeRequiredVotes=Math.max(_last1DDiag.pharmacodeRequiredVotes||0,minPharmaVotes);
+    }
+    if(wantStack){
+      const stacked=decodeStackedExtraSymbols(stackRecords,rowsTried,minStackVotes);
+      if(stacked){if(ultra){stacked.binMethod='Ultra-'+stacked.binMethod;stacked.ultra1dQuality={scanlines:rowsTried,consensus:consensus};}return stacked;}
+    }
+    if(wantPharmacode){
+      const best=pharmaRecords.sort(function(a,b){return b.count-a.count;})[0];
+      if(best&&best.count>=minPharmaVotes){
+        const result=build1DResult(best.text,'pharmacode',best.count,rowsTried),mirror=best.item.mirrorValue;
+        result.binMethod=ultra?'Ultra-Pharmacode':'Custom-Pharmacode';
+        result.pharmacode={bars:best.item.bars,mirrorValue:mirror,reading:'left-to-right',orientationCertain:false};
+        result.info.push({t:'PHARMACODE_ORIENTATION',ic:'↔',sv:'info',sm:'Pharmacode has no start/stop pattern or checksum',dt:'The result assumes the standard left-to-right reading orientation. The bars alone cannot distinguish the reverse reading, which would produce '+mirror+'. Verify the direction against the source label.'});
+        if(ultra)result.ultra1dQuality={scanlines:rowsTried,consensus:consensus};
+        return result;
+      }
+    }
+    return null;
+  }
   function decodeRowRuns(runs){
     if(!runs||runs.length<8||!runs[0].bar)return null;
     const ws=runs.map(r=>r.w).sort((a,b)=>a-b);
@@ -5365,7 +5929,7 @@
   function build1DResult(text,fmt,votes,rowsTried){
     const rb=new TextEncoder().encode(text);
     const res={ok:true,isQR:false,data:text,broken:false,isRaw:false,isDirty:false,ver:'1D',sz:0,ec:'-',ecn:'-',mp:'-',mode:'1D',modes:[],err:[],wrn:[],info:[],te:0,tb:0,epc:0,px:null,rb:rb,rh:fmtHex(rb),ra:fmtAsc(rb),rhtml:mkRH(rb),multiResults:[],nativeFormat:fmt,libUsed:'custom1d',rbSrc:'payload',rawBytesEngine:'custom1d',binMethod:'1D-scanline'};
-    res.info.push({t:'BAR_DETECTED',ic:'\u{1F4CB}',sv:'info',sm:'1D barcode decoded: '+(FMT_NAMES[fmt]||fmt)+' — scanline run-length engine (offline)',dt:'Stage 1 detected a linear (1D) barcode family. Stage 2 sampled '+rowsTried+' horizontal scanlines; '+votes+' rows independently decoded this value with valid checksum. Format: '+(FMT_NAMES[fmt]||fmt)+'.'});
+    res.info.push({t:'BAR_DETECTED',ic:'\u{1F4CB}',sv:'info',sm:'1D barcode decoded: '+(FMT_NAMES[fmt]||fmt)+' — scanline run-length engine (offline)',dt:'Stage 1 detected a linear (1D) barcode family. Stage 2 sampled '+rowsTried+' horizontal scanlines; '+votes+' rows independently decoded this value. Format: '+(FMT_NAMES[fmt]||fmt)+'.'});
     const bar=synth1D(text,fmt);
     if(bar){
       res.bar1d=bar;
@@ -5375,16 +5939,17 @@
     return res;
   }
   function customDec1D(imgData,w,h,quality){
-    _last1DDiag={nearMiss:0,pitchCV:0,fncBad:0,ean8parity:0,upcEsys:0};
+    _last1DDiag={nearMiss:0,pitchCV:0,fncBad:0,ean8parity:0,upcEsys:0,code49Rows:0,code16kRows:0,codablockFRows:0,pharmacodeVotes:0,pharmacodeRequiredVotes:0};
     const want=[];
     if(chkScanCode128.checked)want.push('code_128');
     if(chkScanCode39.checked)want.push('code_39');
     if(chkScanEan13.checked){want.push('ean_13');want.push('ean_8');}
     if(chkScanUpcA.checked){want.push('upc_a');want.push('upc_e');}
     if(chkScanItf.checked)want.push('itf');
-    if(!want.length)return null;
+    const extraEnabled=chkScanCode49.checked||chkScanCode16K.checked||chkScanCodablockF.checked||chkScanPharmacode.checked;
+    if(!want.length&&!extraEnabled)return null;
     const ultra=!!(quality&&quality.ultra);
-    if(!ultra)addLog('STAGE 2: 1D pipeline: '+want.join(', ')+' — scanline run-length decoding','info');
+    if(!ultra&&want.length)addLog('STAGE 2: 1D pipeline: '+want.join(', ')+' — scanline run-length decoding','info');
     const coverage=ultra?Math.max(40,Math.min(100,Number(quality.coverage)||70))/100:0.70;
     const requestedRows=ultra?Math.max(3,Math.min(41,parseInt(quality.scanlines,10)||17)):Math.min(80,Math.max(6,Math.floor(h*0.7)));
     const rowsTried=ultra?Math.max(1,Math.min(requestedRows,Math.max(1,Math.floor(h*coverage)))):requestedRows;
@@ -5417,7 +5982,7 @@
       for(const key of new Set(Object.keys(normal).concat(Object.keys(inverted))))merged[key]=Math.max(normal[key]||0,inverted[key]||0);
       votes=merged;best=winner(votes);
     }
-    if(!best.key||best.n<minVotes)return null;
+    if(!best.key||best.n<minVotes)return customDec1DExtras(imgData,w,h,quality);
     const pair=best.key.split('\u0000'),res=build1DResult(pair[1],pair[0],best.n,rowsTried);
     if(ultra){res.binMethod='Ultra-1D-'+String(quality.tag||'Quality');res.ultra1dQuality={coverage:coverage,scanlines:rowsTried,thresholdBias:quality.thresholdBias||0,minContrast:minContrast,consensus:consensus,skewRange:parseInt(setUltra1DSkew.value,10)||0,verticalRetry:!!(chkUltra1DVertical&&chkUltra1DVertical.checked)};}
     return res;
@@ -5443,7 +6008,7 @@
     return {ultra:true,tag:tag||'Quality',scanlines:parseInt(setUltraScanlines.value,10)||17,coverage:parseInt(setUltra1DCoverage.value,10)||70,biases:biases,thresholdBias:bias,minContrast:parseInt(setUltra1DMinContrast.value,10)||0,consensus:parseInt(setUltra1DConsensus.value,10)||15,tryInvert:!!(chkUltraInvertRetry&&chkUltraInvertRetry.checked)};
   }
   function customDecUltra1D(imgData,w,h,source){
-    const enabled=chkScanCode128.checked||chkScanCode39.checked||chkScanEan13.checked||chkScanUpcA.checked||chkScanItf.checked;
+    const enabled=chkScanCode128.checked||chkScanCode39.checked||chkScanEan13.checked||chkScanUpcA.checked||chkScanItf.checked||chkScanCode49.checked||chkScanCode16K.checked||chkScanCodablockF.checked||chkScanPharmacode.checked;
     if(!enabled)return null;
     const opts=ultra1DQualityOptions('Original'),log=function(tag){addLog('Ultra 1D barcode pass: '+tag,'info');};
     function attempt(image,iw,ih,tag){
@@ -5636,7 +6201,8 @@
       ['DATA_MATRIX','data_matrix',chkScanDataMatrix],['AZTEC','aztec',chkScanAztec],['PDF_417','pdf417',chkScanPDF417],
       ['CODE_128','code_128',chkScanCode128],['CODE_39','code_39',chkScanCode39],['EAN_13','ean_13',chkScanEan13],
       ['EAN_8','ean_8',chkScanEan13],['UPC_A','upc_a',chkScanUpcA],['UPC_E','upc_e',chkScanUpcA],['ITF','itf',chkScanItf],
-      ['CODE_93','code_93',chkScanCode39],['CODABAR','codabar',chkScanCode39]
+      ['CODE_93','code_93',chkScanCode39],['CODABAR','codabar',chkScanCode39],
+      ['CODE_49','code_49',chkScanCode49],['CODE_16K','code_16k',chkScanCode16K],['CODABLOCK_F','codablock_f',chkScanCodablockF],['PHARMACODE','pharmacode',chkScanPharmacode]
     ].filter(function(x){return x[2]&&x[2].checked&&B[x[0]]!==undefined;});
   }
   function zxingFormatName(value){
@@ -5648,7 +6214,7 @@
     }else{
       raw=String(value==null?'':(value.toString?value.toString():value)).toUpperCase().replace(/[\s-]/g,'_');
     }
-    const map={QR_CODE:'qr_code',MICRO_QR_CODE:'micro_qr',DATA_MATRIX:'data_matrix',AZTEC:'aztec',PDF_417:'pdf417',CODE_128:'code_128',CODE_39:'code_39',CODE_93:'code_93',CODABAR:'codabar',EAN_13:'ean_13',EAN_8:'ean_8',UPC_A:'upc_a',UPC_E:'upc_e',ITF:'itf'};
+    const map={QR_CODE:'qr_code',MICRO_QR_CODE:'micro_qr',DATA_MATRIX:'data_matrix',AZTEC:'aztec',PDF_417:'pdf417',CODE_128:'code_128',CODE_39:'code_39',CODE_93:'code_93',CODABAR:'codabar',EAN_13:'ean_13',EAN_8:'ean_8',UPC_A:'upc_a',UPC_E:'upc_e',ITF:'itf',CODE_49:'code_49',CODE_16K:'code_16k',CODABLOCK_F:'codablock_f',PHARMACODE:'pharmacode'};
     return map[raw]||raw.toLowerCase();
   }
   function zxingPoint(p){
@@ -6010,6 +6576,12 @@
     }else if(f.indexOf('code39')>=0){
       rows.push(['Code 39', t]);
       rows.push(['Start/stop', '* implied *']);
+    }else if(f.indexOf('code93')>=0){
+      rows.push(['Code 93', t]);
+      rows.push(['Checksum', 'validated by the selected decoder']);
+    }else if(f.indexOf('codabar')>=0){
+      rows.push(['Codabar', t]);
+      rows.push(['Check digit', 'optional in the symbology; not inferred when absent']);
     }else if(f==='itf'||f.indexOf('i2of5')>=0){
       rows.push(['ITF digits', t]);
       rows.push(['Length', String(t.length)+(t.length%2?' (odd — invalid ITF)':' (even)')]);
@@ -6300,7 +6872,7 @@
   }
   function scanFormatToggleId(fmt){
     const f=String(fmt||'').toLowerCase().replace(/[\s-]/g,'_');
-    return {qr_code:'chkScanQR',micro_qr:'chkScanMicroQR',micro_qr_code:'chkScanMicroQR',data_matrix:'chkScanDataMatrix',aztec:'chkScanAztec',pdf417:'chkScanPDF417',code_128:'chkScanCode128',code_39:'chkScanCode39',code_93:'chkScanCode39',codabar:'chkScanCode39',ean_13:'chkScanEan13',ean_8:'chkScanEan13',upc_a:'chkScanUpcA',upc_e:'chkScanUpcA',itf:'chkScanItf'}[f]||null;
+    return {qr_code:'chkScanQR',micro_qr:'chkScanMicroQR',micro_qr_code:'chkScanMicroQR',data_matrix:'chkScanDataMatrix',aztec:'chkScanAztec',pdf417:'chkScanPDF417',code_128:'chkScanCode128',code_39:'chkScanCode39',code_93:'chkScanCode39',codabar:'chkScanCode39',ean_13:'chkScanEan13',ean_8:'chkScanEan13',upc_a:'chkScanUpcA',upc_e:'chkScanUpcA',itf:'chkScanItf',code_93_reader:'chkScanCode39',codabar_reader:'chkScanCode39',ean_reader:'chkScanEan13',ean_8_reader:'chkScanEan13',upc_reader:'chkScanUpcA',upc_e_reader:'chkScanUpcA',i2of5_reader:'chkScanItf',code_49:'chkScanCode49',code49:'chkScanCode49',code_16k:'chkScanCode16K',code16k:'chkScanCode16K',codablock_f:'chkScanCodablockF',codablockf:'chkScanCodablockF',pharmacode:'chkScanPharmacode'}[f]||null;
   }
   function scanFormatEnabled(fmt){
     const id=scanFormatToggleId(fmt);
@@ -6373,14 +6945,12 @@
   let _lastMicroAdaptiveAttemptAt = 0;
   let _lastMicroDecodeAttemptAt = 0;
   const MQR_CAMERA_ATTEMPT_INTERVAL = 300;
-
   function mqrPopcount(value) {
     let x = value >>> 0;
     x -= (x >>> 1) & 0x55555555;
     x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
     return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
   }
-
   function mqrReservedModules(size) {
     const reserved = new Uint8Array(size * size);
     for (let i = 0; i < size; i++) {
@@ -6398,7 +6968,6 @@
     }
     return reserved;
   }
-
   function mqrReadFormat(grid, size) {
     let value = 0;
     for (let col = 1; col <= 8; col++) value = (value << 1) | (grid[8][col] ? 1 : 0);
@@ -6424,7 +6993,6 @@
     }
     return best && best.distance <= 3 ? best : null;
   }
-
   function mqrMaskApplies(mask, row, col) {
     switch (mask) {
       case 0: return row % 2 === 0;
@@ -6434,7 +7002,6 @@
       default: return false;
     }
   }
-
   function mqrStructuralScore(grid) {
     const size = grid.length;
     if (![11, 13, 15, 17].includes(size) || grid.some(row => !row || row.length !== size)) return null;
@@ -6465,7 +7032,6 @@
     if (finderMatch < 41 || separatorMatch < 12 || timingRatio < 0.58) return null;
     return {finderMatch, separatorMatch, timingMatch, finderRatio, separatorRatio, timingRatio};
   }
-
   function mqrExtractCodewords(grid, format) {
     const size = grid.length;
     if (MQR_SIZE_TABLE[format.version] !== size) return null;
@@ -6511,7 +7077,6 @@
     }
     return {codewords, dataCount, ecCount, dataBits};
   }
-
   function mqrDecodePayload(dataCodewords, version, bitLength) {
     const countBits = [
       {numeric: 3},
@@ -6563,7 +7128,6 @@
       try { return new TextDecoder('shift_jis', {fatal: false}).decode(Uint8Array.from(bytes)); }
       catch (error) { return bytes.map(value => String.fromCharCode(value)).join(''); }
     };
-
     for (let segment = 0; segment < 32 && bitOffset < bitLength; segment++) {
       if (remainingIsZero()) break;
       const modeValue = modeBits ? read(modeBits) : 0;
@@ -6577,7 +7141,6 @@
       if (count > 1024) return null;
       totalChars += count;
       modes.push(mode[0].toUpperCase() + mode.slice(1));
-
       if (mode === 'numeric') {
         let left = count;
         while (left >= 3) {
@@ -6622,7 +7185,6 @@
     if (!modes.length || !text.length) return null;
     return {text, modes, mode: modes[0], totalChars, bitsUsed: bitOffset, rawByteSegments};
   }
-
   function mqrLinePatternScore(bin, width, height, center, module, angle) {
     const expected = [1, 0, 1, 1, 1, 0, 1];
     const cos = Math.cos(angle), sin = Math.sin(angle);
@@ -6637,7 +7199,6 @@
     }
     return samples >= 6 ? matches / samples : 0;
   }
-
   function mqrEstimateAngle(bin, width, height, center, module) {
     let bestAngle = 0, bestScore = -1;
     for (let degrees = 0; degrees < 90; degrees += 3) {
@@ -6655,7 +7216,6 @@
     }
     return {angle: bestAngle, score: bestScore};
   }
-
   function mqrSampleGrid(bin, width, height, center, module, ux, uy, size) {
     const grid = [];
     const radius = Math.min(0.16 * module, 0.8);
@@ -6679,7 +7239,6 @@
     }
     return grid;
   }
-
   function mqrBoundingGeometry(center, module, ux, uy, size, width, height) {
     const start = -3.5 * module, end = (size - 3.5) * module;
     const point = (x, y) => ({x: center.x + x * ux.x + y * uy.x, y: center.y + x * ux.y + y * uy.y});
@@ -6692,7 +7251,6 @@
       boundingBox: {x, y, width: Math.max(1, right - x), height: Math.max(1, bottom - y)}
     };
   }
-
   function mqrDecodeSampledGrid(grid, binMethod, center, module, ux, uy, width, height) {
     const structural = mqrStructuralScore(grid);
     if (!structural) return null;
@@ -6700,18 +7258,15 @@
     if (!format || MQR_SIZE_TABLE[format.version] !== grid.length) return null;
     const extracted = mqrExtractCodewords(grid, format);
     if (!extracted) return null;
-
     let corrected = {d: Array.from(extracted.codewords), n: 0, ok: true, pos: [], ev: []};
     try {
       if (typeof isECCOn === 'function' && isECCOn()) corrected = rsBlk(Array.from(extracted.codewords), extracted.ecCount);
       else if (typeof synd === 'function' && synd(Array.from(extracted.codewords), extracted.ecCount).he) return null;
     } catch (error) { return null; }
     if (!corrected || !corrected.ok || !Array.isArray(corrected.d)) return null;
-
     const dataBytes = Uint8Array.from(corrected.d.slice(0, extracted.dataCount));
     const payload = mqrDecodePayload(dataBytes, format.version, extracted.dataBits);
     if (!payload) return null;
-
     const warnings = [];
     const infos = [{
       t: 'MICRO_QR_DECODE', ic: '🔎', sv: 'info',
@@ -6761,7 +7316,6 @@
       microFormatDistance: format.distance, microStructural: structural
     };
   }
-
   function decodeMicroQRBinary(bin, width, height, binMethod) {
     if (!bin || !width || !height || bin.length !== width * height) return null;
     let candidates = [];
@@ -6795,7 +7349,6 @@
     }
     return null;
   }
-
   async function decodeMicroQRImage(imgData, width, height, scanOptions) {
     if (!chkScanMicroQR || !chkScanMicroQR.checked || !imgData || !imgData.data || width < 16 || height < 16) return null;
     const source = scanOptions && scanOptions.source || 'file';
@@ -6829,7 +7382,6 @@
     }
     return null;
   }
-
   // ===== Scan image =====
   async function scanImgCoreStandard(imgData,w,h,canvasEl,scanOptions){
     const scanOpts=scanOptions||{};
@@ -6921,7 +7473,7 @@
             locate:true
           };
           if(chkScanCode128.checked)config.decoder.readers.push('code_128_reader');
-          if(chkScanCode39.checked)config.decoder.readers.push('code_39_reader');
+          if(chkScanCode39.checked){config.decoder.readers.push('code_39_reader');config.decoder.readers.push('code_93_reader');config.decoder.readers.push('codabar_reader');}
           if(chkScanEan13.checked){config.decoder.readers.push('ean_reader');config.decoder.readers.push('ean_8_reader');}
           if(chkScanUpcA.checked){config.decoder.readers.push('upc_reader');config.decoder.readers.push('upc_e_reader');}
           if(chkScanItf.checked)config.decoder.readers.push('i2of5_reader');
@@ -7077,10 +7629,10 @@
     }
     // Fallback: built-in Micro QR first, then the existing custom decoder for full-size QR.
     if(!customQrOn){
-      const any1D=chkScanCode128.checked||chkScanCode39.checked||chkScanEan13.checked||chkScanUpcA.checked||chkScanItf.checked;
+      const any1D=chkScanCode128.checked||chkScanCode39.checked||chkScanEan13.checked||chkScanUpcA.checked||chkScanItf.checked||chkScanCode49.checked||chkScanCode16K.checked||chkScanCodablockF.checked||chkScanPharmacode.checked;
       const anyOther2D=chkScanMicroQR.checked||chkScanDataMatrix.checked||chkScanAztec.checked||chkScanPDF417.checked;
       if(any1D){
-        addLog('FORMATS: standard QR is disabled — custom 1D pipeline (Code 128/39, EAN-13, UPC-A, ITF) remains active','warning');
+        addLog('FORMATS: standard QR is disabled — custom 1D pipeline (Code 128/39, EAN-13, UPC-A, ITF, Code 49, Code 16K, Codablock F, Pharmacode) remains active','warning');
         const r1d=customDec1D(imgData,w,h);
         if(r1d){if(chkUltra.checked){r1d.info=r1d.info||[];r1d.info.push({t:'ULTRA_1D_STANDARD',ic:'📶',sv:'info',sm:'Standard 1D scanline decoder succeeded in Ultra mode',dt:'Ultra mode keeps standard 1D decoding and adds contrast, threshold, skew and orientation retries when needed.'});analyzeBarcodeDeep(r1d,imgData,w,h,{lib:'custom1d'});}if(scanProgressBox)scanProgressBox.style.display='none';return r1d}
         if(chkUltra.checked){const ultra1d=customDecUltra1D(imgData,w,h,scanSource);if(ultra1d){if(scanProgressBox)scanProgressBox.style.display='none';return ultra1d}}
@@ -7124,6 +7676,52 @@
     return Array.isArray(r.multiResults)&&r.multiResults.some(function(item){return item&&((typeof item.data==='string'&&item.data.length>0)||(item.rb&&(item.rb.length||item.rb.byteLength))||(typeof item.rh==='string'&&item.rh.length>1));});
   }
   function isDisplayableScanResult(r){return !!(r&&(hasDecodedPayload(r)||r.isQR||(r.err&&r.err.length)||(r.wrn&&r.wrn.length)));}
+  const ECC_FAILURE_CODES=new Set(['EXCEEDS_CAPACITY','LOCATOR_FAILED','POSITION_OOB','VERIFY_FAILED','FORNEY_EXCEPTION','RS_UNCORRECTABLE']);
+  function collectEccFailureItems(result,found=[],seen=new Set()){
+    if(!result||typeof result!=='object'||seen.has(result))return found;
+    seen.add(result);
+    for(const item of Array.isArray(result.err)?result.err:[]){
+      if(item&&ECC_FAILURE_CODES.has(String(item.t||'').toUpperCase()))found.push(item);
+    }
+    for(const block of Array.isArray(result.blocks)?result.blocks:[]){
+      if(block&&block.failed)found.push({t:'RS_UNCORRECTABLE',blk:block.index,sm:'Reed–Solomon block '+block.index+' could not be corrected'});
+    }
+    for(const item of Array.isArray(result.multiResults)?result.multiResults:[])collectEccFailureItems(item,found,seen);
+    return found;
+  }
+  function clearFailedResultDisplay(){
+    lastShownResult=null;
+    if(resBox)resBox.classList.remove('show');
+    clearSections();
+    [resData,resAct,resMeta,resBadge].forEach(function(el){
+      if(!el)return;
+      el.innerHTML='';
+      el.classList.remove('pop');
+      el.style.display='';
+    });
+    if(resData)resData.style.color='';
+    if(resBadge)resBadge.className='badge';
+    const payloadCount=document.getElementById('qrspPayloadCount');
+    if(payloadCount)payloadCount.remove();
+  }
+  function stopScanForEccFailure(result,source){
+    if(!chkStopOnECCFailure||!chkStopOnECCFailure.checked||!isECCOn())return false;
+    const failures=collectEccFailureItems(result);
+    if(!failures.length)return false;
+    const isRu=(setLang.value||'en')==='ru';
+    const blocks=new Set(failures.map(function(item){return Number(item.blk);}).filter(Number.isFinite));
+    const count=blocks.size||failures.length;
+    const status=isRu?'Ошибка ECC: неисправимых блоков — '+count+'. Сканирование остановлено.':'ECC failure: '+count+' uncorrectable block(s). Scanning stopped.';
+    const details=failures.slice(0,4).map(function(item){return item.sm||item.dt||item.t;}).filter(Boolean).join(' | ');
+    const logMessage=(isRu?'СБОЙ ECC':'ECC FAILURE')+' ['+Array.from(new Set(failures.map(function(item){return item.t||'RS_UNCORRECTABLE';}))).join(', ')+']'+(details?': '+details:'');
+    clearFailedResultDisplay();
+    if(source==='camera')stopCam(logMessage);
+    else addLog(logMessage,'error');
+    stEl.textContent=status;
+    stEl.className='status error';
+    showT(status);
+    return true;
+  }
   function scanResultItems(r){
     if(!r)return [];
     if(r.isMulti&&Array.isArray(r.multiResults)&&r.multiResults.length)return r.multiResults.filter(hasDecodedPayload);
@@ -7459,6 +8057,7 @@
     try{result=await scanImg(imgData,cvs.width,cvs.height,cvs,{source:'camera',sessionId:frameSession});}
     catch(scanError){const now=Date.now();if(now-_lastCameraFrameErrorAt>2500){_lastCameraFrameErrorAt=now;addLog('Camera decode frame skipped; next frame will retry: '+(scanError&&scanError.message||scanError),'warning');}if(scanning&&frameSession===_cameraSessionId)scheduleScanFrame(100,frameSession);return;}
     if(!scanning||frameSession!==_cameraSessionId)return;
+    if(stopScanForEccFailure(result,'camera'))return;
     if(isDisplayableScanResult(result)) {
       if(!hasDecodedPayload(result)) {
         const diagNow=Date.now();
@@ -7528,15 +8127,16 @@
   // ===== Show result =====
   function logResultFull(r){
     try{
+      const errItems=Array.isArray(r.err)?r.err:[],warnItems=Array.isArray(r.wrn)?r.wrn:[],infoItems=Array.isArray(r.info)?r.info:[];
       addLog('RESULT: ok='+r.ok+' isQR='+r.isQR+' ver='+r.ver+' size='+(r.sz||'?')+' EC='+(r.ec||'?')+'('+(r.ecn||'?')+') mask='+((r.mp===undefined)?'?':r.mp)+' mode='+(r.mode||'?')+' segments='+((r.modes&&r.modes.length)?r.modes.join('+'):'-')+' RS_errors_fixed='+(r.te||0)+' blocks='+(r.tb||0)+' chars='+(r.data?r.data.length:0)+' rawBytes='+(r.rb?r.rb.length:0)+' engine='+resultEngineName(r)+(r.binMethod?' method='+r.binMethod:'')+(r.thr!==undefined?' thr='+r.thr:'')+(r.isRaw?' RAW':'')+(r.isDirty?' DIRTY':'')+(r.broken?' BROKEN':''), 'info');
       if(r.px)addLog('RESULT PX: pixels='+r.px.tot+' damaged='+r.px.bad+' accuracy='+(r.px.acc!==undefined?r.px.acc.toFixed(2):'?')+'% errorRate='+(r.px.errPct!==undefined?r.px.errPct.toFixed(2):'?')+'%'+(r.px.finderDamaged?' FINDER_DAMAGED':'')+(r.px.separatorDamaged?' SEPARATOR_DAMAGED':'')+(r.px.darkModuleDamaged?' DARK_MODULE_DAMAGED':''), r.px.bad?'warning':'info');
       if(r.colorInfo)addLog('RESULT COLOR: standard='+r.colorInfo.isStandard+' inverted='+r.colorInfo.isInverted+' lowContrast='+r.colorInfo.lowContrast+' contrast='+r.colorInfo.contrast+' darkPct='+r.colorInfo.darkPct+'% lightPct='+r.colorInfo.lightPct+'%', 'info');
       if(r.fmt)addLog('RESULT FORMAT: ec='+r.fmt.ec+' mask='+r.fmt.mp+' bchErrors='+r.fmt.fn+' copiesMatch='+r.fmt.fmtMatch, 'info');
       const _svTally=a=>{const o={};for(const x of a){const c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[x.t]);const sv=c?c.severity:'uncatalogued';o[sv]=(o[sv]||0)+1}return Object.keys(o).map(k=>k+':'+o[k]).join(' ')};
-      for(const e of (r.err||[])){const _c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[e.t]);addLog('ERR ['+e.t+']'+(_c?' ['+_c.severity+' · '+_c.category+']':' [uncatalogued]')+' '+e.sm+(e.dt?' | '+e.dt:''), 'error')}
-      for(const w of (r.wrn||[])){const _c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[w.t]);addLog('WARN ['+w.t+']'+(_c?' ['+_c.severity+' · '+_c.category+']':' [uncatalogued]')+' '+w.sm+(w.dt?' | '+w.dt:''), 'warning')}
-      if((r.err&&r.err.length)||(r.wrn&&r.wrn.length))addLog('SCAN HEALTH: errors='+(r.err?r.err.length:0)+' ('+_svTally(r.err||[])+') · warnings='+(r.wrn?r.wrn.length:0)+' ('+_svTally(r.wrn||[])+')', 'warning');
-      for(const i of (r.info||[]))addLog('INFO ['+i.t+'] '+i.sm+(i.dt?' | '+i.dt:''), 'info');
+      for(const e of errItems){const _c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[e.t]);addLog('ERR ['+e.t+']'+(_c?' ['+_c.severity+' · '+_c.category+']':' [uncatalogued]')+' '+e.sm+(e.dt?' | '+e.dt:''), 'error')}
+      for(const w of warnItems){const _c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[w.t]);addLog('WARN ['+w.t+']'+(_c?' ['+_c.severity+' · '+_c.category+']':' [uncatalogued]')+' '+w.sm+(w.dt?' | '+w.dt:''), 'warning')}
+      if(errItems.length||warnItems.length)addLog('SCAN HEALTH: errors='+errItems.length+' ('+_svTally(errItems)+') · warnings='+warnItems.length+' ('+_svTally(warnItems)+')', 'warning');
+      for(const i of infoItems)addLog('INFO ['+i.t+'] '+i.sm+(i.dt?' | '+i.dt:''), 'info');
       if(r.data)addLog('RESULT DATA: '+JSON.stringify(String(r.data).substring(0,500)), 'info');
       else if(r.rh)addLog('RESULT HEX: '+r.rh.substring(0,240)+(r.rh.length>240?'…':''), 'info');
       if(r.isMulti&&r.multiResults){for(const m of r.multiResults)addLog('MULTI #'+(m.qrIndex||'?')+' | v'+(m.ver||'?')+' EC:'+(m.ec||'?')+' | '+(m.data?String(m.data).substring(0,100):'[raw]'), 'info')}
@@ -7614,6 +8214,10 @@
     if(!r)return;
     const isRu=(setLang.value||'en')==='ru';
     const skipHistory=!!(options&&options.skipHistory);
+    const renderOnly=!!(options&&options.renderOnly);
+    const visibleErrors=Array.isArray(r.err)?r.err:[];
+    const visibleWarnings=Array.isArray(r.wrn)?r.wrn:[];
+    const visibleInfo=Array.isArray(r.info)?r.info:[];
     if(chkRawOnly&&chkRawOnly.checked){
       const rawResult=renderRawOnlyResult(r);
       if(!skipHistory)addH(rawResult);
@@ -7621,8 +8225,7 @@
     }
     lastShownResult=r;
     [resData,resAct,resMeta,resBadge].forEach(function(el){if(el)el.style.display='';});
-    logResultFull(r);
-    recordFoundErrors(r);
+    if(!renderOnly){logResultFull(r);recordFoundErrors(r);}
     clearSections();
     resAct.innerHTML='';
     const _plainErr=typeof chkPlainErrView!=='undefined'&&chkPlainErrView.checked;
@@ -7639,8 +8242,8 @@
       resData.textContent=r.data;
       resData.classList.remove('pop');void resData.offsetWidth;resData.classList.add('pop');
       resData.style.color=r.isDirty?'#ddaa55':'#ddd';
-      resBadge.className='badge '+(r.isDirty?'b-w':r.err?.length?'b-e':r.wrn?.length?'b-w':'b-ok');
-      resBadge.textContent=r.isDirty?(isRu?'ПОВРЕЖДЕНО':'DIRTY'):r.err?.length?(isRu?'ОШИБКИ':'ERRORS'):r.wrn?.length?(isRu?'ПРЕДУПРЕЖДЕНИЯ':'WARNINGS'):(isRu?'ИДЕАЛЬНО':'PERFECT');
+      resBadge.className='badge '+(r.isDirty?'b-w':visibleErrors.length?'b-e':visibleWarnings.length?'b-w':'b-ok');
+      resBadge.textContent=r.isDirty?(isRu?'ПОВРЕЖДЕНО':'DIRTY'):visibleErrors.length?(isRu?'ОШИБКИ':'ERRORS'):visibleWarnings.length?(isRu?'ПРЕДУПРЕЖДЕНИЯ':'WARNINGS'):(isRu?'ИДЕАЛЬНО':'PERFECT');
     }else{
       resData.textContent=isRu?'[Нет читаемого текста — ниже сырые байты]':'[No readable text — raw codewords below]';
       resData.style.color='#885533';
@@ -7686,9 +8289,9 @@
         mask:r.mp,mode:r.mode,modes:r.modes,broken:r.broken,isRaw:r.isRaw,isDirty:r.isDirty,
         pixelAccuracy:r.px?.acc,pixelErrors:r.px?.bad,pixelErrorRate:r.px?.errPct,
         totalRSErrors:r.te,
-        errors:(r.err||[]).map(e=>({type:e.t,summary:e.sm,detail:e.dt})),
-        warnings:(r.wrn||[]).map(w=>({type:w.t,summary:w.sm,detail:w.dt})),
-        info:(r.info||[]).map(i=>({type:i.t,summary:i.sm,detail:i.dt})),
+        errors:visibleErrors.map(e=>({type:e.t,summary:e.sm,detail:e.dt})),
+        warnings:visibleWarnings.map(w=>({type:w.t,summary:w.sm,detail:w.dt})),
+        info:visibleInfo.map(i=>({type:i.t,summary:i.sm,detail:i.dt})),
         colorInfo:r.colorInfo||null,scannedAt:new Date().toISOString()
       },null,2);
       copyText(json);showT('JSON copied');
@@ -7718,7 +8321,7 @@
     if(single&&!r.isQR){try{fillBarcodeDetails(r);}catch(eBD){}}
     // Summary
     if(single&&r.px){
-      const totalIssues=(r.err?.length||0)+(r.wrn?.length||0);
+      const totalIssues=visibleErrors.length+visibleWarnings.length;
       const pxErrPct=r.px.errPct||0;
       const pctClass=pxErrPct===0?'good':pxErrPct<2?'warn':'bad';
       const totalMaxEC=r.epc?(r.epc>>1)*(r.tb||1):1;
@@ -7774,13 +8377,14 @@
       }else{
         const multiListMode=(typeof chkUltra!=='undefined'&&chkUltra&&chkUltra.checked)?'Ultra':(rgbListVisible?'RGB channels':'Multi-scan');let h='<div class="multi-result"><h4>📱 '+r.multiResults.length+' codes ('+multiListMode+')</h4>';
         r.multiResults.forEach((mr,i)=>{
+          const _mrVisibleErrors=Array.isArray(mr.err)?mr.err:[],_mrVisibleWarnings=Array.isArray(mr.wrn)?mr.wrn:[];
           const fmtName=(typeof FMT_NAMES!=='undefined'&&FMT_NAMES[mr.nativeFormat])||mr.nativeFormat||('QR v'+(mr.ver||'?'));
           h+='<div class="multi-item" data-i="'+i+'"><span class="mi-idx">'+(i+1)+'</span><strong>'+esc(fmtName)+'</strong>';
           h+='<div class="mi-meta">'+resultEngineBadge(mr)+(mr.rgbChannel?' · RGB '+esc(mr.rgbChannel):'')+(mr.sz?' · '+mr.sz+'×'+mr.sz:'')+(mr.ec?' · EC:'+mr.ec:'')+(mr.mode?' · mode:'+mr.mode:'')+'</div>';
           h+=mr.data&&!mr.isRaw?'<div class="mi-data"'+(mr.isDirty?' style="color:#ddaa55"':'')+'>'+esc(mr.data.substring(0,200))+'</div>':'<div class="mi-data" style="color:#885533">[RAW] '+(mr.ra||'').substring(0,60)+'</div>';
           if(mr.rb&&mr.rb.length)h+='<div class="mi-raw">🔢 Raw bytes: '+mr.rb.length+(mr.rbSrc==='payload'?' (payload UTF-8)':(mr.rbSrc==='barcode_symbol'?' (packed symbol)':' (engine/symbol)'))+'</div>';
-          if(mr.err?.length)h+='<div class="mi-err">❌ '+mr.err.map(e=>e.t+': '+e.sm).join('; ')+'</div>';
-          if(mr.wrn?.length)h+='<div class="mi-warn">⚠️ '+mr.wrn.map(w=>w.t+': '+w.sm).join('; ')+'</div>';
+          if(_mrVisibleErrors.length)h+='<div class="mi-err">❌ '+_mrVisibleErrors.map(e=>e.t+': '+e.sm).join('; ')+'</div>';
+          if(_mrVisibleWarnings.length)h+='<div class="mi-warn">⚠️ '+_mrVisibleWarnings.map(w=>w.t+': '+w.sm).join('; ')+'</div>';
           if(mr.px)h+='<div class="mi-meta">Pixels: '+mr.px.acc?.toFixed(1)+'% acc, '+mr.px.bad+' errors</div>';
           h+='</div>';
         });
@@ -7853,9 +8457,9 @@
       secInfo.innerHTML=da;
     }
     // Info section — append after data analysis
-    if(r.info?.length&&single){
-      let h='<div class="sb is"><h4>ℹ️ '+r.info.length+(isRu?' '+_ruPlural(r.info.length,['сообщение','сообщения','сообщений']):' Info')+'</h4>';
-      for(const i of r.info){
+    if(visibleInfo.length&&single){
+      let h='<div class="sb is"><h4>ℹ️ '+visibleInfo.length+(isRu?' '+_ruPlural(visibleInfo.length,['сообщение','сообщения','сообщений']):' Info')+'</h4>';
+      for(const i of visibleInfo){
         const _iTranslated=isRu&&typeof translateErrorDesc==='function'?translateErrorDesc(i.t):'';
         const _iSummary=isRu&&_iTranslated&&_iTranslated!=='Описание отсутствует'?_iTranslated:i.sm;
         h+='<div class="ii">'+i.ic+' <span class="et et-i">'+i.t+'</span><strong>'+esc(_iSummary)+'</strong><div class="'+((i.dt||'').length>220?'ed ed-x':'ed')+'">'+_localizedDiagDetail(i.t,i.dt||'')+'</div>';
@@ -7878,12 +8482,12 @@
       secInfo.innerHTML+=h;
     }
     // Warnings
-    if(r.wrn?.length&&single){
-      const _wrnSorted=[...r.wrn].sort(function(a,b){return catalogSevRank(a.t)-catalogSevRank(b.t);});
+    if(visibleWarnings.length&&single){
+      const _wrnSorted=[...visibleWarnings].sort(function(a,b){return catalogSevRank(a.t)-catalogSevRank(b.t);});
       const _wSevCnt={};
-      for(const w of r.wrn){const c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[w.t]);const sv=c?c.severity:'uncatalogued';_wSevCnt[sv]=(_wSevCnt[sv]||0)+1}
+      for(const w of visibleWarnings){const c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[w.t]);const sv=c?c.severity:'uncatalogued';_wSevCnt[sv]=(_wSevCnt[sv]||0)+1}
       const _wChips=Object.entries(_wSevCnt).map(function(kv){return '<span class="sec-badge" style="background:rgba(255,204,0,0.15);color:#ffcc00;margin-left:0.3rem">'+_severityLabel(kv[0])+' ×'+kv[1]+'</span>';}).join('');
-      let h='<div class="sb ws"><h4>⚠️ '+r.wrn.length+' '+(isRu?_ruPlural(r.wrn.length,['предупреждение','предупреждения','предупреждений']):(r.wrn.length===1?'Warning':'Warnings'))+_wChips+'</h4>';
+      let h='<div class="sb ws"><h4>⚠️ '+visibleWarnings.length+' '+(isRu?_ruPlural(visibleWarnings.length,['предупреждение','предупреждения','предупреждений']):(visibleWarnings.length===1?'Warning':'Warnings'))+_wChips+'</h4>';
       for(const w of _wrnSorted){
         const _wc=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[w.t])||null;
         const _wsv=_wc?_wc.severity:null;
@@ -7904,12 +8508,12 @@
       secWarn.innerHTML=h;
     }
     // Errors
-    if(r.err?.length&&single){
-      const _errSorted=_fancyErrors ? [...r.err].sort(function(a,b){return catalogSevRank(a.t)-catalogSevRank(b.t);}) : r.err;
+    if(visibleErrors.length&&single){
+      const _errSorted=_fancyErrors ? [...visibleErrors].sort(function(a,b){return catalogSevRank(a.t)-catalogSevRank(b.t);}) : visibleErrors;
       const _eSevCnt={};
-      for(const e of r.err){const c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[e.t]);const sv=c?c.severity:'uncatalogued';_eSevCnt[sv]=(_eSevCnt[sv]||0)+1}
+      for(const e of visibleErrors){const c=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[e.t]);const sv=c?c.severity:'uncatalogued';_eSevCnt[sv]=(_eSevCnt[sv]||0)+1}
       const _eChips=_fancyErrors ? Object.entries(_eSevCnt).map(function(kv){return '<span class="sec-badge" style="background:rgba(255,60,60,0.15);color:#ff8888;margin-left:0.3rem">'+_severityLabel(kv[0])+' ×'+kv[1]+'</span>';}).join('') : '';
-      let h='<div class="sb es"><h4>❌ '+r.err.length+' '+(isRu?_ruPlural(r.err.length,['ошибка','ошибки','ошибок']):(r.err.length===1?'Error':'Errors'))+_eChips+'</h4>';
+      let h='<div class="sb es"><h4>❌ '+visibleErrors.length+' '+(isRu?_ruPlural(visibleErrors.length,['ошибка','ошибки','ошибок']):(visibleErrors.length===1?'Error':'Errors'))+_eChips+'</h4>';
       for(const e of _errSorted){
         const _ec=(typeof ERROR_CATALOG!=='undefined'&&ERROR_CATALOG[e.t])||null;
         const _esv=(_fancyErrors&&_ec)?_ec.severity:null;
@@ -7929,7 +8533,7 @@
       }
       h+='</div>';
       secErr.innerHTML=h;
-    }else if(!r.wrn?.length&&single){
+    }else if(!visibleWarnings.length&&single){
       secErr.innerHTML='<div class="ne">'+(isRu?'✅ Отлично — ошибок не обнаружено':'✅ Perfect — zero errors detected')+'</div>';
     }
     // Raw section — visible only if Raw toggle is checked
@@ -8244,7 +8848,6 @@
     m=s.match(/^Library cache cleared/i);if(m)return 'Кэш библиотек очищен';
     return s;
   }
-  
   function showT(m){
     if(typeof chkMuteToasts!=='undefined'&&chkMuteToasts.checked){ addLog(String(m),'info'); return; }
     toastEl.dataset.rawMessage=String(m==null?'':m);
@@ -8623,6 +9226,7 @@
     if(_imageScanStartTimer!==null){clearTimeout(_imageScanStartTimer);_imageScanStartTimer=null;}
     releaseAllImageFileObjectUrls();
     _cameraStarting=true;
+    syncCameraQuickControls();
     const session=++_cameraSessionId;
     _lastFrameHash=null;_dupFrameCount=0;_stickyRoi=null;_lastLiveDiagDisplayKey='';_lastLiveDiagDisplayAt=0;
     scanStartTime=null;_lowFpsSince=0;lastScanFrameTime=0;
@@ -8647,6 +9251,7 @@
       if(chkLowLight.checked)await toggleTorch(true,'camera-start');
       scanning=true;_imgScanAbort=false;
       btnStart.disabled=true;btnStop.disabled=false;
+      syncCameraQuickControls();
       stEl.textContent='Scanning…';stEl.className='status active';
       if(typeof videoWrap!=='undefined'&&videoWrap)videoWrap.classList.add('live');
       addLog('Camera started successfully at ' + res + 'px resolution', 'info');
@@ -8658,14 +9263,15 @@
       vid.srcObject=null;
       scanning=false;
       btnStart.disabled=false;btnStop.disabled=true;
+      syncCameraQuickControls();
       stEl.textContent='Camera error: '+e.message;stEl.className='status error';
       addLog('Camera failed to start: ' + e.message, 'error');
       if(e.name==='NotAllowedError')showT('Camera permission denied');
       else if(e.name==='NotFoundError')showT('No camera found');
       else showT('Camera: '+e.message);
-    }finally{if(session===_cameraSessionId)_cameraStarting=false;}
+    }finally{if(session===_cameraSessionId)_cameraStarting=false;syncCameraQuickControls();}
   }
-  function stopCam(){
+  function stopCam(stopReason){
     _cameraSessionId++;
     _cameraStarting=false;
     scanning=false;
@@ -8680,13 +9286,29 @@
     vid.srcObject=null;
     btnStart.disabled=false;btnStop.disabled=true;
     stEl.textContent='Stopped';stEl.className='status';
+    syncCameraQuickControls();
     if(typeof videoWrap!=='undefined'&&videoWrap)videoWrap.classList.remove('live');
-    addLog('Scan stopped by user (camera or image)', 'info');
+    addLog(stopReason||'Scan stopped by user (camera or image)',stopReason?'error':'info');
     releaseWakeLock();
   }
   btnStart.onclick=()=>{ addLog('Start button clicked. Activating camera video feed stream...', 'info'); startCam(); };
   btnStop.onclick=()=>{ addLog('Stop button clicked. Releasing camera stream...', 'info'); stopCam(); };
   btnFile.onclick=()=>{ addLog('File scan button clicked. Invoking image selector...', 'info'); inpFile.click(); };
+  const cameraQuickStatus=$('cameraQuickStatus'),cameraGuideHint=$('cameraGuideHint');
+  function syncCameraQuickControls(){
+    const isRu=(setLang&&setLang.value||'en')==='ru',rear=(setCamFacing&&setCamFacing.value||'environment')==='environment';
+    const facingLabel=rear?(isRu?'задняя камера':'rear camera'):(isRu?'фронтальная камера':'front camera');
+    if(cameraQuickStatus){
+      const phase=_cameraStarting?(isRu?'запуск…':'starting…'):stream&&scanning?(isRu?'сканирование активно':'live scanning'):scanning?(isRu?'обработка изображения':'processing image'):(isRu?'готово':'ready');
+      cameraQuickStatus.textContent=(isRu?'Камера':'Camera')+' · '+facingLabel+' · '+phase;
+    }
+    if(cameraGuideHint)cameraGuideHint.textContent=isRu
+      ?'Поместите код целиком в рамку и держите камеру неподвижно. Видео анализируется локально в браузере.'
+      :'Center the whole code in the frame and hold steady. The camera preview is analyzed locally in your browser.';
+  }
+  setCamFacing.addEventListener('change',syncCameraQuickControls);
+  chkLowLight.addEventListener('change',syncCameraQuickControls);
+  syncCameraQuickControls();
   function notQrPrefix(){return (setLang.value||'en')==='ru'?'Штрихкод не обнаружен: ':'No barcode detected: ';}
   function processImageFile(f,sourceLabel){
     const source=sourceLabel||'file';
@@ -8723,7 +9345,9 @@
             if(!isCurrent())return;
             const result=await scanImg(imgData,w,h,scanCanvas,{source:'file',requestId:requestId});
             if(!isCurrent())return;
-            if(source==='dropped'){
+            if(stopScanForEccFailure(result,'file')){
+              if(source==='main')inpFile.value='';
+            }else if(source==='dropped'){
               if(isDisplayableScanResult(result)&&result.ok!==false)showResult(result);
               else{stEl.textContent=notQrPrefix()+(result?.error||'No supported barcode pattern found');stEl.className='status error';showT(result?.error||'No barcode found');}
             }else if(isDisplayableScanResult(result)){
@@ -8770,7 +9394,6 @@
     const f=e.target.files&&e.target.files[0];
     if(f)processImageFile(f,'main');
   };
-
   let _recOrig=null,_recWork=null,_recModal=null,_recSel=null,_recDrag=null,_recLastResult=null,_recBusy=false,_recAutoCycle={},_recPoly=null,_recSelMode='rect',_recManualScope=null,_recUndo=[],_recFormat='qr_code';
   function recT(){ return TRANSLATIONS[setLang.value||'en']||TRANSLATIONS.en; }
   function recClone(img){ return new ImageData(new Uint8ClampedArray(img.data), img.width, img.height); }
@@ -10244,7 +10867,6 @@
       let result;
       try{result=await scanImg(_recWork,cv.width,cv.height,cv,{source:'recovery'});}
       finally{toggles.forEach(function(el,i){el.checked=previousToggles[i];});if(typeof initNativeDet==='function')await initNativeDet();}
-
       _recLastResult=result||null;
       if(_recModal){
         const st=_recModal.querySelector('#recStats');
@@ -10537,7 +11159,6 @@
     }
   });
   // ===== Online/offline =====
-
   window.addEventListener('online',()=>showT('✅ Back online'));
   window.addEventListener('offline',()=>showT('❌ Offline — external libraries may be unavailable'));
   // ===== Memory cleanup =====
@@ -10712,11 +11333,21 @@
     'CHECKSUM':{severity:'medium',category:'Format',description:'The EAN/UPC check digit does not match the decoded digits.',impact:'The payload may contain an incorrect retail-code digit and should not be trusted without verification.',recovery:'Rescan a sharper image and compare the decoded digits with the printed code.',technical:'EAN/UPC modulus-10 check-digit verification failed.'},
     'GEOMETRY_REPAIRED':{severity:'info',category:'Quality',description:'A decode succeeded after geometric correction or resampling.',impact:'The original view needed additional geometric processing; the decoded payload is available for review.',recovery:'No repair is required when the payload is verified; compare it with the source if the code is critical.',technical:'An Ultra geometry retry produced a usable decode.'},
     'ITF_ODD':{severity:'medium',category:'Format',description:'An Interleaved 2 of 5 payload contains an odd number of digits.',impact:'The ITF payload structure is incomplete or may have been misread.',recovery:'Rescan the full symbol and verify the result length against the printed label.',technical:'Interleaved 2 of 5 requires digit pairs.'},
+    'CODE49_ASSEMBLY_FAIL':{severity:'high',category:'Format',description:'Code 49 rows were detected, but they could not be assembled into a symbol that passes row and symbol checks.',impact:'The stacked payload is withheld because row order, parity, or symbol checks did not validate.',recovery:'Capture the complete Code 49 symbol straight-on with all rows and quiet zones visible; improve focus and contrast, then retry.',technical:'Repeated scanlines yielded Code 49 row candidates, but row-sequence, modulo-49 parity, or symbol checksum validation failed.'},
+    'CODE16K_ASSEMBLY_FAIL':{severity:'high',category:'Format',description:'Code 16K rows were detected, but row indicators or the two modulo-107 symbol checks did not validate.',impact:'The stacked payload is withheld rather than returning unverified text.',recovery:'Capture the complete Code 16K symbol, including every row and its start/stop patterns, with minimal perspective distortion.',technical:'Repeated scanlines yielded Code 16K row candidates, but row order, start/stop indicators, or C1/C2 modulo-107 checks failed.'},
+    'CODABLOCK_F_CHECKSUM_FAIL':{severity:'high',category:'Format',description:'Codablock F rows were detected, but the assembled payload failed row or modulo-86 checks.',impact:'The stacked payload is withheld because the row sequence or data integrity checks could not be confirmed.',recovery:'Capture the entire Codablock F symbol with every row visible; avoid glare, blur, and cropping.',technical:'Repeated Code 128 row candidates did not satisfy row-index consistency or both Codablock F modulo-86 checks.'},
+    'PHARMACODE_LOW_CONSENSUS':{severity:'medium',category:'Quality',description:'A Pharmacode-like value was seen, but too few scanlines agreed to accept it.',impact:'No Pharmacode result is shown, preventing a low-confidence value from being mistaken for a verified scan.',recovery:'Center the complete symbol, use a sharp high-contrast image, and rescan without cropping either quiet zone.',technical:'A candidate value appeared on one or more scanlines but did not meet the current scan-consensus threshold.'},
     'QUIET_ZONE':{severity:'low',category:'Quality',description:'The observed quiet-zone margin beside a linear barcode is narrower than expected.',impact:'Nearby marks may make barcode localization or decoding less reliable.',recovery:'Leave clear space on both sides of the barcode and rescan.',technical:'Quiet-zone width is reported only for sides with enough visible image margin.'},
     'COLOR_VARIANCE':{severity:'low',category:'Quality',description:'The decoded QR foreground or background has strong color chroma.',impact:'Some scanners may have difficulty separating colored modules from their background.',recovery:'Use a higher-contrast, preferably dark-on-light version if scanning is unreliable.',technical:'Median RGB chroma was measured from logical QR module classes.'},
     'IMAGE_NOISE':{severity:'low',category:'Quality',description:'High local luminance variation was measured inside QR module interiors.',impact:'Noise can make module classification less stable.',recovery:'Improve lighting, reduce motion, or use a sharper image.',technical:'Variance is sampled away from module boundaries inside a decoded QR region.'},
     'IMAGE_RESOLUTION':{severity:'low',category:'Quality',description:'The QR image has limited spatial sampling or a very small frame size.',impact:'Small modules may not contain enough source pixels for stable decoding.',recovery:'Move closer, use a higher-resolution image, or avoid heavy downscaling.',technical:'Module sampling is derived from projective geometry when available; otherwise only frame dimensions are reported.'},
     'STRUCTURAL_DAMAGE':{severity:'medium',category:'Structural',description:'Repeated or clustered mismatches were found in QR structural modules.',impact:'Confirmed structural mismatch can reduce reliable QR localization or decoding.',recovery:'Open the Recovery workspace to inspect or repair the image, then verify the recovered payload against the source.',technical:'The warning is raised only for repeated or clustered structural evidence; the physical cause is not inferred.'}
+  };
+  const BARCODE_FORMAT_ERROR_RU={
+    CODE49_ASSEMBLY_FAIL:{description:'Строки Code 49 обнаружены, но не собраны в символ, прошедший проверки строк и символа.',impact:'Составной результат скрыт: порядок строк, чётность или проверки целостности не подтверждены.',recovery:'Снимите весь Code 49 прямо, чтобы были видны все строки и свободные поля; улучшите фокус и контраст и повторите сканирование.'},
+    CODE16K_ASSEMBLY_FAIL:{description:'Строки Code 16K обнаружены, но индикаторы строк или две проверки символа по модулю 107 не прошли.',impact:'Составной результат скрыт, чтобы не показывать непроверенный текст.',recovery:'Снимите весь Code 16K со всеми строками и стартовыми/конечными узорами; уменьшите перспективные искажения.'},
+    CODABLOCK_F_CHECKSUM_FAIL:{description:'Строки Codablock F обнаружены, но собранные данные не прошли построчные проверки или две проверки по модулю 86.',impact:'Составной результат скрыт: порядок строк и целостность данных не подтверждены.',recovery:'Снимите весь Codablock F со всеми строками; избегайте бликов, размытия и обрезанных краёв.'},
+    PHARMACODE_LOW_CONSENSUS:{description:'Обнаружен возможный Pharmacode, но согласия нескольких строк сканирования недостаточно.',impact:'Результат не показывается, чтобы не принять значение с низкой уверенностью за проверенное.',recovery:'Поместите символ целиком по центру, используйте чёткое контрастное изображение и повторите сканирование без обрезки свободных полей.'}
   };
   // ===== Error Catalog modal =====
   function translateErrorDesc(c){
@@ -10917,7 +11548,8 @@
     });
     const source=ERROR_CATALOG[c]||{};
     const catalogText=String(source.description||'').trim();
-    return d[c]||catalogText||'Описание этого типа ошибки пока не добавлено в каталог.';
+    const localized=BARCODE_FORMAT_ERROR_RU[c];
+    return d[c]||(localized&&localized.description)||catalogText||'Описание этого типа ошибки пока не добавлено в каталог.';
   }
   function translateErrorImpact(c){
     const d = {
@@ -11117,7 +11749,8 @@
     });
     const source=ERROR_CATALOG[c]||{};
     const catalogText=String(source.impact||'').trim();
-    return d[c]||(catalogText?'Описание влияния в каталоге (англ.): '+catalogText:'Влияние этого типа ошибки пока не описано в каталоге.');
+    const localized=BARCODE_FORMAT_ERROR_RU[c];
+    return d[c]||(localized&&localized.impact)||(catalogText?'Описание влияния в каталоге (англ.): '+catalogText:'Влияние этого типа ошибки пока не описано в каталоге.');
   }
   function translateErrorRecov(c){
     const d = {
@@ -11282,7 +11915,8 @@
     });
     const source=ERROR_CATALOG[c]||{};
     const catalogText=String(source.recovery||'').trim();
-    return d[c]||(catalogText?'Рекомендация каталога (англ.): '+catalogText:'Решение для этого типа ошибки пока не указано в каталоге.');
+    const localized=BARCODE_FORMAT_ERROR_RU[c];
+    return d[c]||(localized&&localized.recovery)||(catalogText?'Рекомендация каталога (англ.): '+catalogText:'Решение для этого типа ошибки пока не указано в каталоге.');
   }
   function showErrorCatalog(){
     const currentLang = setLang.value || 'en';
@@ -11305,13 +11939,6 @@
     }
     let html='<div style="max-height:75vh;overflow-y:auto;padding:1rem">';
     html+='<h2 style="color:#7b2ff7;margin-bottom:1rem">'+(isRu?'📖 Каталог ошибок и предупреждений':'📖 Error & Warning Catalog')+' (' + Object.keys(ERROR_CATALOG).length + ')</h2>';
-        html+='<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:1rem;justify-content:center;">';
-    html+='<button class="btn btn-sm" id="btnFilterAll" style="background:#7b2ff7;color:#fff;">'+(isRu?'Все (All)':'All')+'</button>';
-    html+='<button class="btn btn-sm" id="btnFilterErrors" style="background:#444;color:#ccc;">'+(isRu?'Ошибки (Errors)':'Errors')+'</button>';
-    html+='<button class="btn btn-sm" id="btnFilterWarnings" style="background:#444;color:#ccc;">'+(isRu?'Предупреждения':'Warnings')+'</button>';
-    html+='<button class="btn btn-sm" id="btnFilterMath" style="background:#444;color:#ccc;">'+(isRu?'Математика (Math)':'Math')+'</button>';
-    html+='<button class="btn btn-sm" id="btnFilterQuality" style="background:#444;color:#ccc;">'+(isRu?'Качество (Quality)':'Quality')+'</button>';
-        html+='</div>';
     // SECTION 1: Critical & Damaged Barcode Errors
     html+='<div class="catalog-section"><h3 style="color:#ff6b6b;border-bottom:2px solid #ff6b6b;margin:1rem 0 0.5rem;padding-bottom:0.25rem;font-size:0.95rem">'+(isRu?'🚨 Повреждения структуры кодов':'🚨 Critical & Structural Barcode Errors')+' (' + Object.keys(cat1).length + ')</h3>';
     for(const[code,e] of Object.entries(cat1)){
@@ -11360,69 +11987,8 @@
     const closeM=()=>closeModalAnim(modal);
     modal.querySelector('#closeCatalog').onclick=closeM;
     modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
-    const filterAll = modal.querySelector('#btnFilterAll');
-    const filterErrors = modal.querySelector('#btnFilterErrors');
-    const filterWarnings = modal.querySelector('#btnFilterWarnings');
-    const filterMath = modal.querySelector('#btnFilterMath');
-    const filterQuality = modal.querySelector('#btnFilterQuality');
-    const filterDead = modal.querySelector('#btnFilterDead');
-    const cards = modal.querySelectorAll('.err-card');
-    const sections = modal.querySelectorAll('.catalog-section');
-    const applyFilter = (cat) => {
-      [filterAll, filterErrors, filterWarnings, filterMath, filterQuality, filterDead].forEach(b => { if(b) b.style.background='#444'; if(b) b.style.color='#ccc'; });
-      if (cat === 'all') {
-        if(filterAll) filterAll.style.background='#7b2ff7';
-        if(filterAll) filterAll.style.color='#fff';
-        cards.forEach(c => c.style.display='block');
-        sections.forEach(s => s.style.display='block');
-      } else if (cat === 'errors') {
-        if(filterErrors) filterErrors.style.background='#ff6b6b';
-        if(filterErrors) filterErrors.style.color='#fff';
-        cards.forEach(c => {
-          const isErr = c.classList.contains('cat-structural') || c.classList.contains('cat-data');
-          c.style.display = isErr ? 'block' : 'none';
-        });
-        sections.forEach((s, idx) => { s.style.display = (idx === 0 || idx === 3) ? 'block' : 'none'; });
-      } else if (cat === 'warnings') {
-        if(filterWarnings) filterWarnings.style.background='#ffcc00';
-        if(filterWarnings) filterWarnings.style.color='#222';
-        cards.forEach(c => {
-          const isWrn = c.classList.contains('cat-quality') || c.classList.contains('cat-math');
-          c.style.display = isWrn ? 'block' : 'none';
-        });
-        sections.forEach((s, idx) => { s.style.display = (idx === 1 || idx === 2) ? 'block' : 'none'; });
-      } else if (cat === 'math') {
-        if(filterMath) filterMath.style.background='#c471f5';
-        if(filterMath) filterMath.style.color='#fff';
-        cards.forEach(c => {
-          const isMath = c.classList.contains('cat-math');
-          c.style.display = isMath ? 'block' : 'none';
-        });
-        sections.forEach((s, idx) => { s.style.display = (idx === 1) ? 'block' : 'none'; });
-      } else if (cat === 'quality') {
-        if(filterQuality) filterQuality.style.background='#3498db';
-        if(filterQuality) filterQuality.style.color='#fff';
-        cards.forEach(c => {
-          const isQual = c.classList.contains('cat-quality');
-          c.style.display = isQual ? 'block' : 'none';
-        });
-        sections.forEach((s, idx) => { s.style.display = (idx === 2) ? 'block' : 'none'; });
-      } else if (cat === 'dead') {
-        if(filterDead) filterDead.style.background='#888';
-        if(filterDead) filterDead.style.color='#fff';
-        cards.forEach(c => { c.style.display = c.classList.contains('cat-dead') ? 'block' : 'none'; });
-        sections.forEach(s => { s.style.display = 'block'; });
-      }
-    };
-    if(filterAll) filterAll.onclick=()=>applyFilter('all');
-    if(filterErrors) filterErrors.onclick=()=>applyFilter('errors');
-    if(filterWarnings) filterWarnings.onclick=()=>applyFilter('warnings');
-    if(filterMath) filterMath.onclick=()=>applyFilter('math');
-    if(filterQuality) filterQuality.onclick=()=>applyFilter('quality');
-    if(filterDead) filterDead.onclick=()=>applyFilter('dead');
   }
   // ===== Settings panel modal =====
-
   function showJSLogPanel(level){
     const isRu=(setLang.value||'en')==='ru';
     const labels={'js-info':isRu?'Журнал JS: информация':'JS Info Logs','js-warning':isRu?'Журнал JS: предупреждения':'JS Warning Logs','js-error':isRu?'Журнал JS: ошибки':'JS Error Logs'};
@@ -11755,7 +12321,6 @@
     bindDebugOptionCards(modal, closeM);
     modal.addEventListener('click',function(e){if(e.target===modal)closeM()});
   }
-
   async function showSettingsPanelModal(){
     const currentSettings=await dbLoadSettings();
     const currentLang = setLang.value || 'en';
@@ -11908,7 +12473,11 @@
     if(chkScanEan13.checked)html+='✅ <strong>EAN-13</strong> — '+(isRu?'через BarcodeDetector, Quagga2 и необязательный ZXing':'via BarcodeDetector, Quagga2, and optional ZXing')+'<br>';
     if(chkScanUpcA.checked)html+='✅ <strong>UPC-A</strong> — '+(isRu?'через BarcodeDetector, Quagga2 и необязательный ZXing':'via BarcodeDetector, Quagga2, and optional ZXing')+'<br>';
     if(chkScanItf.checked)html+='✅ <strong>ITF</strong> — '+(isRu?'через BarcodeDetector, Quagga2 и необязательный ZXing':'via BarcodeDetector, Quagga2, and optional ZXing')+'<br>';
-    if(!chkScanQR.checked&&!chkScanMicroQR.checked&&!chkScanDataMatrix.checked&&!chkScanAztec.checked&&!chkScanPDF417.checked&&!chkScanCode128.checked&&!chkScanCode39.checked&&!chkScanEan13.checked&&!chkScanUpcA.checked&&!chkScanItf.checked){
+    if(chkScanCode49.checked)html+='✅ <strong>Code 49</strong> — '+(isRu?'встроенный стековый декодер, проверки строк и символа':'in-house stacked decoder with row/symbol checks')+'<br>';
+    if(chkScanCode16K.checked)html+='✅ <strong>Code 16K</strong> — '+(isRu?'встроенный стековый декодер Code 128 с проверками mod 107':'in-house stacked Code 128 decoder with mod-107 checks')+'<br>';
+    if(chkScanCodablockF.checked)html+='✅ <strong>Codablock F</strong> — '+(isRu?'встроенный стековый декодер с проверками строк':'in-house stacked decoder with row checks')+'<br>';
+    if(chkScanPharmacode.checked)html+='✅ <strong>Pharmacode</strong> — '+(isRu?'встроенный декодер 2–16 полос':'in-house 2–16 bar decoder')+'<br>';
+    if(!chkScanQR.checked&&!chkScanMicroQR.checked&&!chkScanDataMatrix.checked&&!chkScanAztec.checked&&!chkScanPDF417.checked&&!chkScanCode128.checked&&!chkScanCode39.checked&&!chkScanEan13.checked&&!chkScanUpcA.checked&&!chkScanItf.checked&&!chkScanCode49.checked&&!chkScanCode16K.checked&&!chkScanCodablockF.checked&&!chkScanPharmacode.checked){
       html+='<span style="color:#ff6b6b">'+(isRu?'⚠️ Форматы не выбраны — включите хотя бы один формат':'⚠️ No formats selected — enable at least one format')+'</span><br>';
     }
     html+='</div>';
@@ -12142,12 +12711,11 @@
     };
     */
     const _mb_spImportSettings=modal.querySelector('#spImportSettings');if(_mb_spImportSettings)_mb_spImportSettings.onclick=()=>inpImportQRSP.click();
-    
     const _mb_spOpenCatalog=modal.querySelector('#spOpenCatalog');if(_mb_spOpenCatalog)_mb_spOpenCatalog.onclick=()=>{showErrorCatalog();closeModalAnim(modal)};
   }
   // ===== Found-errors registry: which errors/warnings were actually seen, with barcode type =====
   const ERR_FOUND={};
-  const FMT_NAMES={qr_code:'QR',micro_qr:'Micro QR',micro_qr_code:'Micro QR',data_matrix:'DataMatrix',aztec:'Aztec',pdf417:'PDF417',code_128:'Code 128',code_39:'Code 39',ean_13:'EAN-13',ean_8:'EAN-8',ean_reader:'EAN-13',upc_a:'UPC-A',upc_e:'UPC-E',upc_reader:'UPC-A',itf:'ITF',i2of5_reader:'ITF',barcode:'Barcode'};
+  const FMT_NAMES={qr_code:'QR',micro_qr:'Micro QR',micro_qr_code:'Micro QR',data_matrix:'DataMatrix',aztec:'Aztec',pdf417:'PDF417',code_128:'Code 128',code_39:'Code 39',code_93:'Code 93',codabar:'Codabar',ean_13:'EAN-13',ean_8:'EAN-8',ean_reader:'EAN-13',upc_a:'UPC-A',upc_e:'UPC-E',upc_reader:'UPC-A',itf:'ITF',i2of5_reader:'ITF',code_93_reader:'Code 93',codabar_reader:'Codabar',ean_8_reader:'EAN-8',upc_e_reader:'UPC-E',code_49:'Code 49',code49:'Code 49',code_16k:'Code 16K',code16k:'Code 16K',codablock_f:'Codablock F',codablockf:'Codablock F',pharmacode:'Pharmacode',barcode:'Barcode'};
   function fmtOfResult(r){
     if(r&&r.nativeFormat)return String(r.nativeFormat);
     if(r&&r.isQR===false)return 'barcode';
@@ -12167,7 +12735,7 @@
   const HIST_INFO_IDS=[
     'ALIGNMENT_OK','BAR_DETECTED','BAR_PATTERN','DARK_MODULE_OK','DEEP_1D','ECC_DEEP_RECOVERY','ECC_GEOMETRY_RECOVERY',
     'EC_LEVEL','ENCODING_MODES','FINDER_OK','FNC1_MODE','FORMAT_OK','GRID_RECONSTRUCTED','LIB_DECODED','MASK_PATTERN',
-    'PIXELS_OK','RS_SUMMARY','SEPARATOR_OK','STANDARD_COLORS','STRING_MODE','STRUCTURED_APPEND','TIMING_H_OK','TIMING_V_OK','VERSION_INFO'
+    'PIXELS_OK','PHARMACODE_ORIENTATION','RS_SUMMARY','SEPARATOR_OK','STANDARD_COLORS','STRING_MODE','STRUCTURED_APPEND','TIMING_H_OK','TIMING_V_OK','VERSION_INFO'
   ];
   function infoIndexOf(t){
     const i=HIST_INFO_IDS.indexOf(t||'');
@@ -12628,10 +13196,10 @@
     try{ for(const id of Object.keys(ERROR_CATALOG)) C(id); }catch(eCat){}
     try{
       const d1=_last1DDiag||{},fmt1d=String(r&&r.nativeFormat||r&&r.mode||'').toLowerCase();
-      const isLin=r&&(r.isQR===false||/ean|upc|code_?128|code_?39|itf|pdf417|data.?matrix|aztec/i.test(fmt1d));
+      const isLin=r&&(r.isQR===false||/ean|upc|code_?128|code_?39|code_?49|code_?16k|codablock|pharmacode|code_?93|codabar|itf|pdf417|data.?matrix|aztec/i.test(fmt1d));
       const eanContext=!r||!r.ok||/ean|upc/.test(fmt1d),code128Context=!r||!r.ok||/code.?128/.test(fmt1d),upceContext=!r||!r.ok||/upc.?e/.test(fmt1d);
       const validRetail=!!(r&&r.ok&&/ean|upc/.test(fmt1d)&&typeof eanCheckOk==='function'&&eanCheckOk(String(r.data||'')));
-      if(isLin||d1.nearMiss||d1.pitchCV||d1.fncBad||d1.ean8parity||d1.upcEsys){
+      if(isLin||d1.nearMiss||d1.pitchCV||d1.fncBad||d1.ean8parity||d1.upcEsys||d1.code49Rows||d1.code16kRows||d1.codablockFRows||d1.pharmacodeVotes){
         if(d1.pitchCV>0.45&&(!r||!r.ok||/ean|upc|itf/.test(fmt1d))) I('BARCODE_CLOCK_DRIFT','narrow-run pitch CV '+(d1.pitchCV*100).toFixed(0)+'%');
         if(d1.fncBad>=2&&code128Context) T('CODE128_FNC_INVALID','Code 128 FNC/code-set anomalies on repeated scanlines: '+d1.fncBad);
         if(d1.ean8parity>=2&&(!r||!r.ok||/ean.?8/.test(fmt1d))) T('EAN_8_PARITY_ERROR','EAN-8 checksum mismatches on repeated scanlines: '+d1.ean8parity);
@@ -12871,6 +13439,15 @@
         else C('EAN_8_PARITY_ERROR');
         if(_last1DDiag.upcEsys>=3&&(!r||!r.ok||/upc.?e/.test(fmt1d)))T('UPC_E_SYSTEM_INVALID','UPC-E-like guards without a valid system/check ('+_last1DDiag.upcEsys+')');
         else C('UPC_E_SYSTEM_INVALID');
+        const failedScan=!r||!r.ok;
+        if(failedScan&&_last1DDiag.code49Rows>=2)T('CODE49_ASSEMBLY_FAIL','Code 49 row candidates on '+_last1DDiag.code49Rows+' distinct row position(s); row/symbol checks did not pass');
+        else C('CODE49_ASSEMBLY_FAIL');
+        if(failedScan&&_last1DDiag.code16kRows>=2)T('CODE16K_ASSEMBLY_FAIL','Code 16K row candidates on '+_last1DDiag.code16kRows+' distinct row position(s); row/checksum assembly did not pass');
+        else C('CODE16K_ASSEMBLY_FAIL');
+        if(failedScan&&_last1DDiag.codablockFRows>=2)T('CODABLOCK_F_CHECKSUM_FAIL','Codablock F row candidates on '+_last1DDiag.codablockFRows+' distinct row position(s); row/checksum assembly did not pass');
+        else C('CODABLOCK_F_CHECKSUM_FAIL');
+        if(failedScan&&_last1DDiag.pharmacodeVotes>0&&_last1DDiag.pharmacodeVotes<(_last1DDiag.pharmacodeRequiredVotes||2))T('PHARMACODE_LOW_CONSENSUS','Pharmacode candidate received '+_last1DDiag.pharmacodeVotes+' votes; '+_last1DDiag.pharmacodeRequiredVotes+' required');
+        else C('PHARMACODE_LOW_CONSENSUS');
       }
       // ---- catalog ids: C() = checked clean, T() = triggered on evidence ----
       (function wireFormerDead(){
@@ -13161,9 +13738,17 @@
     {name:'PDF417',toggle:'chkScanPDF417',native:'pdf417',zxing:'PDF_417',quagga:null,custom:false,jsqr:false,html5:false},
     {name:'Code 128',toggle:'chkScanCode128',native:'code_128',zxing:'CODE_128',quagga:'code_128_reader',custom:true,jsqr:false,html5:false},
     {name:'Code 39',toggle:'chkScanCode39',native:'code_39',zxing:'CODE_39',quagga:'code_39_reader',custom:true,jsqr:false,html5:false},
+    {name:'Code 93',toggle:'chkScanCode39',native:'code_93',zxing:'CODE_93',quagga:'code_93_reader',custom:false,jsqr:false,html5:false},
+    {name:'Codabar',toggle:'chkScanCode39',native:'codabar',zxing:'CODABAR',quagga:'codabar_reader',custom:false,jsqr:false,html5:false},
     {name:'EAN-13',toggle:'chkScanEan13',native:'ean_13',zxing:'EAN_13',quagga:'ean_reader',custom:true,jsqr:false,html5:false},
+    {name:'EAN-8',toggle:'chkScanEan13',native:'ean_8',zxing:'EAN_8',quagga:'ean_8_reader',custom:true,jsqr:false,html5:false},
     {name:'UPC-A',toggle:'chkScanUpcA',native:'upc_a',zxing:'UPC_A',quagga:'upc_reader',custom:true,jsqr:false,html5:false},
-    {name:'ITF',toggle:'chkScanItf',native:'itf',zxing:'ITF',quagga:'i2of5_reader',custom:true,jsqr:false,html5:false}
+    {name:'UPC-E',toggle:'chkScanUpcA',native:'upc_e',zxing:'UPC_E',quagga:'upc_e_reader',custom:true,jsqr:false,html5:false},
+    {name:'ITF',toggle:'chkScanItf',native:'itf',zxing:'ITF',quagga:'i2of5_reader',custom:true,jsqr:false,html5:false},
+    {name:'Code 49',toggle:'chkScanCode49',native:'code_49',zxing:null,quagga:null,custom:false,builtin:'In-house Code 49 stacked decoder',jsqr:false,html5:false},
+    {name:'Code 16K',toggle:'chkScanCode16K',native:'code_16k',zxing:null,quagga:null,custom:false,builtin:'In-house Code 16K stacked decoder',jsqr:false,html5:false},
+    {name:'Codablock F',toggle:'chkScanCodablockF',native:'codablock_f',zxing:null,quagga:null,custom:false,builtin:'In-house Codablock F stacked decoder',jsqr:false,html5:false},
+    {name:'Pharmacode',toggle:'chkScanPharmacode',native:'pharmacode',zxing:null,quagga:null,custom:false,builtin:'In-house Pharmacode decoder',jsqr:false,html5:false}
   ];
   async function detectFormatEngines(){
     await awaitNativeDetectors();
@@ -14774,7 +15359,6 @@ const QRSPCORE = (function() {
   window.QR_SCANNER_MINOR_IMPROVEMENTS = Object.freeze(improvements.map(([id,description])=>Object.freeze({id,description})));
   window.QR_SCANNER_MINOR_IMPROVEMENT_COUNT = improvements.length;
 })();
-
 /* Exactly 50 additional, independently registered QR Scanner refinements. */
 (function installQRScannerNew50(){
   const q=id=>document.getElementById(id);
@@ -14889,12 +15473,15 @@ const QRSPCORE = (function() {
     ['camera-full-frame', 'Keep the full camera image visible instead of cropping edge codes', ()=>{const v=q('vid');if(v){v.style.objectFit='contain';v.style.objectPosition='center';v.style.backgroundColor='#05050b';}}],
     ['camera-fullscreen-button', 'Add an accessible full-screen control with synchronized state', ()=>{
       const wrap=q('videoWrap');if(!wrap||q('qrspFullscreenBtn'))return;
-      const button=document.createElement('button');button.id='qrspFullscreenBtn';button.type='button';button.className='qrsp-fullscreen-control';button.textContent='⛶';
+      const button=document.createElement('button');button.id='qrspFullscreenBtn';button.type='button';button.className='qrsp-fullscreen-control';
+      const fullscreenIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/></svg>';
+      const exitFullscreenIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8H4V4m12 4h4V4M8 16H4v4m12-4h4v4"/></svg>';
+      button.innerHTML=fullscreenIcon;
       button.setAttribute('aria-label',isRu()?'Развернуть окно камеры на весь экран':'Enter full screen camera view');button.setAttribute('aria-keyshortcuts','Enter Space');button.setAttribute('aria-pressed','false');button.title=isRu()?'На весь экран':'Full screen';
-      button.style.cssText='position:absolute;z-index:5;top:.55rem;right:.55rem;width:2.7rem;height:2.7rem;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(5,5,15,.75);color:#fff;font-size:1.45rem;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(5px);';
+      button.style.cssText='position:absolute;z-index:5;top:.55rem;right:.55rem;width:2.4rem;height:2.4rem;min-width:2.4rem;min-height:2.4rem;border:1px solid rgba(255,255,255,.4);border-radius:9px;background:rgba(5,5,15,.75);color:#fff;font-size:1.2rem;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(5px);';
       button.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();try{if(document.fullscreenElement){await document.exitFullscreen();}else if(wrap.requestFullscreen){await wrap.requestFullscreen();}else{showT(isRu()?'Полноэкранный режим не поддерживается':'Full screen is not supported');}}catch(error){showT(isRu()?'Не удалось открыть полный экран':'Unable to enter full screen');}});
       wrap.appendChild(button);
-      const sync=()=>{const active=document.fullscreenElement===wrap;button.setAttribute('aria-pressed',active?'true':'false');button.setAttribute('aria-label',active?(isRu()?'Выйти из полноэкранного режима':'Exit full screen'):(isRu()?'Развернуть окно камеры на весь экран':'Enter full screen camera view'));button.title=active?(isRu()?'Выйти из полного экрана':'Exit full screen'):(isRu()?'На весь экран':'Full screen');};
+      const sync=()=>{const active=document.fullscreenElement===wrap;button.setAttribute('aria-pressed',active?'true':'false');button.setAttribute('aria-label',active?(isRu()?'Выйти из полноэкранного режима':'Exit full screen'):(isRu()?'Развернуть окно камеры на весь экран':'Enter full screen camera view'));button.title=active?(isRu()?'Выйти из полного экрана':'Exit full screen'):(isRu()?'На весь экран':'Full screen');button.innerHTML=active?exitFullscreenIcon:fullscreenIcon;};
       document.addEventListener('fullscreenchange',sync);if(q('setLang'))q('setLang').addEventListener('change',sync);sync();
     }],
     ['camera-track-ended-recovery', 'Stop cleanly and explain when the camera is unplugged or revoked', ()=>{
@@ -14916,9 +15503,15 @@ const QRSPCORE = (function() {
     ['multiple-drop-feedback', 'Tell users when a multi-file drop will scan only the first image', ()=>document.addEventListener('drop',e=>{const files=e.dataTransfer&&e.dataTransfer.files;if(files&&files.length>1)showT(isRu()?'Получено несколько файлов — сканируется первый':'Multiple files dropped — scanning the first image only');},true)],
     ['editable-paste-guard', 'Do not consume pasted images while the user is editing text', ()=>{window.__QRSP_PASTE_GUARD_ENABLED=true;}],
     ['safe-new-tab-openers', 'Protect barcode and history links from opener-based tabnabbing', ()=>{window.__QRSP_SAFE_OPEN_ENABLED=true;}],
-    ['keyboard-focus-outline', 'Add a high-visibility focus ring for keyboard navigation', ()=>addCss('qrsp-v2-focus-style',':where(button,a[href],input:not([type="hidden"]),select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid #00d2ff!important;outline-offset:3px!important;box-shadow:0 0 0 4px rgba(0,210,255,.22)!important;}')],
+    ['keyboard-focus-outline', 'Add a high-visibility keyboard focus ring and keep pointer-focused selects clean', ()=>{
+      addCss('qrsp-v2-focus-style',':where(button,a[href],input:not([type="hidden"]),textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid #00d2ff!important;outline-offset:3px!important;box-shadow:0 0 0 4px rgba(0,210,255,.22)!important;}.select-wrap select:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}.select-wrap select:focus-visible{outline:2px solid #00d2ff!important;outline-offset:2px!important;box-shadow:none!important}.select-wrap select.qrsp-pointer-focus:focus{outline:none!important;box-shadow:none!important;}');
+      if(!window.__qrspSelectFocusModality){window.__qrspSelectFocusModality=true;
+        document.addEventListener('pointerdown',event=>{const select=event.target&&event.target.closest?event.target.closest('select'):null;if(select)select.classList.add('qrsp-pointer-focus');},true);
+        document.addEventListener('keydown',()=>document.querySelectorAll('select.qrsp-pointer-focus').forEach(select=>select.classList.remove('qrsp-pointer-focus')),true);
+      }
+    }],
     ['keyboard-toggle-focus', 'Keep custom setting switches focusable and show keyboard focus', ()=>addCss('qrsp-v2-toggle-focus-style','.toggle-wrap{position:relative}.toggle-wrap input[type="checkbox"]{display:block!important;position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;left:0;top:0;pointer-events:none}.toggle-wrap input[type="checkbox"]:focus-visible+.toggle-track{outline:3px solid #00d2ff!important;outline-offset:3px!important;}')],
-    ['mobile-control-targets', 'Enlarge the primary mobile controls to comfortable touch targets', ()=>addCss('qrsp-v2-touch-target-style','@media(max-width:600px){.controls>.btn{min-height:44px}.qrsp-fullscreen-control{min-width:44px!important;min-height:44px!important}#btnShow{min-height:44px}}')],
+    ['mobile-control-targets', 'Enlarge the primary mobile controls to comfortable touch targets', ()=>addCss('qrsp-v2-touch-target-style','@media(max-width:600px){.controls>.btn{min-height:44px}.qrsp-fullscreen-control{min-width:42px!important;min-height:42px!important}#btnShow{min-height:44px}}')],
     ['safe-area-padding', 'Respect notches and rounded-screen safe areas', ()=>addCss('qrsp-v2-safe-area-style','body{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right));padding-bottom:max(0px,env(safe-area-inset-bottom));}header{padding-top:max(.75rem,calc(.75rem + env(safe-area-inset-top)));}')],
     ['toast-safe-area', 'Keep toast messages above the device home indicator', ()=>addCss('qrsp-v2-toast-safe-style','.toast{bottom:calc(1rem + env(safe-area-inset-bottom))!important;}')],
     ['modal-dynamic-viewport', 'Fit dialogs to mobile browser chrome and the on-screen keyboard', ()=>addCss('qrsp-v2-modal-height-style','.modal-box{max-height:90vh;max-height:90dvh}.modal-overlay{padding-top:max(.65rem,env(safe-area-inset-top));padding-bottom:max(.65rem,env(safe-area-inset-bottom));}')],
@@ -15039,10 +15632,8 @@ const QRSPCORE = (function() {
   window.QR_SCANNER_ALL_MINOR_IMPROVEMENTS=Object.freeze(earlier.concat(window.QR_SCANNER_NEW_IMPROVEMENTS));
   window.QR_SCANNER_ALL_MINOR_IMPROVEMENT_COUNT=window.QR_SCANNER_ALL_MINOR_IMPROVEMENTS.length;
 })();
-
   init();
-  </script>
-<!-- QR_SCANNER_CORE_PATCH_V1 -->
+</script><!-- QR_SCANNER_CORE_PATCH_V1 -->
 <!-- ULTRA_BARCODE_QUALITY_V1 -->
 </body>
 </html>

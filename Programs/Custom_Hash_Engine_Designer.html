@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Custom Hash Engine Designer</title>
+  <meta name="description" content="Experiment with configurable checksum and hash pipelines, avalanche analysis, benchmarking and portable profiles. Custom hashes are not cryptographic security.">
+  <meta name="theme-color" content="#34d399">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/custom-hash.svg?v=20260830-2">
+  <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
+<style>    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, opacity 0.3s ease;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    #background-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .main-container {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      width: 100%;
+      max-width: 840px;
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8), inset 0 1px 0px 0px rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      position: relative;
+      z-index: 1;
+    }
+    .application-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .application-header h1 {
+      font-size: 28px;
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: -0.75px;
+      background: linear-gradient(135deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .application-header p {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+    .architecture-notice-bar {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: #93c5fd;
+      line-height: 1.5;
+    }
+    .navigation-tabs {
+      display: flex;
+      background-color: #020617;
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 28px;
+      border: 1px solid #1e293b;
+    }
+    .tab-button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .tab-button:hover {
+      color: #94a3b8;
+    }
+    .tab-button.active-tab {
+      background-color: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    }
+    .configuration-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #3b82f6;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+      margin-top: 16px;
+    }
+    .panel {
+      display: none;
+      opacity: 0;
+      transform: scale(0.97) translateY(10px);
+    }
+    .panel.active-panel {
+      display: block;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .configuration-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .form-row {
+      margin-bottom: 14px;
+    }
+    .checkbox-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+      height: 100%;
+      padding-top: 4px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #3b82f6;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .input-control {
+      width: 100%;
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-size: 13px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      outline: none;
+      resize: none;
+    }
+    .input-control:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    .select-control {
+      width: 100%;
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+    }
+    .select-control:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    .output-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .output-display {
+      width: 100%;
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 14px 54px 14px 14px;
+      color: #34d399;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 15px;
+      font-weight: 600;
+      min-height: 48px;
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+    }
+    .action-copy-button {
+      position: absolute;
+      right: 10px;
+      background-color: #1e293b;
+      border: none;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #94a3b8;
+    }
+    .action-copy-button:hover {
+      background-color: #334155;
+      color: #ffffff;
+      transform: scale(1.05);
+    }
+    .action-copy-button:active {
+      transform: scale(0.95);
+    }
+    .management-button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .management-button {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .management-button:hover {
+      background-color: #273549;
+      border-color: #475569;
+      transform: translateY(-1px);
+    }
+    .management-button:active {
+      transform: translateY(1px);
+    }
+    .management-button:disabled,
+    .management-button:disabled:hover {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      background-color: #1e293b;
+      border-color: #334155;
+    }
+    .local-profile-manager {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      margin: -8px 0 24px;
+      border: 1px solid #1e3a5f;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.72);
+    }
+    .local-profile-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .local-profile-manager label {
+      margin-bottom: 6px;
+    }
+    .local-profile-manager .management-button {
+      min-height: 42px;
+      white-space: nowrap;
+    }
+    .local-profile-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .local-profile-status {
+      min-height: 1.4em;
+      color: #93c5fd;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .avalanche-container {
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .avalanche-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .avalanche-bar-wrapper {
+      width: 100%;
+      background-color: #1e293b;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .avalanche-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    .avalanche-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(12px, 1fr));
+      gap: 3px;
+      max-height: 120px;
+      overflow-y: auto;
+      padding: 4px;
+      background-color: #090d16;
+      border-radius: 6px;
+    }
+    .matrix-dot {
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background-color: #1e293b;
+    }
+    .matrix-dot.flipped {
+      background-color: #ef4444;
+      box-shadow: 0 0 4px #ef4444;
+    }
+    .trace-log-area {
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .error-log-area {
+      background-color: #1c1010;
+      border: 1px solid #7f1d1d;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: #fca5a5;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      line-height: 1.5;
+      display: none;
+    }
+    .nonlinear-constraints-area {
+      background-color: #0f1524;
+      border: 1px solid #ef4444;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #fca5a5;
+      display: none;
+    }
+    .restoration-notice-bar {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #a7f3d0;
+      line-height: 1.5;
+    }
+    .notification-toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      background-color: #10b981;
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+      z-index: 10;
+    }
+    .notification-toast.visible-toast {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .control-button {
+      background-color: #ef4444;
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      margin-top: 12px;
+    }
+    .control-button:hover {
+      background-color: #dc2626;
+    }
+    .control-button.trigger-bench {
+      background-color: #3b82f6;
+      display: inline-block;
+      margin-top: 0;
+    }
+    .control-button.trigger-bench:hover {
+      background-color: #2563eb;
+    }
+    .background-bruteforce-stats {
+      margin-top: 10px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .benchmark-table-wrapper {
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .benchmark-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+      text-align: left;
+      min-width: 580px;
+    }
+    .benchmark-table th {
+      color: #3b82f6;
+      padding: 10px 8px;
+      border-bottom: 1px solid #1e293b;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .benchmark-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #0f172a;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .main-container {
+        padding: 20px;
+        border-radius: 20px;
+      }
+      .configuration-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .checkbox-container {
+        padding-top: 4px;
+        margin-bottom: 8px;
+      }
+      .management-button-group {
+        grid-template-columns: 1fr;
+      }
+      .local-profile-row {
+        grid-template-columns: 1fr;
+      }
+      .local-profile-manager .management-button {
+        width: 100%;
+      }
+      .navigation-tabs {
+        flex-direction: column;
+        gap: 4px;
+        padding: 4px;
+      }
+      .tab-button {
+        padding: 10px;
+        font-size: 13px;
+      }
+    }
+</style></head>
+<body>
+  <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
+  <canvas id="background-canvas"></canvas>
+  <div class="main-container">
+    <div class="application-header">
+      <h1>Custom Hash Designer</h1>
+      <p>Custom checksum and hash experiment lab</p>
+    </div>
+    <div class="architecture-notice-bar" role="note" aria-label="Security limitation">
+      <strong>Security note:</strong> This is an experimental custom checksum/hash simulator. It is not a cryptographic hash, password KDF, MAC, or encryption system; never use its output to protect real secrets or verify security-critical data.
+    </div>
+    <div class="navigation-tabs" role="tablist" aria-label="Hash workspace panels">
+      <button class="tab-button active-tab" id="generation-tab-trigger" role="tab" aria-controls="generation-panel" aria-selected="true" onclick="switchInterfaceTab('generation')">Generation Laboratory</button>
+      <button class="tab-button" id="restoration-tab-trigger" role="tab" aria-controls="restoration-panel" aria-selected="false" onclick="switchInterfaceTab('restoration')">Analysis & Restoration</button>
+      <button class="tab-button" id="benchmark-tab-trigger" role="tab" aria-controls="benchmark-panel" aria-selected="false" onclick="switchInterfaceTab('benchmark')">Performance Testing</button>
+    </div>
+    <div class="configuration-section-title">Architectural Template Presets</div>
+    <div class="form-row">
+      <label for="parameter-preset-select">Load Standard Core Profile Preset</label>
+      <select id="parameter-preset-select" class="select-control" onchange="applyArchitecturalPreset()">
+        <option value="custom" selected>Custom Engineering Sandbox (Manual Control)</option>
+        <option value="crc32">CRC-32 Standard (IEEE 802.3 Ethernet)</option>
+        <option value="crc16">CRC-16/CCITT Architecture</option>
+        <option value="fnv1a32">FNV-1a 32-Bit Multiplicative Multi-Pass</option>
+        <option value="adler32">Adler-32 Dual-Lane Summation Modulo</option>
+      </select>
+    </div>
+    <div class="configuration-section-title">Register Architecture Subsystem</div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-bit-width">Register Bit Width</label>
+        <select id="parameter-bit-width" class="select-control" onchange="synchronizeBitParameters()">
+          <option value="8">8-Bit Register</option>
+          <option value="16">16-Bit Register</option>
+          <option value="32" selected>32-Bit Register</option>
+          <option value="64">64-Bit Register</option>
+          <option value="128">128-Bit Architecture</option>
+          <option value="256">256-Bit Architecture</option>
+          <option value="512">512-Bit Hyper-Register</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="parameter-custom-mask">Custom Truncation Mask (Hex)</label>
+        <input type="text" id="parameter-custom-mask" class="input-control" placeholder="Automatic standard mask" oninput="executeHashCalculation()">
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-polynomial">Polynomial Vector / Modulus (Hex)</label>
+        <input type="text" id="parameter-polynomial" class="input-control" value="04C11DB7" oninput="executeHashCalculation()">
+      </div>
+      <div class="form-row">
+        <label for="parameter-initialization-vector">Initialization Matrix (Hex)</label>
+        <input type="text" id="parameter-initialization-vector" class="input-control" value="FFFFFFFF" oninput="executeHashCalculation()">
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-final-round-shift">Final Round Register Left Shift Offset</label>
+        <select id="parameter-final-round-shift" class="select-control" onchange="executeHashCalculation()">
+          <option value="0" selected>0 Bits Shift Disabled</option>
+          <option value="1">1 Bit Displacement</option>
+          <option value="4">4 Bits Nibble Re-alignment</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="checkbox-container">
+          <label class="checkbox-label">
+            <input type="checkbox" id="parameter-parity-inversion" onchange="executeHashCalculation()">
+            Invert Register Bit Parity Mask
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="configuration-section-title">Input Data Preprocessing</div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-bit-endianness">Input Data Endianness</label>
+        <select id="parameter-bit-endianness" class="select-control" onchange="executeHashCalculation()">
+          <option value="little">Little Endian Processing</option>
+          <option value="big" selected>Big Endian Processing</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="parameter-pre-inversion">Initial Byte Inversion Mask (Hex)</label>
+        <input type="text" id="parameter-pre-inversion" class="input-control" value="00" oninput="executeHashCalculation()">
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-salt-mask">Preprocessing Byte Salt Mask (Hex)</label>
+        <input type="text" id="parameter-salt-mask" class="input-control" value="00" oninput="executeHashCalculation()">
+      </div>
+      <div class="form-row">
+        <div class="checkbox-container">
+          <label class="checkbox-label">
+            <input type="checkbox" id="parameter-reflect-input" checked onchange="executeHashCalculation()">
+            Reflect Intermediate Input
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="configuration-section-title">Bit Manipulation & Shift Directives</div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-shift-direction">Bit Shift Execution Direction</label>
+        <select id="parameter-shift-direction" class="select-control" onchange="executeHashCalculation()">
+          <option value="left" selected>Left Shift Optimization (Standard)</option>
+          <option value="right">Right Shift Optimization (Reverse)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="parameter-loop-multiplier">Internal Loop Iterations Per Byte</label>
+        <select id="parameter-loop-multiplier" class="select-control" onchange="executeHashCalculation()">
+          <option value="8" selected>8 Steps (Standard Bit-by-Bit)</option>
+          <option value="16">16 Steps (Double Diffusion)</option>
+          <option value="32">32 Steps (High Cascade)</option>
+        </select>
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <div class="checkbox-container">
+          <label class="checkbox-label">
+            <input type="checkbox" id="parameter-feedback-inversion" onchange="executeHashCalculation()">
+            Invert Conditional Feedback Polynomial
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="configuration-section-title">Nonlinear Operations</div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-mixing-operation">Accumulator Mixing Mode</label>
+        <select id="parameter-mixing-operation" class="select-control" onchange="executeHashCalculation()">
+          <option value="xor" selected>Bitwise XOR Combination (Default None / Linear)</option>
+          <option value="add">Modular Arithmetic Addition (Linear Core)</option>
+          <option value="multiply">Modular Arithmetic Multiplication (Non-Invertible)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="parameter-nonlinear-sbox">Nonlinear Substitution S-Box</label>
+        <select id="parameter-nonlinear-sbox" class="select-control" onchange="executeHashCalculation()">
+          <option value="disabled" selected>Bypass Nonlinear Mapping (Default None / Linear)</option>
+          <option value="invert">Algebraic Bitwise Inversion (Destructive)</option>
+          <option value="reverse">Nibble Inversion Swap (Destructive)</option>
+        </select>
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-state-split">Multi-Register Matrix Split</label>
+        <select id="parameter-state-split" class="select-control" onchange="executeHashCalculation()">
+          <option value="1" selected>Single Monolithic Register (Default None / Linear)</option>
+          <option value="2">Dual Symmetric Lanes (Non-Invertible)</option>
+          <option value="4">Quad Independent Nodes (Non-Invertible)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="parameter-padding-mode">Block Message Padding Schema</label>
+        <select id="parameter-padding-mode" class="select-control" onchange="executeHashCalculation()">
+          <option value="none" selected>No Padding (Default None / Linear)</option>
+          <option value="zeros">Null Zero Extension (Breaks fixed step)</option>
+          <option value="iso">ISO/IEC 9797-1 Method 2 (Breaks fixed step)</option>
+          <option value="length">Length Injection Appendment (Breaks fixed step)</option>
+        </select>
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-rotation-injection">Intermediate Bitwise Rotation (ROR)</label>
+        <select id="parameter-rotation-injection" class="select-control" onchange="executeHashCalculation()">
+          <option value="0" selected>0 Bits Rotation Disabled (Default None / Linear)</option>
+          <option value="3">3 Bits Linear Rotation (Non-Invertible)</option>
+          <option value="7">7 Bits Complex Prime Rotation (Non-Invertible)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="parameter-shift-step">Dynamic Shift Step Offset Size</label>
+        <select id="parameter-shift-step" class="select-control" onchange="executeHashCalculation()">
+          <option value="1" selected>1 Bit Static Displacement (Default None / Linear)</option>
+          <option value="2">2 Bits Discontinuous Jumps (Breaks transitions)</option>
+          <option value="3">3 Bits Prime Factor Jumps (Breaks transitions)</option>
+        </select>
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-stage-xor-modifier">Intermediate Multi-Stage XOR Transform (Hex)</label>
+        <input type="text" id="parameter-stage-xor-modifier" class="input-control" value="00" placeholder="00 (Default None / Linear)" oninput="executeHashCalculation()">
+      </div>
+      <div class="form-row">
+        <label for="parameter-prime-multiplier">Post-Mixing Modulus Prime Multiplier (Hex)</label>
+        <input type="text" id="parameter-prime-multiplier" class="input-control" value="01" placeholder="01 (Default None / Linear)" oninput="executeHashCalculation()">
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-constant-addition">Round Variable Constant Factor (Hex)</label>
+        <input type="text" id="parameter-constant-addition" class="input-control" value="00" placeholder="00 (Default None / Linear)" oninput="executeHashCalculation()">
+      </div>
+      <div class="form-row">
+        <label for="parameter-output-scrambler">Post-Processing Output Nibble Scrambler</label>
+        <select id="parameter-output-scrambler" class="select-control" onchange="executeHashCalculation()">
+          <option value="none" selected>Bypass Custom Output Scrambling (Default None / Linear)</option>
+          <option value="swap">Swap Adjacent Low/High Nibbles (Breaks flow)</option>
+        </select>
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-overflow-behavior">Arithmetic Overflow Method</label>
+        <select id="parameter-overflow-behavior" class="select-control" onchange="executeHashCalculation()">
+          <option value="wrap" selected>Modulo Mask Wrapping (Default None / Linear)</option>
+          <option value="saturate">Value Saturation Ceiling (Non-Invertible)</option>
+          <option value="fold">Reverse Value Folding (Non-Invertible)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="parameter-padding-length">Enforced Block Boundary Size</label>
+        <select id="parameter-padding-length" class="select-control" onchange="executeHashCalculation()">
+          <option value="1" selected>1 Byte Alignment (Default Standard)</option>
+          <option value="4">4 Byte Block Alignment</option>
+          <option value="8">8 Byte Block Alignment</option>
+          <option value="64">64 Byte Matrix Boundary</option>
+        </select>
+      </div>
+    </div>
+    <div class="nonlinear-constraints-area" id="nonlinear-warning-box">
+      Attention: Active options in this section do not have restoration capabilities and do not support algebraic recovery algorithms. Enabling non-linear adjustments blocks the single-step direct matrix inversion engine.
+    </div>
+    <div class="configuration-section-title">Output Processing Foundations</div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <label for="parameter-final-xor">Final XOR Transform (Hexadecimal)</label>
+        <input type="text" id="parameter-final-xor" class="input-control" value="FFFFFFFF" oninput="executeHashCalculation()">
+      </div>
+      <div class="form-row">
+        <label for="parameter-output-truncation">Final Signature Truncation (Bytes)</label>
+        <select id="parameter-output-truncation" class="select-control" onchange="executeHashCalculation()">
+          <option value="full" selected>Retain Entire Computed Register</option>
+          <option value="half">Truncate Left Half Matrix</option>
+        </select>
+      </div>
+    </div>
+    <div class="configuration-grid">
+      <div class="form-row">
+        <div class="checkbox-container">
+          <label class="checkbox-label">
+            <input type="checkbox" id="parameter-reflect-output" checked onchange="executeHashCalculation()">
+            Reflect Final Register
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="parameter-output-hex-lowercase" onchange="executeHashCalculation()">
+            Force Lowercase Hex String Format
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="configuration-section-title">State Profile Management</div>
+    <div class="management-button-group">
+      <button class="management-button" onclick="exportEngineProfileConfiguration()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path><polyline points='17 8 12 3 7 8'></polyline><line x1='12' y1='3' x2='12' y2='15'></line></svg>
+        Export Profile Configuration
+      </button>
+      <button class="management-button" onclick="triggerImportSelectionFallback()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path><polyline points='7 10 12 15 17 10'></polyline><line x1='12' y1='15' x2='12' y2='3'></line></svg>
+        Import Profile Configuration
+      </button>
+      <input type="file" id="profile-import-file-element" style="display: none;" accept=".json,application/json" aria-label="Choose hash profile JSON" onchange="importEngineProfileConfiguration(event)">
+    </div>
+    <section class="local-profile-manager" aria-label="LocalStorage profile saves">
+      <div class="local-profile-row">
+        <div>
+          <label for="local-profile-name">Save name in this browser</label>
+          <input type="text" id="local-profile-name" class="input-control" maxlength="60" autocomplete="off" placeholder="For example: My 32-bit hash">
+        </div>
+        <button type="button" class="management-button" id="save-local-profile-button" onclick="saveLocalEngineProfile()">Save Settings Locally</button>
+      </div>
+      <div class="local-profile-row">
+        <div>
+          <label for="local-profile-select">Saved profiles</label>
+          <select id="local-profile-select" class="select-control" aria-describedby="local-profile-status">
+            <option value="">No saved profiles yet</option>
+          </select>
+        </div>
+        <div class="local-profile-actions">
+          <button type="button" class="management-button" id="load-local-profile-button" onclick="loadLocalEngineProfile()">Load Selected</button>
+          <button type="button" class="management-button" id="delete-local-profile-button" onclick="deleteLocalEngineProfile()">Delete Selected</button>
+        </div>
+      </div>
+      <p id="local-profile-status" class="local-profile-status" role="status" aria-live="polite">The latest settings are saved automatically in this browser.</p>
+    </section>
+    <div class="configuration-section-title">Execution Context</div>
+    <div id="generation-panel" role="tabpanel" aria-labelledby="generation-tab-trigger" tabindex="0" class="panel active-panel">
+      <div class="form-row">
+        <label for="generation-input-payload">Target Plaintext Payload</label>
+<textarea id="generation-input-payload" class="input-control" rows="3" maxlength="16384" spellcheck="false" aria-label="Input payload, maximum 16 KiB" placeholder="Enter alphanumeric text or raw string vectors to digest..." oninput="executeHashCalculation()">test</textarea>      </div>
+      <div class="form-row">
+        <label>Computed Digest Matrix Output</label>
+        <div class="output-wrapper">
+          <div id="generation-output-display" class="output-display" role="status" aria-live="polite">00000000</div>
+          <button class="action-copy-button" onclick="copyContentToClipboard('generation-output-display')" title="Copy Digest Matrix">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="configuration-section-title">Avalanche Effect Bit Diffusion Analysis</div>
+      <div class="avalanche-container">
+        <div class="avalanche-meta">
+          <span>Bit Diffusion Variance Factor:</span>
+          <span id="avalanche-percentage-display">0% (0 / 0 Bits)</span>
+        </div>
+        <div class="avalanche-bar-wrapper">
+          <div id="avalanche-bar-fill" class="avalanche-bar-fill"></div>
+        </div>
+        <div id="avalanche-matrix-display" class="avalanche-matrix"></div>
+      </div>
+      <div class="configuration-section-title">Step-by-Step Architecture Trace Engine Log</div>
+      <div id="trace-log-display" class="trace-log-area">Simulation standby. Type input to view state changes.</div>
+    </div>
+    <div id="restoration-panel" role="tabpanel" aria-labelledby="restoration-tab-trigger" tabindex="0" class="panel">
+      <div class="restoration-notice-bar">
+        <strong>Operation Integrity Status:</strong> Cryptanalysis is computed instantly via Algebraic Register State Inversion Framework. By calculating the polynomial state transitions in reverse matrix flow, the exact matching collision sequence is recovered in a single execution step without any iterative brute-force hash testing.
+      </div>
+      <div class="form-row">
+        <label for="restoration-target-hash">Target Hexadecimal Digest</label>
+        <input type="text" id="restoration-target-hash" maxlength="130" spellcheck="false" class="input-control" placeholder="Paste generated hexadecimal signatures to invert..." oninput="executeAlgebraicHashInversion()">
+      </div>
+      <div class="form-row">
+        <label for="restoration-expected-length">Expected Input Plaintext Length (Bytes)</label>
+        <input type="number" id="restoration-expected-length" class="input-control" value="19" min="1" max="128" oninput="executeAlgebraicHashInversion()">
+      </div>
+      <div class="configuration-section-title" id="error-log-header" style="display: none; color: #f87171; border-color: #7f1d1d;">Cryptanalysis Error & Integrity Log</div>
+      <div id="cryptanalysis-error-log" class="error-log-area"></div>
+      <div class="form-row">
+        <label>Restored Algebraic Collision Payload</label>
+        <div class="output-wrapper">
+          <div id="restoration-output-display" class="output-display" style="color: #3b82f6;">...</div>
+          <button class="action-copy-button" onclick="copyContentToClipboard('restoration-output-display')" title="Copy Restored Payload">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+        </div>
+        <div class="background-bruteforce-stats">
+          <div id="bruteforce-stat-status">Algebraic Matrix Status: Standby</div>
+          <div id="bruteforce-stat-threads">Execution Model: Zero-Iteration Matrix Math Core</div>
+        </div>
+      </div>
+    </div>
+    <div id="benchmark-panel" role="tabpanel" aria-labelledby="benchmark-tab-trigger" tabindex="0" class="panel">
+      <div class="restoration-notice-bar" style="background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.2); color: #93c5fd;">
+        <strong>Performance Profiler:</strong> Measures the execution latency and hash throughput index of your current hardware platform computing the finalized mathematical parameters.
+      </div>
+      <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <span style="font-size: 13px; color: #94a3b8;">Click button to initialize the diagnostic workload.</span>
+        <button class="control-button trigger-bench" onclick="runHardwareEngineBenchmark()">Execute Latency Benchmark</button>
+      </div>
+      <div class="benchmark-table-wrapper">
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>Architecture Width</th>
+              <th>Throughput (bytes/s)</th>
+              <th>LATENCY RUN (ms)</th>
+              <th>EFFICIENCY STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-results-body">
+            <tr><td colspan="4" style="text-align: center; color: #64748b; padding: 16px;">Diagnostic telemetry standby. Run test to process data.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="notification-toast" class="notification-toast" role="status" aria-live="polite" aria-atomic="true">Signature transferred to system clipboard</div>
+  </div>
+<script>    const systemCanvas = document.getElementById("background-canvas");
+    const canvasContext = systemCanvas.getContext("2d");
+    let particleArray = [];
+    const particleDensity = 60;
+    function initializeMatrixBackground() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      const scale = Math.min(1, Math.sqrt(1800000 / Math.max(1, window.innerWidth * window.innerHeight * dpr * dpr)));
+      systemCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr * scale));
+      systemCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr * scale));
+      particleArray = [];
+      for (let index = 0; index < particleDensity; index++) {
+        particleArray.push({
+          coordinateX: Math.random() * systemCanvas.width,
+          coordinateY: Math.random() * systemCanvas.height,
+          velocityRatio: Math.random() * 0.4 + 0.1,
+          elementRadius: Math.random() * 1.5 + 0.5,
+          luminescence: Math.random() * 0.3 + 0.1
+        });
+      }
+    }
+    window.addEventListener("resize", initializeMatrixBackground);
+    initializeMatrixBackground();
+    let matrixFrame = 0;
+    function animateMatrixBackground() {
+      if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { matrixFrame = 0; return; }
+      canvasContext.fillStyle = "#090d16";
+      canvasContext.fillRect(0, 0, systemCanvas.width, systemCanvas.height);
+      canvasContext.strokeStyle = "rgba(59, 130, 246, 0.04)";
+      canvasContext.lineWidth = 1;
+      for (let outerIndex = 0; outerIndex < particleArray.length; outerIndex++) {
+        for (let innerIndex = outerIndex + 1; innerIndex < particleArray.length; innerIndex++) {
+          const deltaX = particleArray[outerIndex].coordinateX - particleArray[innerIndex].coordinateX;
+          const deltaY = particleArray[outerIndex].coordinateY - particleArray[innerIndex].coordinateY;
+          const currentDistance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+          if (currentDistance < 150) {
+            canvasContext.beginPath();
+            canvasContext.moveTo(particleArray[outerIndex].coordinateX, particleArray[outerIndex].coordinateY);
+            canvasContext.lineTo(particleArray[innerIndex].coordinateX, particleArray[innerIndex].coordinateY);
+            canvasContext.stroke();
+          }
+        }
+      }
+      for (let index = 0; index < particleArray.length; index++) {
+        const particle = particleArray[index];
+        canvasContext.fillStyle = `rgba(52, 211, 153, ${particle.luminescence})`;
+        canvasContext.beginPath();
+        canvasContext.arc(particle.coordinateX, particle.coordinateY, particle.elementRadius, 0, Math.PI * 2);
+        canvasContext.fill();
+        particle.coordinateY -= particle.velocityRatio;
+        if (particle.coordinateY < 0) {
+          particle.coordinateY = systemCanvas.height;
+          particle.coordinateX = Math.random() * systemCanvas.width;
+        }
+      }
+      matrixFrame = requestAnimationFrame(animateMatrixBackground);
+    }
+    matrixFrame = requestAnimationFrame(animateMatrixBackground);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !matrixFrame) matrixFrame = requestAnimationFrame(animateMatrixBackground); });
+    function switchInterfaceTab(selectedPanelType) {
+      const generationButton = document.getElementById("generation-tab-trigger");
+      const restorationButton = document.getElementById("restoration-tab-trigger");
+      const benchmarkButton = document.getElementById("benchmark-tab-trigger");
+      const generationPanel = document.getElementById("generation-panel");
+      const restorationPanel = document.getElementById("restoration-panel");
+      const benchmarkPanel = document.getElementById("benchmark-panel");
+      generationButton.classList.remove("active-tab");
+      restorationButton.classList.remove("active-tab");
+      benchmarkButton.classList.remove("active-tab");
+      [generationButton,restorationButton,benchmarkButton].forEach(button=>button.setAttribute('aria-selected','false'));
+      generationPanel.classList.remove("active-panel");
+      restorationPanel.classList.remove("active-panel");
+      benchmarkPanel.classList.remove("active-panel");
+      if (selectedPanelType === "generation") {
+        generationButton.classList.add("active-tab");generationButton.setAttribute('aria-selected','true');
+        generationPanel.classList.add("active-panel");
+      } else if (selectedPanelType === "restoration") {
+        restorationButton.classList.add("active-tab");restorationButton.setAttribute('aria-selected','true');
+        restorationPanel.classList.add("active-panel");
+        updateNonlinearConstraintsLog();
+      } else if (selectedPanelType === "benchmark") {
+        benchmarkButton.classList.add("active-tab");benchmarkButton.setAttribute('aria-selected','true');
+        benchmarkPanel.classList.add("active-panel");
+      }
+    }
+    function reverseBitStructure(targetValue, targetBitWidth) {
+      let accumulationResult = 0n;
+      let workingBigValue = BigInt(targetValue);
+      let totalBits = BigInt(targetBitWidth);
+      for (let index = 0n; index < totalBits; index++) {
+        if ((workingBigValue >> index) & 1n) {
+          accumulationResult |= (1n << (totalBits - 1n - index));
+        }
+      }
+      return accumulationResult;
+    }
+    function parseHexadecimalInput(elementIdentifier, fallbackValue) {
+      try {
+        let extractedString = document.getElementById(elementIdentifier).value.trim().replace(/^0x/i, "");
+        if (!extractedString) {
+          return fallbackValue;
+        }
+        return BigInt("0x" + extractedString);
+      } catch (exception) {
+        return fallbackValue;
+      }
+    }
+    function synchronizeBitParameters() {
+      document.getElementById("parameter-preset-select").value = "custom";
+      const bitWidth = parseInt(document.getElementById("parameter-bit-width").value);
+      const polynomialInput = document.getElementById("parameter-polynomial");
+      const initializationInput = document.getElementById("parameter-initialization-vector");
+      const finalXorInput = document.getElementById("parameter-final-xor");
+      if (bitWidth === 8) {
+        polynomialInput.value = "07";
+        initializationInput.value = "00";
+        finalXorInput.value = "00";
+      } else if (bitWidth === 16) {
+        polynomialInput.value = "1021";
+        initializationInput.value = "FFFF";
+        finalXorInput.value = "0000";
+      } else if (bitWidth === 32) {
+        polynomialInput.value = "04C11DB7";
+        initializationInput.value = "FFFFFFFF";
+        finalXorInput.value = "FFFFFFFF";
+      } else if (bitWidth === 64) {
+        polynomialInput.value = "42F0E1EBA9EA3693";
+        initializationInput.value = "FFFFFFFFFFFFFFFF";
+        finalXorInput.value = "FFFFFFFFFFFFFFFF";
+      } else if (bitWidth === 128) {
+        polynomialInput.value = "000000000000000000000000000000af";
+        initializationInput.value = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF";
+        finalXorInput.value = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF";
+      } else if (bitWidth === 256) {
+        polynomialInput.value = "000000000000000000000000000000000000000000000000000000000000015d";
+        initializationInput.value = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF";
+        finalXorInput.value = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF";
+      } else if (bitWidth === 512) {
+        polynomialInput.value = "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ad";
+        initializationInput.value = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF";
+        finalXorInput.value = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF";
+      }
+      executeHashCalculation();
+    }
+    function applyArchitecturalPreset() {
+      const selectedPreset = document.getElementById("parameter-preset-select").value;
+      if (selectedPreset === "custom") return;
+      const bitWidthEl = document.getElementById("parameter-bit-width");
+      const polyEl = document.getElementById("parameter-polynomial");
+      const initEl = document.getElementById("parameter-initialization-vector");
+      const xorEl = document.getElementById("parameter-final-xor");
+      const reflectInEl = document.getElementById("parameter-reflect-input");
+      const reflectOutEl = document.getElementById("parameter-reflect-output");
+      const mixingEl = document.getElementById("parameter-mixing-operation");
+      const shiftDirEl = document.getElementById("parameter-shift-direction");
+      const overflowEl = document.getElementById("parameter-overflow-behavior");
+      const loopEl = document.getElementById("parameter-loop-multiplier");
+      const paddingModeEl = document.getElementById("parameter-padding-mode");
+      const finalRoundShiftEl = document.getElementById("parameter-final-round-shift");
+      const parityInversionEl = document.getElementById("parameter-parity-inversion");
+      const saltMaskEl = document.getElementById("parameter-salt-mask");
+      const stageXorEl = document.getElementById("parameter-stage-xor-modifier");
+      const primeMultiplierEl = document.getElementById("parameter-prime-multiplier");
+      const outputScramblerEl = document.getElementById("parameter-output-scrambler");
+      const shiftStepEl = document.getElementById("parameter-shift-step");
+      const rotationEl = document.getElementById("parameter-rotation-injection");
+      const stateSplitEl = document.getElementById("parameter-state-split");
+      const sboxEl = document.getElementById("parameter-nonlinear-sbox");
+      const constantAdditionEl = document.getElementById("parameter-constant-addition");
+      finalRoundShiftEl.value = "0";
+      parityInversionEl.checked = false;
+      saltMaskEl.value = "00";
+      stageXorEl.value = "00";
+      primeMultiplierEl.value = "01";
+      constantAdditionEl.value = "00";
+      outputScramblerEl.value = "none";
+      shiftStepEl.value = "1";
+      rotationEl.value = "0";
+      stateSplitEl.value = "1";
+      sboxEl.value = "disabled";
+      if (selectedPreset === "crc32") {
+        bitWidthEl.value = "32";
+        polyEl.value = "04C11DB7";
+        initEl.value = "FFFFFFFF";
+        xorEl.value = "FFFFFFFF";
+        reflectInEl.checked = true;
+        reflectOutEl.checked = true;
+        mixingEl.value = "xor";
+        shiftDirEl.value = "left";
+        overflowEl.value = "wrap";
+        loopEl.value = "8";
+        paddingModeEl.value = "none";
+      } else if (selectedPreset === "crc16") {
+        bitWidthEl.value = "16";
+        polyEl.value = "1021";
+        initEl.value = "FFFF";
+        xorEl.value = "0000";
+        reflectInEl.checked = true;
+        reflectOutEl.checked = true;
+        mixingEl.value = "xor";
+        shiftDirEl.value = "left";
+        overflowEl.value = "wrap";
+        loopEl.value = "8";
+        paddingModeEl.value = "none";
+      } else if (selectedPreset === "fnv1a32") {
+        bitWidthEl.value = "32";
+        polyEl.value = "01000193";
+        initEl.value = "811C9DC5";
+        xorEl.value = "00000000";
+        reflectInEl.checked = false;
+        reflectOutEl.checked = false;
+        mixingEl.value = "multiply";
+        shiftDirEl.value = "left";
+        overflowEl.value = "wrap";
+        loopEl.value = "8";
+        paddingModeEl.value = "none";
+      } else if (selectedPreset === "adler32") {
+        bitWidthEl.value = "32";
+        polyEl.value = "FFF1";
+        initEl.value = "00000001";
+        xorEl.value = "00000000";
+        reflectInEl.checked = false;
+        reflectOutEl.checked = false;
+        mixingEl.value = "add";
+        shiftDirEl.value = "left";
+        overflowEl.value = "wrap";
+        loopEl.value = "8";
+        paddingModeEl.value = "none";
+      }
+      executeHashCalculation();
+    }
+    function pipelineHashEngine(inputDataBytes, requestTraceLog = false) {
+      const bitWidth = parseInt(document.getElementById("parameter-bit-width").value);
+      const reflectInputFlag = document.getElementById("parameter-reflect-input").checked;
+      const reflectOutputFlag = document.getElementById("parameter-reflect-output").checked;
+      const endiannessOrientation = document.getElementById("parameter-bit-endianness").value;
+      const shiftDirection = document.getElementById("parameter-shift-direction").value;
+      const mixingOperation = document.getElementById("parameter-mixing-operation").value;
+      const stepMultiplier = parseInt(document.getElementById("parameter-loop-multiplier").value);
+      const overflowBehavior = document.getElementById("parameter-overflow-behavior").value;
+      const stateSplit = parseInt(document.getElementById("parameter-state-split").value);
+      const paddingMode = document.getElementById("parameter-padding-mode").value;
+      const paddingLength = parseInt(document.getElementById("parameter-padding-length").value);
+      const preInversionMask = parseHexadecimalInput("parameter-pre-inversion", 0n);
+      const shiftStep = parseInt(document.getElementById("parameter-shift-step").value);
+      const rotationBits = parseInt(document.getElementById("parameter-rotation-injection").value);
+      const feedbackInversion = document.getElementById("parameter-feedback-inversion").checked;
+      const nonlinearSbox = document.getElementById("parameter-nonlinear-sbox").value;
+      const constantAddition = parseHexadecimalInput("parameter-constant-addition", 0n);
+      const outputTruncation = document.getElementById("parameter-output-truncation").value;
+      const finalRoundShift = parseInt(document.getElementById("parameter-final-round-shift").value);
+      const parityInversion = document.getElementById("parameter-parity-inversion").checked;
+      const saltMask = parseHexadecimalInput("parameter-salt-mask", 0n);
+      const stageXorModifier = parseHexadecimalInput("parameter-stage-xor-modifier", 0n);
+      const primeMultiplier = parseHexadecimalInput("parameter-prime-multiplier", 1n);
+      const outputScrambler = document.getElementById("parameter-output-scrambler").value;
+      let operationalMask = (1n << BigInt(bitWidth)) - 1n;
+      const userCustomMaskString = document.getElementById("parameter-custom-mask").value.trim();
+      if (userCustomMaskString) {
+        operationalMask = parseHexadecimalInput("parameter-custom-mask", operationalMask);
+      }
+      let calculatedPolynomial = parseHexadecimalInput("parameter-polynomial", 0x04C11DB7n) & operationalMask;
+      if (feedbackInversion) {
+        calculatedPolynomial = calculatedPolynomial ^ operationalMask;
+      }
+      let runningRegisterValue = parseHexadecimalInput("parameter-initialization-vector", 0xFFFFFFFFn) & operationalMask;
+      let secondaryXorTransform = parseHexadecimalInput("parameter-final-xor", 0xFFFFFFFFn) & operationalMask;
+      let operationalPayload = [...inputDataBytes];
+      let traceLogBuffer = [];
+      if (requestTraceLog) {
+        traceLogBuffer.push(`[Initialization State] Register: 0x${runningRegisterValue.toString(16).toUpperCase()}`);
+      }
+      for (let i = 0; i < operationalPayload.length; i++) {
+        operationalPayload[i] = (operationalPayload[i] ^ Number(preInversionMask & 0xFFn) ^ Number(saltMask & 0xFFn)) & 0xFF;
+      }
+      if (paddingMode === "zeros") {
+        while (operationalPayload.length % paddingLength !== 0 || operationalPayload.length === 0) {
+          operationalPayload.push(0);
+        }
+      } else if (paddingMode === "iso") {
+        operationalPayload.push(0x80);
+        while (operationalPayload.length % paddingLength !== 0) {
+          operationalPayload.push(0);
+        }
+      } else if (paddingMode === "length") {
+        const structuralLength = operationalPayload.length;
+        operationalPayload.push(0x80);
+        while ((operationalPayload.length + 4) % paddingLength !== 0) {
+          operationalPayload.push(0);
+        }
+        operationalPayload.push((structuralLength >> 24) & 0xFF);
+        operationalPayload.push((structuralLength >> 16) & 0xFF);
+        operationalPayload.push((structuralLength >> 8) & 0xFF);
+        operationalPayload.push(structuralLength & 0xFF);
+      }
+      if (endiannessOrientation === "little") {
+        operationalPayload.reverse();
+      }
+      for (let byteIndex = 0; byteIndex < operationalPayload.length; byteIndex++) {
+        let activeByte = operationalPayload[byteIndex];
+        if (nonlinearSbox === "invert") {
+          activeByte = (~activeByte) & 0xFF;
+        } else if (nonlinearSbox === "reverse") {
+          activeByte = ((activeByte & 0x0F) << 4) | ((activeByte & 0xF0) >> 4);
+        }
+        let processedByte = reflectInputFlag ? Number(reverseBitStructure(BigInt(activeByte), 8)) : activeByte;
+        if (stateSplit > 1) {
+          processedByte = processedByte ^ (byteIndex % stateSplit);
+        }
+        if (mixingOperation === "xor") {
+          if (shiftDirection === "left") {
+            if (bitWidth <= 8) {
+              runningRegisterValue ^= BigInt(processedByte);
+            } else {
+              runningRegisterValue ^= (BigInt(processedByte) << BigInt(bitWidth - 8));
+            }
+          } else {
+            runningRegisterValue ^= BigInt(processedByte);
+          }
+        } else if (mixingOperation === "add") {
+          runningRegisterValue = runningRegisterValue + BigInt(processedByte);
+        } else if (mixingOperation === "multiply") {
+          runningRegisterValue = runningRegisterValue * (BigInt(processedByte) | 1n);
+        }
+        runningRegisterValue = (runningRegisterValue + constantAddition) ^ stageXorModifier;
+        if (primeMultiplier > 1n) {
+          runningRegisterValue = (runningRegisterValue * primeMultiplier);
+        }
+        if (overflowBehavior === "wrap") {
+          runningRegisterValue = runningRegisterValue & operationalMask;
+        } else if (overflowBehavior === "saturate") {
+          if (runningRegisterValue > operationalMask) {
+            runningRegisterValue = operationalMask;
+          }
+        } else if (overflowBehavior === "fold") {
+          if (runningRegisterValue > operationalMask) {
+            runningRegisterValue = (runningRegisterValue & operationalMask) ^ (runningRegisterValue >> BigInt(bitWidth));
+          }
+        }
+        for (let bitLoop = 0; bitLoop < stepMultiplier; bitLoop++) {
+          if (rotationBits > 0) {
+            runningRegisterValue = ((runningRegisterValue >> BigInt(rotationBits)) | (runningRegisterValue << BigInt(bitWidth - rotationBits))) & operationalMask;
+          }
+          if (shiftDirection === "left") {
+            if (runningRegisterValue & (1n << BigInt(bitWidth - 1))) {
+              runningRegisterValue = ((runningRegisterValue << BigInt(shiftStep)) ^ calculatedPolynomial) & operationalMask;
+            } else {
+              runningRegisterValue = (runningRegisterValue << BigInt(shiftStep)) & operationalMask;
+            }
+          } else {
+            if (runningRegisterValue & 1n) {
+              runningRegisterValue = ((runningRegisterValue >> BigInt(shiftStep)) ^ calculatedPolynomial) & operationalMask;
+            } else {
+              runningRegisterValue = (runningRegisterValue >> BigInt(shiftStep)) & operationalMask;
+            }
+          }
+        }
+        if (requestTraceLog) {
+          traceLogBuffer.push(`[Byte ${byteIndex + 1}: 0x${activeByte.toString(16).toUpperCase().padStart(2, '0')}] State: 0x${runningRegisterValue.toString(16).toUpperCase()}`);
+        }
+      }
+      if (finalRoundShift > 0) {
+        runningRegisterValue = (runningRegisterValue << BigInt(finalRoundShift)) & operationalMask;
+      }
+      if (parityInversion) {
+        runningRegisterValue = runningRegisterValue ^ operationalMask;
+      }
+      if (reflectOutputFlag) {
+        runningRegisterValue = reverseBitStructure(runningRegisterValue, bitWidth);
+      }
+      let finalCalculatedState = runningRegisterValue ^ secondaryXorTransform;
+      if (outputScrambler === "swap") {
+        let lowNibble = finalCalculatedState & 0x0Fn;
+        let highNibble = (finalCalculatedState >> 4n) & 0x0Fn;
+        finalCalculatedState = (finalCalculatedState & ~0xFFn) | (lowNibble << 4n) | highNibble;
+      }
+      if (outputTruncation === "half") {
+        finalCalculatedState = finalCalculatedState & ((1n << BigInt(Math.ceil(bitWidth / 2))) - 1n);
+      }
+      if (requestTraceLog) {
+        traceLogBuffer.push(`[Final Transform Display] Output digest signature state matching finalized parameters: 0x${finalCalculatedState.toString(16).toUpperCase()}`);
+        return { result: finalCalculatedState, log: traceLogBuffer.join("\n") };
+      }
+      return finalCalculatedState;
+    }
+    function executeAvalancheAnalysis(originalBytes) {
+      const bitWidth = parseInt(document.getElementById("parameter-bit-width").value);
+      const outputTruncation = document.getElementById("parameter-output-truncation").value;
+      let targetBitLength = (outputTruncation === "half") ? Math.ceil(bitWidth / 2) : bitWidth;
+      const baseHashBigInt = pipelineHashEngine(originalBytes);
+      if (originalBytes.length === 0) {
+        document.getElementById("avalanche-percentage-display").innerText = "0% (0 / 0 Bits)";
+        document.getElementById("avalanche-bar-fill").style.width = "0%";
+        document.getElementById("avalanche-matrix-display").innerHTML = "";
+        return;
+      }
+      let modifiedBytes = [...originalBytes];
+      modifiedBytes[0] = modifiedBytes[0] ^ 1;
+      const perturbedHashBigInt = pipelineHashEngine(modifiedBytes);
+      let xorResultBigInt = baseHashBigInt ^ perturbedHashBigInt;
+      let totalFlippedBits = 0;
+      let matrixHtmlBuffer = "";
+      for (let bitIndex = 0; bitIndex < targetBitLength; bitIndex++) {
+        let bitIsFlipped = (xorResultBigInt >> BigInt(bitIndex)) & 1n;
+        if (bitIsFlipped) {
+          totalFlippedBits++;
+          matrixHtmlBuffer += `<div class="matrix-dot flipped" title="Bit ${bitIndex}: Flipped State Change"></div>`;
+        } else {
+          matrixHtmlBuffer += `<div class="matrix-dot" title="Bit ${bitIndex}: Static Invariant State"></div>`;
+        }
+      }
+      let dynamicPercentage = (totalFlippedBits / targetBitLength) * 100;
+      document.getElementById("avalanche-percentage-display").innerText = `${dynamicPercentage.toFixed(1)}% (${totalFlippedBits} / ${targetBitLength} Bits)`;
+      document.getElementById("avalanche-bar-fill").style.width = `${dynamicPercentage}%`;
+      document.getElementById("avalanche-matrix-display").innerHTML = matrixHtmlBuffer;
+    }
+    function executeHashCalculation() {
+      const stringPayload = document.getElementById("generation-input-payload").value;
+      const encodedByteVector = Array.from(new TextEncoder().encode(stringPayload));
+      if (encodedByteVector.length > 16384) {
+        document.getElementById("generation-output-display").textContent = "Input exceeds the 16 KiB safety limit.";
+        document.getElementById("trace-log-display").textContent = "Shorten the payload before running the custom pipeline.";
+        return;
+      }
+      const activeBitWidth = parseInt(document.getElementById("parameter-bit-width").value);
+      const outputTruncation = document.getElementById("parameter-output-truncation").value;
+      const forceLowercase = document.getElementById("parameter-output-hex-lowercase").checked;
+      const computationPackage = pipelineHashEngine(encodedByteVector, true);
+      const computedHashBigInt = computationPackage.result;
+      document.getElementById("trace-log-display").innerText = computationPackage.log;
+      let hexadecimalStringResult = computedHashBigInt.toString(16);
+      let targetBitLength = activeBitWidth;
+      if (outputTruncation === "half") {
+        targetBitLength = Math.ceil(activeBitWidth / 2);
+      }
+      let targetsFormattingLength = Math.ceil(targetBitLength / 4);
+      while (hexadecimalStringResult.length < targetsFormattingLength) {
+        hexadecimalStringResult = "0" + hexadecimalStringResult;
+      }
+      if (!forceLowercase) {
+        hexadecimalStringResult = hexadecimalStringResult.toUpperCase();
+      }
+      document.getElementById("generation-output-display").innerText = hexadecimalStringResult;
+      executeAvalancheAnalysis(encodedByteVector);
+      updateNonlinearConstraintsLog();
+      scheduleEngineAutoSave();
+    }
+    function updateNonlinearConstraintsLog() {
+      const warningBox = document.getElementById("nonlinear-warning-box");
+      if (!warningBox) return;
+      let nonInvertibleFound = false;
+      const mixingMode = document.getElementById("parameter-mixing-operation").value;
+      const nonlinearSbox = document.getElementById("parameter-nonlinear-sbox").value;
+      const stateSplit = parseInt(document.getElementById("parameter-state-split").value);
+      const paddingMode = document.getElementById("parameter-padding-mode").value;
+      const rotationBits = parseInt(document.getElementById("parameter-rotation-injection").value);
+      const shiftStep = parseInt(document.getElementById("parameter-shift-step").value);
+      const overflowBehavior = document.getElementById("parameter-overflow-behavior").value;
+      const outputScrambler = document.getElementById("parameter-output-scrambler").value;
+      const stageXorModifier = parseHexadecimalInput("parameter-stage-xor-modifier", 0n);
+      const primeMultiplier = parseHexadecimalInput("parameter-prime-multiplier", 1n);
+      const constantAddition = parseHexadecimalInput("parameter-constant-addition", 0n);
+      if (mixingMode === "multiply" || nonlinearSbox !== "disabled" || stateSplit > 1 || paddingMode !== "none" || rotationBits > 0 || shiftStep !== 1 || overflowBehavior !== "wrap" || outputScrambler !== "none" || stageXorModifier > 0n || primeMultiplier > 1n || constantAddition > 0n) {
+        nonInvertibleFound = true;
+      }
+      if (nonInvertibleFound) {
+        warningBox.style.display = "block";
+      } else {
+        warningBox.style.display = "none";
+      }
+    }
+    function clearCryptanalysisErrors() {
+      const errorHeader = document.getElementById("error-log-header");
+      const errorLog = document.getElementById("cryptanalysis-error-log");
+      if (errorHeader) errorHeader.style.display = "none";
+      if (errorLog) {
+        errorLog.style.display = "none";
+        errorLog.innerText = "";
+      }
+    }
+    function outputCryptanalysisErrorText(reasonText) {
+      const errorHeader = document.getElementById("error-log-header");
+      const errorLog = document.getElementById("cryptanalysis-error-log");
+      if (errorHeader) errorHeader.style.display = "block";
+      if (errorLog) {
+        errorLog.style.display = "block";
+        errorLog.innerText = reasonText;
+      }
+    }
+    function buildGF2LinearMatrixEquationSystem(inputBytesCount) {
+      const bitWidth = parseInt(document.getElementById("parameter-bit-width").value);
+      let matrixSystem = [];
+      let totalInputBits = inputBytesCount * 8;
+      let constantVector = [];
+      let referenceZeroBytes = new Array(inputBytesCount).fill(0);
+      let referenceZeroHash = pipelineHashEngine(referenceZeroBytes);
+      for (let bitIndex = 0; bitIndex < totalInputBits; bitIndex++) {
+        let testBytes = new Array(inputBytesCount).fill(0);
+        let bytePos = Math.floor(bitIndex / 8);
+        let bitPos = bitIndex % 8;
+        testBytes[bytePos] |= (1 << bitPos);
+        let columnPerturbedHash = pipelineHashEngine(testBytes);
+        let linearDifferential = columnPerturbedHash ^ referenceZeroHash;
+        let singleColumnEquation = [];
+        for (let hashBit = 0; hashBit < bitWidth; hashBit++) {
+          let matrixCell = Number((linearDifferential >> BigInt(hashBit)) & 1n);
+          singleColumnEquation.push(matrixCell);
+        }
+        matrixSystem.push(singleColumnEquation);
+      }
+      return { coefficientMatrix: matrixSystem, affineConstant: referenceZeroHash };
+    }
+    function executeAlgebraicHashInversion() {
+      let targetHex = document.getElementById("restoration-target-hash").value.trim().replace(/^0x/i, "");
+      const outputTextContainer = document.getElementById("restoration-output-display");
+      const statStatus = document.getElementById("bruteforce-stat-status");
+      const expectedTextBytesLength = parseInt(document.getElementById("restoration-expected-length").value) || 19;
+      clearCryptanalysisErrors();
+      updateNonlinearConstraintsLog();
+      if (!targetHex) {
+        outputTextContainer.innerText = "...";
+        statStatus.innerText = "Algebraic Matrix Status: Standby";
+        return;
+      }
+      if (/[^0-9A-Fa-f]/.test(targetHex)) {
+        outputTextContainer.innerText = "Error Status";
+        statStatus.innerText = "Algebraic Matrix Status: Format Error";
+        outputCryptanalysisErrorText("The input string contains non-hexadecimal characters. Valid alphabet: 0-9, A-F.");
+        return;
+      }
+      const bitWidth = parseInt(document.getElementById("parameter-bit-width").value);
+      const outputTruncation = document.getElementById("parameter-output-truncation").value;
+      let targetBitLength = (outputTruncation === "half") ? Math.ceil(bitWidth / 2) : bitWidth;
+      let expectedHexLength = Math.ceil(targetBitLength / 4);
+      if (targetHex.length !== expectedHexLength) {
+        outputTextContainer.innerText = "Error Status";
+        statStatus.innerText = "Algebraic Matrix Status: Validation Mismatch";
+        outputCryptanalysisErrorText(`Hexadecimal string length does not match architecture register specifications. Expected size: ${expectedHexLength} chars (${targetBitLength} bits). Received size: ${targetHex.length} chars.`);
+        return;
+      }
+      statStatus.innerText = "Algebraic Matrix Status: Initializing GF(2) Matrix Equation Framework...";
+      try {
+        let finalizedTargetDigest = BigInt("0x" + targetHex);
+        const mixingMode = document.getElementById("parameter-mixing-operation").value;
+        const nonlinearSbox = document.getElementById("parameter-nonlinear-sbox").value;
+        const stateSplit = parseInt(document.getElementById("parameter-state-split").value);
+        const paddingMode = document.getElementById("parameter-padding-mode").value;
+        const rotationBits = parseInt(document.getElementById("parameter-rotation-injection").value);
+        const overflowBehavior = document.getElementById("parameter-overflow-behavior").value;
+        const stageXorModifier = parseHexadecimalInput("parameter-stage-xor-modifier", 0n);
+        const primeMultiplier = parseHexadecimalInput("parameter-prime-multiplier", 1n);
+        const constantAddition = parseHexadecimalInput("parameter-constant-addition", 0n);
+        const outputScrambler = document.getElementById("parameter-output-scrambler").value;
+        const shiftStep = parseInt(document.getElementById("parameter-shift-step").value);
+        if (nonlinearSbox !== "disabled" || stateSplit > 1 || paddingMode !== "none" || rotationBits > 0 || stageXorModifier > 0n || primeMultiplier > 1n || constantAddition > 0n || outputScrambler !== "none" || shiftStep !== 1 || mixingMode === "multiply" || overflowBehavior !== "wrap") {
+          outputTextContainer.innerText = "Mathematical Constraint Blocked";
+          statStatus.innerText = "Algebraic Matrix Status: Nonlinear Mechanics Unsupported";
+          return;
+        }
+        let systemEquations = buildGF2LinearMatrixEquationSystem(expectedTextBytesLength);
+        let totalMatrixColumns = expectedTextBytesLength * 8;
+        let totalMatrixRows = bitWidth;
+        let targetEquationVector = [];
+        let differentialVectorValue = finalizedTargetDigest ^ systemEquations.affineConstant;
+        for (let rowBit = 0; rowBit < totalMatrixRows; rowBit++) {
+          targetEquationVector.push(Number((differentialVectorValue >> BigInt(rowBit)) & 1n));
+        }
+        let fullAugmentedMatrix = [];
+        for (let r = 0; r < totalMatrixRows; r++) {
+          let singleRow = [];
+          for (let c = 0; c < totalMatrixColumns; c++) {
+            singleRow.push(systemEquations.coefficientMatrix[c][r]);
+          }
+          singleRow.push(targetEquationVector[r]);
+          fullAugmentedMatrix.push(singleRow);
+        }
+        let currentPivotColumn = 0;
+        for (let r = 0; r < totalMatrixRows && currentPivotColumn < totalMatrixColumns; r++) {
+          let foundPivotRow = -1;
+          for (let searchRow = r; searchRow < totalMatrixRows; searchRow++) {
+            if (fullAugmentedMatrix[searchRow][currentPivotColumn] === 1) {
+              foundPivotRow = searchRow;
+              break;
+            }
+          }
+          if (foundPivotRow === -1) {
+            currentPivotColumn++;
+            r--;
+            continue;
+          }
+          if (foundPivotRow !== r) {
+            let temporaryRowSwapHolder = fullAugmentedMatrix[r];
+            fullAugmentedMatrix[r] = fullAugmentedMatrix[foundPivotRow];
+            fullAugmentedMatrix[foundPivotRow] = temporaryRowSwapHolder;
+          }
+          for (let sweepRow = 0; sweepRow < totalMatrixRows; sweepRow++) {
+            if (sweepRow !== r && fullAugmentedMatrix[sweepRow][currentPivotColumn] === 1) {
+              for (let c = currentPivotColumn; c <= totalMatrixColumns; c++) {
+                fullAugmentedMatrix[sweepRow][c] ^= fullAugmentedMatrix[r][c];
+              }
+            }
+          }
+          currentPivotColumn++;
+        }
+        let generatedSolutionBits = new Array(totalMatrixColumns).fill(0);
+        for (let r = 0; r < totalMatrixRows; r++) {
+          let firstColumnOneIndex = -1;
+          for (let c = 0; c < totalMatrixColumns; c++) {
+            if (fullAugmentedMatrix[r][c] === 1) {
+              firstColumnOneIndex = c;
+              break;
+            }
+          }
+          if (firstColumnOneIndex !== -1) {
+            generatedSolutionBits[firstColumnOneIndex] = fullAugmentedMatrix[r][totalMatrixColumns];
+          } else if (fullAugmentedMatrix[r][totalMatrixColumns] === 1) {
+            outputTextContainer.innerText = "No Analytical Solution Matrix Found";
+            statStatus.innerText = "Algebraic Matrix Status: System Unresolvable";
+            return;
+          }
+        }
+        let recoveredTextBytes = [];
+        for (let byteIndex = 0; byteIndex < expectedTextBytesLength; byteIndex++) {
+          let singleReconstructedByte = 0;
+          for (let bitIndex = 0; bitIndex < 8; bitIndex++) {
+            let globalBitPosition = byteIndex * 8 + bitIndex;
+            if (generatedSolutionBits[globalBitPosition] === 1) {
+              singleReconstructedByte |= (1 << bitIndex);
+            }
+          }
+          recoveredTextBytes.push(singleReconstructedByte);
+        }
+        let printableStringResult = "";
+        for (let b of recoveredTextBytes) {
+          if (b >= 32 && b <= 126) {
+            printableStringResult += String.fromCharCode(b);
+          } else {
+            printableStringResult += "x" + b.toString(16).toUpperCase().padStart(2, "0");
+          }
+        }
+        outputTextContainer.innerText = printableStringResult;
+        statStatus.innerText = "Algebraic Matrix Status: GF(2) Inversion Successful";
+      } catch (mathException) {
+        outputTextContainer.innerText = "Inversion Core Fault";
+        statStatus.innerText = "Algebraic Matrix Status: Execution Interrupted";
+      }
+    }
+    function runHardwareEngineBenchmark() {
+      const resultsBody = document.getElementById("benchmark-results-body");
+      const structuralWidths = [8, 16, 32, 64, 128, 256, 512];
+      const mockDataVector = Array.from({length:128},(_,i)=>i & 0xFF);
+      const cycles = 8;
+      let index = 0;
+      const rows = [];
+      resultsBody.setAttribute('aria-live','polite');
+      resultsBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#3b82f6;padding:16px;">Running bounded local BigInt microbenchmark (8 cycles × 128 bytes per width)…</td></tr>`;
+      function runNextWidth() {
+        if (index >= structuralWidths.length) {
+          resultsBody.innerHTML = rows.join('');
+          return;
+        }
+        const width = structuralWidths[index++];
+        const startTime = performance.now();
+        for (let cycle = 0; cycle < cycles; cycle++) {
+          const operationalMask = (1n << BigInt(width)) - 1n;
+          const calculatedPolynomial = 0x04C11DB7n & operationalMask;
+          let runningRegisterValue = 0xFFFFFFFFFFFFFFFFn & operationalMask;
+          for (const b of mockDataVector) {
+            runningRegisterValue ^= BigInt(b);
+            for (let step = 0; step < 8; step++) {
+              runningRegisterValue = runningRegisterValue & (1n << BigInt(width - 1))
+                ? ((runningRegisterValue << 1n) ^ calculatedPolynomial) & operationalMask
+                : (runningRegisterValue << 1n) & operationalMask;
+            }
+          }
+        }
+        const delta = Math.max(0.01, performance.now() - startTime);
+        const bytesPerSecond = Math.floor(cycles * mockDataVector.length / (delta / 1000));
+        rows.push(`<tr><td>${width}-Bit System Architecture</td><td>${bytesPerSecond.toLocaleString()} B/s</td><td>${delta.toFixed(2)} ms</td><td style="color:${width >= 256 ? '#fbbf24' : '#34d399'}">Local microbenchmark</td></tr>`);
+        window.setTimeout(runNextWidth, 0);
+      }
+      runNextWidth();
+    }
+    function triggerToastAnimation(messageText) {
+      const dynamicToastElement = document.getElementById("notification-toast");
+      dynamicToastElement.innerText = messageText || "Signature transferred to system clipboard";
+      dynamicToastElement.classList.add("visible-toast");
+      setTimeout(() => {
+        dynamicToastElement.classList.remove("visible-toast");
+      }, 2500);
+    }
+    function copyContentToClipboard(targetElementId) {
+      const plainTextContent = document.getElementById(targetElementId).innerText;
+      if (!plainTextContent || plainTextContent === "..." || plainTextContent.includes("Searching") || plainTextContent.includes("Invalid") || plainTextContent.includes("No Analytical") || plainTextContent.includes("Initializing") || plainTextContent.includes("Error Status") || plainTextContent.includes("Spawning") || plainTextContent.includes("Constraint")) {
+        return;
+      }
+      const proxyTextArea = document.createElement("textarea");
+      proxyTextArea.value = plainTextContent;
+      document.body.appendChild(proxyTextArea);
+      proxyTextArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(proxyTextArea);
+      triggerToastAnimation("Signature transferred to system clipboard");
+    }
+    const ENGINE_PROFILE_FIELDS = Object.freeze({
+      bitWidth:'parameter-bit-width',
+      customMask:'parameter-custom-mask',
+      overflowBehavior:'parameter-overflow-behavior',
+      stateSplit:'parameter-state-split',
+      endianness:'parameter-bit-endianness',
+      paddingMode:'parameter-padding-mode',
+      paddingLength:'parameter-padding-length',
+      preInversion:'parameter-pre-inversion',
+      reflectInput:'parameter-reflect-input',
+      shiftDirection:'parameter-shift-direction',
+      loopMultiplier:'parameter-loop-multiplier',
+      shiftStep:'parameter-shift-step',
+      rotationBits:'parameter-rotation-injection',
+      feedbackInversion:'parameter-feedback-inversion',
+      mixingOperation:'parameter-mixing-operation',
+      polynomial:'parameter-polynomial',
+      initializationVector:'parameter-initialization-vector',
+      nonlinearSbox:'parameter-nonlinear-sbox',
+      constantAddition:'parameter-constant-addition',
+      finalXor:'parameter-final-xor',
+      outputTruncation:'parameter-output-truncation',
+      reflectOutput:'parameter-reflect-output',
+      forceLowercase:'parameter-output-hex-lowercase',
+      saltMask:'parameter-salt-mask',
+      stageXorModifier:'parameter-stage-xor-modifier',
+      primeMultiplier:'parameter-prime-multiplier',
+      outputScrambler:'parameter-output-scrambler',
+      finalRoundShift:'parameter-final-round-shift',
+      parityInversion:'parameter-parity-inversion'
+    });
+    const ENGINE_PROFILE_VERSION = 1;
+    // Storage key names stay unversioned; do not add suffixed aliases or migration reads.
+    const ENGINE_PROFILES_STORAGE_KEY = 'custom_hash_engine_profiles';
+    const ENGINE_AUTOSAVE_STORAGE_KEY = 'custom_hash_engine_autosave';
+    let engineAutoSaveTimer = 0;
+    function setLocalEngineProfileStatus(message, isError = false) {
+      const status = document.getElementById('local-profile-status');
+      if (!status) return;
+      status.textContent = String(message || '');
+      status.style.color = isError ? '#fca5a5' : '#93c5fd';
+    }
+    function collectEngineProfileConfiguration() {
+      const configurationObject = {
+        format: 'CustomHashEngineProfile',
+        version: ENGINE_PROFILE_VERSION,
+        exportedAt: new Date().toISOString()
+      };
+      for (const [key, id] of Object.entries(ENGINE_PROFILE_FIELDS)) {
+        const element = document.getElementById(id);
+        configurationObject[key] = element.type === 'checkbox' ? element.checked : element.value;
+      }
+      return configurationObject;
+    }
+    function validateEngineProfile(profile) {
+      if (!profile || typeof profile !== 'object' || Array.isArray(profile)) throw new Error('Profile must be a JSON object.');
+      if (profile.format !== undefined && profile.format !== 'CustomHashEngineProfile') throw new Error('Unsupported profile format.');
+      if (profile.version !== undefined && profile.version !== ENGINE_PROFILE_VERSION) throw new Error('Unsupported profile version.');
+      for (const [key, id] of Object.entries(ENGINE_PROFILE_FIELDS)) {
+        if (!Object.prototype.hasOwnProperty.call(profile, key)) continue;
+        const element = document.getElementById(id), value = profile[key];
+        if (element.type === 'checkbox') {
+          if (typeof value !== 'boolean') throw new Error('Invalid boolean setting: ' + key);
+        } else if (element.tagName === 'SELECT') {
+          if (![...element.options].some(option => option.value === String(value))) throw new Error('Unsupported option for ' + key + '.');
+        } else if (typeof value !== 'string' || value.length > 256 || !/^(?:0x)?[0-9a-f]*$/i.test(value)) {
+          throw new Error('Invalid hexadecimal setting: ' + key + '.');
+        }
+      }
+      return profile;
+    }
+    function applyEngineProfileConfiguration(profile) {
+      const validProfile = validateEngineProfile(profile);
+      document.getElementById('parameter-preset-select').value = 'custom';
+      for (const [key, id] of Object.entries(ENGINE_PROFILE_FIELDS)) {
+        if (!Object.prototype.hasOwnProperty.call(validProfile, key)) continue;
+        const element = document.getElementById(id), value = validProfile[key];
+        if (element.type === 'checkbox') element.checked = value;
+        else element.value = String(value);
+      }
+      executeHashCalculation();
+      return validProfile;
+    }
+    function getLocalEngineProfiles() {
+      try {
+        const raw = localStorage.getItem(ENGINE_PROFILES_STORAGE_KEY);
+        if (raw === null) return { ok: true, profiles: [] };
+        const saved = JSON.parse(raw);
+        if (!saved || saved.format !== 'CustomHashEngineSavedProfiles' || saved.version !== ENGINE_PROFILE_VERSION || !Array.isArray(saved.profiles) || saved.profiles.length > 100) {
+          throw new Error('Saved profile list has an unsupported format.');
+        }
+        const profiles = saved.profiles.map(record => {
+          if (!record || typeof record.name !== 'string' || !record.name.trim() || record.name.trim().length > 60 || typeof record.savedAt !== 'string' || !record.settings || typeof record.settings !== 'object') {
+            throw new Error('A saved profile record is invalid.');
+          }
+          validateEngineProfile(record.settings);
+          return { name: record.name.trim(), savedAt: record.savedAt, settings: record.settings };
+        });
+        return { ok: true, profiles };
+      } catch (error) {
+        return { ok: false, profiles: [], error };
+      }
+    }
+    function renderLocalEngineProfiles(preferredName = '') {
+      const select = document.getElementById('local-profile-select');
+      const loadButton = document.getElementById('load-local-profile-button');
+      const deleteButton = document.getElementById('delete-local-profile-button');
+      const result = getLocalEngineProfiles();
+      select.replaceChildren();
+      if (!result.ok) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Saved profiles could not be read';
+        select.appendChild(option);
+        select.disabled = true;
+        loadButton.disabled = true;
+        deleteButton.disabled = true;
+        setLocalEngineProfileStatus('Local saves are unreadable; existing browser data was left untouched.', true);
+        return false;
+      }
+      const profiles = result.profiles.slice().sort((a, b) => (Date.parse(b.savedAt) || 0) - (Date.parse(a.savedAt) || 0));
+      if (!profiles.length) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'No saved profiles yet';
+        select.appendChild(option);
+      } else {
+        for (const profile of profiles) {
+          const option = document.createElement('option');
+          option.value = profile.name;
+          option.textContent = profile.name;
+          select.appendChild(option);
+        }
+      }
+      select.disabled = profiles.length === 0;
+      loadButton.disabled = profiles.length === 0;
+      deleteButton.disabled = profiles.length === 0;
+      if (preferredName && profiles.some(profile => profile.name === preferredName)) select.value = preferredName;
+      return true;
+    }
+    function scheduleEngineAutoSave() {
+      window.clearTimeout(engineAutoSaveTimer);
+      engineAutoSaveTimer = window.setTimeout(() => {
+        try {
+          localStorage.setItem(ENGINE_AUTOSAVE_STORAGE_KEY, JSON.stringify({
+            format: 'CustomHashEngineAutoSave',
+            version: ENGINE_PROFILE_VERSION,
+            savedAt: new Date().toISOString(),
+            settings: collectEngineProfileConfiguration()
+          }));
+        } catch (error) {
+          setLocalEngineProfileStatus('Auto-save is unavailable or browser storage is full. Export the profile JSON instead.', true);
+        }
+      }, 250);
+    }
+    function restoreEngineAutoSave() {
+      try {
+        const raw = localStorage.getItem(ENGINE_AUTOSAVE_STORAGE_KEY);
+        if (raw === null) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || saved.format !== 'CustomHashEngineAutoSave' || saved.version !== ENGINE_PROFILE_VERSION || !saved.settings) {
+          throw new Error('Auto-save has an unsupported format.');
+        }
+        applyEngineProfileConfiguration(saved.settings);
+        setLocalEngineProfileStatus('Restored the latest hash settings from this browser.');
+        return true;
+      } catch (error) {
+        setLocalEngineProfileStatus('Auto-saved settings could not be restored; defaults are shown.', true);
+        return false;
+      }
+    }
+    function saveLocalEngineProfile() {
+      const nameInput = document.getElementById('local-profile-name');
+      const name = nameInput.value.trim();
+      if (!name) {
+        setLocalEngineProfileStatus('Enter a name for this local save first.', true);
+        nameInput.focus();
+        return;
+      }
+      if (name.length > 60) {
+        setLocalEngineProfileStatus('Save names must be 60 characters or fewer.', true);
+        return;
+      }
+      const stored = getLocalEngineProfiles();
+      if (!stored.ok) {
+        setLocalEngineProfileStatus('Could not save because the existing profile list is unreadable; no data was overwritten.', true);
+        return;
+      }
+      const now = new Date().toISOString();
+      const settings = collectEngineProfileConfiguration();
+      const existingIndex = stored.profiles.findIndex(profile => profile.name.toLowerCase() === name.toLowerCase());
+      if (existingIndex >= 0) stored.profiles[existingIndex] = { name, savedAt: now, settings };
+      else if (stored.profiles.length >= 100) {
+        setLocalEngineProfileStatus('The browser save limit of 100 profiles has been reached.', true);
+        return;
+      } else stored.profiles.push({ name, savedAt: now, settings });
+      try {
+        localStorage.setItem(ENGINE_PROFILES_STORAGE_KEY, JSON.stringify({
+          format: 'CustomHashEngineSavedProfiles', version: ENGINE_PROFILE_VERSION, profiles: stored.profiles
+        }));
+        nameInput.value = name;
+        renderLocalEngineProfiles(name);
+        scheduleEngineAutoSave();
+        setLocalEngineProfileStatus('Saved “' + name + '” in this browser.');
+      } catch (error) {
+        setLocalEngineProfileStatus('Could not write the save; browser storage may be full or unavailable.', true);
+      }
+    }
+    function loadLocalEngineProfile() {
+      const select = document.getElementById('local-profile-select');
+      const stored = getLocalEngineProfiles();
+      if (!stored.ok) {
+        setLocalEngineProfileStatus('Saved profiles could not be read; existing browser data was left untouched.', true);
+        return;
+      }
+      const profile = stored.profiles.find(item => item.name === select.value);
+      if (!profile) {
+        setLocalEngineProfileStatus('Choose a saved profile to load.', true);
+        return;
+      }
+      try {
+        applyEngineProfileConfiguration(profile.settings);
+        document.getElementById('local-profile-name').value = profile.name;
+        setLocalEngineProfileStatus('Loaded “' + profile.name + '”.');
+      } catch (error) {
+        setLocalEngineProfileStatus('That saved profile is invalid and was not applied.', true);
+      }
+    }
+    function deleteLocalEngineProfile() {
+      const select = document.getElementById('local-profile-select');
+      const stored = getLocalEngineProfiles();
+      if (!stored.ok) {
+        setLocalEngineProfileStatus('Saved profiles could not be read; existing browser data was left untouched.', true);
+        return;
+      }
+      const name = select.value;
+      if (!name) {
+        setLocalEngineProfileStatus('Choose a saved profile to delete.', true);
+        return;
+      }
+      const profiles = stored.profiles.filter(profile => profile.name !== name);
+      try {
+        localStorage.setItem(ENGINE_PROFILES_STORAGE_KEY, JSON.stringify({
+          format: 'CustomHashEngineSavedProfiles', version: ENGINE_PROFILE_VERSION, profiles
+        }));
+        renderLocalEngineProfiles();
+        setLocalEngineProfileStatus('Deleted the local save “' + name + '”.');
+      } catch (error) {
+        setLocalEngineProfileStatus('Could not delete the save from browser storage.', true);
+      }
+    }
+    function initializeLocalEngineProfileManager() {
+      renderLocalEngineProfiles();
+      if (!restoreEngineAutoSave()) executeHashCalculation();
+    }
+    function exportEngineProfileConfiguration() {
+      const configurationObject = collectEngineProfileConfiguration();
+      const formattedJsonString = JSON.stringify(configurationObject, null, 2);
+      const dataBlob = new Blob([formattedJsonString], { type: 'application/json' });
+      if (window.ProgramSupport) window.ProgramSupport.downloadBlob(dataBlob, 'custom-hash-profile.json');
+      else {
+        const url = URL.createObjectURL(dataBlob), temporaryAnchorElement = document.createElement('a');
+        temporaryAnchorElement.href = url;
+        temporaryAnchorElement.download = 'custom-hash-profile.json';
+        document.body.appendChild(temporaryAnchorElement);
+        temporaryAnchorElement.click();
+        temporaryAnchorElement.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      triggerToastAnimation('Configuration profile exported successfully');
+    }
+    function triggerImportSelectionFallback() {
+      document.getElementById('profile-import-file-element').click();
+    }
+    function importEngineProfileConfiguration(event) {
+      const selectedFileElement = event.target.files && event.target.files[0];
+      if (!selectedFileElement) return;
+      if (selectedFileElement.size > 512 * 1024) {
+        triggerToastAnimation('Profile exceeds the 512 KiB import limit.');
+        event.target.value = '';
+        return;
+      }
+      const dataFileReader = new FileReader();
+      dataFileReader.onload = function(fileLoadEvent) {
+        try {
+          const parsedConfigurationProfile = validateEngineProfile(JSON.parse(fileLoadEvent.target.result));
+          applyEngineProfileConfiguration(parsedConfigurationProfile);
+          setLocalEngineProfileStatus('Imported settings and updated this browser’s auto-save.');
+          triggerToastAnimation('Configuration profile imported successfully');
+        } catch (parseException) {
+          setLocalEngineProfileStatus('Error parsing profile configuration; current settings were kept.', true);
+          triggerToastAnimation('Error parsing configuration profile file');
+        }
+      };
+      dataFileReader.onerror = function() {
+        setLocalEngineProfileStatus('Could not read that profile file.', true);
+        triggerToastAnimation('Could not read that profile file.');
+        event.target.value = '';
+      };
+      dataFileReader.readAsText(selectedFileElement);
+      event.target.value = '';
+    }
+    document.addEventListener('keydown',event=>{
+      if((!event.ctrlKey&&!event.metaKey)||event.altKey)return;
+      if(event.key==='Enter'&&event.shiftKey){event.preventDefault();switchInterfaceTab('restoration');executeAlgebraicHashInversion();}
+      else if(event.key==='Enter'){event.preventDefault();switchInterfaceTab('generation');executeHashCalculation();}
+    });
+    window.onload = function () { initializeLocalEngineProfileManager(); };
+</script></body>
+</html>

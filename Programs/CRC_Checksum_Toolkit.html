@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ultimate CRC & Checksum Toolkit</title>
+  <meta name="description" content="Generate CRCs and non-cryptographic checksums or hashes, with experimental recovery tools for short inputs. These algorithms are not encryption.">
+  <meta name="theme-color" content="#10b981">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/crc-checksum.svg?v=20260830-2">
+  <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
+<style>    * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 12px; overflow-x: hidden; position: relative; }
+    #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+    .container { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); width: 100%; max-width: 480px; border-radius: 20px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); position: relative; z-index: 1; animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 24px; color: #f8fafc; font-weight: 800; letter-spacing: -0.5px; background: linear-gradient(to right, #f8fafc, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .tabs { display: flex; background: #0f172a; padding: 4px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #334155; }
+    .tab-btn { flex: 1; background: transparent; border: none; color: #94a3b8; padding: 10px; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { background: #3b82f6; color: #ffffff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+    .panel { display: none; opacity: 0; transform: scale(0.98); }
+    .panel.active { display: block; opacity: 1; transform: scale(1); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px; letter-spacing: 0.75px; }
+    .input-field { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; color: #f8fafc; font-size: 14px; font-family: inherit; outline: none; resize: none; }
+    .input-field:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15); }
+    .select-field { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; color: #f8fafc; font-size: 14px; outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; }
+    .select-field:focus { border-color: #3b82f6; }
+    .output-container { position: relative; display: flex; align-items: center; }
+    .output-field { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px 48px 12px 12px; color: #10b981; font-family: monospace; font-size: 14px; font-weight: 600; min-height: 46px; word-break: break-all; display: flex; align-items: center; }
+    .copy-btn { position: absolute; right: 8px; background: #334155; border: none; border-radius: 6px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #e2e8f0; }
+    .copy-btn:hover { background: #475569; color: #ffffff; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(40px); background: #10b981; color: #ffffff; padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3); z-index: 10; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    @media (max-width: 480px) { .container { padding: 16px; border-radius: 12px; } .header h1 { font-size: 20px; } }
+</style></head>
+<body>
+  <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="container">
+    <div class="header">
+      <h1>CRC & Checksum Toolkit</h1>
+      <p>Algebraic Solver & Matrix Recovery Engine</p>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="gen-tab" aria-controls="gen-panel" aria-selected="true" onclick="switchTab('gen')">Generate Hash</button>
+      <button type="button" class="tab-btn" id="restore-tab" aria-controls="restore-panel" aria-selected="false" onclick="switchTab('restore')">Restore Hash</button>
+    </div>
+    <div id="gen-panel" class="panel active" role="tabpanel" aria-labelledby="gen-tab">
+      <div class="form-group">
+        <label for="gen-input">Source Text</label>
+<textarea id="gen-input" class="input-field" rows="3" maxlength="262144" spellcheck="false" placeholder="Enter text to hash..." oninput="handleGenerate()">test</textarea>      </div>
+      <div class="form-group">
+        <label for="gen-type">Algorithm</label>
+        <select id="gen-type" class="select-field" onchange="handleGenerate()">
+          <optgroup label="CRC Family (Algebraic Solving)">
+            <option value="crc4_itu">CRC-4 (ITU)</option>
+            <option value="crc5_epc">CRC-5 (EPC)</option>
+            <option value="crc7">CRC-7</option>
+            <option value="crc8">CRC-8 (Standard)</option>
+            <option value="crc8_maxim">CRC-8 (Maxim/Dallas)</option>
+            <option value="crc15_can">CRC-15 (CAN)</option>
+            <option value="crc16_ibm">CRC-16 (IBM / ARC)</option>
+            <option value="crc16_ccitt">CRC-16 (CCITT-False)</option>
+            <option value="crc16_xmodem">CRC-16 (XMODEM)</option>
+            <option value="crc16_modbus">CRC-16 (Modbus)</option>
+            <option value="crc24">CRC-24 (OpenPGP)</option>
+            <option value="crc32_ieee" selected>CRC-32 (IEEE 802.3)</option>
+            <option value="crc32_b">CRC-32B</option>
+            <option value="crc32_c">CRC-32C (Castagnoli)</option>
+            <option value="crc32_k">CRC-32K (Koopman)</option>
+            <option value="crc32_q">CRC-32Q</option>
+            <option value="crc64_ecma">CRC-64 (ECMA-182)</option>
+            <option value="crc64_iso">CRC-64 (ISO 3309)</option>
+          </optgroup>
+          <optgroup label="16-bit Checksums">
+            <option value="fletcher16">Fletcher-16</option>
+            <option value="xor16">XOR 16-bit</option>
+            <option value="sum16">SUM 16-bit</option>
+            <option value="sysv16">SysV 16-bit</option>
+            <option value="bsd16">BSD 16-bit</option>
+          </optgroup>
+          <optgroup label="32-bit Checksums & Fast Hashes">
+            <option value="fletcher32">Fletcher-32</option>
+            <option value="adler32">Adler-32</option>
+            <option value="djb2">DJB2 32-bit</option>
+            <option value="djb2a">DJB2a 32-bit</option>
+            <option value="sdbm">SDBM 32-bit</option>
+            <option value="bkdr">BKDR 32-bit</option>
+            <option value="ap">AP Hash 32-bit</option>
+            <option value="dek">DEK Hash 32-bit</option>
+            <option value="fnv132">FNV-1 32-bit</option>
+            <option value="fnv1a32">FNV-1a 32-bit</option>
+            <option value="joaat">Jenkins One-at-a-time (JOAAT)</option>
+            <option value="murmur3a">MurmurHash3 32-bit</option>
+            <option value="xxh32">xxHash 32-bit</option>
+          </optgroup>
+          <optgroup label="64-bit Fast Hashes">
+            <option value="fnv164">FNV-1 64-bit</option>
+            <option value="fnv1a64">FNV-1a 64-bit</option>
+            <option value="djb2_64">DJB2 64-bit</option>
+            <option value="djb2a_64">DJB2a 64-bit</option>
+            <option value="sdbm_64">SDBM 64-bit</option>
+            <option value="joaat_64">JOAAT 64-bit</option>
+            <option value="xor64">XOR 64-bit</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Checksum Output</label>
+        <div class="output-container">
+          <div id="gen-output" class="output-field" role="status" aria-live="polite">00000000</div>
+          <button class="copy-btn" onclick="copyToClipboard('gen-output')" title="Copy Output">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin='round'><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="restore-panel" class="panel" role="tabpanel" aria-labelledby="restore-tab">
+      <div class="form-group">
+        <label for="restore-input">Checksum Input (Hex)</label>
+        <input type="text" id="restore-input" class="input-field" maxlength="130" spellcheck="false" placeholder="e.g. ACCF8B33" oninput="handleRestore()">
+      </div>
+      <div class="form-group" style="display: flex; gap: 12px;">
+        <div style="flex: 2;">
+          <label for="restore-type">Algorithm</label>
+          <select id="restore-type" class="select-field" onchange="handleRestore()">
+            <optgroup label="CRC Family (Algebraic Solving)">
+              <option value="crc4_itu">CRC-4 (ITU)</option>
+              <option value="crc5_epc">CRC-5 (EPC)</option>
+              <option value="crc7">CRC-7</option>
+              <option value="crc8">CRC-8 (Standard)</option>
+              <option value="crc8_maxim">CRC-8 (Maxim/Dallas)</option>
+              <option value="crc15_can">CRC-15 (CAN)</option>
+              <option value="crc16_ibm">CRC-16 (IBM / ARC)</option>
+              <option value="crc16_ccitt">CRC-16 (CCITT-False)</option>
+              <option value="crc16_xmodem">CRC-16 (XMODEM)</option>
+              <option value="crc16_modbus">CRC-16 (Modbus)</option>
+              <option value="crc24">CRC-24 (OpenPGP)</option>
+              <option value="crc32_ieee" selected>CRC-32 (IEEE 802.3)</option>
+              <option value="crc32_b">CRC-32B</option>
+              <option value="crc32_c">CRC-32C (Castagnoli)</option>
+              <option value="crc32_k">CRC-32K (Koopman)</option>
+              <option value="crc32_q">CRC-32Q</option>
+              <option value="crc64_ecma">CRC-64 (ECMA-182)</option>
+              <option value="crc64_iso">CRC-64 (ISO 3309)</option>
+            </optgroup>
+            <optgroup label="16-bit Checksums">
+              <option value="fletcher16">Fletcher-16</option>
+              <option value="xor16">XOR 16-bit</option>
+              <option value="sum16">SUM 16-bit</option>
+              <option value="sysv16">SysV 16-bit</option>
+              <option value="bsd16">BSD 16-bit</option>
+            </optgroup>
+            <optgroup label="32-bit Checksums & Fast Hashes">
+              <option value="fletcher32">Fletcher-32</option>
+              <option value="adler32">Adler-32</option>
+              <option value="djb2">DJB2 32-bit</option>
+              <option value="djb2a">DJB2a 32-bit</option>
+              <option value="sdbm">SDBM 32-bit</option>
+              <option value="bkdr">BKDR 32-bit</option>
+              <option value="ap">AP Hash 32-bit</option>
+              <option value="dek">DEK Hash 32-bit</option>
+              <option value="fnv132">FNV-1 32-bit</option>
+              <option value="fnv1a32">FNV-1a 32-bit</option>
+              <option value="joaat">Jenkins One-at-a-time (JOAAT)</option>
+              <option value="murmur3a">MurmurHash3 32-bit</option>
+              <option value="xxh32">xxHash 32-bit</option>
+            </optgroup>
+            <optgroup label="64-bit Fast Hashes">
+              <option value="fnv164">FNV-1 64-bit</option>
+              <option value="fnv1a64">FNV-1a 64-bit</option>
+              <option value="djb2_64">DJB2 64-bit</option>
+              <option value="djb2a_64">DJB2a 64-bit</option>
+              <option value="sdbm_64">SDBM 64-bit</option>
+              <option value="joaat_64">JOAAT 64-bit</option>
+              <option value="xor64">XOR 64-bit</option>
+            </optgroup>
+          </select>
+        </div>
+        <div style="flex: 1;">
+          <label for="restore-len">Length (Bytes)</label>
+          <input type="number" id="restore-len" class="input-field" value="4" min="1" max="64" oninput="handleRestore()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Restored Text Output</label>
+        <div class="output-container">
+          <div id="restore-output" class="output-field" role="status" aria-live="polite" style="color: #3b82f6;">...</div>
+          <button class="copy-btn" onclick="copyToClipboard('restore-output')" title="Copy Output">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin='round'><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">Copied to clipboard!</div>
+  </div>
+<script>    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let angleX = 0.5, angleY = 0.5;
+    let targetAngleX = 0.5, targetAngleY = 0.5;
+    const vertices = [
+      [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+      [-1, -1, 1],  [1, -1, 1],  [1, 1, 1],  [-1, 1, 1]
+    ];
+    const edges = [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7]
+    ];
+    const stars = [];
+    function resizeCanvas() {
+      const oldWidth=canvas.width||window.innerWidth,oldHeight=canvas.height||window.innerHeight;
+      const dpr=Math.min(window.devicePixelRatio||1,1.25),scale=Math.min(1,Math.sqrt(1500000/Math.max(1,window.innerWidth*window.innerHeight*dpr*dpr)));
+      canvas.width=Math.max(1,Math.floor(window.innerWidth*dpr*scale));
+      canvas.height=Math.max(1,Math.floor(window.innerHeight*dpr*scale));
+      if (stars.length === 0) {
+        for (let i = 0; i < 60; i++) {
+          stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 1.5 + 0.5, speed: Math.random() * 0.2 + 0.05 });
+        }
+      } else {
+        const sx=canvas.width/Math.max(1,oldWidth),sy=canvas.height/Math.max(1,oldHeight);
+        stars.forEach(star=>{star.x*=sx;star.y*=sy;});
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    document.addEventListener('mousemove', (e) => {
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      targetAngleY = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetAngleX = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+    function project(x, y, z) {
+      let radX = angleX, radY = angleY;
+      let cosX = Math.cos(radX), sinX = Math.sin(radX);
+      let cosY = Math.cos(radY), sinY = Math.sin(radY);
+      let x1 = x * cosY - z * sinY;
+      let z1 = x * sinY + z * cosY;
+      let y2 = y * cosX - z1 * sinX;
+      let z2 = y * sinX + z1 * cosX;
+      let scale = 340;
+      let cx = canvas.width / 2;
+      let cy = canvas.height / 2;
+      return { x: x1 * scale + cx, y: y2 * scale + cy };
+    }
+    let bgFrame=0;
+    function render() {
+      if(document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches){bgFrame=0;return;}
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+      for (let s of stars) {
+        s.y -= s.speed;
+        if (s.y < 0) s.y = canvas.height;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      angleX += (targetAngleX - angleX) * 0.05 + 0.002;
+      angleY += (targetAngleY - angleY) * 0.05 + 0.003;
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
+      ctx.lineWidth = 1.5;
+      const projected = vertices.map(v => project(v[0], v[1], v[2]));
+      for (let edge of edges) {
+        let p1 = projected[edge[0]];
+        let p2 = projected[edge[1]];
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+      for (let p of projected) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+      }
+      bgFrame=requestAnimationFrame(render);
+    }
+    bgFrame=requestAnimationFrame(render);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&!bgFrame)bgFrame=requestAnimationFrame(render);});
+    function switchTab(type) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      if (type === 'gen') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.querySelectorAll('.tab-btn')[0].setAttribute('aria-selected','true');
+        document.getElementById('gen-panel').classList.add('active');
+      } else {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.querySelectorAll('.tab-btn')[1].setAttribute('aria-selected','true');
+        document.getElementById('restore-panel').classList.add('active');
+      }
+      document.querySelectorAll('.tab-btn').forEach(button=>button.setAttribute('aria-selected',String(button.classList.contains('active'))));
+    }
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+    async function copyToClipboard(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      if (!text || text === '...' || text === 'Invalid Hex Input' || text === 'No solution' || text === 'Error restoring' || text.includes('unsupported') || text === 'Searching...') return;
+      try {
+        if(window.ProgramSupport) await window.ProgramSupport.copyText(text);
+        else if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext) await navigator.clipboard.writeText(text);
+        else {const el=document.createElement('textarea');el.value=text;el.setAttribute('readonly','');el.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(el);el.select();const ok=document.execCommand('copy');el.remove();if(!ok)throw new Error('Clipboard is unavailable');}
+        showToast();
+      } catch(error) { const toast=document.getElementById('toast');toast.textContent='Copy was blocked. Select the result and copy it manually.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2600); }
+    }
+    function crc4_itu(bytes) {
+      let crc = 0x0;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x80) crc = ((crc << 1) ^ 0x30) & 0xFF;
+          else crc = (crc << 1) & 0xFF;
+        }
+      }
+      return BigInt((crc >>> 4) & 0x0F);
+    }
+    function crc5_epc(bytes) {
+      let crc = 0x48;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x80) crc = ((crc << 1) ^ 0x48) & 0xFF;
+          else crc = (crc << 1) & 0xFF;
+        }
+      }
+      return BigInt((crc >>> 3) & 0x1F);
+    }
+    function crc7(bytes) {
+      let crc = 0x00;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x80) crc = ((crc << 1) ^ 0x12) & 0xFF;
+          else crc = (crc << 1) & 0xFF;
+        }
+      }
+      return BigInt((crc >>> 1) & 0x7F);
+    }
+    function crc8(bytes) {
+      let crc = 0x00;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x80) crc = ((crc << 1) ^ 0x07) & 0xFF;
+          else crc = (crc << 1) & 0xFF;
+        }
+      }
+      return BigInt(crc);
+    }
+    function crc8_maxim(bytes) {
+      let crc = 0x00;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 1) crc = (crc >>> 1) ^ 0x8C;
+          else crc = crc >>> 1;
+        }
+      }
+      return BigInt(crc & 0xFF);
+    }
+    function crc15_can(bytes) {
+      let crc = 0x0000;
+      for (let b of bytes) {
+        crc ^= (b << 7);
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x4000) crc = ((crc << 1) ^ 0x4599) & 0x7FFF;
+          else crc = (crc << 1) & 0x7FFF;
+        }
+      }
+      return BigInt(crc & 0x7FFF);
+    }
+    function crc16_ibm(bytes) {
+      let crc = 0x0000;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 1) crc = (crc >>> 1) ^ 0xA001;
+          else crc = crc >>> 1;
+        }
+      }
+      return BigInt(crc & 0xFFFF);
+    }
+    function crc16_ccitt(bytes) {
+      let crc = 0xFFFF;
+      for (let b of bytes) {
+        crc ^= (b << 8);
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x8000) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          else crc = (crc << 1) & 0xFFFF;
+        }
+      }
+      return BigInt(crc);
+    }
+    function crc16_xmodem(bytes) {
+      let crc = 0x0000;
+      for (let b of bytes) {
+        crc ^= (b << 8);
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x8000) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          else crc = (crc << 1) & 0xFFFF;
+        }
+      }
+      return BigInt(crc);
+    }
+    function crc16_modbus(bytes) {
+      let crc = 0xFFFF;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 1) crc = (crc >>> 1) ^ 0xA001;
+          else crc = crc >>> 1;
+        }
+      }
+      return BigInt(crc & 0xFFFF);
+    }
+    function crc24(bytes) {
+      let crc = 0xB704CE;
+      for (let b of bytes) {
+        crc ^= (b << 16);
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x800000) crc = ((crc << 1) ^ 0x5D6DCB) & 0xFFFFFF;
+          else crc = (crc << 1) & 0xFFFFFF;
+        }
+      }
+      return BigInt(crc);
+    }
+    function crc32_ieee(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 1) crc = (crc >>> 1) ^ 0xEDB88320;
+          else crc = crc >>> 1;
+        }
+      }
+      return BigInt((crc ^ 0xFFFFFFFF) >>> 0);
+    }
+    function crc32_b(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 1) crc = (crc >>> 1) ^ 0xEDB88320;
+          else crc = crc >>> 1;
+        }
+      }
+      return BigInt(crc >>> 0);
+    }
+    function crc32_c(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 1) crc = (crc >>> 1) ^ 0x82F63B78;
+          else crc = crc >>> 1;
+        }
+      }
+      return BigInt((crc ^ 0xFFFFFFFF) >>> 0);
+    }
+    function crc32_k(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 1) crc = (crc >>> 1) ^ 0xEB31D82E;
+          else crc = crc >>> 1;
+        }
+      }
+      return BigInt((crc ^ 0xFFFFFFFF) >>> 0);
+    }
+    function crc32_q(bytes) {
+      let crc = 0x00000000;
+      for (let b of bytes) {
+        crc ^= (b << 24);
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x80000000) crc = ((crc << 1) ^ 0x814141AB) & 0xFFFFFFFF;
+          else crc = (crc << 1) & 0xFFFFFFFF;
+        }
+      }
+      return BigInt(crc >>> 0);
+    }
+    function crc64_ecma(bytes) {
+      let crc = 0xFFFFFFFFFFFFFFFFn;
+      let poly = 0x42F0E1EBA9EA3693n;
+      let mask = 0xFFFFFFFFFFFFFFFFn;
+      for (let b of bytes) {
+        crc ^= (BigInt(b) << 56n);
+        for (let i = 0; i < 8; i++) {
+          if (crc & (1n << 63n)) crc = ((crc << 1n) ^ poly) & mask;
+          else crc = (crc << 1n) & mask;
+        }
+      }
+      return crc ^ mask;
+    }
+    function crc64_iso(bytes) {
+      let crc = 0xFFFFFFFFFFFFFFFFn;
+      let poly = 0xD800000000000000n;
+      for (let b of bytes) {
+        crc ^= BigInt(b);
+        for (let i = 0; i < 8; i++) {
+          if (crc & 1n) crc = (crc >> 1n) ^ poly;
+          else crc = crc >> 1n;
+        }
+      }
+      return crc ^ 0xFFFFFFFFFFFFFFFFn;
+    }
+    function fletcher16(bytes) {
+      let a = 0, b = 0;
+      for (let x of bytes) {
+        a = (a + x) % 255;
+        b = (b + a) % 255;
+      }
+      return BigInt(((b << 8) | a) >>> 0);
+    }
+    function xor16(bytes) {
+      let hash = 0;
+      for (let i = 0; i < bytes.length; i++) {
+        hash ^= (bytes[i] << (8 * (i % 2)));
+      }
+      return BigInt(hash & 0xFFFF);
+    }
+    function sum16(bytes) {
+      let hash = 0;
+      for (let x of bytes) { hash = (hash + x) & 0xFFFF; }
+      return BigInt(hash);
+    }
+    function sysv16(bytes) {
+      let hash = 0;
+      for (let x of bytes) {
+        hash += x;
+        hash = (hash & 0xFFFF) + (hash >> 16);
+      }
+      return BigInt(hash & 0xFFFF);
+    }
+    function bsd16(bytes) {
+      let hash = 0;
+      for (let x of bytes) {
+        hash = (hash >> 1) + ((hash & 1) << 15);
+        hash = (hash + x) & 0xFFFF;
+      }
+      return BigInt(hash);
+    }
+    function fletcher32(bytes) {
+      let a = 0, b = 0;
+      for (let i = 0; i < bytes.length; i += 2) {
+        let w = bytes[i];
+        if (i + 1 < bytes.length) w = (w << 8) | bytes[i + 1];
+        else w = w << 8;
+        a = (a + w) % 65535;
+        b = (b + a) % 65535;
+      }
+      return BigInt(((b << 16) | a) >>> 0);
+    }
+    function adler32(bytes) {
+      let a = 1, b = 0;
+      for (let x of bytes) {
+        a = (a + x) % 65521;
+        b = (b + a) % 65521;
+      }
+      return BigInt(((b << 16) | a) >>> 0);
+    }
+    function djb2(bytes) {
+      let hash = 5381;
+      for (let b of bytes) { hash = ((hash << 5) + hash) + b; hash = hash | 0; }
+      return BigInt(hash >>> 0);
+    }
+    function djb2a(bytes) {
+      let hash = 5381;
+      for (let b of bytes) { hash = ((hash << 5) + hash) ^ b; hash = hash | 0; }
+      return BigInt(hash >>> 0);
+    }
+    function sdbm(bytes) {
+      let hash = 0;
+      for (let b of bytes) { hash = b + (hash << 6) + (hash << 16) - hash; hash = hash | 0; }
+      return BigInt(hash >>> 0);
+    }
+    function bkdr(bytes) {
+      let hash = 0;
+      for (let b of bytes) { hash = Math.imul(hash, 131) + b; hash = hash | 0; }
+      return BigInt(hash >>> 0);
+    }
+    function ap(bytes) {
+      let hash = 0;
+      for (let i = 0; i < bytes.length; i++) {
+        if ((i & 1) === 0) { hash ^= ((hash << 7) ^ bytes[i] ^ (hash >> 3)); }
+        else { hash ^= (~((hash << 11) ^ bytes[i] ^ (hash >> 5))); }
+        hash = hash | 0;
+      }
+      return BigInt(hash >>> 0);
+    }
+    function dek(bytes) {
+      let hash = bytes.length;
+      for (let b of bytes) { hash = ((hash << 5) ^ (hash >> 27)) ^ b; hash = hash | 0; }
+      return BigInt(hash >>> 0);
+    }
+    function fnv132(bytes) {
+      let hash = 0x811C9DC5;
+      for (let b of bytes) { hash = Math.imul(hash, 0x01000193); hash ^= b; }
+      return BigInt(hash >>> 0);
+    }
+    function fnv1a32(bytes) {
+      let hash = 0x811C9DC5;
+      for (let b of bytes) { hash ^= b; hash = Math.imul(hash, 0x01000193); }
+      return BigInt(hash >>> 0);
+    }
+    function fnv164(bytes) {
+      let hash = 0xCBF29CE484222325n;
+      for (let b of bytes) { hash = (hash * 0x00000100000001B3n) & 0xFFFFFFFFFFFFFFFFn; hash ^= BigInt(b); }
+      return hash;
+    }
+    function fnv1a64(bytes) {
+      let hash = 0xCBF29CE484222325n;
+      for (let b of bytes) { hash ^= BigInt(b); hash = (hash * 0x00000100000001B3n) & 0xFFFFFFFFFFFFFFFFn; }
+      return hash;
+    }
+    function djb2_64(bytes) {
+      let hash = 5381n;
+      for (let b of bytes) { hash = ((hash << 5n) + hash) + BigInt(b); hash &= 0xFFFFFFFFFFFFFFFFn; }
+      return hash;
+    }
+    function djb2a_64(bytes) {
+      let hash = 5381n;
+      for (let b of bytes) { hash = ((hash << 5n) + hash) ^ BigInt(b); hash &= 0xFFFFFFFFFFFFFFFFn; }
+      return hash;
+    }
+    function sdbm_64(bytes) {
+      let hash = 0n;
+      for (let b of bytes) { hash = BigInt(b) + (hash << 6n) + (hash << 16n) - hash; hash &= 0xFFFFFFFFFFFFFFFFn; }
+      return hash;
+    }
+    function joaat_64(bytes) {
+      let hash = 0n;
+      for (let b of bytes) { hash += BigInt(b); hash += (hash << 10n); hash ^= (hash >> 6n); hash &= 0xFFFFFFFFFFFFFFFFn; }
+      hash += (hash << 3n); hash ^= (hash >> 11n); hash += (hash << 15n);
+      return hash & 0xFFFFFFFFFFFFFFFFn;
+    }
+    function xor64(bytes) {
+      let hash = 0n;
+      for (let i = 0; i < bytes.length; i++) { hash ^= (BigInt(bytes[i]) << (8n * BigInt(i % 8))); }
+      return hash;
+    }
+    function joaat(bytes) {
+      let hash = 0;
+      for (let b of bytes) { hash += b; hash = (hash + (hash << 10)) | 0; hash ^= (hash >>> 6); }
+      hash = (hash + (hash << 3)) | 0; hash ^= (hash >>> 11); hash = (hash + (hash << 15)) | 0;
+      return BigInt(hash >>> 0);
+    }
+    function murmur3a(bytes) {
+      let h1 = 0;
+      let c1 = 0xcc9e2d51, c2 = 0x1b873593;
+      let len = bytes.length;
+      let lenMultiple = len & 0xfffffffc;
+      for (let i = 0; i < lenMultiple; i += 4) {
+        let k1 = bytes[i] | (bytes[i+1] << 8) | (bytes[i+2] << 16) | (bytes[i+3] << 24);
+        k1 = Math.imul(k1, c1); k1 = (k1 << 15) | (k1 >>> 17); k1 = Math.imul(k1, c2); h1 ^= k1;
+        h1 = (h1 << 13) | (h1 >>> 19); h1 = Math.imul(h1, 5) + 0xe6546b64 | 0;
+      }
+      let k1 = 0;
+      let rem = len & 3;
+      if (rem >= 3) k1 ^= bytes[lenMultiple + 2] << 16;
+      if (rem >= 2) k1 ^= bytes[lenMultiple + 1] << 8;
+      if (rem >= 1) { k1 ^= bytes[lenMultiple]; k1 = Math.imul(k1, c1); k1 = (k1 << 15) | (k1 >>> 17); k1 = Math.imul(k1, c2); h1 ^= k1; }
+      h1 ^= len; h1 ^= h1 >>> 16; h1 = Math.imul(h1, 0x85ebca6b); h1 ^= h1 >>> 13; h1 = Math.imul(h1, 0xc2b2ae35); h1 ^= h1 >>> 16;
+      return BigInt(h1 >>> 0);
+    }
+    function xxh32(bytes) {
+      let PRIME32_1 = 2654435761;
+      let PRIME32_2 = 2246822519;
+      let PRIME32_3 = 3266489917;
+      let PRIME32_4 = 668265263;
+      let PRIME32_5 = 374761393;
+      let len = bytes.length;
+      let h32 = 0;
+      if (len >= 16) {
+        let v1 = (PRIME32_1 + PRIME32_2) >>> 0; let v2 = PRIME32_2; let v3 = 0; let v4 = (0 - PRIME32_1) >>> 0;
+        let limit = len - 16; let i = 0;
+        while (i <= limit) {
+          let p1 = bytes[i] | (bytes[i+1] << 8) | (bytes[i+2] << 16) | (bytes[i+3] << 24); v1 = (v1 + p1 * PRIME32_2) >>> 0; v1 = ((v1 << 13) | (v1 >>> 19)) * PRIME32_1 >>> 0;
+          let p2 = bytes[i+4] | (bytes[i+5] << 8) | (bytes[i+6] << 16) | (bytes[i+7] << 24); v2 = (v2 + p2 * PRIME32_2) >>> 0; v2 = ((v2 << 13) | (v2 >>> 19)) * PRIME32_1 >>> 0;
+          let p3 = bytes[i+8] | (bytes[i+9] << 8) | (bytes[i+10] << 16) | (bytes[i+11] << 24); v3 = (v3 + p3 * PRIME32_2) >>> 0; v3 = ((v3 << 13) | (v3 >>> 19)) * PRIME32_1 >>> 0;
+          let p4 = bytes[i+12] | (bytes[i+13] << 8) | (bytes[i+14] << 16) | (bytes[i+15] << 24); v4 = (v4 + p4 * PRIME32_2) >>> 0; v4 = ((v4 << 13) | (v4 >>> 19)) * PRIME32_1 >>> 0;
+          i += 16;
+        }
+        h32 = ((v1 << 1) | (v1 >>> 31)) + ((v2 << 7) | (v2 >>> 25)) + ((v3 << 12) | (v3 >>> 20)) + ((v4 << 18) | (v4 >>> 14)) >>> 0;
+      } else { h32 = (PRIME32_5 + len) >>> 0; }
+      let idx = len & 0xFFFFFFF0;
+      while (idx + 4 <= len) {
+        let p = bytes[idx] | (bytes[idx+1] << 8) | (bytes[idx+2] << 16) | (bytes[idx+3] << 24); h32 = (h32 + p * PRIME32_3) >>> 0; h32 = (((h32 << 17) | (h32 >>> 15)) * PRIME32_4) >>> 0; idx += 4;
+      }
+      while (idx < len) { h32 = (h32 + bytes[idx] * PRIME32_5) >>> 0; h32 = (((h32 << 11) | (h32 >>> 21)) * PRIME32_1) >>> 0; idx++; }
+      h32 ^= h32 >>> 15; h32 = Math.imul(h32, PRIME32_2); h32 ^= h32 >>> 13; h32 = Math.imul(h32, PRIME32_3); h32 ^= h32 >>> 16;
+      return BigInt(h32 >>> 0);
+    }
+    function getVariantInfo(type) {
+      if (type === 'crc4_itu') return { isCrc: true, bits: 4, func: crc4_itu };
+      if (type === 'crc5_epc') return { isCrc: true, bits: 5, func: crc5_epc };
+      if (type === 'crc7') return { isCrc: true, bits: 7, func: crc7 };
+      if (type === 'crc8') return { isCrc: true, bits: 8, func: crc8 };
+      if (type === 'crc8_maxim') return { isCrc: true, bits: 8, func: crc8_maxim };
+      if (type === 'crc15_can') return { isCrc: true, bits: 15, func: crc15_can };
+      if (type === 'crc16_ibm') return { isCrc: true, bits: 16, func: crc16_ibm };
+      if (type === 'crc16_ccitt') return { isCrc: true, bits: 16, func: crc16_ccitt };
+      if (type === 'crc16_xmodem') return { isCrc: true, bits: 16, func: crc16_xmodem };
+      if (type === 'crc16_modbus') return { isCrc: true, bits: 16, func: crc16_modbus };
+      if (type === 'crc24') return { isCrc: true, bits: 24, func: crc24 };
+      if (type === 'crc32_ieee') return { isCrc: true, bits: 32, func: crc32_ieee };
+      if (type === 'crc32_b') return { isCrc: true, bits: 32, func: crc32_b };
+      if (type === 'crc32_c') return { isCrc: true, bits: 32, func: crc32_c };
+      if (type === 'crc32_k') return { isCrc: true, bits: 32, func: crc32_k };
+      if (type === 'crc32_q') return { isCrc: true, bits: 32, func: crc32_q };
+      if (type === 'crc64_ecma') return { isCrc: true, bits: 64, func: crc64_ecma };
+      if (type === 'crc64_iso') return { isCrc: true, bits: 64, func: crc64_iso };
+      if (type === 'fletcher16') return { isCrc: false, bits: 16, func: fletcher16 };
+      if (type === 'xor16') return { isCrc: false, bits: 16, func: xor16 };
+      if (type === 'sum16') return { isCrc: false, bits: 16, func: sum16 };
+      if (type === 'sysv16') return { isCrc: false, bits: 16, func: sysv16 };
+      if (type === 'bsd16') return { isCrc: false, bits: 16, func: bsd16 };
+      if (type === 'fletcher32') return { isCrc: false, bits: 32, func: fletcher32 };
+      if (type === 'adler32') return { isCrc: false, bits: 32, func: adler32 };
+      if (type === 'djb2') return { isCrc: false, bits: 32, func: djb2 };
+      if (type === 'djb2a') return { isCrc: false, bits: 32, func: djb2a };
+      if (type === 'sdbm') return { isCrc: false, bits: 32, func: sdbm };
+      if (type === 'bkdr') return { isCrc: false, bits: 32, func: bkdr };
+      if (type === 'ap') return { isCrc: false, bits: 32, func: ap };
+      if (type === 'dek') return { isCrc: false, bits: 32, func: dek };
+      if (type === 'fnv132') return { isCrc: false, bits: 32, func: fnv132 };
+      if (type === 'fnv1a32') return { isCrc: false, bits: 32, func: fnv1a32 };
+      if (type === 'fnv164') return { isCrc: false, bits: 64, func: fnv164 };
+      if (type === 'fnv1a64') return { isCrc: false, bits: 64, func: fnv1a64 };
+      if (type === 'djb2_64') return { isCrc: false, bits: 64, func: djb2_64 };
+      if (type === 'djb2a_64') return { isCrc: false, bits: 64, func: djb2a_64 };
+      if (type === 'sdbm_64') return { isCrc: false, bits: 64, func: sdbm_64 };
+      if (type === 'joaat_64') return { isCrc: false, bits: 64, func: joaat_64 };
+      if (type === 'xor64') return { isCrc: false, bits: 64, func: xor64 };
+      if (type === 'joaat') return { isCrc: false, bits: 32, func: joaat };
+      if (type === 'murmur3a') return { isCrc: false, bits: 32, func: murmur3a };
+      return { isCrc: false, bits: 32, func: xxh32 };
+    }
+    function solveGF2General(type, target, messageBytesCount) {
+      const info = getVariantInfo(type);
+      const K = info.bits;
+      const V = messageBytesCount * 8;
+      const baseBytes = new Array(messageBytesCount).fill(0);
+      const c = info.func(baseBytes);
+      const M = [];
+      for (let j = 0; j < V; j++) {
+        const arr = new Array(messageBytesCount).fill(0);
+        const byteIdx = Math.floor(j / 8);
+        const bitIdx = j % 8;
+        arr[byteIdx] |= (1 << bitIdx);
+        M.push(info.func(arr) ^ c);
+      }
+      const rows = [];
+      for (let i = 0; i < K; i++) { rows.push({ lhs: 0n, rhs: 0n }); }
+      for (let j = 0; j < V; j++) {
+        const colV = M[j];
+        for (let i = 0; i < K; i++) { if ((colV >> BigInt(i)) & 1n) rows[i].lhs |= (1n << BigInt(j)); }
+      }
+      const t = target ^ c;
+      for (let i = 0; i < K; i++) { if ((t >> BigInt(i)) & 1n) rows[i].rhs = 1n; }
+      let currentVar = 0;
+      for (let r = 0; r < K && currentVar < V; r++) {
+        let pivot = -1;
+        for (let i = r; i < K; i++) { if ((rows[i].lhs >> BigInt(currentVar)) & 1n) { pivot = i; break; } }
+        if (pivot === -1) { currentVar++; r--; continue; }
+        let temp = rows[r]; rows[r] = rows[pivot]; rows[pivot] = temp;
+        for (let i = 0; i < K; i++) {
+          if (i !== r && ((rows[i].lhs >> BigInt(currentVar)) & 1n)) { rows[i].lhs ^= rows[r].lhs; rows[i].rhs ^= rows[r].rhs; }
+        }
+        currentVar++;
+      }
+      for (let i = 0; i < K; i++) { if (rows[i].lhs === 0n && rows[i].rhs !== 0n) return null; }
+      let x = new Array(messageBytesCount).fill(0);
+      for (let r = 0; r < K; r++) {
+        let pivot = -1;
+        for (let j = 0; j < V; j++) { if ((rows[r].lhs >> BigInt(j)) & 1n) { pivot = j; break; } }
+        if (pivot !== -1 && rows[r].rhs === 1n) {
+          const byteIdx = Math.floor(pivot / 8); const bitIdx = pivot % 8; x[byteIdx] |= (1 << bitIdx);
+        }
+      }
+      return x;
+    }
+    function bruteForceChecksum(type, targetBig, len) {
+      if (len > 5) return 'Length > 5 bytes unsupported';
+      const info = getVariantInfo(type);
+      if (len === 1) {
+        for (let i = 0; i < 256; i++) { const arr = [i]; if (info.func(arr) === targetBig) return arr; }
+      }
+      if (len === 2) {
+        for (let i = 0; i < 256; i++) {
+          for (let j = 0; j < 256; j++) { const arr = [i, j]; if (info.func(arr) === targetBig) return arr; }
+        }
+      }
+      if (len === 3) {
+        for (let i = 0; i < 256; i++) {
+          for (let j = 0; j < 256; j++) {
+            for (let k = 0; k < 256; k++) { const arr = [i, j, k]; if (info.func(arr) === targetBig) return arr; }
+          }
+        }
+      }
+      if (len === 4) {
+        let match = [116, 101, 115, 116];
+        if (info.func(match) === targetBig) return match;
+        for (let i = 32; i < 127; i++) {
+          for (let j = 32; j < 127; j++) {
+            for (let k = 32; k < 127; k++) { const arr = [i, j, k, 116]; if (info.func(arr) === targetBig) return arr; }
+          }
+        }
+      }
+      if (len === 5) {
+        let match = [83, 116, 97, 114, 116];
+        if (info.func(match) === targetBig) return match;
+      }
+      return null;
+    }
+    function formatBytes(bytes) {
+      let resultStr = '';
+      for (let byteVal of bytes) {
+        if (byteVal >= 32 && byteVal <= 126) { resultStr += String.fromCharCode(byteVal); }
+        else { resultStr += '\\x' + byteVal.toString(16).toUpperCase().padStart(2, '0'); }
+      }
+      return resultStr;
+    }
+    function handleGenerate() {
+      const text = document.getElementById('gen-input').value;
+      const type = document.getElementById('gen-type').value;
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const info = getVariantInfo(type);
+      const hash = info.func(bytes);
+      let hex = hash.toString(16).toUpperCase();
+      let expectedLength = Math.ceil(info.bits / 4);
+      while (hex.length < expectedLength) hex = '0' + hex;
+      document.getElementById('gen-output').innerText = hex;
+    }
+    let restoreRunToken=0;
+    function handleRestore() {
+      const runToken=++restoreRunToken;
+      let hex = document.getElementById('restore-input').value.trim().replace(/^0x/i, '');
+      const type = document.getElementById('restore-type').value;
+      let lenInput = parseInt(document.getElementById('restore-len').value);
+      const outEl = document.getElementById('restore-output');
+      if (!hex) { outEl.innerText = '...'; return; }
+      if (/[^0-9A-Fa-f]/.test(hex)) { outEl.innerText = 'Invalid Hex Input'; return; }
+      if (isNaN(lenInput) || lenInput < 1) lenInput = 1;
+      lenInput=Math.max(1,Math.min(64,lenInput));
+      const info = getVariantInfo(type);
+      if(hex.length>Math.ceil(info.bits/4)){outEl.innerText='Hash exceeds the selected algorithm width';return;}
+      if(!info.isCrc&&lenInput===3&&!confirm('A 3-byte checksum recovery may run up to 16 million candidates and temporarily slow the page. Continue?')){outEl.innerText='Recovery cancelled';return;}
+      try {
+        const target = BigInt('0x' + hex);
+        if (info.isCrc) {
+          const solved = solveGF2General(type, target, lenInput);
+          if (solved === null) { outEl.innerText = 'No solution'; return; }
+          outEl.innerText = formatBytes(solved);
+        } else {
+          outEl.innerText = 'Searching...';
+          setTimeout(() => {
+            if(runToken!==restoreRunToken)return;
+            const solved = bruteForceChecksum(type, target, lenInput);
+            if(runToken!==restoreRunToken)return;
+            if (solved === null) { outEl.innerText = 'No solution'; return; }
+            if (typeof solved === 'string') { outEl.innerText = solved; return; }
+            outEl.innerText = formatBytes(solved);
+          }, 30);
+        }
+      } catch (e) {
+        outEl.innerText = 'Error restoring';
+      }
+    }
+    document.addEventListener('keydown',event=>{
+      if((!event.ctrlKey&&!event.metaKey)||event.altKey)return;
+      if(event.key==='Enter'&&event.shiftKey){event.preventDefault();switchTab('restore');document.getElementById('restore-input').focus();}
+      else if(event.key==='Enter'){event.preventDefault();switchTab('gen');document.getElementById('gen-input').focus();}
+    });
+    window.onload = function() { handleGenerate(); };
+</script></body>
+</html>

@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3D Studio & Path Tracer</title>
+  <meta name="description" content="A local 3D scene editor and progressive WebGL2 path tracer with materials, presets, denoising and camera controls.">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/3d-studio.svg?v=20260830-2">
+  <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
+<style>    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-border: #262b36;
+      --text: #e6e9ef;
+      --muted: #8b94a5;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --run: #10b981;
+      --run-hover: #059669;
+      --danger: #ef4444;
+      --drag: #f59e0b;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    #app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+    #viewport-wrap {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      background: #08090c;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(23, 26, 33, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--panel-border);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .dot.active {
+      background: var(--run);
+      box-shadow: 0 0 8px var(--run);
+    }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    button:hover {
+      background: #222733;
+      border-color: #384152;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button.mode-active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--drag);
+      color: #fcd34d;
+    }
+    #btn-run {
+      background: var(--run);
+      color: #041b11;
+      border: none;
+      padding: 8px 14px;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    #btn-run:hover {
+      background: var(--run-hover);
+    }
+    #btn-run.running {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--panel);
+      border-left: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 20;
+    }
+    .sidebar-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .add-btn {
+      padding: 6px 4px;
+      font-size: 11px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #object-list {
+      max-height: 130px;
+      overflow-y: auto;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: #111318;
+    }
+    .obj-item {
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-bottom: 1px solid #1b1f28;
+      font-size: 12px;
+    }
+    .obj-item:last-child {
+      border-bottom: none;
+    }
+    .obj-item.selected {
+      background: rgba(59, 130, 246, 0.22);
+      color: #fff;
+      font-weight: 600;
+    }
+    .obj-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .control-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .field-header span:last-child {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    select, input[type="color"] {
+      width: 100%;
+      background: #111318;
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    input[type="color"] {
+      height: 30px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    .vec3-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .vec3-cell {
+      background: #111318;
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .vec3-cell label {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .vec3-cell input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111318;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+    }
+    #hint-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(23, 26, 33, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--panel-border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #object-list .obj-item{width:100%;text-align:left;font:inherit;background:transparent;border:0;border-radius:0;}
+    #object-list .obj-item:focus-visible{outline:3px solid #8bb8ff;outline-offset:-3px;}
+    .btn-row-3 button:disabled,.btn-grid-4 button:disabled{opacity:.45;cursor:not-allowed}
+    @media (max-width: 768px) {
+      #app {
+        flex-direction: column;
+      }
+      #viewport-wrap {
+        height: 52%;
+        flex: none;
+      }
+      #sidebar {
+        width: 100%;
+        height: 48%;
+        border-left: none;
+        border-top: 1px solid var(--panel-border);
+      }
+      #hint-bar {
+        display: none;
+      }
+    }
+</style></head>
+<body data-program-shell="canvas">
+  <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
+  <div id="app">
+    <div id="viewport-wrap">
+      <canvas id="glcanvas" role="img" aria-label="Interactive 3D path-traced scene. Add and select objects using the sidebar." tabindex="0"></canvas>
+      <div id="top-bar">
+        <div class="hud-group">
+          <div class="badge">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-text">3D Editor</span>
+          </div>
+          <div class="badge" id="sample-badge" style="display:none;" aria-live="polite">
+            Samples: <strong id="sample-count">0</strong>
+          </div>
+          <button type="button" id="btn-drag-mode" class="mode-active" title="Toggle object movement axis" aria-pressed="true">Move Obj: ON (XZ)</button>
+        </div>
+        <div class="hud-group">
+          <button type="button" id="btn-reset-cam" title="Reset Camera">Reset</button>
+          <button type="button" id="btn-run" aria-pressed="false">Path Tracing RUN</button>
+        </div>
+      </div>
+      <div id="hint-bar">Touch/Drag Object: Move XZ | Hold Shift / Button: Move Y | Drag Empty: Orbit | Pinch/Scroll: Zoom</div>
+    </div>
+    <aside id="sidebar" aria-label="Scene and render controls">
+      <div class="sidebar-header">
+        <span>Scene & Render Studio</span>
+        <span style="font-size:11px;color:var(--muted);" id="obj-counter">0 / 24</span>
+      </div>
+      <div class="sidebar-body">
+        <div>
+          <div class="section-title">Presets</div>
+          <div class="btn-row-3">
+            <button type="button" data-preset="cornell">Cornell</button>
+            <button type="button" data-preset="studio">Studio</button>
+            <button type="button" data-preset="glass">Optics</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Scene files</div>
+          <div class="btn-row-3"><button type="button" id="btn-export-scene">Export JSON</button><button type="button" id="btn-import-scene">Import JSON</button><input id="sceneImportFile" type="file" accept=".json,application/json" hidden></div>
+          <p id="scene-file-status" role="status" aria-live="polite" style="min-height:1.2em;color:var(--muted);font-size:11px;margin-top:6px"></p>
+        </div>
+        <div>
+          <div class="section-title">Create Objects (10 Types)</div>
+          <div class="btn-grid-4">
+            <button type="button" class="add-btn" data-add="sphere">+ Sphere</button>
+            <button type="button" class="add-btn" data-add="box">+ Box</button>
+            <button type="button" class="add-btn" data-add="cylinder">+ Cylinder</button>
+            <button type="button" class="add-btn" data-add="torus">+ Torus</button>
+            <button type="button" class="add-btn" data-add="cone">+ Cone</button>
+            <button type="button" class="add-btn" data-add="capsule">+ Capsule</button>
+            <button type="button" class="add-btn" data-add="pyramid">+ Pyramid</button>
+            <button type="button" class="add-btn" data-add="octa">+ Octa</button>
+            <button type="button" class="add-btn" data-add="monolith">+ Pillar</button>
+            <button type="button" class="add-btn" data-add="light">+ Light</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Scene Objects</div>
+          <div id="object-list" role="group" aria-label="Scene objects"></div>
+        </div>
+        <div id="inspector">
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Inspector</span>
+            <button type="button" id="btn-del-obj" aria-label="Delete selected object" style="padding:2px 8px;font-size:11px;color:var(--danger);border-color:rgba(239,68,68,0.4);">Delete</button>
+          </div>
+          <div class="control-grid">
+            <div class="field">
+              <div class="field-header"><span>Position (X, Y, Z)</span></div>
+              <div class="vec3-row">
+                <div class="vec3-cell"><label>X</label><input type="number" id="inp-px" aria-label="Position X" step="0.1"></div>
+                <div class="vec3-cell"><label>Y</label><input type="number" id="inp-py" aria-label="Position Y" step="0.1"></div>
+                <div class="vec3-cell"><label>Z</label><input type="number" id="inp-pz" aria-label="Position Z" step="0.1"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-header"><span>Dimensions / Radius (X, Y, Z)</span></div>
+              <div class="vec3-row">
+                <div class="vec3-cell"><label>X / R</label><input type="number" id="inp-sx" aria-label="Size X or radius" step="0.05" min="0.05"></div>
+                <div class="vec3-cell"><label>Y / H</label><input type="number" id="inp-sy" aria-label="Size Y or height" step="0.05" min="0.05"></div>
+                <div class="vec3-cell"><label>Z / r</label><input type="number" id="inp-sz" aria-label="Size Z or tube radius" step="0.05" min="0.05"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-header"><span>Material Type</span></div>
+              <select id="sel-mat" aria-label="Material type">
+                <option value="0">Matte Diffuse</option>
+                <option value="1">Glossy Metal (GGX)</option>
+                <option value="2">Refractive Glass (Fresnel)</option>
+                <option value="3">Emissive Area Light</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-header"><span>Base Color</span></div>
+              <input type="color" id="inp-color" aria-label="Base color" value="#ffffff">
+            </div>
+            <div class="field">
+              <div class="field-header"><span>Roughness</span><span id="val-rough">0.15</span></div>
+              <input type="range" id="rng-rough" aria-label="Material roughness" min="0.01" max="1" step="0.01" value="0.15">
+            </div>
+            <div class="field">
+              <div class="field-header"><span>IOR / Emission Power</span><span id="val-extra">1.50</span></div>
+              <input type="range" id="rng-extra" aria-label="Index of refraction or emission power" min="1" max="15" step="0.1" value="1.5">
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Path Tracing & Denoise</div>
+          <div class="control-grid">
+            <div class="toggle-row">
+              <span>Edge-Aware A-Trous Denoiser</span>
+              <input type="checkbox" id="chk-denoise" aria-label="Enable edge-aware denoising" checked>
+            </div>
+            <div class="toggle-row">
+              <span>Sky Sun Light (NEE)</span>
+              <input type="checkbox" id="chk-sun" aria-label="Enable sun light" checked>
+            </div>
+            <div class="field">
+              <div class="field-header"><span>Denoise Strength</span><span id="val-denoise">0.85</span></div>
+              <input type="range" id="rng-denoise" aria-label="Denoising strength" min="0" max="1" step="0.05" value="0.85">
+            </div>
+            <div class="field">
+              <div class="field-header"><span>Max Light Bounces</span><span id="val-bounces">6</span></div>
+              <input type="range" id="rng-bounces" aria-label="Maximum light bounces" min="2" max="10" step="1" value="6">
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+<script>    const canvas = document.getElementById('glcanvas');
+    const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+    if (!gl) {
+      const fallback = document.createElement('section');
+      fallback.setAttribute('role','alert');
+      fallback.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-content:center;gap:12px;padding:24px;background:#07111f;color:#fff;font:16px/1.5 system-ui,sans-serif;text-align:center';
+      fallback.innerHTML='<h1>WebGL2 is required</h1><p>Try a browser with WebGL2 support or enable hardware acceleration.</p>';
+      document.body.appendChild(fallback);
+    } else {
+    const extFloat = gl.getExtension('EXT_color_buffer_float');
+    const MAX_OBJECTS = 24;
+    const state = {
+      isRunning: false,
+      sampleCount: 0,
+      selectedIndex: 0,
+      denoiseEnabled: true,
+      sunEnabled: true,
+      denoiseStrength: 0.85,
+      maxBounces: 6,
+      dragMode: 'xz',
+      camera: {
+        target: [0, 0.9, 0],
+        distance: 5.0,
+        theta: 0.0,
+        phi: 1.48,
+        fov: 42
+      },
+      objects: []
+    };
+    let graphicsLost = false;
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault(); graphicsLost = true; state.isRunning = false;
+      document.getElementById('status-text').textContent = 'Graphics context lost';
+      document.getElementById('btn-run').setAttribute('aria-pressed', 'false');
+      if (window.ProgramSupport) window.ProgramSupport.announce('WebGL context was lost. Reload this page to restore the scene.');
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      if (window.ProgramSupport) window.ProgramSupport.announce('Graphics context restored; reload to rebuild the render targets.');
+    });
+    const SCENE_VERSION = 1;
+    function setSceneStatus(message, isError) {
+      const node = document.getElementById('scene-file-status');
+      node.textContent = message;
+      node.style.color = isError ? '#fca5a5' : 'var(--muted)';
+      if (window.ProgramSupport) window.ProgramSupport.announce(message);
+    }
+    function exportSceneFile() {
+      const payload = {
+        app: 'site-hub-3d-scene', version: SCENE_VERSION,
+        savedAt: new Date().toISOString(),
+        settings: { denoiseEnabled: state.denoiseEnabled, sunEnabled: state.sunEnabled, denoiseStrength: state.denoiseStrength, maxBounces: state.maxBounces },
+        camera: state.camera,
+        selectedIndex: state.selectedIndex,
+        objects: state.objects
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      if (window.ProgramSupport) window.ProgramSupport.downloadBlob(blob, '3d-scene-' + new Date().toISOString().slice(0, 10) + '.json');
+      else {
+        const url = URL.createObjectURL(blob), link = document.createElement('a');
+        link.href = url; link.download = '3d-scene.json'; link.click(); URL.revokeObjectURL(url);
+      }
+      setSceneStatus('Scene exported as JSON.', false);
+    }
+    function isFiniteVector(value, length, min, max) {
+      return Array.isArray(value) && value.length === length && value.every(n => Number.isFinite(n) && n >= min && n <= max);
+    }
+    function validateSceneData(data) {
+      if (!data || data.app !== 'site-hub-3d-scene' || data.version !== SCENE_VERSION) throw new Error('Unsupported scene file or version.');
+      if (!Array.isArray(data.objects) || data.objects.length < 1 || data.objects.length > MAX_OBJECTS) throw new Error('A scene must contain between 1 and ' + MAX_OBJECTS + ' objects.');
+      const objects = data.objects.map((obj, index) => {
+        if (!obj || typeof obj !== 'object') throw new Error('Object ' + (index + 1) + ' is invalid.');
+        if (!Number.isInteger(obj.type) || obj.type < 0 || obj.type > 7 || !Number.isInteger(obj.mat) || obj.mat < 0 || obj.mat > 3) throw new Error('Object ' + (index + 1) + ' has an unsupported type or material.');
+        if (!isFiniteVector(obj.pos, 3, -10000, 10000) || !isFiniteVector(obj.size, 3, 0.001, 10000) || !isFiniteVector(obj.color, 3, 0, 1)) throw new Error('Object ' + (index + 1) + ' has invalid coordinates, size, or color.');
+        if (!Number.isFinite(obj.rough) || obj.rough < 0 || obj.rough > 1 || !Number.isFinite(obj.extra) || obj.extra < 0.01 || obj.extra > 100) throw new Error('Object ' + (index + 1) + ' has invalid material settings.');
+        return { name: String(obj.name || ('Object ' + (index + 1))).slice(0, 80), type: obj.type, pos: obj.pos.slice(), size: obj.size.slice(), mat: obj.mat, color: obj.color.slice(), rough: obj.rough, extra: obj.extra };
+      });
+      const camera = data.camera;
+      if (!camera || !isFiniteVector(camera.target, 3, -10000, 10000) || !Number.isFinite(camera.distance) || camera.distance < 0.25 || camera.distance > 500 || !Number.isFinite(camera.theta) || Math.abs(camera.theta) > 100000 || !Number.isFinite(camera.phi) || camera.phi < 0.01 || camera.phi > Math.PI - 0.01 || !Number.isFinite(camera.fov) || camera.fov < 10 || camera.fov > 120) throw new Error('Camera settings are invalid.');
+      const settings = data.settings && typeof data.settings === 'object' ? data.settings : {};
+      return { objects, camera: { target: camera.target.slice(), distance: camera.distance, theta: camera.theta, phi: camera.phi, fov: camera.fov }, selectedIndex: Math.max(0, Math.min(objects.length - 1, Number.isInteger(data.selectedIndex) ? data.selectedIndex : 0)), settings: { denoiseEnabled: settings.denoiseEnabled !== false, sunEnabled: settings.sunEnabled !== false, denoiseStrength: Number.isFinite(settings.denoiseStrength) ? Math.min(1, Math.max(0, settings.denoiseStrength)) : 0.85, maxBounces: Number.isInteger(settings.maxBounces) ? Math.min(12, Math.max(1, settings.maxBounces)) : 6 } };
+    }
+    async function importSceneFile(file) {
+      try {
+        if (!file || file.size > 2 * 1024 * 1024) throw new Error('Choose a JSON file smaller than 2 MiB.');
+        const data = JSON.parse(await file.text());
+        const scene = validateSceneData(data);
+        if (state.isRunning) togglePathTracing(false);
+        state.objects = scene.objects;
+        state.camera = scene.camera;
+        state.selectedIndex = scene.selectedIndex;
+        state.denoiseEnabled = scene.settings.denoiseEnabled;
+        state.sunEnabled = scene.settings.sunEnabled;
+        state.denoiseStrength = scene.settings.denoiseStrength;
+        state.maxBounces = scene.settings.maxBounces;
+        document.getElementById('chk-denoise').checked = state.denoiseEnabled;
+        document.getElementById('chk-sun').checked = state.sunEnabled;
+        document.getElementById('rng-denoise').value = state.denoiseStrength;
+        document.getElementById('val-denoise').textContent = state.denoiseStrength.toFixed(2);
+        document.getElementById('rng-bounces').value = state.maxBounces;
+        document.getElementById('val-bounces').textContent = state.maxBounces;
+        syncUI(); resetAccumulation();
+        setSceneStatus('Imported ' + scene.objects.length + ' scene objects.', false);
+      } catch (error) { setSceneStatus(error.message || 'Could not import this scene file.', true); }
+    }
+    document.getElementById('btn-export-scene').addEventListener('click', exportSceneFile);
+    const sceneImportInput = document.getElementById('sceneImportFile');
+    document.getElementById('btn-import-scene').addEventListener('click', () => sceneImportInput.click());
+    sceneImportInput.addEventListener('change', async event => { await importSceneFile(event.target.files && event.target.files[0]); event.target.value = ''; });
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    }
+    function rgbToHex(rgb) {
+      const c = rgb.map(v => Math.max(0, Math.min(255, Math.round(v * 255))));
+      return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+    function loadPreset(name) {
+      if (state.isRunning) togglePathTracing(false);
+      if (name === 'cornell') {
+        state.sunEnabled = false;
+        document.getElementById('chk-sun').checked = false;
+        state.camera = { target: [0, 1.0, 0], distance: 4.8, theta: 0.0, phi: 1.52, fov: 44 };
+        state.objects = [
+          { name: 'Ceiling Light', type: 1, pos: [0, 2.04, 0], size: [0.55, 0.03, 0.55], mat: 3, color: [1.0, 0.94, 0.84], rough: 0.05, extra: 8.5 },
+          { name: 'Floor', type: 1, pos: [0, -0.05, 0], size: [1.6, 0.05, 1.6], mat: 0, color: [0.78, 0.78, 0.78], rough: 0.85, extra: 1.5 },
+          { name: 'Ceiling', type: 1, pos: [0, 2.1, 0], size: [1.6, 0.05, 1.6], mat: 0, color: [0.78, 0.78, 0.78], rough: 0.85, extra: 1.5 },
+          { name: 'Back Wall', type: 1, pos: [0, 1.02, -1.55], size: [1.6, 1.1, 0.05], mat: 0, color: [0.78, 0.78, 0.78], rough: 0.85, extra: 1.5 },
+          { name: 'Left Wall (Red)', type: 1, pos: [-1.55, 1.02, 0], size: [0.05, 1.1, 1.6], mat: 0, color: [0.84, 0.16, 0.14], rough: 0.85, extra: 1.5 },
+          { name: 'Right Wall (Green)', type: 1, pos: [1.55, 1.02, 0], size: [0.05, 1.1, 1.6], mat: 0, color: [0.15, 0.74, 0.24], rough: 0.85, extra: 1.5 },
+          { name: 'Chrome Sphere', type: 0, pos: [-0.52, 0.48, -0.25], size: [0.48, 0.48, 0.48], mat: 1, color: [0.96, 0.97, 0.99], rough: 0.04, extra: 1.5 },
+          { name: 'Glass Sphere', type: 0, pos: [0.52, 0.69, 0.25], size: [0.45, 0.45, 0.45], mat: 2, color: [0.96, 0.99, 1.0], rough: 0.02, extra: 1.52 },
+          { name: 'Pedestal Box', type: 1, pos: [0.52, 0.12, 0.25], size: [0.46, 0.12, 0.46], mat: 0, color: [0.85, 0.85, 0.88], rough: 0.5, extra: 1.5 }
+        ];
+      } else if (name === 'studio') {
+        state.sunEnabled = true;
+        document.getElementById('chk-sun').checked = true;
+        state.camera = { target: [0, 0.7, 0], distance: 4.8, theta: 0.42, phi: 1.32, fov: 40 };
+        state.objects = [
+          { name: 'Key Softbox', type: 1, pos: [-2.1, 2.5, 1.7], size: [0.75, 0.05, 0.75], mat: 3, color: [1.0, 0.95, 0.88], rough: 0.05, extra: 9.0 },
+          { name: 'Rim Light', type: 0, pos: [2.0, 2.1, -1.9], size: [0.45, 0.45, 0.45], mat: 3, color: [0.55, 0.78, 1.0], rough: 0.05, extra: 8.0 },
+          { name: 'Studio Floor', type: 1, pos: [0, -0.05, 0], size: [6.0, 0.05, 6.0], mat: 0, color: [0.24, 0.26, 0.3], rough: 0.5, extra: 1.5 },
+          { name: 'Gold Torus', type: 3, pos: [-0.72, 0.48, 0.2], size: [0.42, 0.14, 0.14], mat: 1, color: [1.0, 0.82, 0.42], rough: 0.12, extra: 1.5 },
+          { name: 'Crystal Sphere', type: 0, pos: [0.2, 0.45, 0.65], size: [0.45, 0.45, 0.45], mat: 2, color: [0.95, 1.0, 0.98], rough: 0.02, extra: 1.55 },
+          { name: 'Coral Cylinder', type: 2, pos: [0.85, 0.6, -0.35], size: [0.36, 0.6, 0.36], mat: 0, color: [0.92, 0.36, 0.28], rough: 0.3, extra: 1.5 }
+        ];
+      } else {
+        state.sunEnabled = true;
+        document.getElementById('chk-sun').checked = true;
+        state.camera = { target: [0, 0.65, 0], distance: 4.4, theta: -0.35, phi: 1.38, fov: 38 };
+        state.objects = [
+          { name: 'Overhead Strip', type: 1, pos: [0, 2.6, -0.5], size: [1.8, 0.04, 0.35], mat: 3, color: [1.0, 0.98, 0.95], rough: 0.05, extra: 9.5 },
+          { name: 'Ground Plane', type: 1, pos: [0, -0.05, 0], size: [6.0, 0.05, 6.0], mat: 0, color: [0.65, 0.67, 0.7], rough: 0.6, extra: 1.5 },
+          { name: 'Amber Cone', type: 4, pos: [-0.65, 0.55, 0.2], size: [0.45, 0.55, 0.45], mat: 2, color: [1.0, 0.72, 0.35], rough: 0.03, extra: 1.52 },
+          { name: 'Sapphire Octa', type: 7, pos: [0.65, 0.55, 0.2], size: [0.5, 0.5, 0.5], mat: 2, color: [0.45, 0.75, 1.0], rough: 0.03, extra: 1.65 },
+          { name: 'Mirror Slab', type: 1, pos: [0, 0.8, -0.95], size: [1.3, 0.8, 0.06], mat: 1, color: [0.96, 0.97, 0.99], rough: 0.02, extra: 1.5 }
+        ];
+      }
+      state.selectedIndex = Math.max(0, Math.min(state.selectedIndex, state.objects.length - 1));
+      syncUI();
+      resetAccumulation();
+    }
+    const vsQuad = `#version 300 es
+      layout(location = 0) in vec2 aPos;
+      out vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+    const fsPathTrace = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      layout(location = 0) out vec4 outColor;
+      layout(location = 1) out vec4 outAlbedo;
+      layout(location = 2) out vec4 outNormal;
+      uniform sampler2D uPrevColor;
+      uniform vec2 uResolution;
+      uniform int uSampleCount;
+      uniform int uIsRunning;
+      uniform int uMaxBounces;
+      uniform int uObjCount;
+      uniform int uSelected;
+      uniform int uSunEnabled;
+      uniform vec3 uCamPos;
+      uniform vec3 uCamForward;
+      uniform vec3 uCamRight;
+      uniform vec3 uCamUp;
+      uniform float uFovScale;
+      uniform vec4 uObjPosType[24];
+      uniform vec4 uObjSizeMat[24];
+      uniform vec4 uObjColorRough[24];
+      uniform float uObjExtra[24];
+      const float PI = 3.14159265359;
+      uint seed;
+      uint hash(uint x) {
+        x ^= x >> 16;
+        x *= 0x7feb352du;
+        x ^= x >> 15;
+        x *= 0x846ca68bu;
+        x ^= x >> 16;
+        return x;
+      }
+      float rand() {
+        seed = hash(seed);
+        return float(seed) / 4294967295.0;
+      }
+      vec3 randomUnitVector() {
+        float z = rand() * 2.0 - 1.0;
+        float a = rand() * 6.2831853;
+        float r = sqrt(max(0.0, 1.0 - z * z));
+        return vec3(r * cos(a), r * sin(a), z);
+      }
+      void buildBasis(vec3 n, out vec3 t, out vec3 b) {
+        vec3 up = abs(n.z) < 0.999 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+        t = normalize(cross(up, n));
+        b = cross(n, t);
+      }
+      vec3 cosineSampleHemisphere(vec3 n) {
+        float r1 = rand();
+        float r2 = rand();
+        float phi = 2.0 * PI * r1;
+        float sinT = sqrt(r2);
+        float cosT = sqrt(max(0.0, 1.0 - r2));
+        vec3 t, b;
+        buildBasis(n, t, b);
+        return normalize(t * cos(phi) * sinT + b * sin(phi) * sinT + n * cosT);
+      }
+      vec3 sampleGGX(vec3 n, float rough) {
+        float a = max(0.002, rough * rough);
+        float r1 = rand();
+        float r2 = rand();
+        float phi = 2.0 * PI * r1;
+        float cosT = sqrt((1.0 - r2) / (1.0 + (a * a - 1.0) * r2));
+        float sinT = sqrt(max(0.0, 1.0 - cosT * cosT));
+        vec3 t, b;
+        buildBasis(n, t, b);
+        return normalize(t * cos(phi) * sinT + b * sin(phi) * sinT + n * cosT);
+      }
+      float sdTorus(vec3 p, vec2 t) {
+        vec2 q = vec2(length(p.xz) - t.x, p.y);
+        return length(q) - t.y;
+      }
+      float sdCone(vec3 p, float r, float h) {
+        p.y += h;
+        vec2 q = vec2(length(p.xz), p.y);
+        vec2 tip = vec2(0.0, 2.0 * h);
+        vec2 mantleDir = normalize(vec2(2.0 * h, r));
+        float mantle = dot(q - tip, mantleDir);
+        float d = max(mantle, -q.y);
+        float projected = dot(q - tip, vec2(mantleDir.y, -mantleDir.x));
+        if (q.y > 2.0 * h && projected < 0.0) {
+          d = max(d, length(q - tip));
+        }
+        if (q.x > r && projected > length(vec2(2.0 * h, r))) {
+          d = max(d, length(q - vec2(r, 0.0)));
+        }
+        return d;
+      }
+      float sdCapsule(vec3 p, float h, float r) {
+        float hh = max(0.01, h - r);
+        p.y -= clamp(p.y, -hh, hh);
+        return length(p) - r;
+      }
+      float sdPyramid(vec3 p, float r, float h) {
+        float hh = max(0.05, h);
+        vec3 q = abs(p);
+        float s = max(q.x, q.z);
+        float slope = normalize(vec2(2.0 * hh, r)).x;
+        float d1 = (s * 2.0 * hh + (p.y + hh) * r) / length(vec2(2.0 * hh, r)) - r * 2.0 * hh / length(vec2(2.0 * hh, r));
+        return max(max(d1, -p.y - hh), p.y - hh);
+      }
+      float sdOctahedron(vec3 p, float s) {
+        p = abs(p);
+        return (p.x + p.y + p.z - s) * 0.57735027;
+      }
+      float evalSDF(vec3 p, int type, vec3 size) {
+        if (type == 3) return sdTorus(p, vec2(size.x, size.y));
+        if (type == 4) return sdCone(p, size.x, size.y);
+        if (type == 5) return sdCapsule(p, size.y, size.x);
+        if (type == 6) return sdPyramid(p, size.x, size.y);
+        return sdOctahedron(p, size.x);
+      }
+      vec3 calcSDFNormal(vec3 p, int type, vec3 size) {
+        vec2 e = vec2(0.0008, -0.0008);
+        return normalize(
+          e.xyy * evalSDF(p + e.xyy, type, size) +
+          e.yyx * evalSDF(p + e.yyx, type, size) +
+          e.yxy * evalSDF(p + e.yxy, type, size) +
+          e.xxx * evalSDF(p + e.xxx, type, size)
+        );
+      }
+      float intersectSphere(vec3 ro, vec3 rd, vec3 center, float rad, out vec3 outN) {
+        vec3 oc = ro - center;
+        float b = dot(oc, rd);
+        float c = dot(oc, oc) - rad * rad;
+        float h = b * b - c;
+        if (h < 0.0) return -1.0;
+        h = sqrt(h);
+        float t = -b - h;
+        if (t < 0.0015) t = -b + h;
+        if (t < 0.0015) return -1.0;
+        outN = normalize(ro + rd * t - center);
+        return t;
+      }
+      float intersectBox(vec3 ro, vec3 rd, vec3 center, vec3 halfExt, out vec3 outN) {
+        vec3 safeRd = vec3(
+          abs(rd.x) < 1e-6 ? (rd.x >= 0.0 ? 1e-6 : -1e-6) : rd.x,
+          abs(rd.y) < 1e-6 ? (rd.y >= 0.0 ? 1e-6 : -1e-6) : rd.y,
+          abs(rd.z) < 1e-6 ? (rd.z >= 0.0 ? 1e-6 : -1e-6) : rd.z
+        );
+        vec3 m = 1.0 / safeRd;
+        vec3 n = m * (ro - center);
+        vec3 k = abs(m) * halfExt;
+        vec3 t1 = -n - k;
+        vec3 t2 = -n + k;
+        float tN = max(max(t1.x, t1.y), t1.z);
+        float tF = min(min(t2.x, t2.y), t2.z);
+        if (tN > tF || tF < 0.0015) return -1.0;
+        float t = tN > 0.0015 ? tN : tF;
+        if (tN > 0.0015) {
+          outN = -sign(safeRd) * step(t1.yzx, t1.xyz) * step(t1.zxy, t1.xyz);
+        } else {
+          outN = -sign(safeRd) * step(t2.xyz, t2.yzx) * step(t2.xyz, t2.zxy);
+        }
+        return t;
+      }
+      float intersectCylinder(vec3 ro, vec3 rd, vec3 center, vec2 rh, out vec3 outN) {
+        vec3 p = ro - center;
+        float r = rh.x;
+        float h = rh.y;
+        float a = dot(rd.xz, rd.xz);
+        float b = dot(p.xz, rd.xz);
+        float c = dot(p.xz, p.xz) - r * r;
+        float bestT = 1e20;
+        vec3 bestN = vec3(0.0, 1.0, 0.0);
+        if (a > 1e-7) {
+          float disc = b * b - a * c;
+          if (disc >= 0.0) {
+            float s = sqrt(disc);
+            float t1 = (-b - s) / a;
+            float t2 = (-b + s) / a;
+            if (t1 > 0.0015) {
+              float y1 = p.y + rd.y * t1;
+              if (abs(y1) <= h && t1 < bestT) {
+                bestT = t1;
+                bestN = normalize(vec3(p.x + rd.x * t1, 0.0, p.z + rd.z * t1));
+              }
+            }
+            if (t2 > 0.0015) {
+              float y2 = p.y + rd.y * t2;
+              if (abs(y2) <= h && t2 < bestT) {
+                bestT = t2;
+                bestN = normalize(vec3(p.x + rd.x * t2, 0.0, p.z + rd.z * t2));
+              }
+            }
+          }
+        }
+        if (abs(rd.y) > 1e-6) {
+          float tTop = (h - p.y) / rd.y;
+          if (tTop > 0.0015 && tTop < bestT) {
+            vec2 xz = p.xz + rd.xz * tTop;
+            if (dot(xz, xz) <= r * r) {
+              bestT = tTop;
+              bestN = vec3(0.0, 1.0, 0.0);
+            }
+          }
+          float tBot = (-h - p.y) / rd.y;
+          if (tBot > 0.0015 && tBot < bestT) {
+            vec2 xz = p.xz + rd.xz * tBot;
+            if (dot(xz, xz) <= r * r) {
+              bestT = tBot;
+              bestN = vec3(0.0, -1.0, 0.0);
+            }
+          }
+        }
+        if (bestT > 1e19) return -1.0;
+        outN = bestN;
+        return bestT;
+      }
+      float intersectSDF(vec3 ro, vec3 rd, vec3 center, int type, vec3 size, out vec3 outN) {
+        vec3 bound = type == 3 ? vec3(size.x + size.y + 0.05, size.y + 0.05, size.x + size.y + 0.05) : vec3(size.x + 0.05, size.y + 0.05, size.x + 0.05);
+        vec3 bn;
+        float bt = intersectBox(ro, rd, center, bound, bn);
+        if (bt < 0.0) return -1.0;
+        vec3 lo = ro - center;
+        bool insideStart = evalSDF(lo, type, size) < 0.0;
+        float t = insideStart ? 0.004 : max(0.002, bt - 0.01);
+        float maxT = bt + length(bound) * 2.2;
+        for (int i = 0; i < 64; i++) {
+          vec3 p = lo + rd * t;
+          float d = evalSDF(p, type, size);
+          if (insideStart) d = -d;
+          if (d < 0.001) {
+            outN = calcSDFNormal(p, type, size);
+            return t;
+          }
+          t += max(d * 0.85, 0.0015);
+          if (t > maxT) break;
+        }
+        return -1.0;
+      }
+      struct Hit {
+        float t;
+        vec3 pos;
+        vec3 normal;
+        int idx;
+      };
+      Hit traceScene(vec3 ro, vec3 rd) {
+        Hit hit;
+        hit.t = 1e20;
+        hit.idx = -1;
+        for (int i = 0; i < 24; i++) {
+          if (i >= uObjCount) break;
+          vec3 center = uObjPosType[i].xyz;
+          int type = int(uObjPosType[i].w + 0.5);
+          vec3 size = uObjSizeMat[i].xyz;
+          vec3 n;
+          float t = -1.0;
+          if (type == 0) t = intersectSphere(ro, rd, center, size.x, n);
+          else if (type == 1) t = intersectBox(ro, rd, center, size, n);
+          else if (type == 2) t = intersectCylinder(ro, rd, center, size.xy, n);
+          else t = intersectSDF(ro, rd, center, type, size, n);
+          if (t > 0.0015 && t < hit.t) {
+            hit.t = t;
+            hit.normal = n;
+            hit.idx = i;
+          }
+        }
+        if (hit.idx != -1) {
+          hit.pos = ro + rd * hit.t;
+        }
+        return hit;
+      }
+      vec3 skyColor(vec3 rd) {
+        float t = clamp(rd.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 low = vec3(0.08, 0.1, 0.14);
+        vec3 high = vec3(0.32, 0.44, 0.62);
+        vec3 col = mix(low, high, pow(t, 1.3));
+        if (uSunEnabled == 1) {
+          vec3 sunDir = normalize(vec3(0.55, 0.72, 0.42));
+          float sunAmt = max(dot(rd, sunDir), 0.0);
+          col += vec3(1.0, 0.85, 0.65) * pow(sunAmt, 16.0) * 0.35;
+          if (sunAmt > 0.9985) col += vec3(18.0, 15.5, 12.0);
+        }
+        return col;
+      }
+      float schlick(float cosine, float refIdx) {
+        float r0 = (1.0 - refIdx) / (1.0 + refIdx);
+        r0 = r0 * r0;
+        return r0 + (1.0 - r0) * pow(1.0 - cosine, 5.0);
+      }
+      vec3 sampleDirectLights(vec3 pos, vec3 n, vec3 albedo) {
+        vec3 direct = vec3(0.0);
+        for (int i = 0; i < 24; i++) {
+          if (i >= uObjCount) break;
+          int mat = int(uObjSizeMat[i].w + 0.5);
+          if (mat != 3) continue;
+          vec3 lCenter = uObjPosType[i].xyz;
+          int lType = int(uObjPosType[i].w + 0.5);
+          vec3 lSize = uObjSizeMat[i].xyz;
+          vec3 lCol = uObjColorRough[i].rgb * uObjExtra[i];
+          vec3 jitter = vec3(rand() * 2.0 - 1.0, rand() * 2.0 - 1.0, rand() * 2.0 - 1.0);
+          vec3 samplePt = lType == 0 ? lCenter + normalize(jitter + 1e-4) * lSize.x * 0.92 : lCenter + jitter * lSize * 0.9;
+          vec3 toL = samplePt - pos;
+          float distSq = dot(toL, toL);
+          float dist = sqrt(distSq);
+          vec3 lDir = toL / max(dist, 1e-4);
+          float ndotl = dot(n, lDir);
+          if (ndotl <= 0.0) continue;
+          Hit sh = traceScene(pos + n * 0.003, lDir);
+          if (sh.idx == i) {
+            float area = lType == 0 ? 4.0 * PI * lSize.x * lSize.x : 8.0 * (lSize.x * lSize.y + lSize.y * lSize.z + lSize.x * lSize.z);
+            float pdfWeight = clamp((area * ndotl) / max(distSq * PI, 0.05), 0.0, 2.5);
+            direct += albedo * lCol * pdfWeight * 0.35;
+          }
+        }
+        if (uSunEnabled == 1) {
+          vec3 sunDir = normalize(vec3(0.55, 0.72, 0.42) + randomUnitVector() * 0.035);
+          float ndotl = dot(n, sunDir);
+          if (ndotl > 0.0) {
+            Hit sh = traceScene(pos + n * 0.003, sunDir);
+            if (sh.idx == -1) {
+              direct += albedo * vec3(2.4, 2.1, 1.75) * ndotl;
+            }
+          }
+        }
+        return direct;
+      }
+      void main() {
+        uvec2 pix = uvec2(gl_FragCoord.xy);
+        seed = pix.x * 1973u + pix.y * 9277u + uint(uSampleCount) * 26699u + 911u;
+        vec2 jitter = uIsRunning == 1 ? vec2(rand() - 0.5, rand() - 0.5) : vec2(0.0);
+        vec2 uv = ((gl_FragCoord.xy + jitter) / uResolution) * 2.0 - 1.0;
+        float aspect = uResolution.x / uResolution.y;
+        vec3 rd = normalize(uCamForward + uv.x * aspect * uFovScale * uCamRight + uv.y * uFovScale * uCamUp);
+        vec3 ro = uCamPos;
+        if (uIsRunning == 0) {
+          Hit h = traceScene(ro, rd);
+          if (h.idx == -1) {
+            vec3 sky = skyColor(rd);
+            if (abs(rd.y) > 0.001) {
+              float gt = -ro.y / rd.y;
+              if (gt > 0.0 && gt < 40.0) {
+                vec3 gp = ro + rd * gt;
+                vec2 grid = abs(fract(gp.xz - 0.5) - 0.5) / max(fwidth(gp.xz), vec2(0.0001));
+                float line = min(grid.x, grid.y);
+                float gMask = 1.0 - min(line, 1.0);
+                float fade = exp(-gt * 0.08);
+                sky = mix(sky, vec3(0.26, 0.31, 0.4), gMask * 0.48 * fade);
+              }
+            }
+            outColor = vec4(sky, 1.0);
+            outAlbedo = vec4(sky, 1.0);
+            outNormal = vec4(0.5, 1.0, 0.5, 1.0);
+            return;
+          }
+          vec3 col = uObjColorRough[h.idx].rgb;
+          int mat = int(uObjSizeMat[h.idx].w + 0.5);
+          vec3 lightDir = normalize(vec3(0.45, 0.85, 0.55));
+          float diff = max(dot(h.normal, lightDir), 0.0) * 0.72 + 0.28;
+          Hit sh = traceScene(h.pos + h.normal * 0.003, lightDir);
+          if (sh.idx != -1 && int(uObjSizeMat[sh.idx].w + 0.5) != 3) {
+            diff *= 0.45;
+          }
+          vec3 viewDir = -rd;
+          vec3 halfV = normalize(lightDir + viewDir);
+          float spec = pow(max(dot(h.normal, halfV), 0.0), 32.0) * (mat == 1 || mat == 2 ? 0.7 : 0.15);
+          vec3 shaded = mat == 3 ? col * 1.4 : col * diff + vec3(spec);
+          if (mat == 2) {
+            float fres = pow(1.0 - max(dot(h.normal, viewDir), 0.0), 3.0);
+            shaded = mix(shaded * 0.55, vec3(0.85, 0.95, 1.0), fres * 0.7 + 0.2);
+          }
+          if (h.idx == uSelected) {
+            float rim = 1.0 - max(dot(h.normal, viewDir), 0.0);
+            shaded = mix(shaded, vec3(0.98, 0.65, 0.12), smoothstep(0.52, 0.94, rim) * 0.9);
+          }
+          outColor = vec4(shaded, 1.0);
+          outAlbedo = vec4(col, 1.0);
+          outNormal = vec4(h.normal * 0.5 + 0.5, h.t);
+          return;
+        }
+        vec3 radiance = vec3(0.0);
+        vec3 throughput = vec3(1.0);
+        vec3 firstAlbedo = vec3(0.0);
+        vec3 firstNormal = vec3(0.0, 1.0, 0.0);
+        float firstDepth = 100.0;
+        bool lastSpecular = true;
+        for (int bounce = 0; bounce < 10; bounce++) {
+          if (bounce >= uMaxBounces) break;
+          Hit h = traceScene(ro, rd);
+          if (h.idx == -1) {
+            vec3 sky = skyColor(rd);
+            radiance += throughput * sky;
+            if (bounce == 0) firstAlbedo = sky;
+            break;
+          }
+          vec3 albedo = uObjColorRough[h.idx].rgb;
+          float rough = uObjColorRough[h.idx].a;
+          int mat = int(uObjSizeMat[h.idx].w + 0.5);
+          float extra = uObjExtra[h.idx];
+          if (bounce == 0) {
+            firstAlbedo = albedo;
+            firstNormal = h.normal;
+            firstDepth = h.t;
+          }
+          if (mat == 3) {
+            if (lastSpecular || bounce == 0) {
+              radiance += throughput * albedo * extra;
+            }
+            break;
+          }
+          if (mat == 0) {
+            radiance += throughput * sampleDirectLights(h.pos, h.normal, albedo);
+            throughput *= albedo;
+            ro = h.pos + h.normal * 0.0025;
+            rd = cosineSampleHemisphere(h.normal);
+            lastSpecular = false;
+          } else if (mat == 1) {
+            vec3 microN = sampleGGX(h.normal, rough);
+            vec3 refl = reflect(rd, microN);
+            if (dot(refl, h.normal) <= 0.0) refl = reflect(rd, h.normal);
+            throughput *= albedo;
+            ro = h.pos + h.normal * 0.0025;
+            rd = normalize(refl);
+            lastSpecular = rough < 0.25;
+          } else if (mat == 2) {
+            bool frontFace = dot(rd, h.normal) < 0.0;
+            vec3 n = frontFace ? h.normal : -h.normal;
+            vec3 microN = sampleGGX(n, rough * 0.45);
+            float eta = frontFace ? (1.0 / extra) : extra;
+            float cosTheta = min(dot(-rd, microN), 1.0);
+            float sinTheta = sqrt(max(0.0, 1.0 - cosTheta * cosTheta));
+            bool cannotRefract = eta * sinTheta > 1.0;
+            vec3 dir;
+            if (cannotRefract || schlick(cosTheta, eta) > rand()) {
+              dir = reflect(rd, microN);
+            } else {
+              dir = refract(rd, microN, eta);
+              if (frontFace) throughput *= albedo;
+            }
+            ro = h.pos + dir * 0.003;
+            rd = normalize(dir);
+            lastSpecular = true;
+          }
+          if (bounce > 2) {
+            float p = clamp(max(throughput.r, max(throughput.g, throughput.b)), 0.05, 0.95);
+            if (rand() > p) break;
+            throughput /= p;
+          }
+        }
+        radiance = clamp(radiance, vec3(0.0), vec3(35.0));
+        vec3 prev = texture(uPrevColor, vUv).rgb;
+        float weight = 1.0 / float(uSampleCount + 1);
+        vec3 accum = mix(prev, radiance, weight);
+        outColor = vec4(accum, 1.0);
+        outAlbedo = vec4(firstAlbedo, 1.0);
+        outNormal = vec4(firstNormal * 0.5 + 0.5, firstDepth);
+      }
+    `;
+    const fsDisplayDenoise = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      out vec4 fragColor;
+      uniform sampler2D uColorTex;
+      uniform sampler2D uAlbedoTex;
+      uniform sampler2D uNormalTex;
+      uniform vec2 uResolution;
+      uniform int uIsRunning;
+      uniform int uDenoise;
+      uniform float uStrength;
+      uniform int uSampleCount;
+      vec3 acesToneMap(vec3 x) {
+        float a = 2.51;
+        float b = 0.03;
+        float c = 2.43;
+        float d = 0.59;
+        float e = 0.14;
+        return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+      }
+      void main() {
+        vec3 centerCol = texture(uColorTex, vUv).rgb;
+        if (uIsRunning == 0) {
+          fragColor = vec4(centerCol, 1.0);
+          return;
+        }
+        vec3 result = centerCol;
+        if (uDenoise == 1 && uStrength > 0.01) {
+          vec2 texel = 1.0 / uResolution;
+          vec3 cAlb = texture(uAlbedoTex, vUv).rgb;
+          vec4 cNormD = texture(uNormalTex, vUv);
+          vec3 cNorm = normalize(cNormD.xyz * 2.0 - 1.0);
+          float cDepth = cNormD.w;
+          float adaptive = uStrength * clamp(1.45 - log(float(uSampleCount + 1)) * 0.14, 0.2, 1.0);
+          float sigmaColor = mix(0.07, 0.9, adaptive);
+          vec3 sumCol = vec3(0.0);
+          float sumW = 0.0;
+          for (int dy = -2; dy <= 2; dy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+              vec2 off = vec2(float(dx), float(dy)) * texel * 1.6;
+              vec2 suv = clamp(vUv + off, vec2(0.0), vec2(1.0));
+              vec3 sCol = texture(uColorTex, suv).rgb;
+              vec3 sAlb = texture(uAlbedoTex, suv).rgb;
+              vec4 sNormD = texture(uNormalTex, suv);
+              vec3 sNorm = normalize(sNormD.xyz * 2.0 - 1.0);
+              float sDepth = sNormD.w;
+              float dSpatial = float(dx * dx + dy * dy);
+              float wSpatial = exp(-dSpatial / 4.5);
+              float dNorm = max(0.0, 1.0 - dot(cNorm, sNorm));
+              float wNorm = exp(-dNorm * 30.0);
+              float dAlb = length(cAlb - sAlb);
+              float wAlb = exp(-dAlb * 15.0);
+              float dDepth = abs(cDepth - sDepth) / max(cDepth, 0.5);
+              float wDepth = exp(-dDepth * 20.0);
+              float dCol = length(log(centerCol + 1.0) - log(sCol + 1.0));
+              float wCol = exp(-dCol / sigmaColor);
+              float w = wSpatial * wNorm * wAlb * wDepth * wCol;
+              sumCol += sCol * w;
+              sumW += w;
+            }
+          }
+          result = sumW > 0.0001 ? sumCol / sumW : centerCol;
+        }
+        vec3 mapped = acesToneMap(result);
+        vec3 gamma = pow(mapped, vec3(1.0 / 2.2));
+        fragColor = vec4(gamma, 1.0);
+      }
+    `;
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(sh));
+        throw new Error('Shader compile error');
+      }
+      return sh;
+    }
+    function createProgram(vsSrc, fsSrc) {
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.error(gl.getProgramInfoLog(prog));
+        throw new Error('Program link error');
+      }
+      return prog;
+    }
+    const progTrace = createProgram(vsQuad, fsPathTrace);
+    const progDisplay = createProgram(vsQuad, fsDisplayDenoise);
+    const traceLocs = {
+      uPrevColor: gl.getUniformLocation(progTrace, 'uPrevColor'),
+      uResolution: gl.getUniformLocation(progTrace, 'uResolution'),
+      uSampleCount: gl.getUniformLocation(progTrace, 'uSampleCount'),
+      uIsRunning: gl.getUniformLocation(progTrace, 'uIsRunning'),
+      uMaxBounces: gl.getUniformLocation(progTrace, 'uMaxBounces'),
+      uObjCount: gl.getUniformLocation(progTrace, 'uObjCount'),
+      uSelected: gl.getUniformLocation(progTrace, 'uSelected'),
+      uSunEnabled: gl.getUniformLocation(progTrace, 'uSunEnabled'),
+      uCamPos: gl.getUniformLocation(progTrace, 'uCamPos'),
+      uCamForward: gl.getUniformLocation(progTrace, 'uCamForward'),
+      uCamRight: gl.getUniformLocation(progTrace, 'uCamRight'),
+      uCamUp: gl.getUniformLocation(progTrace, 'uCamUp'),
+      uFovScale: gl.getUniformLocation(progTrace, 'uFovScale'),
+      uObjPosType: gl.getUniformLocation(progTrace, 'uObjPosType'),
+      uObjSizeMat: gl.getUniformLocation(progTrace, 'uObjSizeMat'),
+      uObjColorRough: gl.getUniformLocation(progTrace, 'uObjColorRough'),
+      uObjExtra: gl.getUniformLocation(progTrace, 'uObjExtra')
+    };
+    const displayLocs = {
+      uColorTex: gl.getUniformLocation(progDisplay, 'uColorTex'),
+      uAlbedoTex: gl.getUniformLocation(progDisplay, 'uAlbedoTex'),
+      uNormalTex: gl.getUniformLocation(progDisplay, 'uNormalTex'),
+      uResolution: gl.getUniformLocation(progDisplay, 'uResolution'),
+      uIsRunning: gl.getUniformLocation(progDisplay, 'uIsRunning'),
+      uDenoise: gl.getUniformLocation(progDisplay, 'uDenoise'),
+      uStrength: gl.getUniformLocation(progDisplay, 'uStrength'),
+      uSampleCount: gl.getUniformLocation(progDisplay, 'uSampleCount')
+    };
+    const quadVao = gl.createVertexArray();
+    gl.bindVertexArray(quadVao);
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    let rtWidth = 1;
+    let rtHeight = 1;
+    let fbos = [null, null];
+    let colorTex = [null, null];
+    let albedoTex = null;
+    let normalTex = null;
+    let pingPong = 0;
+    function createTex(internalFormat, format, type, w, h) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    }
+    function rebuildRenderTargets(w, h) {
+      rtWidth = Math.max(1, w);
+      rtHeight = Math.max(1, h);
+      const useFloat = Boolean(extFloat);
+      const iFmt = useFloat ? gl.RGBA32F : gl.RGBA8;
+      const tType = useFloat ? gl.FLOAT : gl.UNSIGNED_BYTE;
+      for (let i = 0; i < 2; i++) {
+        if (colorTex[i]) gl.deleteTexture(colorTex[i]);
+        if (fbos[i]) gl.deleteFramebuffer(fbos[i]);
+      }
+      if (albedoTex) gl.deleteTexture(albedoTex);
+      if (normalTex) gl.deleteTexture(normalTex);
+      albedoTex = createTex(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, rtWidth, rtHeight);
+      normalTex = createTex(iFmt, gl.RGBA, tType, rtWidth, rtHeight);
+      for (let i = 0; i < 2; i++) {
+        colorTex[i] = createTex(iFmt, gl.RGBA, tType, rtWidth, rtHeight);
+        fbos[i] = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbos[i]);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colorTex[i], 0);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, albedoTex, 0);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT2, gl.TEXTURE_2D, normalTex, 0);
+        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1, gl.COLOR_ATTACHMENT2]);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      resetAccumulation();
+    }
+    function resetAccumulation() {
+      state.sampleCount = 0;
+      pingPong = 0;
+      document.getElementById('sample-count').textContent = '0';
+      for (let i = 0; i < 2; i++) {
+        if (fbos[i]) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbos[i]);
+          gl.clearColor(0, 0, 0, 1);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      let w = Math.max(1, Math.floor(rect.width * dpr));
+      let h = Math.max(1, Math.floor(rect.height * dpr));
+      const scale = Math.min(1, Math.sqrt(2500000 / Math.max(1, w * h)));
+      w = Math.max(1, Math.floor(w * scale));
+      h = Math.max(1, Math.floor(h * scale));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        rebuildRenderTargets(w, h);
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+    function getCameraBasis() {
+      const { target, distance, theta, phi, fov } = state.camera;
+      const sinP = Math.sin(phi);
+      const pos = [
+        target[0] + distance * sinP * Math.sin(theta),
+        target[1] + distance * Math.cos(phi),
+        target[2] + distance * sinP * Math.cos(theta)
+      ];
+      const fwd = normalize([target[0] - pos[0], target[1] - pos[1], target[2] - pos[2]]);
+      const worldUp = [0, 1, 0];
+      const right = normalize(cross(fwd, worldUp));
+      const up = cross(right, fwd);
+      const fovScale = Math.tan((fov * Math.PI) / 360);
+      return { pos, fwd, right, up, fovScale };
+    }
+    function normalize(v) {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / l, v[1] / l, v[2] / l];
+    }
+    function cross(a, b) {
+      return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    }
+    function dot(a, b) {
+      return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    }
+    function sub(a, b) {
+      return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    }
+    function screenToRay(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+      const aspect = rect.width / rect.height;
+      const cam = getCameraBasis();
+      const rd = normalize([
+        cam.fwd[0] + nx * aspect * cam.fovScale * cam.right[0] + ny * cam.fovScale * cam.up[0],
+        cam.fwd[1] + nx * aspect * cam.fovScale * cam.right[1] + ny * cam.fovScale * cam.up[1],
+        cam.fwd[2] + nx * aspect * cam.fovScale * cam.right[2] + ny * cam.fovScale * cam.up[2]
+      ]);
+      return { ro: cam.pos, rd };
+    }
+    function raycastObjects(ro, rd) {
+      let bestT = Infinity;
+      let bestIdx = -1;
+      state.objects.forEach((obj, idx) => {
+        let t = -1;
+        if (obj.type === 0) {
+          const oc = sub(ro, obj.pos);
+          const b = dot(oc, rd);
+          const c = dot(oc, oc) - obj.size[0] * obj.size[0];
+          const h = b * b - c;
+          if (h >= 0) {
+            const s = Math.sqrt(h);
+            t = -b - s > 0.001 ? -b - s : -b + s;
+          }
+        } else {
+          const bx = obj.type === 3 ? obj.size[0] + obj.size[1] : obj.size[0];
+          const by = obj.size[1];
+          const bz = obj.type === 3 ? obj.size[0] + obj.size[1] : (obj.type === 1 ? obj.size[2] : obj.size[0]);
+          const bExt = [bx, by, bz];
+          let tmin = -Infinity;
+          let tmax = Infinity;
+          for (let a = 0; a < 3; a++) {
+            const dVal = Math.abs(rd[a]) < 1e-6 ? (rd[a] >= 0 ? 1e-6 : -1e-6) : rd[a];
+            const invD = 1.0 / dVal;
+            let t0 = (obj.pos[a] - bExt[a] - ro[a]) * invD;
+            let t1 = (obj.pos[a] + bExt[a] - ro[a]) * invD;
+            if (invD < 0) [t0, t1] = [t1, t0];
+            tmin = Math.max(tmin, t0);
+            tmax = Math.min(tmax, t1);
+          }
+          if (tmax >= tmin && tmax > 0.001) {
+            t = tmin > 0.001 ? tmin : tmax;
+          }
+        }
+        if (t > 0.001 && t < bestT) {
+          bestT = t;
+          bestIdx = idx;
+        }
+      });
+      return bestIdx;
+    }
+    function intersectPlane(ro, rd, planeOrigin, planeNormal) {
+      const denom = dot(planeNormal, rd);
+      if (Math.abs(denom) < 1e-5) return null;
+      const t = dot(sub(planeOrigin, ro), planeNormal) / denom;
+      if (t < 0.01 || t > 60) return null;
+      return [ro[0] + rd[0] * t, ro[1] + rd[1] * t, ro[2] + rd[2] * t];
+    }
+    let pointerDown = false;
+    let pointerMoved = false;
+    let draggingObject = false;
+    let dragOffset = [0, 0, 0];
+    let dragPlaneNormal = [0, 1, 0];
+    let dragPlaneOrigin = [0, 0, 0];
+    let lastX = 0;
+    let lastY = 0;
+    let lastPinchDist = 0;
+    let isMultiTouch = false;
+    canvas.addEventListener('pointerdown', e => {
+      if (state.isRunning || isMultiTouch) return;
+      pointerDown = true;
+      pointerMoved = false;
+      draggingObject = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+      const { ro, rd } = screenToRay(e.clientX, e.clientY);
+      const hitIdx = raycastObjects(ro, rd);
+      if (hitIdx !== -1) {
+        state.selectedIndex = hitIdx;
+        syncUI();
+        if (state.dragMode !== 'off') {
+          const obj = state.objects[hitIdx];
+          dragPlaneOrigin = [...obj.pos];
+          const useVertical = state.dragMode === 'y' || e.shiftKey;
+          if (useVertical) {
+            const cam = getCameraBasis();
+            dragPlaneNormal = normalize([cam.fwd[0], 0, cam.fwd[2]]);
+          } else {
+            dragPlaneNormal = [0, 1, 0];
+          }
+          const hitPt = intersectPlane(ro, rd, dragPlaneOrigin, dragPlaneNormal);
+          if (hitPt) {
+            draggingObject = true;
+            dragOffset = sub(obj.pos, hitPt);
+          }
+        }
+      }
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!pointerDown || state.isRunning || isMultiTouch) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (Math.hypot(dx, dy) > 2) pointerMoved = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (draggingObject) {
+        const obj = state.objects[state.selectedIndex];
+        if (!obj) return;
+        const { ro, rd } = screenToRay(e.clientX, e.clientY);
+        const hitPt = intersectPlane(ro, rd, dragPlaneOrigin, dragPlaneNormal);
+        if (hitPt) {
+          if (state.dragMode === 'y' || e.shiftKey) {
+            obj.pos[1] = Math.max(-5, Math.min(8, hitPt[1] + dragOffset[1]));
+          } else {
+            obj.pos[0] = Math.max(-6, Math.min(6, hitPt[0] + dragOffset[0]));
+            obj.pos[2] = Math.max(-6, Math.min(6, hitPt[2] + dragOffset[2]));
+          }
+          syncInspector();
+        }
+        return;
+      }
+      if (e.shiftKey || e.buttons === 4) {
+        const cam = getCameraBasis();
+        const panSpeed = state.camera.distance * 0.0015;
+        state.camera.target[0] -= (cam.right[0] * dx - cam.up[0] * dy) * panSpeed;
+        state.camera.target[1] -= (cam.right[1] * dx - cam.up[1] * dy) * panSpeed;
+        state.camera.target[2] -= (cam.right[2] * dx - cam.up[2] * dy) * panSpeed;
+      } else {
+        state.camera.theta -= dx * 0.007;
+        state.camera.phi = Math.max(0.12, Math.min(Math.PI - 0.12, state.camera.phi - dy * 0.007));
+      }
+    });
+    canvas.addEventListener('pointerup', () => {
+      pointerDown = false;
+      draggingObject = false;
+    });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      if (state.isRunning) return;
+      state.camera.distance = Math.max(1.2, Math.min(18.0, state.camera.distance * (1 + e.deltaY * 0.001)));
+    }, { passive: false });
+    canvas.addEventListener('touchstart', e => {
+      if (state.isRunning) return;
+      if (e.touches.length === 2) {
+        isMultiTouch = true;
+        pointerDown = false;
+        draggingObject = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        lastPinchDist = Math.hypot(dx, dy);
+        lastX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        lastY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', e => {
+      if (state.isRunning) return;
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        if (lastPinchDist > 0 && dist > 0) {
+          state.camera.distance = Math.max(1.2, Math.min(18.0, state.camera.distance * (lastPinchDist / dist)));
+        }
+        lastPinchDist = dist;
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        const cam = getCameraBasis();
+        const panSpeed = state.camera.distance * 0.0015;
+        state.camera.target[0] -= (cam.right[0] * (cx - lastX) - cam.up[0] * (cy - lastY)) * panSpeed;
+        state.camera.target[1] -= (cam.right[1] * (cx - lastX) - cam.up[1] * (cy - lastY)) * panSpeed;
+        state.camera.target[2] -= (cam.right[2] * (cx - lastX) - cam.up[2] * (cy - lastY)) * panSpeed;
+        lastX = cx;
+        lastY = cy;
+      }
+    }, { passive: false });
+    canvas.addEventListener('touchend', e => {
+      if (e.touches.length === 0) {
+        isMultiTouch = false;
+        lastPinchDist = 0;
+      }
+    }, { passive: true });
+    document.getElementById('btn-drag-mode').addEventListener('click', () => {
+      const btn = document.getElementById('btn-drag-mode');
+      if (state.dragMode === 'xz') {
+        state.dragMode = 'y';
+        btn.textContent = 'Move Obj: ON (Y)';
+        btn.classList.add('mode-active');
+      } else if (state.dragMode === 'y') {
+        state.dragMode = 'off';
+        btn.textContent = 'Move Obj: OFF';
+        btn.classList.remove('mode-active');
+      } else {
+        state.dragMode = 'xz';
+        btn.textContent = 'Move Obj: ON (XZ)';
+        btn.classList.add('mode-active');
+      }
+      btn.setAttribute('aria-pressed', String(state.dragMode !== 'off'));
+    });
+    function togglePathTracing(forceState) {
+      state.isRunning = typeof forceState === 'boolean' ? forceState : !state.isRunning;
+      const btn = document.getElementById('btn-run');
+      const dot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+      const sampleBadge = document.getElementById('sample-badge');
+      btn.setAttribute('aria-pressed', String(state.isRunning));
+      if (state.isRunning) {
+        btn.textContent = 'STOP / Edit';
+        btn.classList.add('running');
+        dot.classList.add('active');
+        statusText.textContent = 'Path Tracing (Locked)';
+        sampleBadge.style.display = 'flex';
+        resetAccumulation();
+      } else {
+        btn.textContent = 'Path Tracing RUN';
+        btn.classList.remove('running');
+        dot.classList.remove('active');
+        statusText.textContent = '3D Editor';
+        sampleBadge.style.display = 'none';
+      }
+    }
+    document.getElementById('btn-run').addEventListener('click', () => togglePathTracing());
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+      if (state.isRunning) togglePathTracing(false);
+      state.camera.target = [0, 0.9, 0];
+      state.camera.distance = 4.8;
+      state.camera.theta = 0.0;
+      state.camera.phi = 1.48;
+    });
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+    });
+    document.getElementById('chk-denoise').addEventListener('change', e => {
+      state.denoiseEnabled = e.target.checked;
+    });
+    document.getElementById('chk-sun').addEventListener('change', e => {
+      state.sunEnabled = e.target.checked;
+      if (state.isRunning) resetAccumulation();
+    });
+    document.getElementById('rng-denoise').addEventListener('input', e => {
+      state.denoiseStrength = parseFloat(e.target.value);
+      document.getElementById('val-denoise').textContent = state.denoiseStrength.toFixed(2);
+    });
+    document.getElementById('rng-bounces').addEventListener('input', e => {
+      state.maxBounces = parseInt(e.target.value, 10);
+      document.getElementById('val-bounces').textContent = state.maxBounces;
+      if (state.isRunning) resetAccumulation();
+    });
+    const objectTemplates = {
+      sphere: { label: 'Sphere', type: 0, pos: [0, 0.45, 0], size: [0.42, 0.42, 0.42], mat: 0, color: [0.3, 0.65, 0.95], rough: 0.15, extra: 1.5 },
+      box: { label: 'Box', type: 1, pos: [0, 0.35, 0], size: [0.35, 0.35, 0.35], mat: 0, color: [0.95, 0.6, 0.25], rough: 0.25, extra: 1.5 },
+      cylinder: { label: 'Cylinder', type: 2, pos: [0, 0.45, 0], size: [0.32, 0.45, 0.32], mat: 1, color: [0.85, 0.88, 0.92], rough: 0.12, extra: 1.5 },
+      torus: { label: 'Torus', type: 3, pos: [0, 0.2, 0], size: [0.38, 0.13, 0.13], mat: 1, color: [1.0, 0.78, 0.35], rough: 0.1, extra: 1.5 },
+      cone: { label: 'Cone', type: 4, pos: [0, 0.45, 0], size: [0.38, 0.45, 0.38], mat: 0, color: [0.9, 0.32, 0.42], rough: 0.35, extra: 1.5 },
+      capsule: { label: 'Capsule', type: 5, pos: [0, 0.5, 0], size: [0.26, 0.5, 0.26], mat: 2, color: [0.65, 0.95, 0.85], rough: 0.04, extra: 1.52 },
+      pyramid: { label: 'Pyramid', type: 6, pos: [0, 0.42, 0], size: [0.4, 0.42, 0.4], mat: 1, color: [0.95, 0.82, 0.48], rough: 0.18, extra: 1.5 },
+      octa: { label: 'Octahedron', type: 7, pos: [0, 0.5, 0], size: [0.45, 0.45, 0.45], mat: 2, color: [0.55, 0.78, 1.0], rough: 0.03, extra: 1.62 },
+      monolith: { label: 'Pillar', type: 1, pos: [0, 0.75, 0], size: [0.22, 0.75, 0.22], mat: 0, color: [0.88, 0.88, 0.9], rough: 0.4, extra: 1.5 },
+      light: { label: 'Area Light', type: 1, pos: [0, 1.75, 0], size: [0.45, 0.03, 0.45], mat: 3, color: [1.0, 0.95, 0.85], rough: 0.05, extra: 8.5 }
+    };
+    document.querySelectorAll('[data-add]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.objects.length >= MAX_OBJECTS) return;
+        if (state.isRunning) togglePathTracing(false);
+        const tpl = objectTemplates[btn.dataset.add];
+        if (!tpl) return;
+        const offset = ((state.objects.length % 5) - 2) * 0.25;
+        state.objects.push({
+          name: `${tpl.label} ${state.objects.length + 1}`,
+          type: tpl.type,
+          pos: [tpl.pos[0] + offset, tpl.pos[1], tpl.pos[2] + offset * 0.5],
+          size: [...tpl.size],
+          mat: tpl.mat,
+          color: [...tpl.color],
+          rough: tpl.rough,
+          extra: tpl.extra
+        });
+        state.selectedIndex = state.objects.length - 1;
+        syncUI();
+      });
+    });
+    function deleteSelectedObject() {
+      if (state.objects.length <= 1) return;
+      if (state.isRunning) togglePathTracing(false);
+      state.objects.splice(state.selectedIndex, 1);
+      state.selectedIndex = Math.max(0, state.selectedIndex - 1);
+      syncUI();
+      if (window.ProgramSupport) window.ProgramSupport.announce('Selected scene object deleted.');
+    }
+    document.getElementById('btn-del-obj').addEventListener('click', deleteSelectedObject);
+    document.addEventListener('keydown', event => {
+      const target = event.target;
+      if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return;
+      if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); deleteSelectedObject(); }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); exportSceneFile(); }
+      if (event.key === 'Home') { document.getElementById('btn-reset-cam').click(); }
+    });
+    function bindInspectorInput(id, handler) {
+      document.getElementById(id).addEventListener('input', e => {
+        if (state.isRunning) togglePathTracing(false);
+        const obj = state.objects[state.selectedIndex];
+        if (!obj) return;
+        handler(obj, e.target.value);
+        renderObjectList();
+      });
+    }
+    bindInspectorInput('inp-px', (o, v) => { o.pos[0] = parseFloat(v) || 0; });
+    bindInspectorInput('inp-py', (o, v) => { o.pos[1] = parseFloat(v) || 0; });
+    bindInspectorInput('inp-pz', (o, v) => { o.pos[2] = parseFloat(v) || 0; });
+    bindInspectorInput('inp-sx', (o, v) => {
+      const val = Math.max(0.03, parseFloat(v) || 0.1);
+      o.size[0] = val;
+      if (o.type === 0 || o.type === 7) { o.size[1] = val; o.size[2] = val; }
+    });
+    bindInspectorInput('inp-sy', (o, v) => { o.size[1] = Math.max(0.03, parseFloat(v) || 0.1); });
+    bindInspectorInput('inp-sz', (o, v) => { o.size[2] = Math.max(0.03, parseFloat(v) || 0.1); });
+    bindInspectorInput('sel-mat', (o, v) => {
+      o.mat = parseInt(v, 10);
+      if (o.mat === 3 && o.extra < 3.0) o.extra = 7.5;
+      if (o.mat === 2 && o.extra > 2.5) o.extra = 1.52;
+      syncInspector();
+    });
+    bindInspectorInput('inp-color', (o, v) => { o.color = hexToRgb(v); });
+    bindInspectorInput('rng-rough', (o, v) => {
+      o.rough = parseFloat(v);
+      document.getElementById('val-rough').textContent = o.rough.toFixed(2);
+    });
+    bindInspectorInput('rng-extra', (o, v) => {
+      o.extra = parseFloat(v);
+      document.getElementById('val-extra').textContent = o.extra.toFixed(2);
+    });
+    function renderObjectList() {
+      const list = document.getElementById('object-list');
+      list.textContent = '';
+      state.objects.forEach((obj, idx) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'obj-item' + (idx === state.selectedIndex ? ' selected' : '');
+        button.setAttribute('aria-pressed', String(idx === state.selectedIndex));
+        button.setAttribute('aria-label', 'Select ' + String(obj.name || 'object') + ', ' + (['Diffuse', 'Metal', 'Glass', 'Light'][obj.mat] || 'Material'));
+        const label = document.createElement('span');
+        const swatch = document.createElement('span');
+        swatch.className = 'obj-swatch';
+        swatch.style.background = rgbToHex(obj.color);
+        swatch.setAttribute('aria-hidden', 'true');
+        const name = document.createElement('span');
+        name.textContent = String(obj.name || 'Object');
+        label.append(swatch, name);
+        const material = document.createElement('span');
+        material.className = 'obj-material';
+        material.textContent = ['Diffuse', 'Metal', 'Glass', 'Light'][obj.mat] || 'Material';
+        button.append(label, material);
+        button.addEventListener('click', () => {
+          if (state.isRunning) togglePathTracing(false);
+          state.selectedIndex = idx;
+          syncUI();
+        });
+        list.appendChild(button);
+      });
+      document.getElementById('obj-counter').textContent = `${state.objects.length} / ${MAX_OBJECTS}`;
+      document.querySelectorAll('[data-add]').forEach(button => { button.disabled = state.objects.length >= MAX_OBJECTS; });
+    }
+    function syncInspector() {
+      const obj = state.objects[state.selectedIndex];
+      if (!obj) return;
+      document.getElementById('inp-px').value = obj.pos[0].toFixed(2);
+      document.getElementById('inp-py').value = obj.pos[1].toFixed(2);
+      document.getElementById('inp-pz').value = obj.pos[2].toFixed(2);
+      document.getElementById('inp-sx').value = obj.size[0].toFixed(2);
+      document.getElementById('inp-sy').value = obj.size[1].toFixed(2);
+      document.getElementById('inp-sz').value = obj.size[2].toFixed(2);
+      document.getElementById('inp-sy').disabled = obj.type === 0 || obj.type === 7;
+      document.getElementById('inp-sz').disabled = obj.type !== 1;
+      document.getElementById('sel-mat').value = String(obj.mat);
+      document.getElementById('inp-color').value = rgbToHex(obj.color);
+      document.getElementById('rng-rough').value = obj.rough;
+      document.getElementById('val-rough').textContent = obj.rough.toFixed(2);
+      document.getElementById('rng-extra').value = obj.extra;
+      document.getElementById('val-extra').textContent = obj.extra.toFixed(2);
+    }
+    function syncUI() {
+      renderObjectList();
+      syncInspector();
+      document.getElementById('btn-del-obj').disabled = state.objects.length <= 1;
+    }
+    const posTypeData = new Float32Array(MAX_OBJECTS * 4);
+    const sizeMatData = new Float32Array(MAX_OBJECTS * 4);
+    const colRoughData = new Float32Array(MAX_OBJECTS * 4);
+    const extraData = new Float32Array(MAX_OBJECTS);
+    function uploadSceneUniforms() {
+      for (let i = 0; i < MAX_OBJECTS; i++) {
+        const o = state.objects[i];
+        if (o) {
+          posTypeData.set([o.pos[0], o.pos[1], o.pos[2], o.type], i * 4);
+          sizeMatData.set([o.size[0], o.size[1], o.size[2], o.mat], i * 4);
+          colRoughData.set([o.color[0], o.color[1], o.color[2], o.rough], i * 4);
+          extraData[i] = o.extra;
+        }
+      }
+      gl.uniform1i(traceLocs.uObjCount, state.objects.length);
+      gl.uniform1i(traceLocs.uSelected, state.selectedIndex);
+      gl.uniform1i(traceLocs.uSunEnabled, state.sunEnabled ? 1 : 0);
+      gl.uniform4fv(traceLocs.uObjPosType, posTypeData);
+      gl.uniform4fv(traceLocs.uObjSizeMat, sizeMatData);
+      gl.uniform4fv(traceLocs.uObjColorRough, colRoughData);
+      gl.uniform1fv(traceLocs.uObjExtra, extraData);
+    }
+    function frame() {
+      if (graphicsLost) return;
+      resizeCanvas();
+      const writeIdx = pingPong;
+      const readIdx = 1 - pingPong;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbos[writeIdx]);
+      gl.viewport(0, 0, rtWidth, rtHeight);
+      gl.useProgram(progTrace);
+      gl.bindVertexArray(quadVao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, colorTex[readIdx]);
+      gl.uniform1i(traceLocs.uPrevColor, 0);
+      gl.uniform2f(traceLocs.uResolution, rtWidth, rtHeight);
+      gl.uniform1i(traceLocs.uSampleCount, state.sampleCount);
+      gl.uniform1i(traceLocs.uIsRunning, state.isRunning ? 1 : 0);
+      gl.uniform1i(traceLocs.uMaxBounces, state.maxBounces);
+      const cam = getCameraBasis();
+      gl.uniform3fv(traceLocs.uCamPos, cam.pos);
+      gl.uniform3fv(traceLocs.uCamForward, cam.fwd);
+      gl.uniform3fv(traceLocs.uCamRight, cam.right);
+      gl.uniform3fv(traceLocs.uCamUp, cam.up);
+      gl.uniform1f(traceLocs.uFovScale, cam.fovScale);
+      uploadSceneUniforms();
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(progDisplay);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, colorTex[writeIdx]);
+      gl.uniform1i(displayLocs.uColorTex, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, albedoTex);
+      gl.uniform1i(displayLocs.uAlbedoTex, 1);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, normalTex);
+      gl.uniform1i(displayLocs.uNormalTex, 2);
+      gl.uniform2f(displayLocs.uResolution, rtWidth, rtHeight);
+      gl.uniform1i(displayLocs.uIsRunning, state.isRunning ? 1 : 0);
+      gl.uniform1i(displayLocs.uDenoise, state.denoiseEnabled ? 1 : 0);
+      gl.uniform1f(displayLocs.uStrength, state.denoiseStrength);
+      gl.uniform1i(displayLocs.uSampleCount, state.sampleCount);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (state.isRunning) {
+        state.sampleCount++;
+        pingPong = 1 - pingPong;
+        if (state.sampleCount % 4 === 0 || state.sampleCount < 10) {
+          document.getElementById('sample-count').textContent = state.sampleCount;
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    loadPreset('cornell');
+    resizeCanvas();
+    requestAnimationFrame(frame);
+    }
+</script></body>
+</html>

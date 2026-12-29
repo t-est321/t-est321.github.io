@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JSON Data Compressor</title>
+  <meta name="description" content="Validate JSON and compress or decompress data locally with compact LZW and bitstream modes. Text and files stay in your browser.">
+  <meta name="theme-color" content="#a78bfa">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/json-compressor.svg?v=20260830-2">
+  <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
+<style>    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .container.dragover {
+      border-color: #38bdf8;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.35);
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-align: center;
+      background: linear-gradient(to right, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p.subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .file-badge {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .quick-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-mini {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-mini:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .btn-test {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .btn-test:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.3);
+    }
+    .btn-help {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+    .btn-help:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.3);
+    }
+    textarea {
+      width: 100%;
+      height: 185px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 14px;
+      color: #e2e8f0;
+      font-family: monospace;
+      font-size: 0.88rem;
+      resize: vertical;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus {
+      border-color: #38bdf8;
+    }
+    textarea.has-error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    }
+    textarea.is-valid {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+    textarea[readonly] {
+      color: #93c5fd;
+      cursor: default;
+    }
+    .error-box {
+      display: none;
+      background: rgba(127, 29, 29, 0.45);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: #fecaca;
+    }
+    .error-box.visible {
+      display: block;
+    }
+    .error-title {
+      font-weight: 700;
+      color: #f87171;
+      margin-bottom: 4px;
+    }
+    .error-snippet {
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre;
+      color: #e2e8f0;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    button.main-btn {
+      padding: 12px 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-upload {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-upload:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .btn-compress {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    }
+    .btn-compress:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    .btn-decompress {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.35);
+    }
+    .btn-decompress:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    .btn-save {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+    .btn-save:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    .stats {
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .stat-item span {
+      display: block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .stat-item strong {
+      font-size: 1.05rem;
+      color: #f8fafc;
+    }
+    .stat-item.saved strong {
+      color: #34d399;
+    }
+    .message {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      min-height: 20px;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+      color: #e2e8f0;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .modal-header h2 {
+      font-size: 1.15rem;
+      color: #38bdf8;
+    }
+    .btn-close-modal {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-close-modal:hover {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+    .help-section {
+      margin-bottom: 16px;
+    }
+    .help-section h3 {
+      font-size: 0.95rem;
+      color: #a5b4fc;
+      margin-bottom: 6px;
+    }
+    .help-section p, .help-section li {
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+    .help-section ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .help-code {
+      display: inline-block;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: #7dd3fc;
+    }
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .help-box-item {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .help-box-item strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #34d399;
+      margin-bottom: 3px;
+    }
+    @media (max-width: 560px) {
+      .container {
+        padding: 18px;
+      }
+      .controls {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .help-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+</style></head>
+<body>
+  <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
+  <div class="container" id="dropZone">
+    <h1>JSON Data Compressor</h1>
+    <p class="subtitle">Strict JSON Validator + Pre-Seeded JSON LZW & 5-bit Pair Bitstream</p>
+    <div class="toolbar">
+      <div class="file-badge" id="fileLabel" role="status" aria-live="polite">Mode: JSON Input (data.json)</div>
+      <div class="quick-actions">
+        <button class="btn-mini btn-test" id="testJsonBtn">Test JSON</button>
+        <button class="btn-mini" id="sampleBtn">Sample JSON</button>
+        <button class="btn-mini" id="prettyJsonBtn" title="Format valid JSON with two-space indentation">Pretty JSON</button>
+        <button class="btn-mini" id="minifyJsonBtn" title="Remove unnecessary JSON whitespace">Minify JSON</button>
+        <button class="btn-mini" id="copyBtn" disabled>Copy Base64</button>
+        <button class="btn-mini" id="clearBtn">Clear</button>
+        <button class="btn-mini btn-help" id="helpBtn">Help</button>
+      </div>
+    </div>
+<textarea id="inputData" aria-label="JSON or compressed data input" spellcheck="false" maxlength="8388608" placeholder='Paste a valid JSON Array [...] or Object {...}, or drop a .json / .lzw file here...'></textarea>    <div class="error-box" id="errorBox" role="alert" aria-live="assertive">
+      <div class="error-title" id="errorTitle">JSON Error</div>
+      <div id="errorDesc"></div>
+      <div class="error-snippet" id="errorSnippet"></div>
+    </div>
+    <input type="file" id="fileInput" accept=".json,.lzw,application/json,application/octet-stream" aria-label="Choose JSON or LZW file">
+    <div class="controls">
+      <button class="main-btn btn-upload" id="uploadBtn">Upload File</button>
+      <button class="main-btn btn-compress" id="compressBtn">Compress</button>
+      <button class="main-btn btn-decompress" id="decompressBtn">Decompress</button>
+      <button class="main-btn btn-save" id="saveBtn" disabled>Save File</button>
+    </div>
+    <div class="stats">
+      <div class="stat-item">
+        <span>Input Size</span>
+        <strong id="origSize">0 B</strong>
+      </div>
+      <div class="stat-item">
+        <span>Output Size</span>
+        <strong id="compSize">0 B</strong>
+      </div>
+      <div class="stat-item saved">
+        <span id="diffLabel">Bytes Saved</span>
+        <strong id="savedBytes">0 B (0%)</strong>
+      </div>
+    </div>
+    <div class="message" id="statusMsg" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Compression & Decompression Guide</h2>
+        <button class="btn-close-modal" id="closeHelpBtn">Close</button>
+      </div>
+      <div class="help-section">
+        <h3>1. JSON Validation Before Compression</h3>
+        <p>Only valid UTF-8 JSON containers starting with <span class="help-code">[</span> (Array) or <span class="help-code">{</span> (Object) are accepted. Use <strong>Test JSON</strong> to locate syntax errors with exact line/column pointers before compressing.</p>
+      </div>
+      <div class="help-section">
+        <h3>2. Multi-Strategy Compression Engine (Pre-Seeded JSON Dictionary)</h3>
+        <p>When you click <strong>Compress</strong>, the engine tries 4 lossless encodings in turn, prepends a 1-byte mode flag, and automatically keeps the smallest binary output:</p>
+        <p style="margin-bottom:8px;">The <span class="help-code">.lzw</span> extension identifies this app’s own archive format, not a general-purpose LZW file. Use this tool to restore the JSON.</p>
+        <div class="help-grid">
+          <div class="help-box-item">
+            <strong>0x4C — Pre-Seeded Variable LZW (9–12b)</strong>
+            <p>Pre-loads common JSON phrases (<span class="help-code">"id":</span>, <span class="help-code">"name":</span>, <span class="help-code">"type":</span>, <span class="help-code">"value":</span>, <span class="help-code">true</span>, <span class="help-code">false</span>, <span class="help-code">null</span>, <span class="help-code">{"</span>, <span class="help-code">"}</span>, <span class="help-code">":</span>, <span class="help-code">,"</span>, etc.) into codes 256–295 so even their <strong>first occurrence</strong> compresses into <strong>9 bits</strong>.</p>
+          </div>
+          <div class="help-box-item">
+            <strong>0x42 — 5-bit JSON Token & Pair Stream</strong>
+            <p>Encodes 6 frequent JSON 2-byte pairs (<span class="help-code">{"</span>, <span class="help-code">"}</span>, <span class="help-code">":</span>, <span class="help-code">,"</span>, <span class="help-code">[{</span>, <span class="help-code">}]</span>) and 10 structural chars (<span class="help-code">{ [ , " : ] } space \n -</span>) into <strong>5 bits</strong> (<span class="help-code">0</span> + 4b index). Standard ASCII uses <strong>9 bits</strong> (<span class="help-code">10</span> + 7b).</p>
+          </div>
+          <div class="help-box-item">
+            <strong>0x4D — Hybrid Bitstream + LZW</strong>
+            <p>First packs JSON pairs and structural syntax into the 5-bit stream, then applies Variable-Bit LZW over the packed bytes for maximum density on structured arrays.</p>
+          </div>
+          <div class="help-box-item">
+            <strong>0x52 — RAW JSON Fallback</strong>
+            <p>If a payload is too short to benefit from dictionary or bit packing, stores raw UTF-8 bytes with just a 1-byte header.</p>
+          </div>
+        </div>
+      </div>
+      <div class="help-section">
+        <h3>3. Binary Header & Bit-Level Layout</h3>
+        <ul>
+          <li><strong>Byte 0 (Mode Flag):</strong> Identifies the active decoder (<span class="help-code">0x4C</span>, <span class="help-code">0x42</span>, <span class="help-code">0x4D</span>, or <span class="help-code">0x52</span>).</li>
+          <li><strong>Varint (VLQ) Length:</strong> Stores token/code count using 7 bits per byte (MSB continuation bit), avoiding fixed 32-bit zero padding.</li>
+          <li><strong>Tail Bit Alignment:</strong> Unused bits in the final byte are filled with <span class="help-code">1</span>s; the decoder stops after the declared token count and ignores this padding.</li>
+        </ul>
+      </div>
+      <div class="help-section">
+        <h3>4. Decompression Pipeline</h3>
+        <ul>
+          <li><strong>Step 1 (Header Inspection):</strong> Reads Byte 0 to select the matching decoder and parses the Varint length header.</li>
+          <li><strong>Step 2 (Pre-Seeded Dictionary Rebuild):</strong> Initializes the identical static JSON dictionary (codes 256+) and reconstructs dynamic entries bit-by-bit without storing the dictionary inside the file.</li>
+          <li><strong>Step 3 (Integrity Verification):</strong> Checks that the restored bytes decode as UTF-8 and parse as a JSON container; the built-in codecs are designed to preserve the original bytes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+<script>    const dropZone = document.getElementById('dropZone');
+    const fileLabel = document.getElementById('fileLabel');
+    const testJsonBtn = document.getElementById('testJsonBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const helpBtn = document.getElementById('helpBtn');
+    const helpModal = document.getElementById('helpModal');
+    const closeHelpBtn = document.getElementById('closeHelpBtn');
+    const inputData = document.getElementById('inputData');
+    const errorBox = document.getElementById('errorBox');
+    const errorTitle = document.getElementById('errorTitle');
+    const errorDesc = document.getElementById('errorDesc');
+    const errorSnippet = document.getElementById('errorSnippet');
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const compressBtn = document.getElementById('compressBtn');
+    const decompressBtn = document.getElementById('decompressBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const origSizeEl = document.getElementById('origSize');
+    const compSizeEl = document.getElementById('compSize');
+    const diffLabelEl = document.getElementById('diffLabel');
+    const savedBytesEl = document.getElementById('savedBytes');
+    const statusMsg = document.getElementById('statusMsg');
+    let binaryBuffer = null;
+    let isCompressedBuffer = false;
+    let outputBytes = null;
+    let copyOutputMode = 'base64';
+    let currentFileName = 'data.json';
+    let outputFileName = 'data.json.lzw';
+    const MAX_FILE_BYTES = 8 * 1024 * 1024;
+    const MAX_DECOMPRESSED_BYTES = 32 * 1024 * 1024;
+    const BIT_TOKENS = [
+      [123, 34],
+      [34, 125],
+      [34, 58],
+      [44, 34],
+      [91, 123],
+      [125, 93],
+      [123],
+      [91],
+      [44],
+      [34],
+      [58],
+      [93],
+      [125],
+      [32],
+      [10],
+      [45]
+    ];
+    const PAIR_TO_TOKEN = new Map();
+    const SINGLE_TO_TOKEN = new Map();
+    BIT_TOKENS.forEach((seq, idx) => {
+      if (seq.length === 2) {
+        PAIR_TO_TOKEN.set((seq[0] << 8) | seq[1], idx);
+      } else {
+        SINGLE_TO_TOKEN.set(seq[0], idx);
+      }
+    });
+    const LZW_PRESET_STRINGS = [
+      '{"', '"}', '":', ',"', '[{', '}]', '","', '":"',
+      'true', 'false', 'null',
+      '"id":', '"name":', '"type":', '"value":', '"status":',
+      '"data":', '"items":', '"key":', '"title":', '"label":',
+      '"text":', '"code":', '"count":', '"index":', '"tags":',
+      '"user":', '"time":', '"date":', '"url":', '"error":',
+      '"result":', '"list":', '"active":', '"enabled":', '"created":',
+      '"updated":', '"description":', '"message":', '"version":'
+    ];
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(Math.abs(bytes)) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    function showMessage(text, isError = false) {
+      statusMsg.textContent = text;
+      statusMsg.style.color = isError ? '#f87171' : '#38bdf8';
+    }
+    function clearErrorUI() {
+      errorBox.classList.remove('visible');
+      inputData.classList.remove('has-error');
+      inputData.classList.remove('is-valid');
+    }
+    function showJsonError(title, desc, text, errorPos) {
+      inputData.classList.remove('is-valid');
+      inputData.classList.add('has-error');
+      errorBox.classList.add('visible');
+      errorTitle.textContent = title;
+      errorDesc.textContent = desc;
+      if (typeof errorPos === 'number' && text.length > 0) {
+        const clampedPos = Math.max(0, Math.min(errorPos, text.length));
+        const before = text.slice(0, clampedPos);
+        const lines = before.split('\n');
+        const lineNum = lines.length;
+        const colNum = lines[lines.length - 1].length + 1;
+        const lineStart = before.lastIndexOf('\n') + 1;
+        let lineEnd = text.indexOf('\n', clampedPos);
+        if (lineEnd === -1) lineEnd = text.length;
+        const fullLine = text.slice(lineStart, lineEnd);
+        const viewStart = Math.max(0, colNum - 35);
+        const viewEnd = Math.min(fullLine.length, colNum + 35);
+        const visibleLine = fullLine.slice(viewStart, viewEnd);
+        const pointerOffset = Math.max(0, colNum - 1 - viewStart);
+        errorTitle.textContent = `${title} (Line ${lineNum}, Column ${colNum})`;
+        errorSnippet.textContent = `${visibleLine}\n${' '.repeat(pointerOffset)}^-- Fix error here`;
+        if (!inputData.readOnly) {
+          inputData.focus();
+          const selEnd = Math.min(text.length, clampedPos + 1);
+          inputData.setSelectionRange(clampedPos, selEnd);
+        }
+      } else {
+        errorSnippet.textContent = '';
+      }
+    }
+    function extractErrorPosition(errMsg, text) {
+      const posMatch = errMsg.match(/position\s+(\d+)/i);
+      if (posMatch) return parseInt(posMatch[1], 10);
+      const lineColMatch = errMsg.match(/line\s+(\d+)\s+column\s+(\d+)/i);
+      if (lineColMatch) {
+        const targetLine = parseInt(lineColMatch[1], 10);
+        const targetCol = parseInt(lineColMatch[2], 10);
+        const lines = text.split('\n');
+        let idx = 0;
+        for (let i = 0; i < Math.min(targetLine - 1, lines.length); i++) {
+          idx += lines[i].length + 1;
+        }
+        return idx + Math.max(0, targetCol - 1);
+      }
+      return 0;
+    }
+    function validateJsonStructure(bytes, highlightUI = true) {
+      if (!bytes || bytes.length === 0) {
+        if (highlightUI) showJsonError('Empty Input', 'Input is empty. Please enter a JSON Array "[...]" or JSON Object "{...}".', '', null);
+        return { valid: false, reason: 'Input is empty.' };
+      }
+      let text;
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch (e) {
+        if (highlightUI) showJsonError('Invalid Binary/Text Data', 'Plain text or non-UTF8 binary data cannot be compressed. Only valid JSON Arrays [...] or Objects {...} are allowed.', '', null);
+        return { valid: false, reason: 'Only valid JSON Arrays [...] or Objects {...} can be compressed.' };
+      }
+      const trimmed = text.trim();
+      if (!trimmed.startsWith('[') && !trimmed.startsWith('{')) {
+        const firstCharIdx = text.search(/\S/);
+        if (highlightUI) {
+          showJsonError(
+            'Not a Valid JSON Structure',
+            'Plain text and primitive values are rejected. JSON must start with "[" (Array) or "{" (Object).',
+            text,
+            firstCharIdx >= 0 ? firstCharIdx : 0
+          );
+        }
+        return { valid: false, reason: 'Only JSON Arrays "[" or Objects "{" are supported.' };
+      }
+      try {
+        const parsed = JSON.parse(text);
+        if (typeof parsed !== 'object' || parsed === null) {
+          if (highlightUI) {
+            showJsonError('Not a JSON Container', 'Root element must be a JSON Array "[...]" or JSON Object "{...}".', text, 0);
+          }
+          return { valid: false, reason: 'Root JSON value must be an Array or Object.' };
+        }
+        if (highlightUI) {
+          clearErrorUI();
+          inputData.classList.add('is-valid');
+        }
+        if (Array.isArray(parsed)) {
+          return { valid: true, kind: 'Array', detail: `${parsed.length} item(s)` };
+        }
+        return { valid: true, kind: 'Object', detail: `${Object.keys(parsed).length} key(s)` };
+      } catch (err) {
+        const pos = extractErrorPosition(err.message, text);
+        if (highlightUI) {
+          showJsonError('JSON Syntax Error', `${err.message}. Fix the highlighted character manually and re-test.`, text, pos);
+        }
+        return { valid: false, reason: `JSON Syntax Error: ${err.message}` };
+      }
+    }
+    function bytesToBase64(bytes) {
+      const chunkSize = 0x8000;
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(offset, Math.min(bytes.length, offset + chunkSize)));
+      }
+      return btoa(binary);
+    }
+    function bytesToHexPreview(bytes, maxBytes = 2048) {
+      const slice = bytes.slice(0, maxBytes);
+      let hex = '';
+      for (let i = 0; i < slice.length; i++) {
+        hex += slice[i].toString(16).padStart(2, '0').toUpperCase() + (i % 16 === 15 ? '\n' : ' ');
+      }
+      if (bytes.length > maxBytes) {
+        hex += `\n... [${bytes.length - maxBytes} more binary bytes]`;
+      }
+      return hex.trim();
+    }
+    function setBufferView(bytes, fileName, isBinary) {
+      binaryBuffer = bytes;
+      isCompressedBuffer = isBinary;
+      currentFileName = fileName;
+      fileLabel.textContent = `${isBinary ? 'Binary' : 'JSON'}: ${fileName}`;
+      if (isBinary) {
+        inputData.readOnly = true;
+        inputData.value = bytesToHexPreview(bytes);
+      } else {
+        const decoder = new TextDecoder('utf-8', { fatal: false });
+        if (bytes.length > 50000) {
+          inputData.readOnly = true;
+          inputData.value = decoder.decode(bytes.slice(0, 50000)) + '\n... [Large file read-only preview]';
+        } else {
+          inputData.readOnly = false;
+          inputData.value = decoder.decode(bytes);
+        }
+      }
+    }
+    function encodeVarint(num) {
+      const out = [];
+      let v = num >>> 0;
+      while (v >= 0x80) {
+        out.push((v & 0x7F) | 0x80);
+        v >>>= 7;
+      }
+      out.push(v);
+      return out;
+    }
+    function decodeVarint(bytes, offset = 0) {
+      let val = 0;
+      let shift = 0;
+      let pos = offset;
+      while (pos < bytes.length) {
+        const b = bytes[pos++];
+        val |= (b & 0x7F) << shift;
+        if ((b & 0x80) === 0) {
+          return { value: val >>> 0, nextOffset: pos };
+        }
+        shift += 7;
+        if (shift > 35) throw new Error('Invalid varint.');
+      }
+      throw new Error('Truncated varint.');
+    }
+    class BitWriter {
+      constructor() {
+        this.bytes = [];
+        this.curByte = 0;
+        this.bitCount = 0;
+      }
+      writeBits(val, len) {
+        for (let i = len - 1; i >= 0; i--) {
+          this.curByte = (this.curByte << 1) | ((val >>> i) & 1);
+          this.bitCount++;
+          if (this.bitCount === 8) {
+            this.bytes.push(this.curByte);
+            this.curByte = 0;
+            this.bitCount = 0;
+          }
+        }
+      }
+      finish() {
+        if (this.bitCount > 0) {
+          this.curByte = (this.curByte << (8 - this.bitCount)) | ((1 << (8 - this.bitCount)) - 1);
+          this.bytes.push(this.curByte);
+        }
+        return new Uint8Array(this.bytes);
+      }
+    }
+    class BitReader {
+      constructor(bytes, startOffset = 0) {
+        this.bytes = bytes;
+        this.byteIdx = startOffset;
+        this.bitIdx = 0;
+      }
+      readBits(len) {
+        let val = 0;
+        for (let i = 0; i < len; i++) {
+          if (this.byteIdx >= this.bytes.length) {
+            throw new Error('Unexpected end of bitstream.');
+          }
+          const bit = (this.bytes[this.byteIdx] >>> (7 - this.bitIdx)) & 1;
+          val = (val << 1) | bit;
+          this.bitIdx++;
+          if (this.bitIdx === 8) {
+            this.byteIdx++;
+            this.bitIdx = 0;
+          }
+        }
+        return val;
+      }
+    }
+    function packDenseBitstream(bytes) {
+      const bw = new BitWriter();
+      let tokenCount = 0;
+      let i = 0;
+      while (i < bytes.length) {
+        if (i + 1 < bytes.length) {
+          const pairKey = (bytes[i] << 8) | bytes[i + 1];
+          const pairTok = PAIR_TO_TOKEN.get(pairKey);
+          if (pairTok !== undefined) {
+            bw.writeBits(0, 1);
+            bw.writeBits(pairTok, 4);
+            tokenCount++;
+            i += 2;
+            continue;
+          }
+        }
+        const b = bytes[i];
+        const singleTok = SINGLE_TO_TOKEN.get(b);
+        if (singleTok !== undefined) {
+          bw.writeBits(0, 1);
+          bw.writeBits(singleTok, 4);
+        } else if (b < 128) {
+          bw.writeBits(1, 1);
+          bw.writeBits(0, 1);
+          bw.writeBits(b, 7);
+        } else {
+          bw.writeBits(1, 1);
+          bw.writeBits(1, 1);
+          bw.writeBits(b, 8);
+        }
+        tokenCount++;
+        i++;
+      }
+      const header = encodeVarint(tokenCount);
+      const body = bw.finish();
+      const out = new Uint8Array(header.length + body.length);
+      out.set(header, 0);
+      out.set(body, header.length);
+      return out;
+    }
+    function unpackDenseBitstream(packed) {
+      const { value: tokenCount, nextOffset } = decodeVarint(packed, 0);
+      const br = new BitReader(packed, nextOffset);
+      if (tokenCount > MAX_DECOMPRESSED_BYTES) throw new Error('Decoded JSON exceeds the 32 MiB safety limit.');
+      const out = [];
+      for (let i = 0; i < tokenCount; i++) {
+        const isLiteral = br.readBits(1);
+        if (isLiteral === 0) {
+          const tok = br.readBits(4);
+          const seq = BIT_TOKENS[tok];
+          for (let j = 0; j < seq.length; j++) {
+            out.push(seq[j]);
+          }
+        } else {
+          const isExtended = br.readBits(1);
+          out.push(isExtended === 0 ? br.readBits(7) : br.readBits(8));
+        }
+        if (out.length > MAX_DECOMPRESSED_BYTES) throw new Error('Decoded JSON exceeds the 32 MiB safety limit.');
+      }
+      return new Uint8Array(out);
+    }
+    function buildPresetLzwEncodeDict(usePresets) {
+      const dict = new Map();
+      for (let i = 0; i < 256; i++) {
+        dict.set(String.fromCharCode(i), i);
+      }
+      let nextCode = 256;
+      if (usePresets) {
+        for (let i = 0; i < LZW_PRESET_STRINGS.length; i++) {
+          const s = LZW_PRESET_STRINGS[i];
+          if (!dict.has(s)) {
+            dict.set(s, nextCode++);
+          }
+        }
+      }
+      return { dict, nextCode };
+    }
+    function buildPresetLzwDecodeDict(usePresets) {
+      const dict = new Array(4096);
+      for (let i = 0; i < 256; i++) {
+        dict[i] = [i];
+      }
+      let nextCode = 256;
+      if (usePresets) {
+        for (let i = 0; i < LZW_PRESET_STRINGS.length; i++) {
+          const s = LZW_PRESET_STRINGS[i];
+          const arr = [];
+          for (let j = 0; j < s.length; j++) {
+            arr.push(s.charCodeAt(j));
+          }
+          dict[nextCode++] = arr;
+        }
+      }
+      return { dict, nextCode };
+    }
+    function lzwEncodeVarBits(bytes, usePresets = true) {
+      if (bytes.length === 0) return new Uint8Array(0);
+      const { dict, nextCode: startCode } = buildPresetLzwEncodeDict(usePresets);
+      let nextCode = startCode;
+      let w = String.fromCharCode(bytes[0]);
+      const codes = [];
+      for (let i = 1; i < bytes.length; i++) {
+        const c = String.fromCharCode(bytes[i]);
+        const wc = w + c;
+        if (dict.has(wc)) {
+          w = wc;
+        } else {
+          codes.push(dict.get(w));
+          if (nextCode < 4096) {
+            dict.set(wc, nextCode++);
+          }
+          w = c;
+        }
+      }
+      codes.push(dict.get(w));
+      const header = encodeVarint(codes.length);
+      const bw = new BitWriter();
+      let bitWidth = 9;
+      let simNext = startCode;
+      for (let i = 0; i < codes.length; i++) {
+        bw.writeBits(codes[i], bitWidth);
+        if (simNext < 4096) {
+          simNext++;
+          if (simNext > (1 << bitWidth) && bitWidth < 12) {
+            bitWidth++;
+          }
+        }
+      }
+      const body = bw.finish();
+      const result = new Uint8Array(header.length + body.length);
+      result.set(header, 0);
+      result.set(body, header.length);
+      return result;
+    }
+    function lzwDecodeVarBits(bytes, usePresets = true) {
+      if (bytes.length === 0) return new Uint8Array(0);
+      const { value: count, nextOffset } = decodeVarint(bytes, 0);
+      const br = new BitReader(bytes, nextOffset);
+      const { dict, nextCode: startCode } = buildPresetLzwDecodeDict(usePresets);
+      let nextCode = startCode;
+      let bitWidth = 9;
+      const firstCode = br.readBits(bitWidth);
+      let prev = dict[firstCode];
+      if (!prev) throw new Error('Invalid initial LZW code.');
+      const out = prev.slice();
+      for (let i = 1; i < count; i++) {
+        if (nextCode >= (1 << bitWidth) && bitWidth < 12) {
+          bitWidth++;
+        }
+        const code = br.readBits(bitWidth);
+        let entry;
+        if (dict[code] !== undefined) {
+          entry = dict[code];
+        } else if (code === nextCode) {
+          entry = prev.concat(prev[0]);
+        } else {
+          throw new Error('Corrupted LZW code sequence.');
+        }
+        if (out.length + entry.length > MAX_DECOMPRESSED_BYTES) throw new Error('Decoded JSON exceeds the 32 MiB safety limit.');
+        for (let j = 0; j < entry.length; j++) {
+          out.push(entry[j]);
+        }
+        if (nextCode < 4096) {
+          dict[nextCode++] = prev.concat(entry[0]);
+        }
+        prev = entry;
+      }
+      return new Uint8Array(out);
+    }
+    function compressData(bytes) {
+      const bitPacked = packDenseBitstream(bytes);
+      const lzwPresetDirect = lzwEncodeVarBits(bytes, true);
+      const lzwBitPacked = lzwEncodeVarBits(bitPacked, false);
+      const candidates = [
+        { flag: 0x4C, data: lzwPresetDirect, label: 'Pre-Seeded JSON LZW (9-12b)' },
+        { flag: 0x42, data: bitPacked, label: '5-bit JSON Pair & Token Stream' },
+        { flag: 0x4D, data: lzwBitPacked, label: '5-bit Pair Stream + LZW' },
+        { flag: 0x52, data: bytes, label: 'RAW JSON' }
+      ];
+      let best = candidates[0];
+      for (let i = 1; i < candidates.length; i++) {
+        if (candidates[i].data.length < best.data.length) {
+          best = candidates[i];
+        }
+      }
+      const result = new Uint8Array(1 + best.data.length);
+      result[0] = best.flag;
+      result.set(best.data, 1);
+      return { bytes: result, label: best.label };
+    }
+    function decompressData(bytes) {
+      if (bytes.length < 1) {
+        throw new Error('Empty compressed file.');
+      }
+      const mode = bytes[0];
+      const payload = bytes.subarray(1);
+      if (mode === 0x4C) {
+        return lzwDecodeVarBits(payload, true);
+      } else if (mode === 0x42) {
+        return unpackDenseBitstream(payload);
+      } else if (mode === 0x4D) {
+        return unpackDenseBitstream(lzwDecodeVarBits(payload, false));
+      } else if (mode === 0x52) {
+        return new Uint8Array(payload);
+      } else {
+        throw new Error('Invalid archive header. Compress valid JSON first or upload a valid .lzw file.');
+      }
+    }
+    function getActiveBytes() {
+      if (binaryBuffer) return binaryBuffer;
+      if (!inputData.value.length) return null;
+      const bytes = new TextEncoder().encode(inputData.value);
+      if (bytes.length > MAX_FILE_BYTES) { showMessage('Input exceeds the 8 MiB safety limit.', true); return null; }
+      return bytes;
+    }
+    async function readFileAsBytes(file) {
+      if (file && typeof file.arrayBuffer === 'function') {
+        return new Uint8Array(await file.arrayBuffer());
+      }
+      if (typeof FileReader === 'undefined') throw new Error('This browser cannot read the selected file.');
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(new Uint8Array(reader.result));
+        reader.onerror = () => reject(reader.error || new Error('File reading failed.'));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+    async function loadFile(file) {
+      if (!file) return;
+      try {
+        clearErrorUI();
+        if (file.size > MAX_FILE_BYTES) throw new Error('File exceeds the 8 MiB safety limit.');
+        const bytes = await readFileAsBytes(file);
+        const fileName = String(file.name || 'data.json');
+        let isCompressed = fileName.toLowerCase().endsWith('.lzw');
+        // Detect this tool's archive signature even when a file has no .lzw suffix.
+        if (!isCompressed && bytes.length > 1 && [0x4C, 0x42, 0x4D, 0x52].includes(bytes[0])) {
+          try { isCompressed = validateJsonStructure(decompressData(bytes), false).valid; } catch (error) { isCompressed = false; }
+        }
+        setBufferView(bytes, fileName, isCompressed);
+        origSizeEl.textContent = formatBytes(bytes.length);
+        compSizeEl.textContent = '0 B';
+        diffLabelEl.textContent = 'Bytes Saved';
+        savedBytesEl.textContent = '0 B (0%)';
+        savedBytesEl.style.color = '#34d399';
+        outputBytes = null;
+        copyOutputMode = 'base64';
+        copyBtn.textContent = 'Copy Base64';
+        saveBtn.disabled = true;
+        copyBtn.disabled = true;
+        if (!isCompressed) {
+          const check = validateJsonStructure(bytes, true);
+          if (check.valid) {
+            showMessage(`Loaded valid JSON ${check.kind} (${check.detail}): ${fileName}`);
+          } else {
+            showMessage(check.reason, true);
+          }
+        } else {
+          showMessage(`Loaded compressed archive: ${fileName}`);
+        }
+      } catch (error) {
+        showMessage(`Could not read file: ${error && error.message ? error.message : error}`, true);
+      }
+    }
+    function closeHelp() {
+      helpModal.classList.remove('open');
+      helpBtn.setAttribute('aria-expanded', 'false');
+      helpBtn.focus({ preventScroll: true });
+    }
+    helpBtn.setAttribute('aria-haspopup', 'dialog');
+    helpBtn.setAttribute('aria-controls', 'helpModal');
+    helpBtn.setAttribute('aria-expanded', 'false');
+    helpModal.setAttribute('role', 'dialog');
+    helpModal.setAttribute('aria-modal', 'true');
+    helpModal.setAttribute('aria-labelledby', 'helpModalTitle');
+    helpModal.querySelector('h2').id = 'helpModalTitle';
+    helpBtn.addEventListener('click', () => {
+      helpModal.classList.add('open');
+      helpBtn.setAttribute('aria-expanded', 'true');
+      closeHelpBtn.focus();
+    });
+    closeHelpBtn.addEventListener('click', closeHelp);
+    helpModal.addEventListener('keydown',e=>{
+      if(e.key!=='Tab'||!helpModal.classList.contains('open'))return;
+      const focusable=[...helpModal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length);
+      if(!focusable.length){e.preventDefault();return;}
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    });
+    helpModal.addEventListener('click', (e) => {
+      if (e.target === helpModal) {
+        closeHelp();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && helpModal.classList.contains('open')) {
+        closeHelp();
+        return;
+      }
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod || e.altKey) return;
+      if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); decompressBtn.click(); }
+      else if (e.key === 'Enter') { e.preventDefault(); compressBtn.click(); }
+      else if (e.key.toLowerCase() === 'o') { e.preventDefault(); uploadBtn.click(); }
+    });
+    uploadBtn.addEventListener('click', () => {
+      fileInput.click();
+    });
+    fileInput.addEventListener('change', async (e) => {
+      await loadFile(e.target.files[0]);
+      fileInput.value = '';
+    });
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+    dropZone.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        await loadFile(e.dataTransfer.files[0]);
+      }
+    });
+    inputData.addEventListener('input', () => {
+      binaryBuffer = null;
+      isCompressedBuffer = false;
+      outputBytes = null;
+      copyOutputMode = 'base64';
+      copyBtn.textContent = 'Copy Base64';
+      currentFileName = 'data.json';
+      fileLabel.textContent = 'Mode: JSON Input (data.json)';
+      saveBtn.disabled = true;
+      copyBtn.disabled = true;
+      clearErrorUI();
+      const size = new TextEncoder().encode(inputData.value).length;
+      if (size > MAX_FILE_BYTES) {
+        let end = Math.min(inputData.value.length, MAX_FILE_BYTES);
+        let shortened = inputData.value.slice(0, end);
+        while (new TextEncoder().encode(shortened).length > MAX_FILE_BYTES && end > 0) {
+          end = Math.floor(end * 0.75);
+          shortened = inputData.value.slice(0, end);
+        }
+        inputData.value = shortened;
+        showMessage('Input was shortened to stay within the 8 MiB safety limit.', true);
+      }
+      origSizeEl.textContent = formatBytes(new TextEncoder().encode(inputData.value).length);
+      compSizeEl.textContent = '0 B';
+      diffLabelEl.textContent = 'Bytes Saved';
+      savedBytesEl.textContent = '0 B (0%)';
+      savedBytesEl.style.color = '#34d399';
+      statusMsg.textContent = '';
+    });
+    testJsonBtn.addEventListener('click', () => {
+      if (isCompressedBuffer) {
+        showMessage('Decompress binary archive first before testing JSON.', true);
+        return;
+      }
+      const bytes = getActiveBytes();
+      const check = validateJsonStructure(bytes, true);
+      if (check.valid) {
+        showMessage(`Valid JSON ${check.kind}! Contains ${check.detail}. Ready to compress.`);
+      } else {
+        showMessage(check.reason, true);
+      }
+    });
+    function formatJsonInput(indent) {
+      if(isCompressedBuffer||inputData.readOnly){showMessage('Decompress the archive or choose an editable JSON input before formatting.',true);return;}
+      const source=inputData.value;
+      const check=validateJsonStructure(new TextEncoder().encode(source),true);
+      if(!check.valid){showMessage('Formatting blocked: '+check.reason,true);return;}
+      try{
+        const formatted=JSON.stringify(JSON.parse(source),null,indent);
+        if(new TextEncoder().encode(formatted).length>MAX_FILE_BYTES){showMessage('Formatted JSON exceeds the 8 MiB safety limit.',true);return;}
+        inputData.value=formatted;inputData.dispatchEvent(new Event('input',{bubbles:true}));
+        showMessage(indent?'JSON formatted with two-space indentation.':'JSON minified; unnecessary whitespace removed.');
+      }catch(error){showMessage('Could not format JSON: '+(error.message||'invalid input'),true);}
+    }
+    document.getElementById('prettyJsonBtn').addEventListener('click',()=>formatJsonInput(2));
+    document.getElementById('minifyJsonBtn').addEventListener('click',()=>formatJsonInput(0));
+    sampleBtn.addEventListener('click', () => {
+      const sample = JSON.stringify([
+        { id: 1001, name: "Sensor_Alpha", type: "thermal", status: true, value: 42.5 },
+        { id: 1002, name: "Sensor_Beta", type: "thermal", status: false, value: 38.1 },
+        { id: 1003, name: "Sensor_Gamma", type: "optical", status: true, value: 99.0 },
+        { id: 1004, name: "Sensor_Delta", type: "optical", status: null, value: 12.4 }
+      ]);
+      inputData.readOnly = false;
+      inputData.value = sample;
+      inputData.dispatchEvent(new Event('input'));
+      validateJsonStructure(new TextEncoder().encode(sample), true);
+      showMessage('Loaded valid sample JSON Array (4 items).');
+    });
+    clearBtn.addEventListener('click', () => {
+      binaryBuffer = null;
+      isCompressedBuffer = false;
+      outputBytes = null;
+      copyOutputMode = 'base64';
+      copyBtn.textContent = 'Copy Base64';
+      currentFileName = 'data.json';
+      inputData.readOnly = false;
+      inputData.value = '';
+      clearErrorUI();
+      fileLabel.textContent = 'Mode: JSON Input (data.json)';
+      origSizeEl.textContent = '0 B';
+      compSizeEl.textContent = '0 B';
+      diffLabelEl.textContent = 'Bytes Saved';
+      savedBytesEl.textContent = '0 B (0%)';
+      savedBytesEl.style.color = '#34d399';
+      saveBtn.disabled = true;
+      copyBtn.disabled = true;
+      showMessage('Cleared.');
+    });
+    copyBtn.addEventListener('click', async () => {
+      if (!outputBytes) return;
+      const text = copyOutputMode === 'json'
+        ? new TextDecoder('utf-8', { fatal: true }).decode(outputBytes)
+        : bytesToBase64(outputBytes);
+      if (text.length > 10 * 1024 * 1024) { showMessage('This output is too large for a reliable clipboard copy. Use Save File instead.', true); return; }
+      try {
+        if (window.ProgramSupport) await window.ProgramSupport.copyText(text);
+        else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = text; temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed'; temp.style.opacity = '0';
+          document.body.appendChild(temp); temp.select();
+          const copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+          document.body.removeChild(temp);
+          if (!copied) throw new Error('Clipboard access is unavailable.');
+        }
+        showMessage(copyOutputMode === 'json' ? 'Copied restored JSON to clipboard.' : 'Copied compressed Base64 to clipboard!');
+      } catch (error) {
+        showMessage(`Copy failed: ${error && error.message ? error.message : error}`, true);
+      }
+    });
+    compressBtn.addEventListener('click', () => {
+      if (isCompressedBuffer) {
+        showMessage('Data is already compressed. Press Decompress first.', true);
+        return;
+      }
+      const dataToCompress = getActiveBytes();
+      const check = validateJsonStructure(dataToCompress, true);
+      if (!check.valid) {
+        showMessage(`Compression blocked: ${check.reason}`, true);
+        return;
+      }
+      try {
+        clearErrorUI();
+        const { bytes: compressed, label } = compressData(dataToCompress);
+        outputBytes = compressed;
+        copyOutputMode = 'base64';
+        copyBtn.textContent = 'Copy Base64';
+        outputFileName = currentFileName.toLowerCase().endsWith('.lzw') ? currentFileName : currentFileName + '.lzw';
+        setBufferView(compressed, outputFileName, true);
+        const origLen = dataToCompress.length;
+        const compLen = compressed.length;
+        const diff = origLen - compLen;
+        const percent = origLen > 0 ? ((diff / origLen) * 100).toFixed(1) : 0;
+        origSizeEl.textContent = formatBytes(origLen);
+        compSizeEl.textContent = formatBytes(compLen);
+        diffLabelEl.textContent = 'Bytes Saved';
+        if (diff >= 0) {
+          savedBytesEl.textContent = `${formatBytes(diff)} (${percent}%)`;
+          savedBytesEl.style.color = '#34d399';
+        } else {
+          savedBytesEl.textContent = `-${formatBytes(Math.abs(diff))} (${percent}%)`;
+          savedBytesEl.style.color = '#fbbf24';
+        }
+        saveBtn.disabled = false;
+        copyBtn.disabled = false;
+        showMessage(`Compressed JSON ${check.kind} (${check.detail}) using ${label}!`);
+        if (window.ProgramSupport) window.ProgramSupport.announce('Compression complete. ' + formatBytes(origLen) + ' input, ' + formatBytes(compLen) + ' output.');
+      } catch (err) {
+        showMessage('Compression failed: ' + err.message, true);
+      }
+    });
+    decompressBtn.addEventListener('click', () => {
+      const dataToDecompress = getActiveBytes();
+      if (!dataToDecompress) {
+        showMessage('Please upload a compressed file or compress JSON first.', true);
+        return;
+      }
+      try {
+        clearErrorUI();
+        const decompressed = decompressData(dataToDecompress);
+        const check = validateJsonStructure(decompressed, false);
+        if (!check.valid) {
+          throw new Error('Decompressed payload is not a valid JSON Array or Object.');
+        }
+        outputBytes = decompressed;
+        copyOutputMode = 'json';
+        copyBtn.textContent = 'Copy JSON';
+        outputFileName = currentFileName.toLowerCase().endsWith('.lzw') ? currentFileName.slice(0, -4) : 'decompressed_' + currentFileName;
+        setBufferView(decompressed, outputFileName, false);
+        inputData.classList.add('is-valid');
+        const origLen = dataToDecompress.length;
+        const decompLen = decompressed.length;
+        const diff = decompLen - origLen;
+        const percent = origLen > 0 ? ((diff / origLen) * 100).toFixed(1) : 0;
+        origSizeEl.textContent = formatBytes(origLen);
+        compSizeEl.textContent = formatBytes(decompLen);
+        diffLabelEl.textContent = 'Restored Size';
+        if (diff >= 0) {
+          savedBytesEl.textContent = `+${formatBytes(diff)} (+${percent}%)`;
+          savedBytesEl.style.color = '#38bdf8';
+        } else {
+          savedBytesEl.textContent = `${formatBytes(diff)} (${percent}%) overhead`;
+          savedBytesEl.style.color = '#fbbf24';
+        }
+        saveBtn.disabled = false;
+        copyBtn.disabled = false;
+        showMessage(`Decompressed valid JSON ${check.kind} (${check.detail})!`);
+        if (window.ProgramSupport) window.ProgramSupport.announce('Decompression complete. Valid JSON restored.');
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    });
+    saveBtn.addEventListener('click', () => {
+      if (!outputBytes) return;
+      const mimeType = outputFileName.toLowerCase().endsWith('.json') ? 'application/json;charset=utf-8' : 'application/octet-stream';
+      const blob = new Blob([outputBytes], { type: mimeType });
+      const safeName = window.ProgramSupport ? window.ProgramSupport.safeFilename(outputFileName, 'data.json.lzw') : outputFileName.replace(/[\\/:*?"<>|]/g, '_');
+      if (window.ProgramSupport) window.ProgramSupport.downloadBlob(blob, safeName);
+      else {
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = safeName; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      showMessage(`Saved as ${safeName}`);
+    });
+</script></body>
+</html>

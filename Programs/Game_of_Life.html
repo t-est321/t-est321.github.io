@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game of Life</title>
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="description" content="Explore Conway’s Game of Life with an editable grid, built-in patterns, custom rules, simulation controls, and JSON or PNG export.">
+  <meta name="information" content="Game of Life · Interactive cellular-automaton sandbox with pattern libraries, custom rules, grid controls, and local exports.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2312121a%22%2F%3E%3Cg%20fill%3D%22%236c63ff%22%3E%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2237%22%20y%3D%2214%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2237%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2237%22%20y%3D%2237%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%223%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2226%22%20y%3D%2226%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%223%22%20fill%3D%22%2343e97b%22%2F%3E%3Ccircle%20cx%3D%2232.5%22%20cy%3D%2232.5%22%20r%3D%222.5%22%20fill%3D%22%2312121a%22%2F%3E%3C%2Fsvg%3E">
+<style>  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --bg4: #22223a;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #e8e8f0;
+    --text2: #9090b0;
+    --border: #2a2a40;
+    --shadow: 0 4px 24px rgba(108,99,255,0.15);
+    --radius: 12px;
+    --radius2: 8px;
+    --cell-alive: #6c63ff;
+    --cell-dead: #12121a;
+    --cell-grid: #1a1a26;
+    --transition: 0.3s cubic-bezier(.4,0,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 14px; }
+  #app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  @supports (height: 100dvh) { #app { height: 100dvh; } }
+  .no-transitions *, .no-transitions *::before, .no-transitions *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  #header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg2); border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; z-index: 10; }
+  #header h1 { font-size: 16px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; white-space: nowrap; margin-right: 4px; }
+  .hbtn { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: var(--radius2); border: 1px solid var(--border); background: var(--bg3); color: var(--text); cursor: pointer; font-size: 12px; transition: all var(--transition); white-space: nowrap; }
+  .hbtn:hover { background: var(--bg4); border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .hbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hbtn.danger { border-color: var(--accent2); }
+  .hbtn.danger:hover { background: var(--accent2); color: #fff; }
+  .hbtn.success { border-color: var(--accent3); }
+  .hbtn.success:hover { background: var(--accent3); color: #000; }
+  .hbtn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  #gen-info { font-size: 11px; color: var(--text2); white-space: nowrap; margin-left: auto; }
+  #main { display: flex; flex: 1; overflow: hidden; position: relative; }
+  #canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background: var(--bg); }
+  #canvas { cursor: crosshair; display: block; image-rendering: pixelated; border-radius: 4px; touch-action: none; }
+  #sidebar { width: 280px; background: var(--bg2); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; transition: all var(--transition); flex-shrink: 0; }
+  #sidebar.hidden { width: 0; overflow: hidden; border: none; }
+  #sidebar-tabs { display: flex; background: var(--bg3); border-bottom: 1px solid var(--border); flex-shrink: 0; overflow-x: auto; }
+  #sidebar-tabs::-webkit-scrollbar { height: 0; }
+  .stab { flex-shrink: 0; padding: 8px 6px; text-align: center; font-size: 10px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text2); transition: all var(--transition); }
+  .stab:hover { color: var(--text); background: var(--bg4); }
+  .stab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  #sidebar-content { flex: 1; overflow-y: auto; padding: 12px; }
+  #sidebar-content::-webkit-scrollbar { width: 4px; }
+  #sidebar-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .sec { margin-bottom: 16px; }
+  .sec-title { font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .ctrl-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ctrl-label { font-size: 12px; color: var(--text2); flex: 1; }
+  .ctrl-val { font-size: 11px; color: var(--accent); min-width: 32px; text-align: right; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--bg4); border-radius: 2px; outline: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: var(--accent); border-radius: 50%; cursor: pointer; transition: all var(--transition); }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  select, input[type=text], input[type=number] { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius2); padding: 6px 8px; font-size: 12px; width: 100%; outline: none; transition: border-color var(--transition); }
+  select:focus, input[type=text]:focus, input[type=number]:focus { border-color: var(--accent); }
+  select option { background: var(--bg3); }
+  .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .slot { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius2); padding: 6px; cursor: pointer; transition: all var(--transition); text-align: center; position: relative; }
+  .slot:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .slot.filled { border-color: var(--accent); background: var(--bg4); }
+  .slot-num { font-size: 10px; color: var(--text2); }
+  .slot-name { font-size: 11px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slot-actions { display: flex; gap: 4px; margin-top: 4px; }
+  .slot-btn { flex: 1; font-size: 10px; padding: 3px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--text2); cursor: pointer; transition: all var(--transition); }
+  .slot-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .slot-btn.del:hover { border-color: var(--accent2); color: var(--accent2); }
+  .color-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .color-label { flex: 1; font-size: 12px; color: var(--text2); }
+  input[type=color] { width: 36px; height: 28px; border: none; border-radius: 6px; cursor: pointer; background: none; padding: 0; }
+  .ex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .ex-item { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius2); padding: 8px; cursor: pointer; transition: all var(--transition); font-size: 11px; text-align: center; position: relative; }
+  .ex-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .ex-name { color: var(--text); font-weight: 500; }
+  .ex-cat { font-size: 10px; color: var(--text2); margin-top: 2px; }
+  .fav-btn { position: absolute; top: 4px; right: 4px; background: none; border: none; cursor: pointer; color: var(--text2); font-size: 12px; padding: 2px; transition: all var(--transition); }
+  .fav-btn:hover, .fav-btn.active { color: #ffd700; }
+  .pal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .pal-item { border: 2px solid var(--border); border-radius: var(--radius2); padding: 6px; cursor: pointer; transition: all var(--transition); position: relative; }
+  .pal-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .pal-item.active { border-color: var(--accent); }
+  .pal-colors { display: flex; height: 16px; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+  .pal-color { flex: 1; }
+  .pal-name { font-size: 10px; color: var(--text2); text-align: center; }
+  .rule-item { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius2); padding: 8px; margin-bottom: 6px; cursor: pointer; transition: all var(--transition); position: relative; }
+  .rule-item:hover { border-color: var(--accent); }
+  .rule-item.active { border-color: var(--accent); background: var(--bg4); }
+  .rule-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .rule-code { font-size: 10px; color: var(--accent); font-family: monospace; }
+  .rule-desc { font-size: 10px; color: var(--text2); margin-top: 2px; }
+  .rule-states { font-size: 9px; color: var(--accent2); margin-top: 2px; font-family: monospace; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity var(--transition); backdrop-filter: blur(4px); }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; max-width: 480px; width: 90%; max-height: 80vh; overflow-y: auto; transform: scale(0.9) translateY(20px); transition: transform var(--transition); box-shadow: var(--shadow); }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal h2 { font-size: 16px; margin-bottom: 16px; color: var(--accent); }
+  .modal-row { margin-bottom: 12px; }
+  .modal-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+  .btn { padding: 8px 16px; border-radius: var(--radius2); border: 1px solid var(--border); background: var(--bg3); color: var(--text); cursor: pointer; font-size: 13px; transition: all var(--transition); }
+  .btn:hover { background: var(--bg4); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #5a52e0; }
+  .btn.danger { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  .btn.warning { background: #f59e0b; border-color: #f59e0b; color: #000; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--bg3); border: 1px solid var(--border); border-radius: 30px; padding: 10px 20px; font-size: 13px; z-index: 2000; transition: transform var(--transition); box-shadow: var(--shadow); white-space: nowrap; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  .search-wrap { position: relative; margin-bottom: 8px; }
+  .search-wrap input { padding-left: 28px; }
+  .search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text2); pointer-events: none; font-size: 12px; }
+  .bit-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .bit-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 11px; transition: all var(--transition); display: flex; align-items: center; justify-content: center; }
+  .bit-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #mob-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+  #float-ctrl { position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: var(--bg2); border: 1px solid var(--border); border-radius: 30px; padding: 6px 10px; box-shadow: var(--shadow); z-index: 5; }
+  .fc-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg3); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition); }
+  .fc-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.1); }
+  .fc-btn.playing { background: var(--accent3); border-color: var(--accent3); color: #000; }
+  .cat-filter { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .cat-btn { padding: 3px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 10px; transition: all var(--transition); }
+  .cat-btn:hover, .cat-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .stat-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+  .stat-label { color: var(--text2); }
+  .stat-val { color: var(--accent); font-weight: 600; }
+  .playing-dot { animation: pulse 1s infinite; display: inline-block; width: 6px; height: 6px; background: var(--accent3); border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+  .crs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .crs-item { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius2); padding: 6px; cursor: pointer; transition: all var(--transition); text-align: center; font-size: 11px; position: relative; }
+  .crs-item:hover { border-color: var(--accent); }
+  .crs-item.filled { border-color: var(--accent); }
+  .tag { display: inline-block; padding: 2px 6px; border-radius: 10px; font-size: 9px; font-weight: 600; text-transform: uppercase; }
+  .tag-green { background: rgba(67,233,123,0.2); color: var(--accent3); }
+  .tag-blue { background: rgba(108,99,255,0.2); color: var(--accent); }
+  .tag-red { background: rgba(255,101,132,0.2); color: var(--accent2); }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+  .warn-box { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.4); border-radius: var(--radius2); padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #f59e0b; display: flex; align-items: flex-start; gap: 8px; }
+  .warn-icon { font-size: 16px; flex-shrink: 0; }
+  .states-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .state-btn { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 11px; transition: all var(--transition); }
+  .state-btn.on { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @media (max-width: 700px) {
+    #sidebar { position: fixed; right: 0; top: 0; bottom: 0; z-index: 100; transform: translateX(100%); transition: transform var(--transition); width: 85vw; max-width: 320px; }
+    #sidebar.open { transform: translateX(0); }
+    #mob-overlay { display: block; opacity: 0; pointer-events: none; transition: opacity var(--transition); }
+    #mob-overlay.show { opacity: 1; pointer-events: all; }
+    #header { padding: 6px 8px; }
+    #header h1 { font-size: 14px; }
+    .hbtn span { display: none; }
+    #gen-info { font-size: 10px; }
+  }
+  @media (max-width: 400px) {
+    .slots-grid { grid-template-columns: repeat(2, 1fr); }
+    .ex-grid { grid-template-columns: 1fr; }
+  }
+  #header { min-height: 44px; }
+  .fav-search { margin-bottom: 8px; }
+</style><style id="arena-motion-enhancements">:root{--arena-motion-ease:cubic-bezier(.22,.7,.2,1);--arena-motion-fast:160ms;--arena-motion-slow:220ms}html{scroll-behavior:smooth}:where(button,a,input,select,textarea,summary,[role=button]){transition:color var(--arena-motion-fast) var(--arena-motion-ease),background-color var(--arena-motion-fast) var(--arena-motion-ease),border-color var(--arena-motion-fast) var(--arena-motion-ease),box-shadow var(--arena-motion-fast) var(--arena-motion-ease),filter var(--arena-motion-fast) var(--arena-motion-ease),opacity var(--arena-motion-fast) var(--arena-motion-ease),transform var(--arena-motion-fast) var(--arena-motion-ease)}:where(button,a,[role=button]):active:not(:disabled){transform:translateY(1px) scale(.99)}:where(button,a,input,select,textarea,summary,[role=button]):focus-visible{outline:2px solid #a9e9ff;outline-offset:2px}:where(dialog,.overlay,.modal,.map-panel,.toast,.popover,.drawer,.sheet,[role=dialog]){transition:opacity var(--arena-motion-slow) var(--arena-motion-ease),transform var(--arena-motion-slow) var(--arena-motion-ease),display var(--arena-motion-slow) allow-discrete}:where(dialog[open],.overlay:not([hidden]),.modal:not([hidden]),.map-panel:not([hidden]),.toast:not([hidden]),.popover:not([hidden]),.drawer:not([hidden]),.sheet:not([hidden]),[role=dialog]:not([hidden])){opacity:1;transform:translateY(0) scale(1)}:where(dialog:not([open]),.overlay[hidden],.modal[hidden],.map-panel[hidden],.toast[hidden],.popover[hidden],.drawer[hidden],.sheet[hidden],[role=dialog][hidden]){opacity:0;transform:translateY(7px) scale(.985)}@starting-style{:where(dialog[open],.overlay:not([hidden]),.modal:not([hidden]),.map-panel:not([hidden]),.toast:not([hidden]),.popover:not([hidden]),.drawer:not([hidden]),.sheet:not([hidden]),[role=dialog]:not([hidden])){opacity:0;transform:translateY(7px) scale(.985)}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}:where(*,*::before,*::after){animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}</style><script id="appThemeColorSync">(function(){
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(!meta)return;
+  function sync(){
+    var color='';
+    try{
+      if(document.body)color=getComputedStyle(document.body).getPropertyValue('--bg').trim();
+      if(!color)color=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+      if(!color&&document.body)color=getComputedStyle(document.body).backgroundColor;
+    }catch(e){}
+    if(color&&color!==meta.content)meta.setAttribute('content',color);
+  }
+  sync();
+  if(window.MutationObserver){
+    var observer=new MutationObserver(sync);
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-dm','data-hc','class','style']});
+    if(document.body)observer.observe(document.body,{attributes:true,attributeFilter:['data-theme','class','style']});
+  }
+  document.addEventListener('DOMContentLoaded',sync,{once:true});
+  window.addEventListener('pageshow',sync);
+})();</script></head>
+<body>
+<div id="app">
+  <div id="header">
+    <h1>Game of Life</h1>
+    <button class="hbtn" id="btn-sidebar" onclick="toggleSidebar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span data-i18n="menu">Menu</span>
+    </button>
+    <button class="hbtn success" onclick="togglePlay()" id="btn-play">
+      <svg viewBox="0 0 24 24" fill="currentColor" id="play-icon"><polygon points="5,3 19,12 5,21"/></svg>
+      <span id="play-label" data-i18n="play">Play</span>
+    </button>
+    <button class="hbtn" onclick="stepOnce()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+      <span data-i18n="step">Step</span>
+    </button>
+    <button class="hbtn danger" onclick="confirmClearGrid()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      <span data-i18n="clear">Clear</span>
+    </button>
+    <button class="hbtn" onclick="randomize()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+      <span data-i18n="random">Random</span>
+    </button>
+    <button class="hbtn" onclick="openModal('export-modal')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span data-i18n="export">Export</span>
+    </button>
+    <button class="hbtn" onclick="triggerImport()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span data-i18n="import">Import</span>
+    </button>
+    <button class="hbtn" onclick="openPNGModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>PNG</span>
+    </button>
+    <div id="gen-info"><span data-i18n="gen">Generation</span>: <span id="gen-count">0</span> | <span data-i18n="pop">Population</span>: <span id="pop-count">0</span><span id="playing-dot" class="playing-dot" style="display:none"></span></div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+  <div id="main">
+    <div id="canvas-wrap">
+      <canvas id="canvas" aria-label="Cellular automaton grid. Click or drag to edit cells; use Space to play or pause." tabindex="0"></canvas>
+      <div id="float-ctrl">
+        <button class="fc-btn" onclick="zoomIn()" title="Zoom In">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button class="fc-btn" onclick="zoomOut()" title="Zoom Out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button class="fc-btn" onclick="fitView()" title="Fit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+        </button>
+        <button class="fc-btn" onclick="togglePlay()" id="fc-play" title="Play/Pause">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" id="fc-play-icon"><polygon points="5,3 19,12 5,21"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mob-overlay" onclick="closeSidebarMob()"></div>
+    <div id="sidebar">
+      <div id="sidebar-tabs">
+        <div class="stab active" onclick="switchTab('settings')" id="tab-settings">⚙️ <span data-i18n="settings">Set</span></div>
+        <div class="stab" onclick="switchTab('rules')" id="tab-rules">📐 <span data-i18n="rules">Rules</span></div>
+        <div class="stab" onclick="switchTab('examples')" id="tab-examples">🔬 <span data-i18n="examples">Examples</span></div>
+        <div class="stab" onclick="switchTab('saves')" id="tab-saves">💾 <span data-i18n="saves">Saves</span></div>
+        <div class="stab" onclick="switchTab('fav')" id="tab-fav">⭐ <span data-i18n="fav">Favorites</span></div>
+      </div>
+      <div id="sidebar-content">
+        <div class="panel active" id="panel-settings">
+          <div class="sec">
+            <div class="sec-title" data-i18n="simulation">Simulation</div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="speed_fps">Speed (FPS)</span>
+              <span class="ctrl-val" id="val-speed">10</span>
+            </div>
+            <input type="range" min="1" max="60" value="10" id="sl-speed" oninput="setSetting('speed',this.value)">
+            <div class="ctrl-row" style="margin-top:8px">
+              <span class="ctrl-label" data-i18n="grid_width">Grid Width</span>
+              <input type="number" min="10" max="300" value="80" id="inp-gw" style="width:70px" onchange="confirmResizeGrid()">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="grid_height">Grid Height</span>
+              <input type="number" min="10" max="300" value="60" id="inp-gh" style="width:70px" onchange="confirmResizeGrid()">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="cell_size">Cell Size</span>
+              <span class="ctrl-val" id="val-cell">8</span>
+            </div>
+            <input type="range" min="1" max="32" value="8" id="sl-cell" oninput="setSetting('cellSize',this.value)">
+            <div class="ctrl-row" style="margin-top:8px">
+              <span class="ctrl-label" data-i18n="wrap_edges">Wrap Edges</span>
+              <input type="checkbox" id="chk-wrap" checked onchange="setSetting('wrap',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="enable_walls">Enable Walls</span>
+              <input type="checkbox" id="chk-walls" onchange="setSetting('walls',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="show_grid">Show Grid</span>
+              <input type="checkbox" id="chk-grid" checked onchange="setSetting('showGrid',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="grid_opacity">Grid Opacity</span>
+              <span class="ctrl-val" id="val-gridop">30</span>
+            </div>
+            <input type="range" min="0" max="100" value="30" id="sl-gridop" oninput="setSetting('gridOpacity',this.value)">
+            <div class="ctrl-row" style="margin-top:8px">
+              <span class="ctrl-label" data-i18n="anti_aliasing">Anti-Aliasing</span>
+              <input type="checkbox" id="chk-aa" onchange="setSetting('antiAlias',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="draw_mode">Draw Mode</span>
+              <select id="sel-drawmode" onchange="setSetting('drawMode',this.value)">
+                <option value="toggle">Toggle</option>
+                <option value="paint">Paint</option>
+                <option value="erase">Erase</option>
+                <option value="wall">Wall</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="auto_clear">Auto-clear on Load</span>
+              <input type="checkbox" id="chk-autoclear" onchange="setSetting('autoClear',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="random_fill">Random Fill %</span>
+              <span class="ctrl-val" id="val-rfill">30</span>
+            </div>
+            <input type="range" min="0" max="100" value="30" id="sl-rfill" oninput="setSetting('randomFill',this.value)">
+            <div class="ctrl-row" style="margin-top:8px">
+              <span class="ctrl-label" data-i18n="neighbor_mode">Neighbor Mode</span>
+              <select id="sel-neighbor" onchange="setSetting('neighborMode',this.value)">
+                <option value="moore">Moore (8)</option>
+                <option value="neumann">Neumann (4)</option>
+                <option value="hex">Hexagonal</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="fade_effect">Fade Effect</span>
+              <input type="checkbox" id="chk-fade" onchange="setSetting('fade',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="fade_steps">Fade Steps</span>
+              <span class="ctrl-val" id="val-fade">5</span>
+            </div>
+            <input type="range" min="1" max="20" value="5" id="sl-fade" oninput="setSetting('fadeSteps',this.value)">
+            <div class="ctrl-row" style="margin-top:8px">
+              <span class="ctrl-label" data-i18n="warn_on_clear">Warn on Clear</span>
+              <input type="checkbox" id="chk-warnclear" checked onchange="setSetting('warnOnClear',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="warn_on_load">Warn on Load Example</span>
+              <input type="checkbox" id="chk-warnload" checked onchange="setSetting('warnOnLoad',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="warn_on_resize">Warn on Resize</span>
+              <input type="checkbox" id="chk-warnresize" checked onchange="setSetting('warnOnResize',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="warn_on_rule">Warn on Rule Change</span>
+              <input type="checkbox" id="chk-warnrule" onchange="setSetting('warnOnRule',this.checked)">
+            </div>
+          </div>
+          <div class="sec">
+            <div class="sec-title" data-i18n="display">Display</div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="theme">Theme</span>
+              <select id="sel-theme" onchange="applyTheme(this.value)">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="neon">Neon</option>
+                <option value="midnight">Midnight</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="language">Language</span>
+              <select id="sel-lang" onchange="setLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="ru">Русский</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="show_stats">Show Stats</span>
+              <input type="checkbox" id="chk-stats" checked onchange="setSetting('showStats',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="cell_shape">Cell Shape</span>
+              <select id="sel-shape" onchange="setSetting('cellShape',this.value)">
+                <option value="square">Square</option>
+                <option value="circle">Circle</option>
+                <option value="diamond">Diamond</option>
+                <option value="hex">Hexagon</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="cell_glow">Cell Glow</span>
+              <input type="checkbox" id="chk-glow" onchange="setSetting('cellGlow',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="glow_radius">Glow Radius</span>
+              <span class="ctrl-val" id="val-glow">6</span>
+            </div>
+            <input type="range" min="1" max="20" value="6" id="sl-glow" oninput="setSetting('glowRadius',this.value)">
+            <div class="ctrl-row" style="margin-top:8px">
+              <span class="ctrl-label" data-i18n="fps_counter">FPS Counter</span>
+              <input type="checkbox" id="chk-fps" onchange="setSetting('showFPS',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="anim_transition">Animate Transition</span>
+              <input type="checkbox" id="chk-anim" checked onchange="setSetting('animTransition',this.checked)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="bg_pattern">Background Pattern</span>
+              <select id="sel-bgpat" onchange="setSetting('bgPattern',this.value)">
+                <option value="none">None</option>
+                <option value="dots">Dots</option>
+                <option value="lines">Lines</option>
+                <option value="cross">Cross</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="show_wall_border">Show Wall Border</span>
+              <input type="checkbox" id="chk-wallborder" checked onchange="setSetting('showWallBorder',this.checked)">
+            </div>
+          </div>
+          <div class="sec">
+            <div class="sec-title" data-i18n="colors">Colors</div>
+            <div class="color-row">
+              <span class="color-label" data-i18n="alive_cell">Alive Cell</span>
+              <input type="color" id="col-alive" value="#6c63ff" oninput="setColor('alive',this.value)">
+            </div>
+            <div class="color-row">
+              <span class="color-label" data-i18n="dead_cell">Dead Cell</span>
+              <input type="color" id="col-dead" value="#12121a" oninput="setColor('dead',this.value)">
+            </div>
+            <div class="color-row">
+              <span class="color-label" data-i18n="grid_color">Grid Color</span>
+              <input type="color" id="col-grid" value="#1a1a26" oninput="setColor('grid',this.value)">
+            </div>
+            <div class="color-row">
+              <span class="color-label" data-i18n="alive2_gradient">Alive 2 (Gradient)</span>
+              <input type="color" id="col-alive2" value="#ff6584" oninput="setColor('alive2',this.value)">
+            </div>
+            <div class="color-row">
+              <span class="color-label" data-i18n="wall_color">Wall Color</span>
+              <input type="color" id="col-wall" value="#8b4513" oninput="setColor('wall',this.value)">
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="color_mode">Color Mode</span>
+              <select id="sel-colormode" onchange="setSetting('colorMode',this.value)">
+                <option value="solid">Solid</option>
+                <option value="gradient">Gradient</option>
+                <option value="age">Age</option>
+                <option value="heat">Heat</option>
+                <option value="rainbow">Rainbow</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="age_max">Age Max</span>
+              <span class="ctrl-val" id="val-agemax">50</span>
+            </div>
+            <input type="range" min="5" max="200" value="50" id="sl-agemax" oninput="setSetting('ageMax',this.value)">
+          </div>
+          <div class="sec">
+            <div class="sec-title" data-i18n="palettes">Palettes</div>
+            <div class="pal-grid" id="pal-grid"></div>
+          </div>
+          <div class="sec" id="stats-section">
+            <div class="sec-title" data-i18n="stats">Stats</div>
+            <div class="stat-row"><span class="stat-label" data-i18n="generation">Generation</span><span class="stat-val" id="stat-gen">0</span></div>
+            <div class="stat-row"><span class="stat-label" data-i18n="population">Population</span><span class="stat-val" id="stat-pop">0</span></div>
+            <div class="stat-row"><span class="stat-label" data-i18n="born">Born</span><span class="stat-val" id="stat-born">0</span></div>
+            <div class="stat-row"><span class="stat-label" data-i18n="died">Died</span><span class="stat-val" id="stat-died">0</span></div>
+            <div class="stat-row"><span class="stat-label" data-i18n="max_pop">Max Population</span><span class="stat-val" id="stat-maxpop">0</span></div>
+            <div class="stat-row" id="fps-stat-row"><span class="stat-label" data-i18n="fps_stat">FPS</span><span class="stat-val" id="stat-fps">0</span></div>
+          </div>
+        </div>
+        <div class="panel" id="panel-rules">
+          <div class="sec">
+            <div class="sec-title" data-i18n="active_rule">Active Rule</div>
+            <div id="active-rule-display" style="background:var(--bg3);border-radius:var(--radius2);padding:8px;font-size:12px;margin-bottom:8px;">
+              <div style="color:var(--accent);font-weight:600" id="ar-name">Conway's Life</div>
+              <div style="font-family:monospace;font-size:11px;color:var(--text2)" id="ar-code">S23/B3</div>
+              <div style="font-size:10px;color:var(--text2);margin-top:4px" id="ar-desc">Classic rule</div>
+              <div style="font-size:9px;color:var(--accent2);margin-top:2px;font-family:monospace" id="ar-states">States: 2 | N: 2</div>
+            </div>
+          </div>
+          <div class="sec">
+            <div class="sec-title" data-i18n="custom_rule_builder">Custom Rule Builder</div>
+            <div style="margin-bottom:6px">
+              <div class="modal-label" data-i18n="survive_s">Survive (S)</div>
+              <div class="bit-row" id="survive-bits"></div>
+            </div>
+            <div style="margin-bottom:6px">
+              <div class="modal-label" data-i18n="born_b">Born (B)</div>
+              <div class="bit-row" id="born-bits"></div>
+            </div>
+            <div style="margin-bottom:8px">
+              <div class="modal-label" data-i18n="num_states">Number of States (N)</div>
+              <div class="states-row" id="states-row"></div>
+              <div style="font-size:10px;color:var(--text2);margin-top:4px" data-i18n="states_hint">States control how many intermediate dying steps a cell has before fully dead. N=2 is classic.</div>
+            </div>
+            <div class="ctrl-row">
+              <input type="text" id="rule-code-inp" placeholder="e.g. S23/B3 or S23/B3/N2" style="flex:1">
+              <button class="btn primary" style="white-space:nowrap;font-size:11px;padding:6px 10px" onclick="applyRuleFromCode()">Apply</button>
+            </div>
+            <div style="margin-top:8px">
+              <div class="modal-label" data-i18n="save_custom_slot">Save to Custom Slot</div>
+              <input type="text" id="custom-rule-name" placeholder="Rule name..." style="margin-bottom:6px">
+              <button class="btn primary" style="width:100%" onclick="saveCustomRule()" data-i18n="save_custom_rule">Save Custom Rule</button>
+            </div>
+            <div class="sec-title" style="margin-top:12px" data-i18n="custom_slots_24">Custom Slots (24)</div>
+            <div class="crs-grid" id="custom-rule-slots"></div>
+          </div>
+          <div class="sec">
+            <div class="sec-title" data-i18n="builtin_rules">Built-in Rules (77)</div>
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search rules..." oninput="filterRules(this.value)" id="rule-search-inp">
+            </div>
+            <div id="rules-list"></div>
+          </div>
+        </div>
+        <div class="panel" id="panel-examples">
+          <div class="sec">
+            <div class="sec-title" data-i18n="examples_182">Examples (139)</div>
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search examples..." oninput="filterExamples(this.value)" id="ex-search-inp">
+            </div>
+            <div class="cat-filter" id="cat-filter"></div>
+            <div class="ex-grid" id="ex-grid"></div>
+          </div>
+        </div>
+        <div class="panel" id="panel-saves">
+          <div class="sec">
+            <div class="sec-title" data-i18n="save_slots_12">Save Slots (12)</div>
+            <div class="slots-grid" id="slots-grid"></div>
+          </div>
+        </div>
+        <div class="panel" id="panel-fav">
+          <div class="sec">
+            <div class="sec-title" data-i18n="fav_rules">Favorite Rules</div>
+            <div class="search-wrap fav-search">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search favorites..." oninput="filterFavRules(this.value)" id="fav-rule-search">
+            </div>
+            <div id="fav-rules"></div>
+          </div>
+          <div class="sec">
+            <div class="sec-title" data-i18n="fav_examples">Favorite Examples</div>
+            <div class="search-wrap fav-search">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search favorites..." oninput="filterFavExamples(this.value)" id="fav-ex-search">
+            </div>
+            <div class="ex-grid" id="fav-examples"></div>
+          </div>
+          <div class="sec">
+            <div class="sec-title" data-i18n="fav_palettes">Favorite Palettes</div>
+            <div class="pal-grid" id="fav-palettes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <h2 data-i18n="export_data">Export Data</h2>
+    <div class="modal-row">
+      <div class="modal-label" data-i18n="export_includes">Export includes:</div>
+      <label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><input type="checkbox" id="exp-slots" checked> <span data-i18n="all_save_slots">All 12 save slots</span></label>
+      <label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><input type="checkbox" id="exp-settings" checked> <span data-i18n="settings">Settings</span></label>
+      <label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><input type="checkbox" id="exp-fav" checked> <span data-i18n="fav">Favorites</span></label>
+      <label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><input type="checkbox" id="exp-custom" checked> <span data-i18n="custom_rules">Custom rules</span></label>
+      <label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><input type="checkbox" id="exp-grid"> <span data-i18n="current_grid">Current grid state</span></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('export-modal')" data-i18n="cancel">Cancel</button>
+      <button class="btn primary" onclick="exportData()" data-i18n="export_json">Export JSON</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="png-modal">
+  <div class="modal">
+    <h2>Save PNG</h2>
+    <div class="modal-row">
+      <div class="modal-label">Cell size in PNG</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="radio" name="png-size" value="1"> 1×1</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="radio" name="png-size" value="2"> 2×2</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="radio" name="png-size" value="4" checked> 4×4</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="radio" name="png-size" value="8"> 8×8</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="radio" name="png-size" value="16"> 16×16</label>
+      </div>
+    </div>
+    <div class="modal-row" style="font-size:11px;color:var(--text2)" id="png-size-info"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('png-modal')">Cancel</button>
+      <button class="btn primary" onclick="savePNG()">Save PNG</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="slot-modal">
+  <div class="modal">
+    <h2 data-i18n="save_slot">Save Slot</h2>
+    <div class="modal-row">
+      <div class="modal-label" data-i18n="slot_name">Slot Name</div>
+      <input type="text" id="slot-name-inp" placeholder="Enter name...">
+    </div>
+    <div class="modal-row">
+      <div class="modal-label" data-i18n="include">Include:</div>
+      <label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px"><input type="checkbox" id="sv-rule" checked> <span data-i18n="current_rule">Current rule</span></label>
+      <label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px"><input type="checkbox" id="sv-colors" checked> <span data-i18n="colors">Colors</span></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('slot-modal')" data-i18n="cancel">Cancel</button>
+      <button class="btn primary" onclick="confirmSaveSlot()" data-i18n="save">Save</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h2 id="confirm-title">Warning</h2>
+    <div class="warn-box">
+      <span class="warn-icon">⚠️</span>
+      <span id="confirm-msg">Are you sure?</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="cancelConfirm()" id="confirm-cancel-btn">Cancel</button>
+      <button class="btn danger" onclick="confirmAction()" id="confirm-ok-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>'use strict';
+let W = 80, H = 60;
+let grid = new Uint8Array(W * H);
+let nextGrid = new Uint8Array(W * H);
+let ageGrid = new Uint32Array(W * H);
+let stateGrid = new Uint8Array(W * H);
+let fadeGrid = new Float32Array(W * H);
+let gen = 0, pop = 0, born = 0, died = 0, maxPop = 0;
+let playing = false;
+let animId = null;
+let lastFrame = 0;
+let frameCount = 0, fpsTimer = 0, fps = 0;
+let pendingSlot = -1;
+let pendingConfirmFn = null;
+let pendingCancelFn = null;
+let currentRule = { born: [3], survive: [2, 3], states: 2 };
+let activeRuleIndex = 0;
+let currentExCat = 'All';
+let currentLang = 'en';
+let settings = {
+  speed: 10, cellSize: 8, wrap: true, walls: false, showGrid: true, gridOpacity: 30,
+  antiAlias: false, drawMode: 'toggle', autoClear: false, randomFill: 30,
+  neighborMode: 'moore', fade: false, fadeSteps: 5,
+  theme: 'dark', showStats: true, cellShape: 'square', cellGlow: false,
+  glowRadius: 6, showFPS: false, animTransition: true, bgPattern: 'none',
+  colorMode: 'solid', ageMax: 50,
+  warnOnClear: true, warnOnLoad: true, warnOnResize: true, warnOnRule: false,
+  showWallBorder: true,
+  colors: { alive: '#6c63ff', dead: '#12121a', grid: '#1a1a26', alive2: '#ff6584', wall: '#8b4513' },
+  palette: 0,
+  lang: 'en'
+};
+let saveSlots = new Array(12).fill(null);
+let customRuleSlots = new Array(24).fill(null);
+let favorites = { rules: [], examples: [], palettes: [] };
+let wallGrid = null;
+const TRANSLATIONS = {
+  en: {
+    menu:'Menu', play:'Play', pause:'Pause', step:'Step', clear:'Clear', random:'Random',
+    export:'Export', import:'Import', gen:'Generation', pop:'Population', settings:'Settings',
+    rules:'Rules', examples:'Examples', saves:'Saves', fav:'Favorites', simulation:'Simulation',
+    speed_fps:'Speed (FPS)', grid_width:'Grid Width', grid_height:'Grid Height',
+    cell_size:'Cell Size', wrap_edges:'Wrap Edges', enable_walls:'Enable Walls',
+    show_grid:'Show Grid', grid_opacity:'Grid Opacity', anti_aliasing:'Anti-Aliasing',
+    draw_mode:'Draw Mode', auto_clear:'Auto-clear on Load', random_fill:'Random Fill %',
+    neighbor_mode:'Neighbor Mode', fade_effect:'Fade Effect', fade_steps:'Fade Steps',
+    warn_on_clear:'Warn on Clear', warn_on_load:'Warn on Load Example',
+    warn_on_resize:'Warn on Resize', warn_on_rule:'Warn on Rule Change',
+    display:'Display', theme:'Theme', language:'Language', show_stats:'Show Stats',
+    cell_shape:'Cell Shape', cell_glow:'Cell Glow', glow_radius:'Glow Radius',
+    fps_counter:'FPS Counter', anim_transition:'Animate Transition',
+    bg_pattern:'Background Pattern', show_wall_border:'Show Wall Border',
+    colors:'Colors', alive_cell:'Alive Cell', dead_cell:'Dead Cell',
+    grid_color:'Grid Color', alive2_gradient:'Alive 2 (Gradient)', wall_color:'Wall Color',
+    color_mode:'Color Mode', age_max:'Age Max', palettes:'Palettes', stats:'Stats',
+    generation:'Generation', population:'Population', born:'Born', died:'Died',
+    max_pop:'Max Population', fps_stat:'FPS', active_rule:'Active Rule',
+    custom_rule_builder:'Custom Rule Builder', survive_s:'Survive (S)', born_b:'Born (B)',
+    num_states:'Number of States (N)', states_hint:'States control how many intermediate dying steps a cell has before fully dead. N=2 is classic.',
+    save_custom_slot:'Save to Custom Slot', save_custom_rule:'Save Custom Rule',
+    custom_slots_24:'Custom Slots (24)', builtin_rules:'Built-in Rules (77)',
+    examples_182:'Examples (139)', save_slots_12:'Save Slots (12)',
+    fav_rules:'Favorite Rules', fav_examples:'Favorite Examples', fav_palettes:'Favorite Palettes',
+    export_data:'Export Data', export_includes:'Export includes:',
+    all_save_slots:'All 12 save slots', custom_rules:'Custom rules',
+    current_grid:'Current grid state', cancel:'Cancel', export_json:'Export JSON',
+    save_slot:'Save Slot', slot_name:'Slot Name', include:'Include:',
+    current_rule:'Current rule', save:'Save', warning:'Warning',
+    confirm_clear:'This will erase all cells on the grid. Continue?',
+    confirm_load:'The current grid and wall cells will be cleared after you confirm this example. Continue?',
+    confirm_resize:'The grid is recentered to the new size and the generation counter resets. Continue?',
+    confirm_rule:'Changing rule while simulation is running may cause unexpected results. Continue?',
+    no_fav:'No favorites yet', search_fav:'Search favorites...'
+  },
+  ru: {
+    menu:'Меню', play:'Играть', pause:'Пауза', step:'Шаг', clear:'Очистить', random:'Случайно',
+    export:'Экспорт', import:'Импорт', gen:'Поколение', pop:'Популяция', settings:'Настройки',
+    rules:'Правила', examples:'Примеры', saves:'Сохранения', fav:'Избранное', simulation:'Симуляция',
+    speed_fps:'Скорость (FPS)', grid_width:'Ширина сетки', grid_height:'Высота сетки',
+    cell_size:'Размер клетки', wrap_edges:'Края зациклены', enable_walls:'Включить стены',
+    show_grid:'Показать сетку', grid_opacity:'Прозрачность сетки', anti_aliasing:'Сглаживание',
+    draw_mode:'Режим рисования', auto_clear:'Авто-очистка при загрузке', random_fill:'Случайное заполнение %',
+    neighbor_mode:'Режим соседей', fade_effect:'Эффект затухания', fade_steps:'Шаги затухания',
+    warn_on_clear:'Предупреждать при очистке', warn_on_load:'Предупреждать при загрузке примера',
+    warn_on_resize:'Предупреждать при изменении размера', warn_on_rule:'Предупреждать при смене правила',
+    display:'Отображение', theme:'Тема', language:'Язык', show_stats:'Показывать статистику',
+    cell_shape:'Форма клетки', cell_glow:'Свечение клеток', glow_radius:'Радиус свечения',
+    fps_counter:'Счётчик FPS', anim_transition:'Анимировать переходы',
+    bg_pattern:'Фоновый узор', show_wall_border:'Показывать границу стен',
+    colors:'Цвета', alive_cell:'Живая клетка', dead_cell:'Мёртвая клетка',
+    grid_color:'Цвет сетки', alive2_gradient:'Живая 2 (Градиент)', wall_color:'Цвет стен',
+    color_mode:'Режим цвета', age_max:'Макс. возраст', palettes:'Палитры', stats:'Статистика',
+    generation:'Поколение', population:'Популяция', born:'Рождённые', died:'Умершие',
+    max_pop:'Макс. популяция', fps_stat:'FPS', active_rule:'Активное правило',
+    custom_rule_builder:'Конструктор правил', survive_s:'Выживание (S)', born_b:'Рождение (B)',
+    num_states:'Количество состояний (N)', states_hint:'Состояния определяют сколько промежуточных шагов умирания проходит клетка. N=2 — классика.',
+    save_custom_slot:'Сохранить в слот', save_custom_rule:'Сохранить правило',
+    custom_slots_24:'Пользовательские слоты (24)', builtin_rules:'Встроенные правила (77)',
+    examples_182:'Примеры (139)', save_slots_12:'Слоты сохранения (12)',
+    fav_rules:'Избранные правила', fav_examples:'Избранные примеры', fav_palettes:'Избранные палитры',
+    export_data:'Экспорт данных', export_includes:'Экспорт включает:',
+    all_save_slots:'Все 12 слотов сохранения', custom_rules:'Пользовательские правила',
+    current_grid:'Текущее состояние сетки', cancel:'Отмена', export_json:'Экспорт JSON',
+    save_slot:'Слот сохранения', slot_name:'Название слота', include:'Включить:',
+    current_rule:'Текущее правило', save:'Сохранить', warning:'Предупреждение',
+    confirm_clear:'Это сотрёт все клетки на сетке. Продолжить?',
+    confirm_load:'После подтверждения текущая сетка и стены будут очищены перед загрузкой примера. Продолжить?',
+    confirm_resize:'Сетка будет центрирована по новому размеру, счётчик поколений сбросится. Продолжить?',
+    confirm_rule:'Смена правила во время симуляции может вызвать неожиданные результаты. Продолжить?',
+    no_fav:'Избранных нет', search_fav:'Поиск в избранном...'
+  }
+};
+function t(key) {
+  return (TRANSLATIONS[currentLang] || TRANSLATIONS.en)[key] || key;
+}
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(key);
+  });
+  const playLbl = document.getElementById('play-label');
+  if (playLbl) playLbl.textContent = playing ? t('pause') : t('play');
+}
+function setLanguage(lang) {
+  currentLang = ['en','ru'].includes(lang) ? lang : 'en';
+  settings.lang = currentLang;
+  document.getElementById('sel-lang').value = currentLang;
+  applyI18n(); saveSettingsToStorage();
+  buildRulesList(document.getElementById('rule-search-inp').value);
+  buildExamples('', currentExCat); buildFavorites();
+}
+const PALETTES = [
+  { name: 'Cosmic', colors: ['#6c63ff','#ff6584','#43e97b','#0a0a0f'] },
+  { name: 'Ocean', colors: ['#0077b6','#00b4d8','#90e0ef','#03045e'] },
+  { name: 'Fire', colors: ['#ff4500','#ff8c00','#ffd700','#1a0000'] },
+  { name: 'Forest', colors: ['#2d6a4f','#40916c','#95d5b2','#081c15'] },
+  { name: 'Neon', colors: ['#ff00ff','#00ffff','#ffff00','#000000'] },
+  { name: 'Sunset', colors: ['#ff6b6b','#feca57','#ff9ff3','#1a0533'] },
+  { name: 'Ice', colors: ['#a8edea','#fed6e3','#d4fc79','#0f0c29'] },
+  { name: 'Lava', colors: ['#f7971e','#ffd200','#ff0000','#120000'] },
+  { name: 'Galaxy', colors: ['#4776e6','#8e54e9','#43e97b','#000010'] },
+  { name: 'Candy', colors: ['#f953c6','#b91d73','#f9d423','#0a0000'] },
+  { name: 'Matrix', colors: ['#00ff41','#008f11','#003b00','#000000'] },
+  { name: 'Retro', colors: ['#fc5c7d','#6a3093','#42275a','#0a0000'] },
+  { name: 'Arctic', colors: ['#e0f7fa','#80deea','#26c6da','#001133'] },
+  { name: 'Ember', colors: ['#eb3349','#f45c43','#ffab00','#0d0000'] },
+  { name: 'Mono', colors: ['#ffffff','#888888','#333333','#000000'] },
+  { name: 'Pastel', colors: ['#ffecd2','#fcb69f','#ff9a9e','#0a0505'] }
+];
+const RULES = [
+  { name:"Conway's Life", code:'S23/B3', states:2, desc:'Classic Game of Life' },
+  { name:'Star Wars', code:'S345/B2', states:4, desc:'Creates beautiful moving patterns like Star Wars' },
+  { name:'HighLife', code:'S23/B36', states:2, desc:'Like Life but with replicators' },
+  { name:'Day & Night', code:'S34678/B3678', states:2, desc:'Symmetric - dead and alive behave similarly' },
+  { name:'Morley', code:'S245/B368', states:2, desc:'Move or orbital rule' },
+  { name:'Anneal', code:'S35678/B4678', states:2, desc:'Similar to majority vote' },
+  { name:'Seeds', code:'S/B2', states:2, desc:'Every cell dies, born with 2 neighbors' },
+  { name:'S4/B25', code:'S4/B25', states:2, desc:'Chaotic rule' },
+  { name:'Life without death', code:'S012345678/B3', states:2, desc:'Cells never die' },
+  { name:'2x2', code:'S125/B36', states:2, desc:'Creates 2x2 blocks' },
+  { name:'Diamoeba', code:'S5678/B35678', states:2, desc:'Diamond-shaped amoeba' },
+  { name:'34 Life', code:'S34/B34', states:2, desc:'Requires 3-4 neighbors' },
+  { name:'Amoeba', code:'S1358/B357', states:2, desc:'Amoeba-like growth' },
+  { name:'Pseudo Life', code:'S238/B357', states:2, desc:'Pseudo random chaos' },
+  { name:'Flakes', code:'S012345678/B3', states:2, desc:'Snowflake-like structures' },
+  { name:'Gnarl', code:'S1/B1', states:2, desc:'Gnarled tree growth' },
+  { name:'Iceballs', code:'S45678/B25678', states:2, desc:'Ice ball formations' },
+  { name:'LongLife', code:'S5/B345', states:2, desc:'Long-lived patterns' },
+  { name:'Move', code:'S245/B368', states:2, desc:'Moving structures' },
+  { name:'Pedestrian Life', code:'S23/B38', states:2, desc:'Pedestrian variant' },
+  { name:'Stains', code:'S235678/B3678', states:2, desc:'Spreading stains' },
+  { name:'Walled cities', code:'S2345/B45678', states:2, desc:'City-like walls' },
+  { name:'Coagulations', code:'S235678/B378', states:2, desc:'Blob merging' },
+  { name:'Assimilation', code:'S4567/B345', states:2, desc:'Assimilation patterns' },
+  { name:'Coral', code:'S45678/B3', states:2, desc:'Coral reef growth' },
+  { name:'Maze', code:'S12345/B3', states:2, desc:'Creates maze patterns' },
+  { name:'MazeSolver', code:'S01234/B3', states:2, desc:'Solves mazes' },
+  { name:'Growth', code:'S0/B3', states:2, desc:'Aggressive growth' },
+  { name:'Bacteria', code:'S456/B34', states:2, desc:'Bacterial colonies' },
+  { name:'Land rush', code:'S35678/B4678', states:2, desc:'Territory claiming' },
+  { name:'Plow world', code:'S012345678/B378', states:2, desc:'Everything survives' },
+  { name:'Replicator', code:'S1357/B1357', states:2, desc:'Self-replicating patterns' },
+  { name:'Fredkin', code:'S02468/B1357', states:2, desc:'Odd/even rule' },
+  { name:'Vote', code:'S45678/B5678', states:2, desc:'Majority voting rule' },
+  { name:'Vote 4/5', code:'S35678/B4678', states:2, desc:'Voting variant' },
+  { name:'3-4 Life', code:'S34/B34', states:2, desc:'Dense clusters' },
+  { name:'Bugs', code:'S15678/B3567', states:2, desc:'Bug-like motion' },
+  { name:'Globe', code:'S4567/B5678', states:2, desc:'Globe formations' },
+  { name:'Holstein', code:'S4678/B35678', states:2, desc:'Holstein patterns' },
+  { name:'Slow Blob', code:'S125678/B367', states:2, desc:'Slow moving blobs' },
+  { name:'Livecode', code:'S1234/B34', states:2, desc:'Live code rule' },
+  { name:'Bloomerang', code:'S/B234', states:2, desc:'Blooming pattern' },
+  { name:'Radial', code:'S23/B13', states:2, desc:'Radial symmetry' },
+  { name:'Pulse', code:'S1234/B3', states:2, desc:'Pulsating clusters' },
+  { name:'Forest fire', code:'S3/B2', states:3, desc:'Forest fire spread with 3 states' },
+  { name:'Crystal', code:'S456/B3', states:2, desc:'Crystal growth' },
+  { name:'Explosive', code:'S0/B3', states:2, desc:'Explosive expansion' },
+  { name:'Calm', code:'S2345678/B3', states:2, desc:'Very stable' },
+  { name:'Storm', code:'S3/B2345', states:2, desc:'Storm pattern' },
+  { name:'Echo', code:'S01/B013', states:3, desc:'Echo patterns with 3 states' },
+  { name:'Spiral', code:'S34/B2', states:2, desc:'Spiral formations' },
+  { name:'Drift', code:'S124/B3', states:2, desc:'Drifting patterns' },
+  { name:'Invasion', code:'S2345/B3678', states:2, desc:'Invasion rule' },
+  { name:'Vine', code:'S1234/B37', states:2, desc:'Vine growth' },
+  { name:'Moss', code:'S24678/B3', states:2, desc:'Moss spreading' },
+  { name:'Slime', code:'S23/B3456', states:2, desc:'Slime mold' },
+  { name:'Ripple', code:'S23456/B3', states:2, desc:'Ripple waves' },
+  { name:'Chaos', code:'S05678/B3', states:2, desc:'Pure chaos' },
+  { name:'Brian Brain', code:'S/B2', states:3, desc:'3-state excitable medium, creates moving patterns' },
+  { name:'Generations', code:'S23/B3', states:5, desc:'5-state Conway variant with dying stages' },
+  { name:'Cyclic', code:'S/B1', states:4, desc:'4-state cyclic rule, creates waves' },
+  { name:'Immigration', code:'S23/B3', states:3, desc:'Two-color Life variant with 3 states' },
+  { name:'Quadlife', code:'S23/B3', states:4, desc:'Four-color Life variant with 4 states' },
+  { name:'Banks', code:'S/B1', states:2, desc:'Universal computation substrate' },
+  { name:'Langton Ant', code:'S/B', states:2, desc:'Emergent highway behavior' },
+  { name:'Sand', code:'S3456/B1234', states:2, desc:'Sand simulation-like pattern' },
+  { name:'Decay', code:'S12/B3', states:3, desc:'Cells decay through 3 states before dying' },
+  { name:'Hyperactive', code:'S23/B1234', states:2, desc:'Very active fast-moving rule' },
+  { name:'Sparse', code:'S2345/B6', states:2, desc:'Sparse growth pattern' },
+  { name:'Cluster', code:'S2345/B2', states:2, desc:'Cluster-forming rule' },
+  { name:'Tunnel', code:'S12345/B2', states:2, desc:'Creates tunnel-like corridors' },
+  { name:'Web', code:'S2345/B45', states:2, desc:'Web-like network formations' },
+  { name:'Bubbles', code:'S12345/B36', states:2, desc:'Bubble-like closed regions' },
+  { name:'Diamond wave', code:'S1234/B13', states:2, desc:'Diamond-shaped wave propagation' },
+  { name:'Hive', code:'S23456/B36', states:2, desc:'Honeycomb hive structures' },
+  { name:'Multistate Wave', code:'S23/B3', states:6, desc:'6 states create complex wave interference' },
+  { name:'Fade Life', code:'S23/B3', states:8, desc:'8 dying states give smooth fade effect' }
+];
+const EX_CATS = ['All','Still Life','Oscillator','Spaceship','Gun','Methuselah','Garden of Eden','Replicator','Misc'];
+const EXAMPLES = [
+  { name:'Block',cat:'Still Life',cells:[[0,0],[1,0],[0,1],[1,1]] },
+  { name:'Beehive',cat:'Still Life',cells:[[1,0],[2,0],[0,1],[3,1],[1,2],[2,2]] },
+  { name:'Loaf',cat:'Still Life',cells:[[1,0],[2,0],[0,1],[3,1],[1,2],[3,2],[2,3]] },
+  { name:'Boat',cat:'Still Life',cells:[[0,0],[1,0],[0,1],[2,1],[1,2]] },
+  { name:'Tub',cat:'Still Life',cells:[[1,0],[0,1],[2,1],[1,2]] },
+  { name:'Pond',cat:'Still Life',cells:[[1,0],[2,0],[0,1],[3,1],[0,2],[3,2],[1,3],[2,3]] },
+  { name:'Snake',cat:'Still Life',cells:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]] },
+  { name:'Ship',cat:'Still Life',cells:[[0,0],[1,0],[0,1],[2,1],[1,2],[2,2]] },
+  { name:'Aircraft carrier',cat:'Still Life',cells:[[0,0],[1,0],[0,1],[1,1],[2,2],[3,2],[2,3],[3,3]] },
+  { name:'Long boat',cat:'Still Life',cells:[[0,0],[1,0],[0,1],[2,1],[1,2],[2,2],[1,3]] },
+  { name:'Blinker',cat:'Oscillator',cells:[[0,1],[1,1],[2,1]] },
+  { name:'Toad',cat:'Oscillator',cells:[[1,0],[2,0],[3,0],[0,1],[1,1],[2,1]] },
+  { name:'Beacon',cat:'Oscillator',cells:[[0,0],[1,0],[0,1],[3,2],[2,3],[3,3]] },
+  { name:'Pulsar',cat:'Oscillator',cells:[[2,0],[3,0],[4,0],[8,0],[9,0],[10,0],[0,2],[5,2],[7,2],[12,2],[0,3],[5,3],[7,3],[12,3],[0,4],[5,4],[7,4],[12,4],[2,5],[3,5],[4,5],[8,5],[9,5],[10,5],[2,7],[3,7],[4,7],[8,7],[9,7],[10,7],[0,8],[5,8],[7,8],[12,8],[0,9],[5,9],[7,9],[12,9],[0,10],[5,10],[7,10],[12,10],[2,12],[3,12],[4,12],[8,12],[9,12],[10,12]] },
+  { name:'Clock',cat:'Oscillator',cells:[[1,0],[1,1],[0,2],[2,2],[1,3],[1,4]] },
+  { name:'Pentadecathlon',cat:'Oscillator',cells:[[1,0],[7,0],[0,1],[1,1],[2,1],[6,1],[7,1],[8,1],[1,2],[7,2]] },
+  { name:'Figure-8',cat:'Oscillator',cells:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[3,2],[4,2],[5,2],[3,3],[4,3],[5,3]] },
+  { name:'Octagon 2',cat:'Oscillator',cells:[[3,0],[4,0],[2,1],[5,1],[1,2],[6,2],[0,3],[7,3],[0,4],[7,4],[1,5],[6,5],[2,6],[5,6],[3,7],[4,7]] },
+  { name:'Tumbler',cat:'Oscillator',cells:[[1,0],[2,0],[4,0],[5,0],[0,1],[3,1],[6,1],[0,2],[3,2],[6,2],[1,3],[2,3],[4,3],[5,3]] },
+  { name:'Bipole',cat:'Oscillator',cells:[[0,0],[1,0],[0,1],[2,2],[3,2],[3,3]] },
+  { name:'Tripole',cat:'Oscillator',cells:[[0,0],[1,0],[0,1],[2,2],[3,2],[2,3],[4,4],[5,4],[5,5]] },
+  { name:'Mold',cat:'Oscillator',cells:[[1,0],[2,0],[0,1],[3,1],[3,2],[0,3],[2,3],[0,4],[1,4],[3,4]] },
+  { name:'Mazing',cat:'Oscillator',cells:[[0,1],[1,1],[2,1],[0,2],[1,3],[2,3],[3,3]] },
+  { name:'Glider',cat:'Spaceship',cells:[[1,0],[2,1],[0,2],[1,2],[2,2]] },
+  { name:'LWSS',cat:'Spaceship',cells:[[0,0],[3,0],[4,1],[0,2],[4,2],[1,3],[2,3],[3,3],[4,3]] },
+  { name:'MWSS',cat:'Spaceship',cells:[[2,0],[0,1],[4,1],[5,1],[0,2],[5,2],[1,3],[2,3],[3,3],[4,3],[5,3]] },
+  { name:'HWSS',cat:'Spaceship',cells:[[2,0],[3,0],[0,1],[5,1],[6,1],[0,2],[6,2],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3]] },
+  { name:'Glider NE',cat:'Spaceship',cells:[[2,0],[0,1],[2,1],[1,2],[2,2]] },
+  { name:'Crab',cat:'Spaceship',cells:[[0,0],[4,0],[5,0],[0,1],[5,1],[1,2],[5,2],[2,3],[5,3],[0,4],[1,4],[2,4],[3,4],[5,4]] },
+  { name:'Dragon',cat:'Spaceship',cells:[[2,0],[0,1],[3,1],[4,1],[0,2],[1,3],[3,3],[4,3],[2,4]] },
+  { name:'Dart',cat:'Spaceship',cells:[[1,0],[0,1],[2,1],[1,2],[2,2],[0,3],[3,3],[1,4]] },
+  { name:'Copperhead',cat:'Spaceship',cells:[[2,0],[3,0],[1,1],[4,1],[0,2],[1,2],[4,2],[5,2],[0,3],[5,3],[1,4],[4,4],[2,5],[3,5]] },
+  { name:'Gosper Glider Gun',cat:'Gun',cells:[[24,0],[22,1],[24,1],[12,2],[13,2],[20,2],[21,2],[34,2],[35,2],[11,3],[15,3],[20,3],[21,3],[34,3],[35,3],[0,4],[1,4],[10,4],[16,4],[20,4],[21,4],[0,5],[1,5],[10,5],[14,5],[16,5],[17,5],[22,5],[24,5],[10,6],[16,6],[24,6],[11,7],[15,7],[12,8],[13,8]] },
+  { name:'Simkin Glider Gun',cat:'Gun',cells:[[0,0],[1,0],[7,0],[8,0],[0,1],[1,1],[7,1],[8,1],[4,2],[5,2],[4,3],[5,3],[14,4],[15,4],[16,4],[13,5],[17,5],[13,6],[14,6],[15,6],[16,6],[17,6],[20,7],[21,7],[20,8],[21,8]] },
+  { name:'P60 Gun',cat:'Gun',cells:[[0,0],[1,0],[0,1],[1,1],[4,2],[5,2],[4,3],[5,3],[8,4],[9,4],[8,5],[9,5]] },
+  { name:'R-pentomino',cat:'Methuselah',cells:[[1,0],[2,0],[0,1],[1,1],[1,2]] },
+  { name:'Diehard',cat:'Methuselah',cells:[[6,0],[0,1],[1,1],[1,2],[5,2],[6,2],[7,2]] },
+  { name:'Acorn',cat:'Methuselah',cells:[[1,0],[3,1],[0,2],[1,2],[4,2],[5,2],[6,2]] },
+  { name:'B-heptomino',cat:'Methuselah',cells:[[1,0],[2,0],[0,1],[1,1],[1,2],[2,2]] },
+  { name:'Thunderbird',cat:'Methuselah',cells:[[0,0],[1,0],[2,0],[1,1],[1,2],[1,3]] },
+  { name:'Rabbits',cat:'Methuselah',cells:[[0,0],[2,0],[3,0],[4,0],[6,0],[7,0],[0,1],[6,1],[3,2],[4,2],[5,2]] },
+  { name:'Century',cat:'Methuselah',cells:[[2,0],[0,1],[1,1],[3,1],[3,2]] },
+  { name:'Lidka',cat:'Methuselah',cells:[[2,0],[0,1],[2,1],[3,1],[0,2],[1,2]] },
+  { name:'Bunnies',cat:'Methuselah',cells:[[0,0],[6,0],[2,1],[6,1],[2,2],[5,2],[7,2],[1,3],[3,3]] },
+  { name:'Cross',cat:'Misc',cells:[[2,0],[2,1],[0,2],[1,2],[2,2],[3,2],[4,2],[2,3],[2,4]] },
+  { name:'Diamond',cat:'Misc',cells:[[2,0],[1,1],[3,1],[0,2],[2,2],[4,2],[1,3],[3,3],[2,4]] },
+  { name:'Plus',cat:'Misc',cells:[[1,0],[1,1],[0,1],[2,1],[1,2]] },
+  { name:'Star',cat:'Misc',cells:[[1,0],[2,0],[0,1],[3,1],[1,2],[2,2],[0,3],[3,3],[1,4],[2,4]] },
+  { name:'Ring',cat:'Misc',cells:[[1,0],[2,0],[3,0],[0,1],[4,1],[0,2],[4,2],[0,3],[4,3],[1,4],[2,4],[3,4]] },
+  { name:'Eater 1',cat:'Misc',cells:[[0,0],[1,0],[0,1],[2,2],[2,3],[3,3]] },
+  { name:'Traffic light',cat:'Oscillator',cells:[[1,0],[2,0],[3,0],[0,1],[4,1],[0,4],[4,4],[1,5],[2,5],[3,5]] },
+  { name:'Fumarole',cat:'Oscillator',cells:[[1,0],[2,0],[0,1],[3,1],[1,2],[2,2],[1,3],[2,3],[0,4],[3,4],[1,5],[2,5]] },
+  { name:'Pinwheel',cat:'Oscillator',cells:[[3,0],[4,0],[0,1],[1,1],[4,1],[0,2],[1,2],[3,3],[4,3]] },
+  { name:'Dove',cat:'Spaceship',cells:[[1,0],[2,0],[0,1],[2,1],[2,2],[0,3],[2,3],[1,4]] },
+  { name:'Canada Goose',cat:'Spaceship',cells:[[2,0],[0,1],[3,1],[0,2],[1,2],[3,2],[4,2],[0,3],[4,3]] },
+  { name:'Pi heptomino',cat:'Methuselah',cells:[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]] },
+  { name:'Herschel',cat:'Methuselah',cells:[[0,0],[0,1],[1,1],[2,1],[2,2]] },
+  { name:'Switch engine',cat:'Methuselah',cells:[[0,0],[2,0],[2,1],[4,2],[5,2],[6,2],[4,3]] },
+  { name:'Garden block',cat:'Garden of Eden',cells:[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]] },
+  { name:'Garden ring',cat:'Garden of Eden',cells:[[1,0],[2,0],[0,1],[3,1],[0,2],[3,2],[1,3],[2,3]] },
+  { name:'Garden spiral',cat:'Garden of Eden',cells:[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1]] },
+  { name:'Garden cross',cat:'Garden of Eden',cells:[[1,0],[0,1],[1,1],[2,1],[1,2]] },
+  { name:'Garden H',cat:'Garden of Eden',cells:[[0,0],[2,0],[0,1],[1,1],[2,1],[0,2],[2,2]] },
+  { name:'Self-rep 1',cat:'Replicator',cells:[[1,0],[0,1],[1,1],[0,2]] },
+  { name:'Self-rep 2',cat:'Replicator',cells:[[0,0],[1,0],[0,1],[2,2],[3,2],[2,3]] },
+  { name:'Self-rep 3',cat:'Replicator',cells:[[1,0],[2,0],[0,1],[3,1],[0,2],[3,2],[1,3],[2,3]] },
+  { name:'Self-rep 4',cat:'Replicator',cells:[[0,0],[1,0],[2,0],[0,1],[2,2],[1,3],[2,3]] },
+  { name:'Self-rep 5',cat:'Replicator',cells:[[0,0],[3,0],[0,1],[1,1],[2,1],[3,1],[1,2],[2,2]] },
+  { name:'Turing machine',cat:'Misc',cells:[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2]] },
+  { name:'Smiley',cat:'Misc',cells:[[1,0],[3,0],[1,1],[3,1],[0,3],[4,3],[1,4],[2,4],[3,4]] },
+  { name:'Letter A',cat:'Misc',cells:[[1,0],[2,0],[0,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3]] },
+  { name:'Arrow',cat:'Misc',cells:[[2,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[4,2],[2,3],[2,4]] },
+  { name:'Heart',cat:'Misc',cells:[[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[1,3],[2,3],[3,3],[2,4]] },
+  { name:'Checkerboard',cat:'Misc',cells:[[0,0],[2,0],[4,0],[1,1],[3,1],[0,2],[2,2],[4,2],[1,3],[3,3],[0,4],[2,4],[4,4]] },
+  { name:'Zigzag',cat:'Misc',cells:[[0,0],[1,1],[2,0],[3,1],[4,0],[5,1],[6,0]] },
+  { name:'Wave',cat:'Misc',cells:[[0,2],[1,1],[2,0],[3,1],[4,2],[5,1],[6,0]] },
+  { name:'Fractal seed',cat:'Misc',cells:[[0,0],[1,1],[2,2],[3,3],[4,4]] },
+  { name:'Snowflake',cat:'Misc',cells:[[2,0],[0,2],[2,2],[4,2],[1,1],[3,1],[1,3],[3,3],[2,4]] },
+  { name:'Propeller',cat:'Misc',cells:[[1,0],[0,1],[1,1],[2,1],[0,2],[2,3]] },
+  { name:'Bat',cat:'Misc',cells:[[0,0],[1,0],[4,0],[5,0],[2,1],[3,1],[2,2],[3,2],[0,3],[5,3]] },
+  { name:'Tree',cat:'Misc',cells:[[2,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[4,2],[2,3],[2,4]] },
+  { name:'Figure 8 small',cat:'Oscillator',cells:[[0,0],[1,0],[0,1],[1,1],[2,2],[3,2],[2,3],[3,3]] },
+  { name:'Diagonal glider',cat:'Spaceship',cells:[[0,0],[2,1],[0,2],[1,2],[2,2]] },
+  { name:'Upward glider',cat:'Spaceship',cells:[[1,0],[0,1],[1,1],[2,1],[2,2]] },
+  { name:'Toroidal',cat:'Misc',cells:[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]] },
+  { name:'Donut',cat:'Misc',cells:[[1,0],[2,0],[3,0],[0,1],[4,1],[0,2],[4,2],[0,3],[4,3],[1,4],[2,4],[3,4]] },
+  { name:'Spiral arm',cat:'Misc',cells:[[0,0],[1,0],[1,1],[1,2],[1,3],[2,3],[3,3],[3,2],[3,1]] },
+  { name:'Yin Yang',cat:'Misc',cells:[[1,0],[2,0],[0,1],[3,1],[0,2],[2,2],[3,2],[1,3],[3,3],[1,4],[2,4]] },
+  { name:'Sunflower',cat:'Misc',cells:[[2,0],[0,1],[4,1],[0,2],[4,2],[2,2],[0,3],[4,3],[2,4]] },
+  { name:'Alien',cat:'Misc',cells:[[1,0],[3,0],[0,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[4,3],[1,4],[3,4]] },
+  { name:'Butterfly',cat:'Misc',cells:[[0,0],[4,0],[1,1],[3,1],[2,2],[1,3],[3,3],[0,4],[4,4]] },
+  { name:'Barge',cat:'Still Life',cells:[[1,0],[0,1],[2,1],[1,2],[3,2],[2,3]] },
+  { name:'Long barge',cat:'Still Life',cells:[[1,0],[0,1],[2,1],[1,2],[3,2],[2,3],[4,3],[3,4]] },
+  { name:'Hat',cat:'Still Life',cells:[[1,0],[2,0],[0,1],[3,1],[0,2],[3,2],[0,3],[3,3],[1,4],[2,4]] },
+  { name:'Canoe',cat:'Still Life',cells:[[1,0],[0,1],[2,1],[1,2],[3,2],[3,3]] },
+  { name:'Integral sign',cat:'Oscillator',cells:[[2,0],[0,1],[2,1],[3,1],[3,2],[3,3],[0,3],[1,3],[3,4]] },
+  { name:'Jam',cat:'Oscillator',cells:[[0,0],[1,0],[0,1],[2,1],[1,2],[3,2],[2,3],[3,3]] },
+  { name:'Snark',cat:'Misc',cells:[[0,0],[1,0],[0,1],[1,1],[3,0],[4,0],[3,1],[4,1]] },
+  { name:'Bookend',cat:'Still Life',cells:[[0,0],[1,0],[2,0],[2,1],[0,2],[2,2],[0,3],[1,3]] },
+  { name:'Cap',cat:'Still Life',cells:[[0,0],[1,0],[2,0],[0,1],[2,1],[1,2]] },
+  { name:'Bun',cat:'Still Life',cells:[[1,0],[2,0],[0,1],[3,1],[1,2],[3,2],[2,3]] },
+  { name:'Pentomino F',cat:'Methuselah',cells:[[1,0],[2,0],[0,1],[1,1],[1,2]] },
+  { name:'Pentomino L',cat:'Methuselah',cells:[[0,0],[0,1],[0,2],[0,3],[1,3]] },
+  { name:'Pentomino X',cat:'Methuselah',cells:[[1,0],[0,1],[1,1],[2,1],[1,2]] },
+  { name:'Hexomino A',cat:'Methuselah',cells:[[0,0],[1,0],[2,0],[0,1],[1,1],[0,2]] },
+  { name:'Hexomino B',cat:'Methuselah',cells:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]] },
+  { name:'Fuse',cat:'Misc',cells:[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8]] },
+  { name:'Unix',cat:'Still Life',cells:[[1,0],[2,0],[0,1],[3,1],[1,2],[2,2],[0,3],[3,3],[0,4],[3,4],[1,5],[2,5]] },
+  { name:'Galaxy center',cat:'Misc',cells:[[1,0],[2,0],[3,0],[0,1],[4,1],[0,2],[4,2],[0,3],[4,3],[1,4],[2,4],[3,4]] },
+  { name:'Cactus',cat:'Misc',cells:[[1,0],[1,1],[0,2],[1,2],[2,2],[1,3],[1,4],[1,5],[1,6]] },
+  { name:'Explosion',cat:'Misc',cells:[[0,0],[2,0],[4,0],[1,1],[3,1],[2,2],[1,3],[3,3],[0,4],[2,4],[4,4]] },
+  { name:'Binary counter',cat:'Misc',cells:[[0,0],[0,2],[0,4],[0,6]] },
+  { name:'Spark coil',cat:'Oscillator',cells:[[0,0],[1,0],[4,0],[5,0],[0,1],[5,1],[1,2],[4,2],[0,3],[5,3],[0,4],[5,4],[1,5],[4,5]] },
+  { name:'Pentadecathlon 2',cat:'Oscillator',cells:[[0,0],[1,0],[2,0],[1,1],[1,4],[0,5],[1,5],[2,5],[1,6]] },
+  { name:'Mutant',cat:'Methuselah',cells:[[1,0],[2,0],[0,1],[2,1],[0,2],[3,2],[1,3]] },
+  { name:'Clock hands',cat:'Oscillator',cells:[[2,0],[0,1],[4,1],[0,2],[4,2],[2,4]] },
+  { name:'Long LWSS',cat:'Spaceship',cells:[[0,0],[3,0],[4,1],[0,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[1,4]] },
+  { name:'Glider x2',cat:'Spaceship',cells:[[1,0],[2,1],[0,2],[1,2],[2,2],[5,3],[6,4],[4,5],[5,5],[6,5]] },
+  { name:'Triple glider',cat:'Spaceship',cells:[[1,0],[2,1],[0,2],[1,2],[2,2],[5,4],[6,5],[4,6],[5,6],[6,6],[9,8],[10,9],[8,10],[9,10],[10,10]] },
+  { name:'Spaghetti monster',cat:'Misc',cells:[[1,0],[2,0],[3,0],[0,1],[4,1],[0,2],[4,2],[0,3],[4,3],[0,4],[4,4],[1,5],[2,5],[3,5]] },
+  { name:'Pentaglider',cat:'Spaceship',cells:[[2,0],[0,1],[2,1],[1,2],[2,2],[3,2],[2,3]] },
+  { name:'Infinite growth 1',cat:'Misc',cells:[[0,0],[1,0],[2,0],[2,1],[1,2]] },
+  { name:'Eater 2',cat:'Misc',cells:[[0,0],[1,0],[0,1],[2,2],[3,2],[3,3],[2,3]] },
+  { name:'Candela',cat:'Misc',cells:[[0,0],[1,0],[0,1],[1,2],[2,2]] },
+  { name:'Eater 3',cat:'Misc',cells:[[0,0],[1,0],[0,1],[2,2],[3,2],[4,2],[2,3],[4,3],[3,4]] },
+  { name:'Multistate Glider',cat:'Spaceship',cells:[[1,0],[2,1],[0,2],[1,2],[2,2]] },
+  { name:'States demo S23B3N2',cat:'Misc',cells:[[1,0],[2,0],[0,1],[1,1],[1,2]] },
+  { name:'Decay wave',cat:'Misc',cells:[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[4,1],[0,2],[4,2],[0,3],[4,3],[0,4],[1,4],[2,4],[3,4],[4,4]] },
+  { name:'Star field',cat:'Misc',cells:[[0,0],[3,1],[1,2],[4,3],[2,4],[0,5],[3,6],[1,7]] },
+  { name:'Labyrinth seed',cat:'Misc',cells:[[0,0],[2,0],[4,0],[1,1],[3,1],[0,2],[2,2],[4,2],[1,3],[3,3],[0,4],[2,4],[4,4]] },
+  { name:'Honeycomb',cat:'Still Life',cells:[[1,0],[2,0],[0,1],[3,1],[1,2],[2,2],[4,1],[5,0],[6,1],[5,2]] },
+  { name:'Long snake',cat:'Still Life',cells:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[4,3]] },
+  { name:'Pi',cat:'Misc',cells:[[0,0],[1,0],[2,0],[3,0],[4,0],[1,1],[3,1],[1,2],[3,2],[1,3],[3,3]] },
+  { name:'Table on table',cat:'Still Life',cells:[[0,0],[1,0],[2,0],[0,1],[2,1],[0,3],[2,3],[0,4],[1,4],[2,4]] },
+  { name:'Z shape',cat:'Still Life',cells:[[0,0],[1,0],[1,1],[2,1]] },
+  { name:'Maze init',cat:'Misc',cells:[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[0,4]] },
+  { name:'Caterer',cat:'Oscillator',cells:[[2,0],[0,1],[3,1],[0,2],[4,2],[1,3],[4,3],[2,4],[3,4]] },
+  { name:'Dinner table',cat:'Oscillator',cells:[[2,0],[3,0],[1,1],[4,1],[0,2],[5,2],[0,3],[5,3],[1,4],[4,4],[2,5],[3,5]] },
+  { name:'Hammerhead',cat:'Spaceship',cells:[[0,0],[1,0],[2,0],[0,1],[3,1],[4,1],[0,2],[4,2],[0,3],[3,3],[4,3],[0,4],[1,4],[2,4]] }
+];
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+  const wrap = document.getElementById('canvas-wrap');
+  const width = Math.max(1, wrap.clientWidth);
+  const height = Math.max(1, wrap.clientHeight);
+  canvas.width = width;
+  canvas.height = height;
+  const fit = Math.floor(Math.min(width / W, height / H));
+  if (settings.cellSize > fit && fit >= 1) {
+    settings.cellSize = Math.max(1, Math.min(32, fit));
+    document.getElementById('sl-cell').value = settings.cellSize;
+    document.getElementById('val-cell').textContent = settings.cellSize;
+  }
+  render();
+}
+function initGrid() {
+  grid = new Uint8Array(W * H);
+  nextGrid = new Uint8Array(W * H);
+  ageGrid = new Uint32Array(W * H);
+  stateGrid = new Uint8Array(W * H);
+  fadeGrid = new Float32Array(W * H);
+  wallGrid = new Uint8Array(W * H);
+}
+function confirmResizeGrid() {
+  if (settings.warnOnResize) {
+    showConfirm(t('warning'), t('confirm_resize'), () => resizeGrid(), () => {
+      document.getElementById('inp-gw').value = W;
+      document.getElementById('inp-gh').value = H;
+    });
+  } else {
+    resizeGrid();
+  }
+}
+function resizeGrid() {
+  if (playing) togglePlay();
+  const nw = Math.max(10, Math.min(300, parseInt(document.getElementById('inp-gw').value) || 80));
+  const nh = Math.max(10, Math.min(300, parseInt(document.getElementById('inp-gh').value) || 60));
+  const oldW = W, oldH = H, oldGrid = grid, oldWalls = wallGrid, oldAge = ageGrid, oldFade = fadeGrid;
+  W = nw; H = nh;
+  initGrid();
+  const xStart = Math.max(0, Math.floor((oldW - W) / 2));
+  const yStart = Math.max(0, Math.floor((oldH - H) / 2));
+  const xOffset = Math.max(0, Math.floor((W - oldW) / 2));
+  const yOffset = Math.max(0, Math.floor((H - oldH) / 2));
+  const copyW = Math.min(oldW - xStart, W - xOffset), copyH = Math.min(oldH - yStart, H - yOffset);
+  for (let y = 0; y < copyH; y++) {
+    for (let x = 0; x < copyW; x++) {
+      const oldIndex = (y + yStart) * oldW + x + xStart, newIndex = (y + yOffset) * W + x + xOffset;
+      grid[newIndex] = oldGrid[oldIndex];
+      wallGrid[newIndex] = oldWalls ? oldWalls[oldIndex] : 0;
+      ageGrid[newIndex] = oldAge ? oldAge[oldIndex] : 0;
+      fadeGrid[newIndex] = oldFade ? oldFade[oldIndex] : 0;
+    }
+  }
+  gen = 0; born = 0; died = 0;
+  document.getElementById('inp-gw').value = W;
+  document.getElementById('inp-gh').value = H;
+  recountPopulation(true);
+  resizeCanvas(); saveSettingsToStorage();
+  showToast('Grid resized to ' + W + 'x' + H);
+}
+const NEUMANN_DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]];
+const HEX_EVEN_DIRECTIONS=[[-1,-1],[0,-1],[1,0],[0,1],[-1,0],[-1,1]];
+const HEX_ODD_DIRECTIONS=[[0,-1],[1,-1],[1,0],[0,1],[-1,0],[1,1]];
+function getNeighbors(x, y) {
+  const mode = settings.neighborMode;
+  let count = 0;
+  if (mode === 'moore') {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        let nx = x + dx, ny = y + dy;
+        if (settings.wrap) { nx = (nx + W) % W; ny = (ny + H) % H; }
+        else if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+        if (settings.walls && wallGrid && wallGrid[ny * W + nx]) continue;
+        if (grid[ny * W + nx] === 1) count++;
+      }
+    }
+  } else if (mode === 'neumann') {
+    for (const [dx, dy] of NEUMANN_DIRECTIONS) {
+      let nx = x + dx, ny = y + dy;
+      if (settings.wrap) { nx = (nx + W) % W; ny = (ny + H) % H; }
+      else if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      if (settings.walls && wallGrid && wallGrid[ny * W + nx]) continue;
+      if (grid[ny * W + nx] === 1) count++;
+    }
+  } else if (mode === 'hex') {
+    const dirs = (y & 1) ? HEX_ODD_DIRECTIONS : HEX_EVEN_DIRECTIONS;
+    for (const [dx, dy] of dirs) {
+      let nx = x + dx, ny = y + dy;
+      if (settings.wrap) { nx = (nx + W) % W; ny = (ny + H) % H; }
+      else if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      if (settings.walls && wallGrid && wallGrid[ny * W + nx]) continue;
+      if (grid[ny * W + nx] === 1) count++;
+    }
+  }
+  return count;
+}
+function step() {
+  born = 0; died = 0;
+  const B = new Uint8Array(9), S = new Uint8Array(9);
+  currentRule.born.forEach(value => { B[value] = 1; });
+  currentRule.survive.forEach(value => { S[value] = 1; });
+  const N = currentRule.states || 2;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (settings.walls && wallGrid && wallGrid[i]) {
+        nextGrid[i] = 0;
+        continue;
+      }
+      const n = getNeighbors(x, y);
+      const alive = grid[i];
+      if (N === 2) {
+        if (alive === 1) {
+          if (S[n]) {
+            nextGrid[i] = 1;
+            ageGrid[i]++;
+          } else {
+            nextGrid[i] = 0;
+            fadeGrid[i] = 1.0;
+            ageGrid[i] = 0;
+            died++;
+          }
+        } else {
+          if (B[n]) {
+            nextGrid[i] = 1;
+            ageGrid[i] = 1;
+            born++;
+          } else {
+            nextGrid[i] = 0;
+            if (fadeGrid[i] > 0) fadeGrid[i] = Math.max(0, fadeGrid[i] - 1 / settings.fadeSteps);
+          }
+        }
+      } else {
+        if (alive === 1) {
+          if (S[n]) {
+            nextGrid[i] = 1;
+            ageGrid[i]++;
+          } else {
+            nextGrid[i] = Math.min(N - 1, alive + 1);
+            ageGrid[i] = 0;
+          }
+        } else if (alive > 1) {
+          const next = alive + 1;
+          nextGrid[i] = next >= N ? 0 : next;
+          if (nextGrid[i] === 0) { fadeGrid[i] = 1.0; died++; }
+        } else {
+          if (B[n]) {
+            nextGrid[i] = 1;
+            ageGrid[i] = 1;
+            born++;
+          } else {
+            nextGrid[i] = 0;
+            if (fadeGrid[i] > 0) fadeGrid[i] = Math.max(0, fadeGrid[i] - 1 / settings.fadeSteps);
+          }
+        }
+      }
+    }
+  }
+  const tmp = grid; grid = nextGrid; nextGrid = tmp;
+  nextGrid.fill(0);
+  gen++;
+  pop = 0;
+  for (let i = 0; i < W * H; i++) if (grid[i] === 1) pop++;
+  if (pop > maxPop) maxPop = pop;
+  updateStats();
+}
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return [r,g,b];
+}
+function lerpColor(c1, c2, t2) {
+  return 'rgb('+Math.round(c1[0]+(c2[0]-c1[0])*t2)+','+Math.round(c1[1]+(c2[1]-c1[1])*t2)+','+Math.round(c1[2]+(c2[2]-c1[2])*t2)+')';
+}
+function getCellColor(i, x, y) {
+  const mode = settings.colorMode;
+  const aliveRgb = hexToRgb(settings.colors.alive);
+  const alive2Rgb = hexToRgb(settings.colors.alive2);
+  if (mode === 'solid') return settings.colors.alive;
+  if (mode === 'gradient') {
+    const t2 = (x + y) / (W + H);
+    return lerpColor(aliveRgb, alive2Rgb, t2);
+  }
+  if (mode === 'age') {
+    const t2 = Math.min(1, ageGrid[i] / settings.ageMax);
+    return lerpColor(aliveRgb, alive2Rgb, t2);
+  }
+  if (mode === 'heat') {
+    const t2 = Math.min(1, ageGrid[i] / settings.ageMax);
+    return lerpColor([0,100,255], [255,50,0], t2);
+  }
+  if (mode === 'rainbow') {
+    const h = (gen * 2 + x * 3 + y * 5) % 360;
+    return 'hsl('+h+',80%,55%)';
+  }
+  return settings.colors.alive;
+}
+function getDyingColor(val, maxStates) {
+  const aliveRgb = hexToRgb(settings.colors.alive);
+  const deadRgb = hexToRgb(settings.colors.dead);
+  const t2 = val / (maxStates - 1);
+  return lerpColor(aliveRgb, deadRgb, t2);
+}
+function drawCellOn(targetCtx, cx, cy, size, color, alpha, offsetX, offsetY) {
+  const px = offsetX + cx * size, py = offsetY + cy * size;
+  const s = Math.max(1, size - 1);
+  targetCtx.globalAlpha = alpha;
+  targetCtx.fillStyle = color;
+  if (settings.cellShape === 'square') {
+    targetCtx.fillRect(px, py, s, s);
+  } else if (settings.cellShape === 'circle') {
+    targetCtx.beginPath();
+    targetCtx.arc(px + size / 2, py + size / 2, s / 2, 0, Math.PI * 2);
+    targetCtx.fill();
+  } else if (settings.cellShape === 'diamond') {
+    targetCtx.beginPath();
+    targetCtx.moveTo(px + size / 2, py);
+    targetCtx.lineTo(px + size, py + size / 2);
+    targetCtx.lineTo(px + size / 2, py + size);
+    targetCtx.lineTo(px, py + size / 2);
+    targetCtx.closePath();
+    targetCtx.fill();
+  } else if (settings.cellShape === 'hex') {
+    const cx2 = px + size / 2, cy2 = py + size / 2, radius = s / 2;
+    targetCtx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const angle = Math.PI / 3 * k - Math.PI / 6;
+      const hx = cx2 + radius * Math.cos(angle), hy = cy2 + radius * Math.sin(angle);
+      k === 0 ? targetCtx.moveTo(hx, hy) : targetCtx.lineTo(hx, hy);
+    }
+    targetCtx.closePath();
+    targetCtx.fill();
+  }
+  targetCtx.globalAlpha = 1;
+}
+function drawBackgroundPattern(targetCtx, width, height) {
+  if (settings.bgPattern === 'none') return;
+  const spacing = Math.max(24, settings.cellSize * 4);
+  targetCtx.save();
+  targetCtx.globalAlpha = 0.17;
+  targetCtx.fillStyle = settings.colors.grid;
+  targetCtx.strokeStyle = settings.colors.grid;
+  targetCtx.lineWidth = 1;
+  if (settings.bgPattern === 'dots') {
+    for (let y = 0; y < height; y += spacing) {
+      for (let x = 0; x < width; x += spacing) targetCtx.fillRect(x, y, 2, 2);
+    }
+  } else if (settings.bgPattern === 'lines') {
+    targetCtx.beginPath();
+    for (let x = 0; x <= width; x += spacing) { targetCtx.moveTo(x, 0); targetCtx.lineTo(x, height); }
+    for (let y = 0; y <= height; y += spacing) { targetCtx.moveTo(0, y); targetCtx.lineTo(width, y); }
+    targetCtx.stroke();
+  } else if (settings.bgPattern === 'cross') {
+    for (let y = spacing / 2; y < height; y += spacing) {
+      for (let x = spacing / 2; x < width; x += spacing) {
+        targetCtx.fillRect(x - 3, y, 7, 1);
+        targetCtx.fillRect(x, y - 3, 1, 7);
+      }
+    }
+  }
+  targetCtx.restore();
+}
+function render() {
+  const w = canvas.width, h = canvas.height, cs = settings.cellSize;
+  const boardWidth = W * cs, boardHeight = H * cs;
+  const offsetX = Math.round((w - boardWidth) / 2), offsetY = Math.round((h - boardHeight) / 2);
+  ctx.save();
+  ctx.imageSmoothingEnabled = !!settings.antiAlias;
+  canvas.style.imageRendering = settings.antiAlias ? 'auto' : 'pixelated';
+  ctx.fillStyle = settings.colors.dead;
+  ctx.fillRect(0, 0, w, h);
+  drawBackgroundPattern(ctx, w, h);
+  if (settings.showGrid && cs >= 4) {
+    ctx.strokeStyle = settings.colors.grid;
+    ctx.globalAlpha = Math.max(0, Math.min(1, settings.gridOpacity / 100));
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x++) { ctx.moveTo(offsetX + x * cs, offsetY); ctx.lineTo(offsetX + x * cs, offsetY + boardHeight); }
+    for (let y = 0; y <= H; y++) { ctx.moveTo(offsetX, offsetY + y * cs); ctx.lineTo(offsetX + boardWidth, offsetY + y * cs); }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  if (settings.cellGlow) { ctx.shadowBlur = settings.glowRadius; ctx.shadowColor = settings.colors.alive; }
+  else ctx.shadowBlur = 0;
+  const states = currentRule.states || 2;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (settings.walls && wallGrid && wallGrid[i]) {
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = settings.colors.wall;
+        const px = offsetX + x * cs, py = offsetY + y * cs, size = Math.max(1, cs - 1);
+        ctx.fillRect(px, py, size, size);
+        if (settings.showWallBorder) { ctx.strokeStyle = '#000'; ctx.lineWidth = 0.5; ctx.strokeRect(px, py, size, size); }
+        continue;
+      }
+      if (grid[i] === 1) drawCellOn(ctx, x, y, cs, getCellColor(i, x, y), 1, offsetX, offsetY);
+      else if (states > 2 && grid[i] > 1) drawCellOn(ctx, x, y, cs, getDyingColor(grid[i], states), 1, offsetX, offsetY);
+      else if (settings.fade && fadeGrid[i] > 0) drawCellOn(ctx, x, y, cs, settings.colors.alive, fadeGrid[i] * 0.6, offsetX, offsetY);
+    }
+  }
+  if (settings.walls && settings.showWallBorder && boardWidth > 0 && boardHeight > 0) {
+    const borderWidth = Math.max(1, Math.min(3, cs * 0.2));
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = settings.colors.wall;
+    ctx.lineWidth = borderWidth;
+    ctx.strokeRect(offsetX + borderWidth / 2, offsetY + borderWidth / 2, Math.max(0, boardWidth - borderWidth), Math.max(0, boardHeight - borderWidth));
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function loop(ts) {
+  if (!playing) return;
+  animId = requestAnimationFrame(loop);
+  const interval = 1000 / settings.speed;
+  if (ts - lastFrame < interval) return;
+  frameCount++;
+  if (ts - fpsTimer >= 1000) {
+    fps = frameCount;
+    frameCount = 0;
+    fpsTimer = ts;
+    document.getElementById('stat-fps').textContent = fps;
+  }
+  lastFrame = ts;
+  step();
+  render();
+}
+function togglePlay() {
+  playing = !playing;
+  const pi = document.getElementById('play-icon');
+  const lbl = document.getElementById('play-label');
+  const fcpi = document.getElementById('fc-play-icon');
+  const fcb = document.getElementById('fc-play');
+  const dot = document.getElementById('playing-dot');
+  if (playing) {
+    pi.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    lbl.textContent = t('pause');
+    fcpi.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    fcb.classList.add('playing');
+    dot.style.display = 'inline-block';
+    animId = requestAnimationFrame(loop);
+  } else {
+    pi.innerHTML = '<polygon points="5,3 19,12 5,21"/>';
+    lbl.textContent = t('play');
+    fcpi.innerHTML = '<polygon points="5,3 19,12 5,21"/>';
+    fcb.classList.remove('playing');
+    dot.style.display = 'none';
+    if (animId) cancelAnimationFrame(animId);
+  }
+}
+function stepOnce() {
+  if (playing) return;
+  step();
+  render();
+}
+function clampNumber(value, min, max, fallback) {
+  return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+}
+function applyDisplaySettings() {
+  const stats = document.getElementById('stats-section');
+  const headerStats = document.getElementById('gen-info');
+  const fpsRow = document.getElementById('fps-stat-row');
+  if (stats) stats.style.display = settings.showStats ? '' : 'none';
+  if (headerStats) headerStats.style.display = settings.showStats ? '' : 'none';
+  if (fpsRow) fpsRow.style.display = settings.showFPS ? '' : 'none';
+  document.documentElement.classList.toggle('no-transitions', !settings.animTransition);
+  const wallInput = document.getElementById('chk-walls');
+  if (wallInput) wallInput.checked = !!settings.walls;
+  const aaInput = document.getElementById('chk-aa');
+  if (aaInput) aaInput.checked = !!settings.antiAlias;
+}
+function normalizeRule(rule) {
+  const states = clampNumber(Number(rule && rule.states), 2, 20, 2);
+  const clean = function(values) {
+    return Array.from(new Set((Array.isArray(values) ? values : []).map(Number).filter(function(n) { return Number.isInteger(n) && n >= 0 && n <= 8; }))).sort(function(a,b) { return a-b; });
+  };
+  return {born: clean(rule && rule.born), survive: clean(rule && rule.survive), states: states};
+}
+function normalizeSettings() {
+  settings.speed = clampNumber(Number(settings.speed), 1, 60, 10);
+  settings.cellSize = clampNumber(Number(settings.cellSize), 1, 32, 8);
+  settings.gridOpacity = clampNumber(Number(settings.gridOpacity), 0, 100, 30);
+  settings.randomFill = clampNumber(Number(settings.randomFill), 0, 100, 30);
+  settings.fadeSteps = clampNumber(Number(settings.fadeSteps), 1, 20, 5);
+  settings.ageMax = clampNumber(Number(settings.ageMax), 5, 200, 50);
+  settings.glowRadius = clampNumber(Number(settings.glowRadius), 1, 20, 6);
+  settings.neighborMode = ['moore','neumann','hex'].includes(settings.neighborMode) ? settings.neighborMode : 'moore';
+  settings.drawMode = ['toggle','paint','erase','wall'].includes(settings.drawMode) ? settings.drawMode : 'toggle';
+  if (settings.drawMode === 'wall') settings.walls = true;
+  settings.cellShape = ['square','circle','diamond','hex'].includes(settings.cellShape) ? settings.cellShape : 'square';
+  settings.bgPattern = ['none','dots','lines','cross'].includes(settings.bgPattern) ? settings.bgPattern : 'none';
+  settings.colorMode = ['solid','gradient','age','heat','rainbow'].includes(settings.colorMode) ? settings.colorMode : 'solid';
+  settings.theme = ['dark','light','neon','midnight'].includes(settings.theme) ? settings.theme : 'dark';
+  settings.lang = ['en','ru'].includes(settings.lang) ? settings.lang : 'en';
+  settings.palette = clampNumber(Math.floor(Number(settings.palette)), 0, PALETTES.length - 1, 0);
+  settings.colors = Object.assign({alive:'#6c63ff',dead:'#12121a',grid:'#1a1a26',alive2:'#ff6584',wall:'#8b4513'}, settings.colors || {});
+  for (const key of ['alive','dead','grid','alive2','wall']) if (!isHexColor(settings.colors[key])) settings.colors[key] = key === 'alive' ? '#6c63ff' : key === 'dead' ? '#12121a' : key === 'grid' ? '#1a1a26' : key === 'alive2' ? '#ff6584' : '#8b4513';
+  ['wrap','walls','showGrid','antiAlias','autoClear','fade','cellGlow','showWallBorder','showStats','showFPS','animTransition','warnOnClear','warnOnLoad','warnOnResize','warnOnRule'].forEach(function(key) { settings[key] = !!settings[key]; });
+  currentRule = normalizeRule(currentRule);
+}
+function recountPopulation(resetMax) {
+  pop = 0;
+  for (let i = 0; i < grid.length; i++) if (grid[i] === 1) pop++;
+  if (resetMax) maxPop = pop;
+  else maxPop = Math.max(maxPop || 0, pop);
+  updateStats();
+}
+function setGridValue(index, value) {
+  const before = grid[index] === 1;
+  grid[index] = value;
+  const after = value === 1;
+  if (before !== after) pop = Math.max(0, pop + (after ? 1 : -1));
+  maxPop = Math.max(maxPop || 0, pop);
+}
+function setSetting(key, val) {
+  const number = Number(val);
+  if (key === 'speed') { settings.speed = clampNumber(number, 1, 60, 10); document.getElementById('val-speed').textContent = settings.speed; }
+  else if (key === 'cellSize') { settings.cellSize = clampNumber(number, 1, 32, 8); document.getElementById('val-cell').textContent = settings.cellSize; }
+  else if (key === 'wrap') settings.wrap = !!val;
+  else if (key === 'walls') {
+    settings.walls = !!val;
+    if (settings.walls && wallGrid) {
+      for (let i = 0; i < wallGrid.length; i++) if (wallGrid[i]) setGridValue(i, 0);
+      recountPopulation(false);
+    }
+  } else if (key === 'showGrid') settings.showGrid = !!val;
+  else if (key === 'gridOpacity') { settings.gridOpacity = clampNumber(number, 0, 100, 30); document.getElementById('val-gridop').textContent = settings.gridOpacity; }
+  else if (key === 'antiAlias') settings.antiAlias = !!val;
+  else if (key === 'drawMode') {
+    settings.drawMode = ['toggle','paint','erase','wall'].includes(val) ? val : 'toggle';
+    if (settings.drawMode === 'wall') { settings.walls = true; document.getElementById('chk-walls').checked = true; }
+  } else if (key === 'autoClear') settings.autoClear = !!val;
+  else if (key === 'randomFill') { settings.randomFill = clampNumber(number, 0, 100, 30); document.getElementById('val-rfill').textContent = settings.randomFill; }
+  else if (key === 'neighborMode') settings.neighborMode = ['moore','neumann','hex'].includes(val) ? val : 'moore';
+  else if (key === 'fade') { settings.fade = !!val; if (!settings.fade) fadeGrid.fill(0); }
+  else if (key === 'fadeSteps') { settings.fadeSteps = clampNumber(number, 1, 20, 5); document.getElementById('val-fade').textContent = settings.fadeSteps; }
+  else if (key === 'warnOnClear') settings.warnOnClear = !!val;
+  else if (key === 'warnOnLoad') settings.warnOnLoad = !!val;
+  else if (key === 'warnOnResize') settings.warnOnResize = !!val;
+  else if (key === 'warnOnRule') settings.warnOnRule = !!val;
+  else if (key === 'theme') applyTheme(val);
+  else if (key === 'showStats') settings.showStats = !!val;
+  else if (key === 'cellShape') settings.cellShape = ['square','circle','diamond','hex'].includes(val) ? val : 'square';
+  else if (key === 'cellGlow') settings.cellGlow = !!val;
+  else if (key === 'glowRadius') { settings.glowRadius = clampNumber(number, 1, 20, 6); document.getElementById('val-glow').textContent = settings.glowRadius; }
+  else if (key === 'showFPS') settings.showFPS = !!val;
+  else if (key === 'animTransition') settings.animTransition = !!val;
+  else if (key === 'bgPattern') settings.bgPattern = ['none','dots','lines','cross'].includes(val) ? val : 'none';
+  else if (key === 'showWallBorder') settings.showWallBorder = !!val;
+  else if (key === 'colorMode') settings.colorMode = ['solid','gradient','age','heat','rainbow'].includes(val) ? val : 'solid';
+  else if (key === 'ageMax') { settings.ageMax = clampNumber(number, 5, 200, 50); document.getElementById('val-agemax').textContent = settings.ageMax; }
+  applyDisplaySettings();
+  render();
+  saveSettingsToStorage();
+}
+function setColor(key, val) {
+  settings.colors[key] = val;
+  render();
+  saveSettingsToStorage();
+}
+function confirmClearGrid() {
+  if (settings.warnOnClear) {
+    showConfirm(t('warning'), t('confirm_clear'), () => clearGrid());
+  } else {
+    clearGrid();
+  }
+}
+function clearGrid() {
+  grid.fill(0); ageGrid.fill(0); fadeGrid.fill(0); stateGrid.fill(0);
+  if (wallGrid) wallGrid.fill(0);
+  gen = 0; pop = 0; born = 0; died = 0; maxPop = 0;
+  updateStats(); render();
+}
+function randomize() {
+  for (let i = 0; i < W * H; i++) {
+    if (settings.walls && wallGrid && wallGrid[i]) { grid[i] = 0; continue; }
+    grid[i] = Math.random() * 100 < settings.randomFill ? 1 : 0;
+  }
+  gen = 0; born = 0; died = 0;
+  ageGrid.fill(0); fadeGrid.fill(0); stateGrid.fill(0);
+  recountPopulation(true); render();
+}
+function getCellFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / Math.max(1, rect.width), scaleY = canvas.height / Math.max(1, rect.height);
+  const point = e.touches && e.touches.length ? e.touches[0] : e;
+  const cx = (point.clientX - rect.left) * scaleX, cy = (point.clientY - rect.top) * scaleY;
+  const offsetX = Math.round((canvas.width - W * settings.cellSize) / 2);
+  const offsetY = Math.round((canvas.height - H * settings.cellSize) / 2);
+  return {x: Math.floor((cx - offsetX) / settings.cellSize), y: Math.floor((cy - offsetY) / settings.cellSize)};
+}
+let isPainting = false, paintValue = 1, paintWall = false, paintWallValue = 1;
+let paintedCells = new Set();
+let paintStrokeBorn = 0, paintStrokeDied = 0;
+function finishPainting() {
+  if (!isPainting) return;
+  isPainting = false; paintWall = false; paintedCells.clear();
+  born = paintStrokeBorn; died = paintStrokeDied;
+  recountPopulation(false); saveSettingsToStorage();
+}
+function paintCell(x, y) {
+  if (x < 0 || x >= W || y < 0 || y >= H) return;
+  const i = y * W + x;
+  if (paintedCells.has(i)) return;
+  paintedCells.add(i);
+  const wasAlive = grid[i] === 1;
+  const mode = settings.drawMode;
+  const wallMode = mode === 'wall' || (settings.walls && paintWall);
+  if (wallMode) {
+    if (!settings.walls) { settings.walls = true; document.getElementById('chk-walls').checked = true; }
+    if (!wallGrid) wallGrid = new Uint8Array(W * H);
+    wallGrid[i] = paintWallValue;
+    if (paintWallValue) setGridValue(i, 0);
+  } else if (mode === 'toggle') setGridValue(i, paintValue);
+  else if (mode === 'paint') setGridValue(i, 1);
+  else if (mode === 'erase') setGridValue(i, 0);
+  if (!wasAlive && grid[i] === 1) paintStrokeBorn++;
+  else if (wasAlive && grid[i] !== 1) paintStrokeDied++;
+  maxPop = Math.max(maxPop || 0, pop); updateStats(); render();
+}
+function beginPainting(e, isTouch) {
+  if (!isTouch && e.button !== 0) return;
+  isPainting = true; paintedCells.clear(); paintStrokeBorn = 0; paintStrokeDied = 0;
+  paintWall = settings.drawMode === 'wall' || (!!e.shiftKey && settings.walls);
+  const point = getCellFromEvent(e);
+  if (point.x < 0 || point.x >= W || point.y < 0 || point.y >= H) { isPainting = false; return; }
+  const index = point.y * W + point.x;
+  paintValue = grid[index] === 1 ? 0 : 1;
+  paintWallValue = wallGrid && wallGrid[index] ? 0 : 1;
+  paintCell(point.x, point.y);
+}
+canvas.addEventListener('mousedown', e => beginPainting(e, false));
+canvas.addEventListener('mousemove', e => { if (isPainting) { const point = getCellFromEvent(e); paintCell(point.x, point.y); } });
+canvas.addEventListener('mouseup', finishPainting);
+canvas.addEventListener('mouseleave', finishPainting);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); beginPainting(e, true); }, {passive:false});
+canvas.addEventListener('touchmove', e => { e.preventDefault(); if (isPainting) { const point = getCellFromEvent(e); paintCell(point.x, point.y); } }, {passive:false});
+canvas.addEventListener('touchend', finishPainting);
+canvas.addEventListener('touchcancel', finishPainting);
+function zoomIn() {
+  settings.cellSize = Math.min(32, settings.cellSize + 1);
+  document.getElementById('sl-cell').value = settings.cellSize;
+  document.getElementById('val-cell').textContent = settings.cellSize;
+  render();
+  saveSettingsToStorage();
+}
+function zoomOut() {
+  settings.cellSize = Math.max(1, settings.cellSize - 1);
+  document.getElementById('sl-cell').value = settings.cellSize;
+  document.getElementById('val-cell').textContent = settings.cellSize;
+  render();
+  saveSettingsToStorage();
+}
+function fitView() {
+  const wrap = document.getElementById('canvas-wrap');
+  const cw = wrap.clientWidth, ch = wrap.clientHeight;
+  const sx = Math.floor(cw / W), sy = Math.floor(ch / H);
+  settings.cellSize = Math.max(1, Math.min(32, Math.min(sx, sy)));
+  document.getElementById('sl-cell').value = settings.cellSize;
+  document.getElementById('val-cell').textContent = settings.cellSize;
+  render(); saveSettingsToStorage();
+}
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (e.deltaY < 0) zoomIn(); else zoomOut();
+}, { passive: false });
+function parseRule(code) {
+  if (typeof code !== 'string') return null;
+  const cleaned = code.trim().replace(/\s+/g, '').toUpperCase();
+  const match = cleaned.match(/^(?:S([0-8]*)\/B([0-8]*)|B([0-8]*)\/S([0-8]*))(?:\/N(\d+))?$/);
+  if (!match) return null;
+  const surviveText = match[1] !== undefined ? match[1] : match[4];
+  const bornText = match[2] !== undefined ? match[2] : match[3];
+  const states = match[5] === undefined ? 2 : Number(match[5]);
+  if (!Number.isInteger(states) || states < 2 || states > 20) return null;
+  return normalizeRule({survive: Array.from(surviveText, Number), born: Array.from(bornText, Number), states: states});
+}
+function ruleToCode(r) {
+  const s = [...new Set(r.survive)].sort((a,b)=>a-b).join('');
+  const b = [...new Set(r.born)].sort((a,b)=>a-b).join('');
+  const n = r.states || 2;
+  return 'S' + s + '/B' + b + (n !== 2 ? '/N' + n : '');
+}
+function applyRule(rule, index, skipWarn) {
+  if (!skipWarn && settings.warnOnRule && playing) {
+    showConfirm(t('warning'), t('confirm_rule'), () => applyRule(rule, index, true));
+    return;
+  }
+  currentRule = normalizeRule(rule);
+  activeRuleIndex = Number.isInteger(index) && index >= 0 && index < RULES.length ? index : -1;
+  const selected = activeRuleIndex >= 0 ? RULES[activeRuleIndex] : null;
+  document.getElementById('ar-name').textContent = selected ? selected.name : 'Custom';
+  document.getElementById('ar-code').textContent = ruleToCode(currentRule);
+  document.getElementById('ar-desc').textContent = selected ? selected.desc : 'User defined';
+  document.getElementById('ar-states').textContent = 'States: ' + currentRule.states + ' | N: ' + currentRule.states;
+  document.getElementById('rule-code-inp').value = ruleToCode(currentRule);
+  updateBitButtons(); updateStatesButtons();
+  buildRulesList(document.getElementById('rule-search-inp').value);
+  saveSettingsToStorage();
+}
+function applyRuleFromCode() {
+  const rule = parseRule(document.getElementById('rule-code-inp').value);
+  if (!rule) { showToast('Invalid rule. Use S23/B3, B3/S23, or add /N3–20.'); return; }
+  applyRule(rule, -1);
+  showToast('Rule applied: ' + ruleToCode(currentRule));
+}
+function buildBitButtons() {
+  const survDiv = document.getElementById('survive-bits');
+  const bornDiv = document.getElementById('born-bits');
+  survDiv.innerHTML = '';
+  bornDiv.innerHTML = '';
+  for (let i = 0; i <= 8; i++) {
+    const s = document.createElement('button');
+    s.className = 'bit-btn' + (currentRule.survive.includes(i) ? ' on' : '');
+    s.textContent = i;
+    s.onclick = () => toggleBit('survive', i, s);
+    survDiv.appendChild(s);
+    const b = document.createElement('button');
+    b.className = 'bit-btn' + (currentRule.born.includes(i) ? ' on' : '');
+    b.textContent = i;
+    b.onclick = () => toggleBit('born', i, b);
+    bornDiv.appendChild(b);
+  }
+}
+function updateBitButtons() {
+  document.querySelectorAll('#survive-bits .bit-btn').forEach((b, i) => {
+    b.classList.toggle('on', currentRule.survive.includes(i));
+  });
+  document.querySelectorAll('#born-bits .bit-btn').forEach((b, i) => {
+    b.classList.toggle('on', currentRule.born.includes(i));
+  });
+}
+function setRuleStates(states, skipWarn) {
+  if (!skipWarn && settings.warnOnRule && playing) {
+    showConfirm(t('warning'), t('confirm_rule'), () => setRuleStates(states, true));
+    return;
+  }
+  currentRule.states = states; currentRule = normalizeRule(currentRule); activeRuleIndex = -1;
+  document.getElementById('ar-name').textContent = 'Custom';
+  document.getElementById('ar-desc').textContent = 'User defined';
+  document.getElementById('ar-states').textContent = 'States: ' + states + ' | N: ' + states;
+  document.getElementById('ar-code').textContent = ruleToCode(currentRule);
+  document.getElementById('rule-code-inp').value = ruleToCode(currentRule);
+  updateStatesButtons(); buildRulesList(document.getElementById('rule-search-inp').value);
+  saveSettingsToStorage();
+}
+function buildStatesButtons() {
+  const row = document.getElementById('states-row');
+  row.innerHTML = '';
+  const stateOptions = [2,3,4,5,6,7,8,10,12,16,20];
+  stateOptions.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'state-btn' + ((currentRule.states || 2) === n ? ' on' : '');
+    b.textContent = 'N=' + n;
+    b.onclick = () => setRuleStates(n);
+    row.appendChild(b);
+  });
+}
+function updateStatesButtons() {
+  document.querySelectorAll('.state-btn').forEach(b => {
+    const n = parseInt(b.textContent.replace('N=',''));
+    b.classList.toggle('on', (currentRule.states || 2) === n);
+  });
+}
+function toggleBit(type, val, btn, skipWarn) {
+  if (!skipWarn && settings.warnOnRule && playing) {
+    showConfirm(t('warning'), t('confirm_rule'), () => toggleBit(type, val, btn, true));
+    return;
+  }
+  const values = currentRule[type];
+  const index = values.indexOf(val);
+  if (index >= 0) values.splice(index, 1); else values.push(val);
+  currentRule = normalizeRule(currentRule); activeRuleIndex = -1;
+  document.getElementById('ar-name').textContent = 'Custom';
+  document.getElementById('ar-desc').textContent = 'User defined';
+  document.getElementById('ar-code').textContent = ruleToCode(currentRule);
+  document.getElementById('rule-code-inp').value = ruleToCode(currentRule);
+  updateBitButtons(); buildRulesList(document.getElementById('rule-search-inp').value);
+  saveSettingsToStorage();
+}
+function buildRulesList(query) {
+  const list = document.getElementById('rules-list');
+  list.innerHTML = '';
+  const q = (query || '').toLowerCase();
+  RULES.forEach((r, i) => {
+    if (q && !r.name.toLowerCase().includes(q) && !r.code.toLowerCase().includes(q) && !r.desc.toLowerCase().includes(q)) return;
+    const el = document.createElement('div');
+    el.className = 'rule-item' + (i === activeRuleIndex ? ' active' : '');
+    el.dataset.ruleIndex = i;
+    const isFav = favorites.rules.includes(r.name);
+    el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="rule-name">'+r.name+'</div><div class="rule-code">'+r.code+'</div><div class="rule-states">States: '+r.states+'</div><div class="rule-desc">'+r.desc+'</div></div><button class="fav-btn '+(isFav?'active':'')+'" onclick="toggleFavRule(\''+r.name+'\',this)">★</button></div>';
+    el.onclick = e => {
+      if (e.target.classList.contains('fav-btn')) return;
+      const parsed = parseRule(r.code);
+      if (parsed) { parsed.states = r.states || 2; applyRule(parsed, i); }
+    };
+    list.appendChild(el);
+  });
+}
+function filterRules(q) {
+  buildRulesList(q);
+}
+function saveCustomRule() {
+  const name = document.getElementById('custom-rule-name').value.trim().slice(0,60);
+  if (!name) { showToast('Enter a name'); return; }
+  const emptySlot = customRuleSlots.findIndex(s => !s);
+  if (emptySlot < 0) { showToast('All 24 custom slots are full'); return; }
+  customRuleSlots[emptySlot] = {
+    name,
+    rule: { born: [...currentRule.born], survive: [...currentRule.survive], states: currentRule.states || 2 },
+    code: ruleToCode(currentRule)
+  };
+  buildCustomRuleSlots();
+  saveDataToStorage();
+  showToast('Custom rule saved to slot ' + (emptySlot+1));
+}
+function buildCustomRuleSlots() {
+  const g = document.getElementById('custom-rule-slots');
+  g.innerHTML = '';
+  customRuleSlots.forEach((slot, i) => {
+    const el = document.createElement('div');
+    el.className = 'crs-item' + (slot ? ' filled' : '');
+    if (slot) {
+      el.innerHTML = '<div style="font-weight:600;font-size:11px;color:var(--text)">'+escapeHTML(slot.name)+'</div><div style="font-size:9px;color:var(--accent);font-family:monospace">'+escapeHTML(slot.code)+'</div><div style="font-size:9px;color:var(--accent2)">N='+( slot.rule.states||2)+'</div><div style="display:flex;gap:4px;margin-top:4px"><button class="slot-btn" onclick="loadCustomRule('+i+')">Load</button><button class="slot-btn del" onclick="deleteCustomRule('+i+')">Del</button></div>';
+    } else {
+      el.innerHTML = '<div class="slot-num">Slot '+(i+1)+'</div><div style="font-size:10px;color:var(--text2)">Empty</div>';
+    }
+    g.appendChild(el);
+  });
+}
+function loadCustomRule(i, skipWarn) {
+  if (!Number.isInteger(i) || i < 0 || i >= customRuleSlots.length) return;
+  const slot = customRuleSlots[i];
+  if (!slot) return;
+  if (!skipWarn && settings.warnOnRule && playing) {
+    showConfirm(t('warning'), t('confirm_rule'), () => loadCustomRule(i, true));
+    return;
+  }
+  currentRule = normalizeRule(slot.rule); activeRuleIndex = -1;
+  document.getElementById('ar-name').textContent = slot.name;
+  document.getElementById('ar-code').textContent = ruleToCode(currentRule);
+  document.getElementById('ar-desc').textContent = 'Custom rule';
+  document.getElementById('ar-states').textContent = 'States: ' + currentRule.states + ' | N: ' + currentRule.states;
+  updateBitButtons(); updateStatesButtons();
+  document.getElementById('rule-code-inp').value = ruleToCode(currentRule);
+  buildRulesList(document.getElementById('rule-search-inp').value);
+  saveSettingsToStorage(); showToast('Loaded: ' + slot.name);
+}
+function deleteCustomRule(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= customRuleSlots.length) return;
+  customRuleSlots[i] = null;
+  buildCustomRuleSlots();
+  saveDataToStorage();
+  showToast('Custom rule deleted');
+}
+function buildExamples(filter, cat) {
+  filter = filter || '';
+  cat = cat || 'All';
+  const g = document.getElementById('ex-grid');
+  g.innerHTML = '';
+  EXAMPLES.filter(ex => {
+    const matchCat = cat === 'All' || ex.cat === cat;
+    const matchFilter = !filter || ex.name.toLowerCase().includes(filter) || ex.cat.toLowerCase().includes(filter);
+    return matchCat && matchFilter;
+  }).forEach(ex => {
+    const el = document.createElement('div');
+    el.className = 'ex-item fade-in';
+    const isFav = favorites.examples.includes(ex.name);
+    el.innerHTML = '<button class="fav-btn '+(isFav?'active':'')+'" onclick="toggleFavExample(\''+ex.name+'\',this)">★</button><div class="ex-name">'+ex.name+'</div><div class="ex-cat">'+ex.cat+'</div>';
+    el.onclick = e => {
+      if (e.target.classList.contains('fav-btn')) return;
+      attemptLoadExample(ex);
+    };
+    g.appendChild(el);
+  });
+}
+function filterExamples(q) {
+  buildExamples(q.toLowerCase(), currentExCat);
+}
+function buildCatFilter() {
+  const div = document.getElementById('cat-filter');
+  div.innerHTML = '';
+  EX_CATS.forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (cat === 'All' ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => {
+      currentExCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      buildExamples('', cat);
+    };
+    div.appendChild(b);
+  });
+}
+function attemptLoadExample(ex) {
+  if (settings.warnOnLoad) {
+    showConfirm(t('warning'), t('confirm_load'), () => loadExample(ex, true));
+  } else {
+    loadExample(ex);
+  }
+}
+function loadExample(ex, clearBeforeLoad) {
+  if (playing) togglePlay();
+  if (settings.autoClear || clearBeforeLoad) clearGrid();
+  if (!Array.isArray(ex.cells) || !ex.cells.length) return;
+  const xs = ex.cells.map(cell => Number(cell[0])), ys = ex.cells.map(cell => Number(cell[1]));
+  const minX = Math.min(...xs), minY = Math.min(...ys), maxX = Math.max(...xs), maxY = Math.max(...ys);
+  const ox = Math.floor((W - (maxX - minX + 1)) / 2) - minX;
+  const oy = Math.floor((H - (maxY - minY + 1)) / 2) - minY;
+  for (const [x, y] of ex.cells) {
+    const nx = ox + x, ny = oy + y;
+    if (nx >= 0 && nx < W && ny >= 0 && ny < H) {
+      const index = ny * W + nx;
+      if (wallGrid) wallGrid[index] = 0;
+      setGridValue(index, 1);
+    }
+  }
+  born = 0; died = 0; recountPopulation(false); render();
+  showToast('Loaded: ' + ex.name);
+}
+function buildSlots() {
+  const g = document.getElementById('slots-grid');
+  g.innerHTML = '';
+  saveSlots.forEach((slot, i) => {
+    const el = document.createElement('div');
+    el.className = 'slot' + (slot ? ' filled' : '');
+    if (slot) {
+      el.innerHTML = '<div class="slot-num">Slot '+(i+1)+'</div><div class="slot-name">'+escapeHTML(slot.name)+'</div><div class="slot-actions"><button class="slot-btn" onclick="loadSlot('+i+')">Load</button><button class="slot-btn del" onclick="confirmDeleteSlot('+i+')">Del</button></div>';
+    } else {
+      el.innerHTML = '<div class="slot-num">Slot '+(i+1)+'</div><div class="slot-name" style="color:var(--text2)">Empty</div><button class="slot-btn" onclick="openSaveModal('+i+')" style="margin-top:4px;width:100%">Save</button>';
+    }
+    g.appendChild(el);
+  });
+}
+function openSaveModal(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= saveSlots.length) return;
+  pendingSlot = i;
+  document.getElementById('slot-name-inp').value = 'Save ' + (i+1);
+  openModal('slot-modal');
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+}
+function isHexColor(value) {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+}
+function copyRule(rule) {
+  return {born: [...rule.born], survive: [...rule.survive], states: rule.states};
+}
+function makeGridSnapshot() {
+  return {W, H, grid: Array.from(grid), walls: Array.from(wallGrid || new Uint8Array(W * H)), ages: Array.from(ageGrid), fade: Array.from(fadeGrid), gen, born, died, maxPop, rule: copyRule(currentRule), ruleIndex: activeRuleIndex};
+}
+function asArray(value) {
+  return Array.isArray(value) || ArrayBuffer.isView(value) ? Array.from(value) : null;
+}
+function normalizeSnapshot(value) {
+  if (!value || typeof value !== 'object') throw new Error('Grid snapshot is missing.');
+  const width = Number(value.W), height = Number(value.H);
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 10 || width > 300 || height < 10 || height > 300) throw new Error('Grid dimensions must be between 10 and 300.');
+  const size = width * height, source = asArray(value.grid);
+  if (!source || source.length !== size) throw new Error('Grid data does not match its dimensions.');
+  const rule = value.rule && typeof value.rule === 'object' ? normalizeRule(value.rule) : null;
+  const stateCount = rule ? rule.states : currentRule.states || 2;
+  const cells = new Uint8Array(size);
+  for (let i = 0; i < size; i++) {
+    const cell = Number(source[i]);
+    cells[i] = Number.isInteger(cell) && cell >= 0 && cell < stateCount ? cell : 0;
+  }
+  const optionalArray = function(key) {
+    const arr = value[key] == null ? null : asArray(value[key]);
+    if (arr && arr.length !== size) throw new Error(key + ' data does not match the grid.');
+    return arr;
+  };
+  const wallSource = optionalArray('walls'), ageSource = optionalArray('ages'), fadeSource = optionalArray('fade');
+  const walls = new Uint8Array(size), ages = new Uint32Array(size), fades = new Float32Array(size);
+  if (wallSource) for (let i = 0; i < size; i++) walls[i] = Number(wallSource[i]) === 1 ? 1 : 0;
+  if (ageSource) for (let i = 0; i < size; i++) ages[i] = clampNumber(Math.floor(Number(ageSource[i]) || 0), 0, 1000000, 0);
+  if (fadeSource) for (let i = 0; i < size; i++) fades[i] = clampNumber(Number(fadeSource[i]) || 0, 0, 1, 0);
+  const count = function(key) { return Number.isSafeInteger(Number(value[key])) ? Math.max(0, Number(value[key])) : 0; };
+  const ruleIndex = Number.isInteger(value.ruleIndex) && value.ruleIndex >= 0 && value.ruleIndex < RULES.length ? value.ruleIndex : -1;
+  return {W:width,H:height,grid:cells,walls:walls,ages:ages,fade:fades,gen:count('gen'),born:count('born'),died:count('died'),maxPop:count('maxPop'),rule:rule,ruleIndex:ruleIndex};
+}
+function normalizeSaveSlot(value) {
+  if (!value || typeof value !== 'object') return null;
+  try {
+    const snapshot = normalizeSnapshot(value);
+    const colors = {};
+    if (value.colors && typeof value.colors === 'object') ['alive','dead','grid','alive2','wall'].forEach(key => { if (isHexColor(value.colors[key])) colors[key] = value.colors[key]; });
+    snapshot.name = String(value.name || 'Untitled save').slice(0,80);
+    snapshot.ts = Number.isFinite(Number(value.ts)) ? Math.max(0, Number(value.ts)) : Date.now();
+    snapshot.colors = Object.keys(colors).length ? colors : null;
+    if (!value.rule) snapshot.rule = null;
+    return snapshot;
+  } catch (error) { return null; }
+}
+function normalizeSaveSlots(value) {
+  if (!Array.isArray(value)) throw new Error('Save slots must be an array.');
+  return Array.from({length:12}, (_, i) => normalizeSaveSlot(value[i]));
+}
+function normalizeCustomRules(value) {
+  if (!Array.isArray(value)) throw new Error('Custom rules must be an array.');
+  return Array.from({length:24}, (_, i) => {
+    const slot = value[i];
+    if (!slot || typeof slot !== 'object' || !slot.rule) return null;
+    const rule = normalizeRule(slot.rule);
+    return {name:String(slot.name || 'Custom rule').slice(0,60), rule:rule, code:ruleToCode(rule)};
+  });
+}
+function normalizeFavorites(value) {
+  const fav = value && typeof value === 'object' ? value : {};
+  const filterKnown = function(arr, source) { return Array.isArray(arr) ? [...new Set(arr.filter(name => typeof name === 'string' && source.some(item => item.name === name)))].slice(0,500) : []; };
+  return {rules:filterKnown(fav.rules,RULES),examples:filterKnown(fav.examples,EXAMPLES),palettes:filterKnown(fav.palettes,PALETTES)};
+}
+function mergeSettings(base, incoming) {
+  const next = {...base};
+  if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return next;
+  const allowed = Object.keys(base).filter(key => key !== 'colors');
+  for (const key of allowed) if (Object.prototype.hasOwnProperty.call(incoming,key)) next[key] = incoming[key];
+  next.colors = {...base.colors};
+  if (incoming.colors && typeof incoming.colors === 'object') {
+    for (const key of ['alive','dead','grid','alive2','wall']) if (isHexColor(incoming.colors[key])) next.colors[key] = incoming.colors[key];
+  }
+  return next;
+}
+function restoreGridSnapshot(snapshot) {
+  if (playing) togglePlay();
+  W = snapshot.W; H = snapshot.H; initGrid();
+  grid.set(snapshot.grid); wallGrid.set(snapshot.walls); ageGrid.set(snapshot.ages); fadeGrid.set(snapshot.fade);
+  gen = snapshot.gen; born = snapshot.born; died = snapshot.died; maxPop = snapshot.maxPop;
+  document.getElementById('inp-gw').value = W; document.getElementById('inp-gh').value = H;
+  if (snapshot.rule) {
+    currentRule = normalizeRule(snapshot.rule);
+    activeRuleIndex = snapshot.ruleIndex;
+    const selected = activeRuleIndex >= 0 ? RULES[activeRuleIndex] : null;
+    document.getElementById('ar-name').textContent = selected ? selected.name : 'Custom';
+    document.getElementById('ar-desc').textContent = selected ? selected.desc : 'Imported rule';
+    document.getElementById('ar-code').textContent = ruleToCode(currentRule);
+    document.getElementById('ar-states').textContent = 'States: ' + currentRule.states + ' | N: ' + currentRule.states;
+    document.getElementById('rule-code-inp').value = ruleToCode(currentRule);
+    updateBitButtons(); updateStatesButtons();
+    buildRulesList(document.getElementById('rule-search-inp').value);
+  }
+  resizeCanvas();
+  maxPop = snapshot.maxPop;
+  recountPopulation(false); updateStats();
+  saveSettingsToStorage();
+}
+function confirmSaveSlot() {
+  if (!Number.isInteger(pendingSlot) || pendingSlot < 0 || pendingSlot >= saveSlots.length) return;
+  const name = document.getElementById('slot-name-inp').value.trim().slice(0,80) || 'Save ' + (pendingSlot+1);
+  const snapshot = makeGridSnapshot();
+  if (!document.getElementById('sv-rule').checked) snapshot.rule = null;
+  if (document.getElementById('sv-colors').checked) snapshot.colors = {...settings.colors};
+  snapshot.name = name; snapshot.ts = Date.now();
+  saveSlots[pendingSlot] = snapshot;
+  buildSlots(); saveDataToStorage(); closeModal('slot-modal');
+  showToast('Saved to slot ' + (pendingSlot+1)); pendingSlot = -1;
+}
+function loadSlot(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= saveSlots.length) return;
+  const slot = normalizeSaveSlot(saveSlots[i]);
+  if (!slot) { showToast('This save slot is invalid.'); return; }
+  restoreGridSnapshot(slot);
+  if (slot.colors) {
+    settings.colors = {...settings.colors,...slot.colors};
+    updateColorInputs(); render(); saveSettingsToStorage();
+  }
+  showToast('Loaded: ' + slot.name);
+}
+function confirmDeleteSlot(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= saveSlots.length || !saveSlots[i]) return;
+  showConfirm(t('warning'), 'Delete slot ' + (i+1) + '?', () => deleteSlot(i));
+}
+function deleteSlot(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= saveSlots.length) return;
+  saveSlots[i] = null;
+  buildSlots();
+  saveDataToStorage();
+  showToast('Slot ' + (i+1) + ' deleted');
+}
+function buildPalettes(container, favOnly) {
+  const target = document.getElementById(container);
+  if (!target) return;
+  target.innerHTML = '';
+  const pals = favOnly ? PALETTES.filter(p => favorites.palettes.includes(p.name)) : PALETTES;
+  if (favOnly && pals.length === 0) {
+    target.innerHTML = '<div style="color:var(--text2);font-size:12px;text-align:center;padding:8px">'+t('no_fav')+'</div>';
+    return;
+  }
+  pals.forEach(pal => {
+    const realI = PALETTES.indexOf(pal);
+    const el = document.createElement('div');
+    el.className = 'pal-item' + (settings.palette === realI ? ' active' : '');
+    const isFav = favorites.palettes.includes(pal.name);
+    el.innerHTML = '<button class="fav-btn '+(isFav?'active':'')+'" style="position:absolute;top:2px;right:2px" onclick="toggleFavPalette(\''+pal.name+'\',this)">★</button><div class="pal-colors">'+pal.colors.map(c=>'<div class="pal-color" style="background:'+c+'"></div>').join('')+'</div><div class="pal-name">'+pal.name+'</div>';
+    el.onclick = e => {
+      if (e.target.classList.contains('fav-btn')) return;
+      applyPalette(realI);
+    };
+    target.appendChild(el);
+  });
+}
+function applyPalette(i) {
+  settings.palette = i;
+  const pal = PALETTES[i];
+  settings.colors.alive = pal.colors[0];
+  settings.colors.alive2 = pal.colors[1];
+  settings.colors.grid = pal.colors[2];
+  settings.colors.dead = pal.colors[3];
+  updateColorInputs();
+  buildPalettes('pal-grid', false);
+  render();
+  saveSettingsToStorage();
+  showToast('Palette: ' + pal.name);
+}
+function updateColorInputs() {
+  document.getElementById('col-alive').value = settings.colors.alive;
+  document.getElementById('col-dead').value = settings.colors.dead;
+  document.getElementById('col-grid').value = settings.colors.grid;
+  document.getElementById('col-alive2').value = settings.colors.alive2;
+  if (document.getElementById('col-wall')) document.getElementById('col-wall').value = settings.colors.wall || '#8b4513';
+}
+function toggleFavRule(name, btn) {
+  const i = favorites.rules.indexOf(name);
+  if (i >= 0) favorites.rules.splice(i, 1);
+  else favorites.rules.push(name);
+  btn.classList.toggle('active');
+  buildFavorites();
+  saveDataToStorage();
+}
+function toggleFavExample(name, btn) {
+  const i = favorites.examples.indexOf(name);
+  if (i >= 0) favorites.examples.splice(i, 1);
+  else favorites.examples.push(name);
+  btn.classList.toggle('active');
+  buildFavorites();
+  saveDataToStorage();
+}
+function toggleFavPalette(name, btn) {
+  const i = favorites.palettes.indexOf(name);
+  if (i >= 0) favorites.palettes.splice(i, 1);
+  else favorites.palettes.push(name);
+  btn.classList.toggle('active');
+  buildFavorites();
+  saveDataToStorage();
+}
+function buildFavorites() {
+  buildFavRules('');
+  buildFavExamples('');
+  buildPalettes('fav-palettes', true);
+}
+function buildFavRules(query) {
+  const fr = document.getElementById('fav-rules');
+  fr.innerHTML = '';
+  if (favorites.rules.length === 0) {
+    fr.innerHTML = '<div style="color:var(--text2);font-size:12px;text-align:center;padding:8px">'+t('no_fav')+'</div>';
+    return;
+  }
+  const q = (query || '').toLowerCase();
+  let shown = 0;
+  favorites.rules.forEach(name => {
+    if (q && !name.toLowerCase().includes(q)) return;
+    const r = RULES.find(x => x.name === name);
+    if (!r) return;
+    shown++;
+    const el = document.createElement('div');
+    el.className = 'rule-item';
+    el.innerHTML = '<div class="rule-name">'+r.name+'</div><div class="rule-code">'+r.code+'</div><div class="rule-states">States: '+r.states+'</div><div class="rule-desc">'+r.desc+'</div>';
+    el.onclick = () => {
+      const parsed = parseRule(r.code);
+      if (parsed) { parsed.states = r.states || 2; applyRule(parsed, RULES.indexOf(r)); }
+    };
+    fr.appendChild(el);
+  });
+  if (shown === 0) fr.innerHTML = '<div style="color:var(--text2);font-size:12px;text-align:center;padding:8px">'+t('no_fav')+'</div>';
+}
+function buildFavExamples(query) {
+  const fe = document.getElementById('fav-examples');
+  fe.innerHTML = '';
+  if (favorites.examples.length === 0) {
+    fe.innerHTML = '<div style="color:var(--text2);font-size:12px;text-align:center;padding:8px;grid-column:1/-1">'+t('no_fav')+'</div>';
+    return;
+  }
+  const q = (query || '').toLowerCase();
+  let shown = 0;
+  favorites.examples.forEach(name => {
+    if (q && !name.toLowerCase().includes(q)) return;
+    const ex = EXAMPLES.find(x => x.name === name);
+    if (!ex) return;
+    shown++;
+    const el = document.createElement('div');
+    el.className = 'ex-item fade-in';
+    el.innerHTML = '<div class="ex-name">'+ex.name+'</div><div class="ex-cat">'+ex.cat+'</div>';
+    el.onclick = () => attemptLoadExample(ex);
+    fe.appendChild(el);
+  });
+  if (shown === 0) fe.innerHTML = '<div style="color:var(--text2);font-size:12px;text-align:center;padding:8px;grid-column:1/-1">'+t('no_fav')+'</div>';
+}
+function filterFavRules(q) {
+  buildFavRules(q);
+}
+function filterFavExamples(q) {
+  buildFavExamples(q);
+}
+function showConfirm(title, msg, onConfirm, onCancel) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-cancel-btn').textContent = t('cancel');
+  pendingConfirmFn = onConfirm; pendingCancelFn = onCancel || null;
+  openModal('confirm-modal');
+}
+function cancelConfirm() {
+  closeModal('confirm-modal');
+  if (typeof pendingCancelFn === 'function') pendingCancelFn();
+  pendingConfirmFn = null; pendingCancelFn = null;
+}
+function confirmAction() {
+  const action = pendingConfirmFn;
+  closeModal('confirm-modal'); pendingConfirmFn = null; pendingCancelFn = null;
+  if (typeof action === 'function') action();
+}
+function serializeSnapshot(snapshot) {
+  return {W:snapshot.W,H:snapshot.H,grid:Array.from(snapshot.grid),walls:Array.from(snapshot.walls || []),ages:Array.from(snapshot.ages || []),fade:Array.from(snapshot.fade || []),gen:snapshot.gen || 0,born:snapshot.born || 0,died:snapshot.died || 0,maxPop:snapshot.maxPop || 0,rule:snapshot.rule ? copyRule(normalizeRule(snapshot.rule)) : null,ruleIndex:Number.isInteger(snapshot.ruleIndex) ? snapshot.ruleIndex : -1,name:snapshot.name || undefined,ts:snapshot.ts || undefined,colors:snapshot.colors || undefined};
+}
+function exportData() {
+  const data = {format:'GameOfLife',version:2,exportedAt:new Date().toISOString()};
+  if (document.getElementById('exp-slots').checked) data.slots = saveSlots.map(slot => slot ? serializeSnapshot(slot) : null);
+  if (document.getElementById('exp-settings').checked) {
+    data.settings = {...settings,colors:{...settings.colors}};
+    data.currentRule = copyRule(currentRule); data.activeRuleIndex = activeRuleIndex;
+  }
+  if (document.getElementById('exp-fav').checked) data.favorites = favorites;
+  if (document.getElementById('exp-custom').checked) data.customRules = customRuleSlots;
+  if (document.getElementById('exp-grid').checked) data.currentGrid = serializeSnapshot(makeGridSnapshot());
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url; link.download = 'gameoflife_' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  closeModal('export-modal'); showToast('Data exported!');
+}
+function triggerImport() {
+  const input = document.getElementById('import-file'); input.value = ''; input.click();
+}
+function importData(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (file.size > 25000000) { showToast('Import file is too large (25 MB max).'); event.target.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = function(readEvent) {
+    try {
+      const data = JSON.parse(readEvent.target.result);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('JSON must contain a data object.');
+      const newSlots = data.slots === undefined ? null : normalizeSaveSlots(data.slots);
+      const newCustom = data.customRules === undefined ? null : normalizeCustomRules(data.customRules);
+      const newFavorites = data.favorites === undefined ? null : normalizeFavorites(data.favorites);
+      const newSettings = data.settings === undefined ? null : mergeSettings(settings, data.settings);
+      const newRule = data.currentRule && typeof data.currentRule === 'object' ? normalizeRule(data.currentRule) : null;
+      const newRuleIndex = Number.isInteger(data.activeRuleIndex) && data.activeRuleIndex >= 0 && data.activeRuleIndex < RULES.length ? data.activeRuleIndex : -1;
+      const newGrid = data.currentGrid === undefined ? null : normalizeSnapshot(data.currentGrid);
+      if (newSlots) saveSlots = newSlots;
+      if (newCustom) customRuleSlots = newCustom;
+      if (newFavorites) favorites = newFavorites;
+      if (newSettings) { settings = newSettings; normalizeSettings(); currentLang = settings.lang; }
+      if (newRule) { currentRule = newRule; activeRuleIndex = newRuleIndex; }
+      if (newSlots) buildSlots();
+      if (newCustom) buildCustomRuleSlots();
+      if (newFavorites) buildFavorites();
+      if (newSettings) applySettingsToUI();
+      if (newRule && !newGrid) {
+        const selected = activeRuleIndex >= 0 ? RULES[activeRuleIndex] : null;
+        document.getElementById('ar-name').textContent = selected ? selected.name : 'Custom';
+        document.getElementById('ar-desc').textContent = selected ? selected.desc : 'Imported rule';
+        document.getElementById('ar-code').textContent = ruleToCode(currentRule);
+        document.getElementById('ar-states').textContent = 'States: ' + currentRule.states + ' | N: ' + currentRule.states;
+        document.getElementById('rule-code-inp').value = ruleToCode(currentRule);
+        updateBitButtons(); updateStatesButtons();
+      }
+      if (newGrid) restoreGridSnapshot(newGrid);
+      else { recountPopulation(false); render(); }
+      saveDataToStorage(); saveSettingsToStorage();
+      showToast('Data imported!');
+    } catch (error) { showToast('Import failed: ' + error.message); }
+    event.target.value = '';
+  };
+  reader.onerror = function() { showToast('Could not read the selected file.'); event.target.value = ''; };
+  reader.readAsText(file);
+}
+function saveSettingsToStorage() {
+  try {
+    localStorage.setItem('GameOfLife-settings', JSON.stringify({settings:settings,currentRule:currentRule,favorites:favorites,activeRuleIndex:activeRuleIndex,lang:currentLang}));
+  } catch (error) { showToast('Browser storage is full; settings were not saved.'); }
+}
+function saveDataToStorage() {
+  try {
+    const slots = saveSlots.map(slot => slot ? serializeSnapshot(slot) : null);
+    localStorage.setItem('GameOfLife-data', JSON.stringify({saveSlots:slots,customRuleSlots:customRuleSlots}));
+  } catch (error) { showToast('Browser storage is full; saves were not saved.'); }
+}
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem('GameOfLife-settings');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === 'object') {
+        settings = mergeSettings(settings, saved.settings);
+        if (saved.currentRule) currentRule = normalizeRule(saved.currentRule);
+        favorites = normalizeFavorites(saved.favorites || favorites);
+        activeRuleIndex = Number.isInteger(saved.activeRuleIndex) && saved.activeRuleIndex >= 0 && saved.activeRuleIndex < RULES.length ? saved.activeRuleIndex : -1;
+        currentLang = ['en','ru'].includes(saved.lang) ? saved.lang : settings.lang;
+      }
+    }
+  } catch (error) { console.warn('Settings could not be loaded.', error); }
+  try {
+    const raw = localStorage.getItem('GameOfLife-data');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved.saveSlots)) saveSlots = normalizeSaveSlots(saved.saveSlots);
+      if (Array.isArray(saved.customRuleSlots)) customRuleSlots = normalizeCustomRules(saved.customRuleSlots);
+    }
+  } catch (error) { console.warn('Saved patterns could not be loaded.', error); }
+  normalizeSettings(); currentLang = settings.lang = ['en','ru'].includes(currentLang) ? currentLang : 'en';
+}
+function applySettingsToUI() {
+  normalizeSettings(); currentLang = settings.lang;
+  document.getElementById('sl-speed').value = settings.speed;
+  document.getElementById('val-speed').textContent = settings.speed;
+  document.getElementById('sl-cell').value = settings.cellSize;
+  document.getElementById('val-cell').textContent = settings.cellSize;
+  document.getElementById('inp-gw').value = W; document.getElementById('inp-gh').value = H;
+  document.getElementById('chk-wrap').checked = settings.wrap; document.getElementById('chk-walls').checked = settings.walls;
+  document.getElementById('chk-grid').checked = settings.showGrid;
+  document.getElementById('sl-gridop').value = settings.gridOpacity; document.getElementById('val-gridop').textContent = settings.gridOpacity;
+  document.getElementById('chk-aa').checked = settings.antiAlias; document.getElementById('sel-drawmode').value = settings.drawMode;
+  document.getElementById('chk-autoclear').checked = settings.autoClear;
+  document.getElementById('sl-rfill').value = settings.randomFill; document.getElementById('val-rfill').textContent = settings.randomFill;
+  document.getElementById('sel-neighbor').value = settings.neighborMode; document.getElementById('chk-fade').checked = settings.fade;
+  document.getElementById('sl-fade').value = settings.fadeSteps; document.getElementById('val-fade').textContent = settings.fadeSteps;
+  document.getElementById('chk-warnclear').checked = settings.warnOnClear; document.getElementById('chk-warnload').checked = settings.warnOnLoad;
+  document.getElementById('chk-warnresize').checked = settings.warnOnResize; document.getElementById('chk-warnrule').checked = settings.warnOnRule;
+  document.getElementById('sel-theme').value = settings.theme; document.getElementById('sel-lang').value = settings.lang;
+  document.getElementById('chk-stats').checked = settings.showStats; document.getElementById('sel-shape').value = settings.cellShape;
+  document.getElementById('chk-glow').checked = settings.cellGlow; document.getElementById('sl-glow').value = settings.glowRadius;
+  document.getElementById('val-glow').textContent = settings.glowRadius; document.getElementById('chk-fps').checked = settings.showFPS;
+  document.getElementById('chk-anim').checked = settings.animTransition; document.getElementById('sel-bgpat').value = settings.bgPattern;
+  document.getElementById('chk-wallborder').checked = settings.showWallBorder; document.getElementById('sel-colormode').value = settings.colorMode;
+  document.getElementById('sl-agemax').value = settings.ageMax; document.getElementById('val-agemax').textContent = settings.ageMax;
+  updateColorInputs(); applyTheme(settings.theme); applyDisplaySettings(); applyI18n();
+  render();
+}
+function updateStats() {
+  document.getElementById('gen-count').textContent = gen;
+  document.getElementById('pop-count').textContent = pop;
+  document.getElementById('stat-gen').textContent = gen;
+  document.getElementById('stat-pop').textContent = pop;
+  document.getElementById('stat-born').textContent = born;
+  document.getElementById('stat-died').textContent = died;
+  document.getElementById('stat-maxpop').textContent = maxPop;
+}
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(t2 => t2.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target === m) { if (m.id === 'confirm-modal') cancelConfirm(); else m.classList.remove('open'); }
+  });
+});
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const mob = document.getElementById('mob-overlay');
+  const isMob = window.innerWidth <= 700;
+  if (isMob) {
+    const open = sb.classList.toggle('open');
+    mob.classList.toggle('show', open);
+  } else {
+    sb.classList.toggle('hidden');
+    setTimeout(resizeCanvas, 320);
+  }
+}
+function closeSidebarMob() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('mob-overlay').classList.remove('show');
+}
+function applyTheme(name) {
+  settings.theme = ['dark','light','neon','midnight'].includes(name) ? name : 'dark';
+  const themes = {
+    dark: { '--bg':'#0a0a0f','--bg2':'#12121a','--bg3':'#1a1a26','--bg4':'#22223a','--accent':'#6c63ff','--accent2':'#ff6584','--accent3':'#43e97b','--text':'#e8e8f0','--text2':'#9090b0','--border':'#2a2a40' },
+    light: { '--bg':'#f0f0f8','--bg2':'#ffffff','--bg3':'#f5f5ff','--bg4':'#e8e8f8','--accent':'#5046e5','--accent2':'#e53a5d','--accent3':'#18a34a','--text':'#111122','--text2':'#555577','--border':'#c8c8e0' },
+    neon: { '--bg':'#000000','--bg2':'#080810','--bg3':'#0a0a1a','--bg4':'#101020','--accent':'#00ffcc','--accent2':'#ff00aa','--accent3':'#aaff00','--text':'#e0ffe8','--text2':'#88ffcc','--border':'#003322' },
+    midnight: { '--bg':'#060614','--bg2':'#0d0d2b','--bg3':'#141432','--bg4':'#1c1c40','--accent':'#8888ff','--accent2':'#ff7755','--accent3':'#55ffaa','--text':'#ccccff','--text2':'#7777aa','--border':'#222244' }
+  };
+  const t2 = themes[settings.theme] || themes.dark;
+  for (const [k, v] of Object.entries(t2)) document.documentElement.style.setProperty(k, v);
+  const themeInput = document.getElementById('sel-theme');
+  if (themeInput) themeInput.value = settings.theme;
+  saveSettingsToStorage();
+}
+function openPNGModal() {
+  updatePNGInfo();
+  document.querySelectorAll('input[name="png-size"]').forEach(input => input.onchange = updatePNGInfo);
+  openModal('png-modal');
+}
+function updatePNGInfo() {
+  const selected = document.querySelector('input[name="png-size"]:checked');
+  const scale = selected ? Number(selected.value) : 4;
+  const width = W * scale, height = H * scale;
+  const pixels = width * height;
+  const info = document.getElementById('png-size-info');
+  if (info) info.textContent = 'Output: ' + width + ' × ' + height + ' px (' + (pixels / 1000000).toFixed(2) + ' MP)';
+}
+function savePNG() {
+  const selected = document.querySelector('input[name="png-size"]:checked');
+  const scale = selected ? clampNumber(Number(selected.value), 1, 16, 4) : 4;
+  const width = W * scale, height = H * scale;
+  if (width > 8192 || height > 8192 || width * height > 26000000) { showToast('Choose a smaller PNG scale for this grid.'); return; }
+  const output = document.createElement('canvas');
+  output.width = width; output.height = height;
+  const outputCtx = output.getContext('2d');
+  if (!outputCtx) { showToast('PNG export is not available in this browser.'); return; }
+  outputCtx.imageSmoothingEnabled = !!settings.antiAlias;
+  outputCtx.fillStyle = settings.colors.dead; outputCtx.fillRect(0, 0, width, height);
+  drawBackgroundPattern(outputCtx, width, height);
+  if (settings.showGrid && scale >= 4) {
+    outputCtx.strokeStyle = settings.colors.grid;
+    outputCtx.globalAlpha = Math.max(0, Math.min(1, settings.gridOpacity / 100));
+    outputCtx.lineWidth = 0.5; outputCtx.beginPath();
+    for (let x = 0; x <= W; x++) { outputCtx.moveTo(x * scale, 0); outputCtx.lineTo(x * scale, height); }
+    for (let y = 0; y <= H; y++) { outputCtx.moveTo(0, y * scale); outputCtx.lineTo(width, y * scale); }
+    outputCtx.stroke(); outputCtx.globalAlpha = 1;
+  }
+  if (settings.cellGlow) { outputCtx.shadowBlur = settings.glowRadius; outputCtx.shadowColor = settings.colors.alive; }
+  else outputCtx.shadowBlur = 0;
+  const states = currentRule.states || 2;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const index = y * W + x;
+      if (settings.walls && wallGrid && wallGrid[index]) {
+        outputCtx.globalAlpha = 1; outputCtx.fillStyle = settings.colors.wall;
+        outputCtx.fillRect(x * scale, y * scale, Math.max(1, scale - 1), Math.max(1, scale - 1));
+        if (settings.showWallBorder) { outputCtx.strokeStyle = '#000'; outputCtx.lineWidth = 0.5; outputCtx.strokeRect(x * scale, y * scale, Math.max(1, scale - 1), Math.max(1, scale - 1)); }
+      } else if (grid[index] === 1) {
+        drawCellOn(outputCtx, x, y, scale, getCellColor(index, x, y), 1, 0, 0);
+      } else if (states > 2 && grid[index] > 1) {
+        drawCellOn(outputCtx, x, y, scale, getDyingColor(grid[index], states), 1, 0, 0);
+      } else if (settings.fade && fadeGrid[index] > 0) {
+        drawCellOn(outputCtx, x, y, scale, settings.colors.alive, fadeGrid[index] * 0.6, 0, 0);
+      }
+    }
+  }
+  output.toBlob(function(blob) {
+    if (!blob) { showToast('PNG export failed. Try a smaller scale.'); return; }
+    const url = URL.createObjectURL(blob), link = document.createElement('a');
+    link.href = url; link.download = 'gameoflife_gen' + gen + '_' + scale + 'x.png';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    closeModal('png-modal'); showToast('PNG saved! (' + width + '×' + height + ')');
+  }, 'image/png');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const openModalEl = document.querySelector('.modal-overlay.open');
+    if (openModalEl) { if (openModalEl.id === 'confirm-modal') cancelConfirm(); else openModalEl.classList.remove('open'); return; }
+    closeSidebarMob(); return;
+  }
+  if (document.querySelector('.modal-overlay.open')) return;
+  if (e.target.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); stepOnce(); }
+  else if (e.code === 'KeyC') confirmClearGrid();
+  else if (e.code === 'KeyR') randomize();
+  else if (e.code === 'Equal' || e.code === 'NumpadAdd') { e.preventDefault(); zoomIn(); }
+  else if (e.code === 'Minus' || e.code === 'NumpadSubtract') { e.preventDefault(); zoomOut(); }
+  else if (e.code === 'KeyF') fitView();
+});
+let wasPlayingBeforeHidden = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing) { wasPlayingBeforeHidden = true; togglePlay(); }
+  else if (!document.hidden && wasPlayingBeforeHidden) { wasPlayingBeforeHidden = false; showToast('Simulation paused while this tab was hidden.'); }
+});
+function init() {
+  loadFromStorage();
+  initGrid();
+  resizeCanvas();
+  applySettingsToUI();
+  buildBitButtons();
+  buildStatesButtons();
+  buildRulesList();
+  buildCatFilter();
+  buildExamples('', 'All');
+  buildSlots();
+  buildPalettes('pal-grid', false);
+  buildCustomRuleSlots();
+  buildFavorites();
+  applyI18n();
+  if (settings.lang) {
+    currentLang = settings.lang;
+    document.getElementById('sel-lang').value = currentLang;
+  }
+  applyRule(currentRule, activeRuleIndex, true);
+  randomize();
+  window.addEventListener('resize', resizeCanvas);
+  showToast('Welcome to Game of Life!');
+}
+init();
+</script></body>
+</html>
