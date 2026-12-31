@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ScanFloat.js</title>
+  <link rel="stylesheet" href="docs.css">
+  <style>
+    .badge.danger {
+      background: #7f1d1d33;
+      border-color: #b91c1c55;
+      color: #fca5a5;
+    }
+    .dropzone {
+      border: 2px dashed #2d2d4e;
+      border-radius: 12px;
+      padding: 38px 16px;
+      text-align: center;
+      background: #0a0a18;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: #4f46e5; background: #12122a; }
+    .controls-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+    .fb-toggle { display: flex; align-items: center; gap: 6px; color: #94a3b8; font-size: 0.82rem; cursor: pointer; user-select: none; }
+    .fb-toggle input { accent-color: #4f46e5; width: 15px; height: 15px; cursor: pointer; }
+    .fb-note { color: #475569; font-size: 0.72rem; }
+    .fb-status { color: #38bdf8; font-size: 0.78rem; margin-left: auto; }
+    .result-row { background: #0f0f20; border: 1px solid #1e1e3a; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+    .result-row .rv { font-family: 'Courier New', monospace; font-size: clamp(0.85rem, 2.2vw, 1.05rem); color: #38bdf8; word-break: break-all; margin-top: 6px; }
+    .result-row .rf { color: #475569; font-size: 0.72rem; }
+    .copy-btn { padding: 3px 10px; border: 1px solid #2d2d4e; border-radius: 10px; background: #12122a; color: #94a3b8; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; }
+    .copy-btn:hover { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .copy-btn.copied { background: #14532d; border-color: #16a34a; color: #86efac; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-badge-row">
+      <span class="badge">Barcode &amp; QR Engine</span>
+      <span class="badge green" data-version-badge>v1.1.0</span>
+      <span class="badge cyan" data-method-badge>25 Methods</span>
+    </div>
+    <h1>ScanFloat.js</h1>
+    <p>Mobile-First Custom Barcode &amp; QR Reader Library &bull; Multithreaded ECC Recovery Engine &bull; Zero external dependencies</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('docs',this)">Docs</button>
+    <button class="tab-btn" onclick="showTab('image',this)">Image Upload</button>
+  </div>
+  <div class="main">
+    <div class="section active" id="tab-docs">
+      <div class="sec-title">ScanFloat.js Reference <span class="badge" id="engine-status-badge">ECC Enabled</span> <span class="badge green" data-version-badge>v1.1.0</span></div>
+      <div class="sec-desc">ScanFloat is a high-performance computer vision barcode and QR recognition engine featuring Reed-Solomon Error Correction Code (ECC) recovery, auto-invert dark mode detection, multi-barcode batch scanning, and multithreading.</div>
+      <div class="sec-title" style="font-size: 1.1rem; margin-top: 18px;">Setup &amp; Quick Start</div>
+      <div class="code-block" id="cdn-snippet"><code><span class="cm">&lt;!-- 1. Include via CDN --&gt;</span>
+&lt;script src=<span class="str">"https://t-est321.github.io/libs/ScanFloat/ScanFloat_1.1.0.js"</span>&gt;&lt;/script&gt;
+<span class="cm">&lt;!-- 2. Setup in JavaScript --&gt;</span>
+ScanFloat.<span class="fn">init</span>(); <span class="cm">// sound beep and vibration are OFF by default</span>
+<span class="cm">// Opt-in feedback: ScanFloat.init({ beep: <span class="kw">true</span>, vibrate: <span class="kw">true</span> });</span>
+ScanFloat.<span class="fn">startCamera</span>(videoEl, overlayEl, <span class="kw">function</span>(result) {
+  console.<span class="fn">log</span>(<span class="str">'Decoded:'</span>, result.rawValue, result.format);
+});</code></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Reed-Solomon ECC Recovery</h3>
+          <p>Features full Reed-Solomon mathematical error correction in Galois Field GF(256) to repair damaged, scratched, or partially occluded QR codes and barcodes.</p>
+        </div>
+        <div class="card">
+          <h3>Auto-Invert Dark Mode</h3>
+          <p>Automatically detects and decodes inverted white barcodes on dark backgrounds, neon signage, and negative digital screens.</p>
+        </div>
+        <div class="card">
+          <h3>Specialized 2D Formats</h3>
+          <p>Pure-JS engine decodes QR Code plus every standard 1D logistics and retail barcode. Data Matrix, PDF417 and Aztec are decoded through the hardware native BarcodeDetector when the device provides one.</p>
+        </div>
+        <div class="card">
+          <h3>Multi-Barcode Batch Scan</h3>
+          <p>Discovers and tracks multiple barcodes and QR tags simultaneously across the camera scene in a single frame.</p>
+        </div>
+      </div>
+      <div class="sec-title" style="margin-top: 28px;">Complete API Method Directory</div>
+      <table class="ref-table">
+        <thead><tr><th>Method</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mn">ScanFloat.init(opts)</td><td class="mc">Initialize engine with beep, vibrate, autoInvert, denoise, and worker options.</td></tr>
+          <tr><td class="mn">ScanFloat.canvas(target, w, h)</td><td class="mc">Bind internal canvas element by ID, canvas instance, or create virtual.</td></tr>
+          <tr><td class="mn">ScanFloat.isNative()</td><td class="mc">Returns true if hardware accelerated BarcodeDetector is supported.</td></tr>
+          <tr><td class="mn">ScanFloat.getSupportedFormats()</td><td class="mc">Returns list of all supported 1D and 2D barcode format identifiers.</td></tr>
+          <tr><td class="mn">ScanFloat.decodeImage(imageSource, opts?)</td><td class="mc">Decode barcode from Image, Blob, File, or URL string asynchronously with auto downscale and full-res fallback.</td></tr>
+          <tr><td class="mn">ScanFloat.decodeFile(file, opts?)</td><td class="mc">Convenience alias for decoding uploaded File / Blob objects with options.</td></tr>
+          <tr><td class="mn">ScanFloat.decodeBatch(files, opts?)</td><td class="mc">Decode a list of Files or Blobs sequentially, returning one result array per file.</td></tr>
+          <tr><td class="mn">ScanFloat.setBeep(on)</td><td class="mc">Enable or disable synthesized audio chime feedback at runtime (chainable).</td></tr>
+          <tr><td class="mn">ScanFloat.setVibrate(on)</td><td class="mc">Enable or disable mobile haptic vibration feedback at runtime (chainable).</td></tr>
+          <tr><td class="mn">ScanFloat.isSupported()</td><td class="mc">Check whether the engine can decode images at all in this environment.</td></tr>
+          <tr><td class="mn">ScanFloat.getCapabilities()</td><td class="mc">Detailed runtime capability report: native detector, camera, worker, vibration, audio.</td></tr>
+          <tr><td class="mn">ScanFloat.decodeCanvas(canvasEl)</td><td class="mc">Decode barcode from HTMLCanvasElement via detector or fallback engine.</td></tr>
+          <tr><td class="mn">ScanFloat.decodeCanvasMulti(canvasEl)</td><td class="mc">Batch scan and return array of all barcodes found in canvas frame.</td></tr>
+          <tr><td class="mn">ScanFloat.decodeVideo(videoEl)</td><td class="mc">Decode barcode directly from an HTMLVideoElement stream frame.</td></tr>
+          <tr><td class="mn">ScanFloat.startCamera(vid, ov, cb, opts)</td><td class="mc">Request camera permission and start real-time scanner animation loop.</td></tr>
+          <tr><td class="mn">ScanFloat.stopCamera()</td><td class="mc">Stop video stream, release hardware camera tracks, and halt scan loop.</td></tr>
+          <tr><td class="mn">ScanFloat.switchCamera()</td><td class="mc">Toggle between front camera ('user') and rear camera ('environment').</td></tr>
+          <tr><td class="mn">ScanFloat.toggleTorch(state?)</td><td class="mc">Toggle or set mobile flashlight torch on supported devices.</td></tr>
+          <tr><td class="mn">ScanFloat.setZoom(zoomFactor)</td><td class="mc">Set optical / digital camera hardware zoom factor.</td></tr>
+          <tr><td class="mn">ScanFloat.captureFrame(format?)</td><td class="mc">Take high-resolution snapshot still from video stream as Data URL.</td></tr>
+          <tr><td class="mn">ScanFloat.drawOverlay(ctx, w, h, detected)</td><td class="mc">Draw the viewfinder overlay with corner brackets and an animated laser beam.</td></tr>
+          <tr><td class="mn">ScanFloat.playBeep(freq, dur)</td><td class="mc">Play synthesized audio beep using Web Audio API AudioContext.</td></tr>
+          <tr><td class="mn">ScanFloat.playSuccessChime()</td><td class="mc">Play harmonic two-tone success chord chime.</td></tr>
+          <tr><td class="mn">ScanFloat.playErrorChime()</td><td class="mc">Play low-frequency error / warning tone.</td></tr>
+          <tr><td class="mn">ScanFloat.vibrate(pattern)</td><td class="mc">Trigger mobile haptic vibration feedback.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="section" id="tab-image">
+      <div class="sec-title">Image Upload &amp; Decoder <span class="badge">ECC Enabled</span></div>
+      <div class="sec-desc">Select, paste or drag &amp; drop barcode photos, receipts or screenshots. Multiple files are supported: the ScanFloat engine decodes every authentic raw payload and applies Reed-Solomon error correction with automatic image downscale for fast reading.</div>
+      <div class="dropzone" id="img-dropzone" onclick="document.getElementById('img-file-input').click()">
+        <div style="font-size: 2.2rem;">📁</div>
+        <div style="font-size: 0.95rem; font-weight: 600; color: #e2e8f0; margin-top: 6px;">Choose photos, paste from clipboard or drag &amp; drop files here</div>
+        <div style="font-size: 0.78rem; color: #64748b; margin-top: 4px;">JPG, PNG, WEBP, GIF, SVG &bull; multiple files &bull; Ctrl+V paste &bull; huge photos are auto-downscaled</div>
+        <input type="file" id="img-file-input" accept="image/*" multiple style="display: none;" onchange="handleFilesChosen(this.files)">
+      </div>
+      <div class="controls-bar">
+        <label class="fb-toggle"><input type="checkbox" id="fb-beep"> 🔊 Sound beep</label>
+        <label class="fb-toggle"><input type="checkbox" id="fb-vibrate"> 📳 Vibration</label>
+        <span class="fb-note">feedback is disabled by default</span>
+        <span class="fb-status" id="img-status"></span>
+      </div>
+      <div class="canvas-wrap" id="img-canvas-wrap" style="display: none; margin-top: 14px; min-height: 120px;">
+        <canvas id="img-render-canvas"></canvas>
+      </div>
+      <div id="img-results" style="margin-top: 14px;"></div>
+    </div>
+  </div>
+  <script src="https://t-est321.github.io/libs/ScanFloat/ScanFloat_1.1.0.js"></script>
+  <script>
+  // Keep the visible version badge, the method count badge and the documented
+  // CDN file name in sync with the loaded library metadata, so the header of
+  // every Lib_*.html page can never drift from the library it documents.
+  (function syncLibraryMeta(lib) {
+    if (!lib || !lib.version) return;
+    document.querySelectorAll('[data-version-badge]').forEach(function(b) {
+      b.textContent = 'v' + lib.version;
+    });
+    var count = Object.keys(lib).filter(function(k) {
+      return typeof lib[k] === 'function' && k.charAt(0) !== '_';
+    }).length;
+    document.querySelectorAll('[data-method-badge]').forEach(function(b) {
+      b.textContent = count + ' Methods';
+    });
+    var snip = document.getElementById('cdn-snippet');
+    if (snip) {
+      // rewrite any versioned CDN file name to the one the library reports
+      snip.innerHTML = snip.innerHTML.replace(
+        /(libs\/[A-Za-z0-9]+\/[A-Za-z0-9]+_)\d+\.\d+\.\d+(\.js)/g, '$1' + lib.version + '$2');
+    }
+  })(typeof ScanFloat !== 'undefined' ? ScanFloat : null);
+  </script>
+
+  <script>
+    // Graceful failure if the library failed to load from the CDN
+    var libraryReady = typeof ScanFloat !== 'undefined';
+    if (!libraryReady) {
+      document.querySelectorAll('.section').forEach(s => { s.style.display = 'block'; });
+      document.querySelectorAll('.canvas-wrap').forEach(w => {
+        w.innerHTML = '<div style="padding: 40px; color: #fca5a5; font-size: 0.9rem; text-align: center;">ScanFloat.js library failed to load.<br>Check your connection to the CDN.</div>';
+      });
+      const statusEl = document.getElementById('img-status');
+      if (statusEl) statusEl.textContent = 'ScanFloat.js could not be loaded from the CDN';
+    }
+    function showTab(id, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const sec = document.getElementById('tab-' + id);
+      if (sec) sec.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+    if (libraryReady) {
+      ScanFloat.init();
+      if (ScanFloat.isNative()) {
+        const badge = document.getElementById('engine-status-badge');
+        if (badge) {
+          badge.textContent = 'Hardware Accelerated & ECC';
+          badge.classList.add('green');
+        }
+      }
+    }
+    const dropzone = document.getElementById('img-dropzone');
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) handleDroppedFiles(e.dataTransfer.files);
+    });
+    document.getElementById('fb-beep').addEventListener('change', (e) => { if (libraryReady) ScanFloat.setBeep(e.target.checked); });
+    document.getElementById('fb-vibrate').addEventListener('change', (e) => { if (libraryReady) ScanFloat.setVibrate(e.target.checked); });
+    window.addEventListener('paste', (e) => {
+      if (!e.clipboardData) return;
+      const files = [];
+      for (const item of e.clipboardData.items) {
+        if (item.kind === 'file' && (item.type || '').startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length) handleDroppedFiles(files);
+    });
+    let previewUrl = null;
+    function setScanStatus(msg) {
+      document.getElementById('img-status').textContent = msg || '';
+    }
+    function playFeedback(ok) {
+      if (!libraryReady) return;
+      if (document.getElementById('fb-beep').checked) {
+        if (ok) ScanFloat.playSuccessChime();
+        else ScanFloat.playErrorChime();
+      }
+      if (document.getElementById('fb-vibrate').checked) ScanFloat.vibrate(ok ? 60 : [30, 40, 30]);
+    }
+    function showPreview(file) {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+      const img = new Image();
+      previewUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        const cv = document.getElementById('img-render-canvas');
+        const wrap = document.getElementById('img-canvas-wrap');
+        const maxW = 720;
+        const k = Math.min(1, maxW / (img.naturalWidth || img.width || 1));
+        cv.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k));
+        cv.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        wrap.style.display = 'flex';
+      };
+      img.src = previewUrl;
+    }
+    function handleFilesChosen(files) {
+      handleDroppedFiles(files);
+    }
+    async function handleDroppedFiles(files) {
+      if (!libraryReady) {
+        setScanStatus('ScanFloat.js could not be loaded from the CDN');
+        return;
+      }
+      const list = Array.from(files || []).filter(f => f && (f.type || '').startsWith('image/'));
+      if (!list.length) {
+        setScanStatus('No image file detected');
+        playFeedback(false);
+        return;
+      }
+      showPreview(list[list.length - 1]);
+      setScanStatus('Decoding ' + list.length + (list.length > 1 ? ' images…' : ' image…'));
+      const resultsBox = document.getElementById('img-results');
+      resultsBox.innerHTML = '';
+      const batch = await ScanFloat.decodeBatch(list, { maxDim: 1600, multi: true });
+      setScanStatus('');
+      let totalFound = 0;
+      batch.forEach(entry => {
+        if (!entry.results || entry.results.length === 0) {
+          resultsBox.appendChild(makeResultRow(entry.name, null));
+        } else {
+          entry.results.forEach(r => {
+            totalFound++;
+            resultsBox.appendChild(makeResultRow(entry.name, r));
+          });
+        }
+      });
+      playFeedback(totalFound > 0);
+      document.getElementById('img-file-input').value = '';
+    }
+    function makeResultRow(name, r) {
+      const row = document.createElement('div');
+      row.className = 'result-row';
+      const head = document.createElement('div');
+      head.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;';
+      const file = document.createElement('span');
+      file.className = 'rf';
+      file.textContent = name || 'image';
+      const right = document.createElement('div');
+      right.style.cssText = 'display:flex; gap:6px; align-items:center;';
+      const fmt = document.createElement('span');
+      fmt.className = 'badge ' + (r ? 'green' : 'danger');
+      fmt.textContent = r ? (r.format || 'BARCODE').toUpperCase() : 'NOT FOUND';
+      right.appendChild(fmt);
+      if (r && r.eccRecovered) {
+        const ecc = document.createElement('span');
+        ecc.className = 'badge green';
+        ecc.textContent = 'ECC Recovered';
+        right.appendChild(ecc);
+      }
+      if (r) {
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.textContent = 'Copy';
+        btn.onclick = () => copyValue(r.rawValue, btn);
+        right.appendChild(btn);
+      }
+      head.appendChild(file);
+      head.appendChild(right);
+      const val = document.createElement('div');
+      val.className = 'rv';
+      val.textContent = r ? r.rawValue : 'No barcode detected in ' + (name || 'this image') + '. Try another photo.';
+      row.appendChild(head);
+      row.appendChild(val);
+      return row;
+    }
+    async function copyValue(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e2) {}
+        ta.remove();
+      }
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1200);
+    }
+  </script>
+</body>
+</html>
