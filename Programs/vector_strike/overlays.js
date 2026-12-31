@@ -1,10 +1,13 @@
 // overlays.js — Pause, upgrade and game-over overlays.
+
 import { $, SHIP_MAP, copy, escapeHTML, formatNumber, formatTime, overlay, settings, shop, state, unlocked } from "./core.js";
 import { icon, modeClass } from "./feedback.js";
 import { scoreTable } from "./scores.js";
 import { CODEX } from "./tools.js";
 import { MODES, MODE_LABELS } from "./modes.js";
 import { STORAGE_KEYS } from "./storage.js";
+
+
 /* ------------------------------------------------------------------ */
 /* Game overlays                                                      */
 /* ------------------------------------------------------------------ */
@@ -24,6 +27,7 @@ function upgradeScreen() {
     </section>
   </div>`;
 }
+
 function pauseScreen() {
   const hud = state.hud || { score: 0, wave: 1, kills: 0, combo: 0, shots: 0, hits: 0, elapsed: 0 };
   const accuracy = hud.shots > 0 ? Math.round((hud.hits / hud.shots) * 100) : 0;
@@ -47,10 +51,11 @@ function pauseScreen() {
         <button type="button" class="text-button" data-action="${state.confirmQuit ? "quit-confirm" : "quit"}">${state.confirmQuit ? "Confirm abandon" : "Abandon to main menu"}</button>
       </div>
       <div class="pause-links"><button class="link-button" data-action="open-tutorial">TUTORIAL</button><button class="link-button" data-action="open-joystick">JOYSTICK</button><button class="link-button" data-action="open-settings">SETTINGS</button><button class="link-button" data-action="open-codex">CODEX</button><button class="link-button" data-action="open-archive">ARCHIVE</button><button class="link-button" data-action="toggle-billboard">HUD: ${settings.hudStyle === "billboard" ? "BILLBOARD" : "MODERN"}</button></div>
-      <span class="pause-shortcut">ESC / P TO RESUME · R TO RESTART · M TO MUTE · B FOR BILLBOARD</span>
+      <span class="pause-shortcut">ESC / P / PAUSE TO RESUME · R TO RESTART · M TO MUTE · B FOR BILLBOARD</span>
     </section>
   </div>`;
 }
+
 function gradeRank(run) {
   const accuracy = run.shots > 0 ? run.hits / run.shots : 0;
   let tier = run.score >= 150000 ? 0 : run.score >= 80000 ? 1 : run.score >= 40000 ? 2 : run.score >= 15000 ? 3 : 4;
@@ -58,6 +63,7 @@ function gradeRank(run) {
   if (accuracy >= 0.5 && run.shots > 50) tier = Math.max(0, tier - (tier >= 3 ? 1 : 0));
   return ["S", "A", "B", "C", "D"][tier];
 }
+
 const GRADE_HELP = {
   S: "Grade S — elite run: 150k+ score, or a completed protocol with sharp accuracy.",
   A: "Grade A — strong run: 80k+ score or a completed protocol.",
@@ -65,16 +71,19 @@ const GRADE_HELP = {
   C: "Grade C — modest run: 15k+ score.",
   D: "Grade D — early signal: under 15k score.",
 };
+
 function nextUnlockHint() {
   const next = MODES.filter((mode) => !unlocked(mode)).sort((a, b) => a.unlockWave - b.unlockWave)[0];
   if (!next) return "";
   const remaining = Math.max(0, next.unlockWave - state.bestWave);
   return `<div class="next-unlock" title="${escapeHTML(next.description)}">${icon("lock", 12)}<span>NEXT UNLOCK · <b>${escapeHTML(next.name)}</b> · SECTOR ${String(next.unlockWave).padStart(2, "0")}${remaining > 0 ? ` · ${remaining} TO GO` : ""}</span></div>`;
 }
+
 function runPlacement() {
   if (!state.lastHighlight) return -1;
   return state.scores.findIndex((entry) => entry.id === state.lastHighlight);
 }
+
 function gameoverScreen(run) {
   const accuracy = run.shots > 0 ? Math.round((run.hits / run.shots) * 100) : 0;
   const ship = SHIP_MAP[run.ship];
@@ -89,6 +98,7 @@ function gameoverScreen(run) {
         <div class="grade-row"><span class="grade-badge grade-${grade}" title="${GRADE_HELP[grade]}">${grade}</span>${placement >= 0 ? `<span class="placement-copy">RANKED #${placement + 1} OF ${state.scores.length} LOCAL RUNS</span>` : ""}</div>
         ${state.isBest ? '<div class="new-best">NEW LOCAL RECORD</div>' : ""}
         ${state.newUnlocks.length ? `<div class="unlock-banner">${icon("trophy", 16)}PROTOCOL UNLOCKED — ${state.newUnlocks.map((mode) => escapeHTML(mode.name)).join(" · ")}</div>` : ""}
+        ${state.newAchievements?.length ? `<div class="achievement-unlock-banner" role="status">${icon("trophy", 16)}ACHIEVEMENT${state.newAchievements.length > 1 ? "S" : ""} UNLOCKED — ${state.newAchievements.map((entry) => escapeHTML(entry.name)).join(" · ")} <b>+${formatNumber(state.newAchievements.reduce((n, entry) => n + entry.reward, 0))} PTS</b></div>` : ""}
         <div class="final-score">
           <span>FINAL SCORE</span><strong id="final-score-value">0</strong>
           <div class="final-badges"><span class="mode-badge ${modeClass(run.mode)}">${escapeHTML(MODE_LABELS[run.mode] || run.mode)}</span>${ship ? `<span class="ship-badge" style="color:${ship.color}">${ship.name} · SECTOR ${run.wave}</span>` : ""}</div>
@@ -96,7 +106,7 @@ function gameoverScreen(run) {
         </div>
         ${run.mode === "custom"
           ? `<div class="wallet-earned wallet-earned--custom" title="Custom protocols do not pay Hangar points">NO HANGAR POINTS <small>custom protocols are unscored</small> · BALANCE ${formatNumber(shop.points)}</div>`
-          : `<div class="wallet-earned" title="Hangar points are earned at 1 point per 20 score">+${formatNumber(state.earnedPoints)} HANGAR POINTS <small>(${formatNumber(run.score)} score ÷ 20)</small> · BALANCE ${formatNumber(shop.points)}</div>`}
+          : `<div class="wallet-earned" title="Hangar points are earned at 1 point per 20 score">+${formatNumber(state.earnedPoints)} HANGAR POINTS <small>score conversion + achievement rewards</small> · BALANCE ${formatNumber(shop.points)}</div>`}
         ${run.score > 0 ? `<div class="saved-caption">${icon("check", 11)} SAVED TO ${STORAGE_KEYS.leaderboard}</div>` : ""}
         ${nextUnlockHint()}
         <div class="run-stats">
@@ -107,7 +117,7 @@ function gameoverScreen(run) {
           <div title="${run.hits} hits of ${run.shots} shots"><span>Accuracy</span><strong>${accuracy}%</strong></div>
           <div title="Total run duration"><span>Run time</span><strong>${formatTime(run.elapsed)}</strong></div>
         </div>
-        <div class="result-links"><button class="link-button" data-action="open-shop" style="color:#ffcc66">OPEN HANGAR</button><button class="link-button" data-action="copy-result">COPY RESULT</button><button class="link-button" data-action="open-settings">SETTINGS</button><button class="link-button" data-action="open-archive">FULL ARCHIVE</button></div>
+        <div class="result-links"><button class="link-button" data-action="open-shop" style="color:#ffcc66">OPEN HANGAR</button><button class="link-button" data-action="copy-result">COPY RESULT</button><button class="link-button" data-action="open-settings">SETTINGS</button><button class="link-button" data-action="open-archive">FULL ARCHIVE</button><button class="link-button" data-action="open-achievements">ACHIEVEMENTS</button></div>
         <div class="modal-actions">
           <button class="vector-button vector-button--primary" data-action="restart">${icon("restart")}Instant restart <kbd>R</kbd></button>
           <button class="vector-button vector-button--secondary" data-action="menu">Return to main menu</button>
@@ -119,4 +129,5 @@ function gameoverScreen(run) {
     </section>
   </div>`;
 }
+
 export { gameoverScreen, gradeRank, pauseScreen, runPlacement, upgradeScreen };

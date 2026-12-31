@@ -1,4 +1,5 @@
 // start.js — Start screen: ship cards, mode cards, menu music strip.
+
 import { $, SHIP_MAP, clamp, copy, engine, escapeHTML, formatBytes, formatNumber, music, overlay, settings, shop, state, unlocked } from "./core.js";
 import { icon } from "./feedback.js";
 import { FILTER_LABELS, filteredScores, modeBest, scoreTable } from "./scores.js";
@@ -7,8 +8,10 @@ import { CODEX } from "./tools.js";
 import { formatMusicTime } from "./music.js";
 import { MODES, MODE_LABELS } from "./modes.js";
 import { shipPolygonPoints, shipStatBars } from "./ships.js";
-import { SHOP_SHIPS, countAffordable, equippedItem } from "./shop.js";
+import { SHOP_CATALOG, SHOP_SHIPS, countAffordable, equippedItem } from "./shop.js";
 import { CALLSIGN_COLORS, CALLSIGN_MAX, storageReport } from "./storage.js";
+
+
 /* ------------------------------------------------------------------ */
 /* Start screen                                                       */
 /* ------------------------------------------------------------------ */
@@ -27,6 +30,7 @@ function shipCard(ship) {
     <span class="ship-bars">${bars}</span>
   </button>`;
 }
+
 function modeCard(mode) {
   const isLocked = !unlocked(mode);
   const active = state.selectedMode === mode.id;
@@ -41,6 +45,7 @@ function modeCard(mode) {
       : `<span class="mode-best">BEST <b>${best ? formatNumber(best) : "—"}</b></span>`}
   </button>`;
 }
+
 // Compact "now playing" strip for the menu: the soundtrack is part of the title screen now.
 function menuMusicStrip() {
   const snapshot = music.snapshot();
@@ -59,6 +64,7 @@ function menuMusicStrip() {
     </span>
   </div>`;
 }
+
 // 42 swatches in a 7-wide grid: one hue per column, six shades down each column.
 // `hidden` rather than not-rendered, so toggling does not re-enter the whole render.
 function nameColorPanel() {
@@ -71,6 +77,7 @@ function nameColorPanel() {
     <div class="name-colors__grid" role="radiogroup" aria-label="Callsign colour">${cells}</div>
   </div>`;
 }
+
 function startScreen() {
   const sideFiltered = filteredScores().slice(0, 5);
   const unlockedModes = MODES.filter((mode) => unlocked(mode)).length;
@@ -81,7 +88,7 @@ function startScreen() {
   return `<div class="screen-overlay start-screen">
     <div class="start-layout">
       <section class="start-main">
-        <div class="brand-line"><span class="brand-mark"><i></i><i></i><i></i></span><span>Independent vector combat system</span><span class="build-tag">BUILD 6.0 · 3 BOSSES · 80 UNLOCKS</span></div>
+        <div class="brand-line"><span class="brand-mark"><i></i><i></i><i></i></span><span>Independent vector combat system</span><span class="build-tag">BUILD 6.0 · 5 BOSSES · 80 UNLOCKS</span></div>
         <div class="title-wrap">
           <div class="title-kicker">Pewpew-inspired twin-stick arena</div>
           <h1 class="game-title"><span>VECTOR</span><strong>STRIKE</strong></h1>
@@ -107,14 +114,14 @@ function startScreen() {
           </div>
           <div class="ship-select ${ownedShips.length > 4 ? "ship-select--scroll" : ""}" data-count="${ownedShips.length}" role="radiogroup" aria-label="Ship selection">
             ${ownedShips.map(shipCard).join("")}
-            ${ownedShips.length < SHOP_SHIPS.length && ownedShips.length <= 3 ? `<button type="button" class="ship-card ship-card--more" data-action="open-shop" aria-haspopup="dialog"><span class="ship-card__plus">${icon("plus", 18)}</span><strong>+${SHOP_SHIPS.length - ownedShips.length} FRAMES</strong><small>Browse all 80 ships, bullets &amp; trails</small></button>` : ""}
+            ${ownedShips.length < SHOP_SHIPS.length && ownedShips.length <= 3 ? `<button type="button" class="ship-card ship-card--more" data-action="open-shop" aria-haspopup="dialog"><span class="ship-card__plus">${icon("plus", 18)}</span><strong>+${SHOP_SHIPS.length - ownedShips.length} FRAMES</strong><small>Browse ${SHOP_SHIPS.length} ships, ${SHOP_CATALOG.bullets.length} bullets &amp; ${SHOP_CATALOG.trails.length} trails</small></button>` : ""}
           </div>
         </div>
         <div class="mode-grid" role="radiogroup" aria-label="Game mode">${MODES.map(modeCard).join("")}</div>
         <div class="utility-bars">
           <button type="button" class="tutorial-bar shop-launch" data-action="open-shop" aria-haspopup="dialog">
             <span class="tutorial-bar__icon">${icon("shop", 19)}</span>
-            <span class="tutorial-bar__text"><strong>Hangar Shop</strong><small>${formatNumber(shop.points)} pts · 80 items</small></span>
+            <span class="tutorial-bar__text"><strong>Hangar Shop</strong><small>${formatNumber(shop.points)} pts · ${SHOP_SHIPS.length + SHOP_CATALOG.bullets.length + SHOP_CATALOG.trails.length + SHOP_CATALOG.interfaces.length + SHOP_CATALOG.joysticks.length} items</small></span>
             ${affordableCount > 0 ? `<span class="shop-badge" title="${affordableCount} unlockable items available">${affordableCount}</span>` : ""}
           </button>
           <button type="button" class="custom-bar" data-action="open-editor" aria-haspopup="dialog">
@@ -129,6 +136,14 @@ function startScreen() {
           <button type="button" class="tutorial-bar" data-action="open-tutorial" aria-haspopup="dialog">
             <span class="tutorial-bar__icon">${icon("help", 19)}</span>
             <span class="tutorial-bar__text"><strong>Tutorial</strong><small>How to play</small></span>
+          </button>
+          <button type="button" class="tutorial-bar achievements-launch" data-action="open-achievements" aria-haspopup="dialog">
+            <span class="tutorial-bar__icon">${icon("trophy", 19)}</span>
+            <span class="tutorial-bar__text"><strong>Achievements</strong><small>Flight milestones · earn points</small></span>
+          </button>
+          <button type="button" class="tutorial-bar encyclopedia-bar" data-action="open-encyclopedia" title="Open the enemy and bonus field encyclopedia in game">
+            <span class="tutorial-bar__icon" aria-hidden="true">${icon("book", 19)}</span>
+            <span class="tutorial-bar__text"><strong>Encyclopedia</strong><small>Enemies &amp; bonuses · in-game</small></span>
           </button>
         </div>
         <button type="button" class="launch-button vector-button vector-button--primary" data-action="start-run">
@@ -153,7 +168,7 @@ function startScreen() {
           <li><i style="background:#5df6ff"></i>Kills drop score shards — fly through them before they fade.</li>
           <li><i style="background:#a892ff"></i>Graze hostile fire and slipstream past hulls for bonus points.</li>
           <li><i style="background:#62ffb1"></i>Install a permanent ship mod every few sectors.</li>
-          <li><i style="background:#ff5fc8"></i>Wardens fall every fifth sector. The Hunt never stops.</li>
+          <li><i style="background:#ff5fc8"></i>Wardens fall every fifth sector. Pursuit Protocol never relents.</li>
         </ul></div>
         <div class="best-sector"><span>PROTOCOLS ONLINE</span><strong>${unlockedModes} / ${MODES.length} · SECTOR ${String(state.bestWave).padStart(2, "0")}</strong></div>
       </aside>
@@ -162,4 +177,5 @@ function startScreen() {
     ${state.storageOk ? "" : '<div class="storage-warning" role="status">Local storage is unavailable — scores, unlocks and settings will not persist after this session.</div>'}
   </div>`;
 }
+
 export { startScreen };

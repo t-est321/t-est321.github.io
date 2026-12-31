@@ -1,4 +1,5 @@
 // main.js — Entry point: event delegation, keyboard shortcuts and the boot sequence.
+
 import { $, SHIP_MAP, SHOP_TABS, activeWidget, activeWidgetKind, applyDocumentPreferences, canvas, clamp, copy, engine, music, overlay, persistEditor, settings, shop, state, systemMount, touchDash, unlocked } from "./core.js";
 import { icon, toast } from "./feedback.js";
 import { renderHud } from "./hud.js";
@@ -9,12 +10,42 @@ import { uiAudio } from "./audio.js";
 import { BOSS_CYCLE, MODES, isBossKind } from "./modes.js";
 import { SHOP_CATALOG, SHOP_KEYS, buyOrEquip, randomOwnedLoadout, saveShop } from "./shop.js";
 import { CALLSIGN_MAX, randomCallsign, sanitizeCallsign, saveName, saveNameColor, saveSelectedMode, saveSettingsDoc, saveShip, saveVolume } from "./storage.js";
+
 music.configure({ track: settings.musicTrack, enabled: settings.musicEnabled, autoNext: settings.musicAutoNext, volume: settings.musicVolume });
 uiAudio.setMusicHook(music);
+
+// A lightweight pulse on deliberate background clicks; UI controls stay untouched.
+const gameShell = document.querySelector(".game-shell");
+document.addEventListener("pointerdown", (event) => {
+  if (!settings.clickBursts || settings.reducedMotion || event.button !== 0 || (event.pointerType !== "mouse" && event.pointerType !== "pen")) return;
+  if (event.target?.closest?.("button, a, input, select, textarea, [role=dialog], [contenteditable=true], .shop-card, .touch-dash")) return;
+  if (!gameShell) return;
+  const rect = gameShell.getBoundingClientRect();
+  const pulse = document.createElement("span");
+  pulse.className = "background-click-pulse";
+  pulse.style.left = `${event.clientX - rect.left}px`;
+  pulse.style.top = `${event.clientY - rect.top}px`;
+  gameShell.append(pulse);
+  pulse.addEventListener("animationend", () => pulse.remove(), { once: true });
+}, { passive: true });
+
 /* ------------------------------------------------------------------ */
 /* Event delegation                                                    */
 /* ------------------------------------------------------------------ */
 overlay.addEventListener("input", (event) => {
+  if (event.target.id === "codex-search") {
+    const query = event.target.value.trim().toLowerCase();
+    let shown = 0;
+    const cards = overlay.querySelectorAll("[data-codex-search]");
+    cards.forEach((card) => {
+      const visible = card.dataset.codexSearch.includes(query);
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    });
+    const count = overlay.querySelector("[data-codex-count]");
+    if (count) count.textContent = `${shown} / ${cards.length} ENTRIES`;
+    return;
+  }
   if (event.target.id === "music-volume") {
     settings.musicVolume = clamp(Number(event.target.value) / 100, 0, 1);
     music.configure({ volume: settings.musicVolume });
@@ -60,6 +91,7 @@ overlay.addEventListener("input", (event) => {
   const preview = document.querySelector(".name-colors__preview");
   if (preview) preview.textContent = next || "ACE";
 });
+
 overlay.addEventListener("change", (event) => {
   if (event.target.id === "import-file") {
     const file = event.target.files && event.target.files[0];
@@ -109,17 +141,20 @@ overlay.addEventListener("change", (event) => {
     saveName(state.name);
   }
 });
+
 overlay.addEventListener("keydown", (event) => {
   if ((event.code === "Enter" || event.code === "Space") && event.target?.classList?.contains("shop-card")) {
     event.preventDefault();
     event.target.click();
   }
 });
+
 overlay.addEventListener("focusout", (event) => {
   if (event.target.id !== "callsign") return;
   state.name = sanitizeCallsign(event.target.value, "ACE");
   saveName(state.name);
 });
+
 overlay.addEventListener("click", (event) => {
   if (state.modal && event.target.classList && event.target.classList.contains("modal-overlay")) {
     closeModal();
@@ -159,6 +194,11 @@ overlay.addEventListener("click", (event) => {
     }
     case "start-run": startRun(); break;
     case "open-editor": openModal("editor"); break;
+    case "open-encyclopedia":
+      state.codexFilter = "all";
+      openModal("codex");
+      break;
+    case "open-achievements": openModal("achievements"); break;
     case "open-shop":
       state.shopCategory = "all";
       state.shopInspectCategory = "ships";
@@ -253,6 +293,7 @@ overlay.addEventListener("click", (event) => {
       break;
     case "shop-shuffle":
       randomOwnedLoadout(shop);
+      applyDocumentPreferences();
       state.selectedShip = shop.equipped.ships;
       saveShip(state.selectedShip);
       state.shopPreview = { ...shop.equipped };
@@ -273,6 +314,7 @@ overlay.addEventListener("click", (event) => {
         state.selectedShip = shop.equipped.ships;
         saveShip(state.selectedShip);
       }
+      if (result.ok && (cat === "interfaces" || cat === "joysticks")) applyDocumentPreferences();
       if (result.purchased) {
         uiAudio.shopBuy();
         const item = SHOP_CATALOG[cat]?.find((x) => x.id === id);
@@ -411,7 +453,7 @@ overlay.addEventListener("click", (event) => {
     case "reset-progress": resetProgress(); break;
     case "copy-result": copyResult(); break;
     case "editor-wave-count":
-      state.editor.count = clamp(state.editor.count + Number(target.dataset.delta || 0), 3, 8);
+      state.editor.count = clamp(state.editor.count + Number(target.dataset.delta || 0), 1, 10);
       persistEditor();
       render();
       break;
@@ -439,7 +481,7 @@ overlay.addEventListener("click", (event) => {
     }
     case "editor-randomize": editorRandomize(); break;
     case "editor-reset":
-      state.editor.waves = Array.from({ length: 8 }, () => ({ boss: false, enemies: {} }));
+      state.editor.waves = Array.from({ length: 10 }, () => ({ boss: false, enemies: {} }));
       persistEditor();
       render();
       break;
@@ -488,6 +530,7 @@ overlay.addEventListener("click", (event) => {
     default: break;
   }
 });
+
 systemMount.addEventListener("click", (event) => {
   const target = event.target.closest("[data-action]");
   if (!target) return;
@@ -498,6 +541,7 @@ systemMount.addEventListener("click", (event) => {
   else if (action === "open-codex") openModal("codex");
   else if (action === "pause") engine.pause();
 });
+
 /* Keyboard: modal handling, menu launch and quick tools. */
 window.addEventListener("keydown", (event) => {
   const target = event.target;
@@ -515,7 +559,7 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (isField) return;
-  if (state.modal === "shop" && !event.repeat && ["Digit1", "Digit2", "Digit3", "Digit4"].includes(event.code)) {
+  if (state.modal === "shop" && !event.repeat && ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6"].includes(event.code)) {
     event.preventDefault();
     event.stopImmediatePropagation();
     const tab = SHOP_TABS[Number(event.code.slice(-1)) - 1];
@@ -537,7 +581,7 @@ window.addEventListener("keydown", (event) => {
     render();
     return;
   }
-  if (state.modal && ["KeyP", "Space", "KeyR", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) {
+  if (state.modal && ["KeyP", "Pause", "Space", "KeyR", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) {
     event.stopImmediatePropagation();
     return;
   }
@@ -572,6 +616,7 @@ window.addEventListener("keydown", (event) => {
     }
   }
 }, true);
+
 window.addEventListener("keydown", (event) => {
   if (event.target?.closest?.("button, a, [role=button], input, textarea")) return;
   if (event.code === "Enter" && !event.repeat && state.modal === "editor") {
@@ -579,6 +624,7 @@ window.addEventListener("keydown", (event) => {
     startCustom();
   }
 });
+
 window.addEventListener("keydown", (event) => {
   if (event.target?.closest?.("input, textarea")) return;
   if ((event.code === "KeyF" || event.code === "F11") && !event.repeat && state.status !== "playing" && !state.modal) {
@@ -586,25 +632,30 @@ window.addEventListener("keydown", (event) => {
     toggleFullscreen();
   }
 });
+
 function notifyAutoPause(reason) {
   const now = performance.now();
   if (now - state.lastPauseToast < 1000) return;
   state.lastPauseToast = now;
   toast(reason, "tick-good");
 }
+
 document.addEventListener("visibilitychange", () => {
   if (settings.autoPause && document.hidden && state.status === "playing") {
     engine.pause();
     notifyAutoPause("Paused — tab hidden.");
   }
 });
+
 window.addEventListener("blur", () => {
   if (settings.autoPause && state.status === "playing") notifyAutoPause("Paused — focus lost.");
 });
+
 document.addEventListener("gesturestart", (event) => event.preventDefault());
 document.addEventListener("dblclick", (event) => {
   if (event.target.closest && event.target.closest(".game-canvas")) event.preventDefault();
 }, { passive: false });
+
 const dashProgressBar = touchDash.querySelector("i");
 touchDash.addEventListener("pointerdown", (event) => {
   event.preventDefault();
@@ -642,6 +693,8 @@ window.addEventListener("pointerdown", () => uiAudio.resume(), { once: true });
 window.addEventListener("resize", () => {
   if (state.status === "playing" && settings.showFps) renderHud();
 });
+
+
 /* ------------------------------------------------------------------ */
 /* Diagnostics                                                        */
 /* ------------------------------------------------------------------ */
@@ -656,15 +709,18 @@ function reportProblem(message) {
   try { console.error("[Vector Strike]", message); } catch { /* console gone */ }
   try { toast(message); } catch { /* toast not ready */ }
 }
+
 window.addEventListener("vs:storage-failure", () => {
   reportProblem("Could not save progress — storage is full or blocked. This session will not be kept.");
 });
+
 window.addEventListener("vs:audio-failure", (event) => {
   const detail = event.detail || {};
   const source = detail.track || detail.effect || "audio system";
   const message = detail.error ? `: ${detail.error}` : "";
   reportProblem(`Audio issue (${source})${message}.`);
 });
+
 window.addEventListener("vs:music-failure", (event) => {
   const detail = event.detail || {};
   const track = detail.track || "unknown";
@@ -672,18 +728,22 @@ window.addEventListener("vs:music-failure", (event) => {
   const error = detail.error ? `: ${detail.error}` : "";
   reportProblem(`Music playback issue on ${track} (${scope})${error}.`);
 });
+
 const failedLibraries = [...new Set(window.__vsLoadFailures || [])];
 if (failedLibraries.length) {
   reportProblem(`${failedLibraries.join(" and ")} failed to load. Check your connection; the game is using its fallback where possible.`);
 }
+
 window.addEventListener("error", (event) => {
   const err = event && event.error;
   reportProblem(`Unexpected error: ${(err && err.message) || event.message || "unknown"}`);
 });
+
 window.addEventListener("unhandledrejection", (event) => {
   const reason = event && event.reason;
   reportProblem(`Unexpected error: ${(reason && reason.message) || String(reason || "promise rejected")}`);
 });
+
 /* Initial paint. */
 render();
 requestAnimationFrame(() => {

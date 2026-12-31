@@ -1,4 +1,5 @@
 // actions.js — Action handlers: run lifecycle, settings, shop, editor, clipboard.
+
 import { $, SHIP_MAP, applyDocumentPreferences, clamp, copy, defaultSettings, engine, formatNumber, music, overlay, persistEditor, sanitizeEditor, settings, shop, state, unlocked } from "./core.js";
 import { announce, persistSettings, toast } from "./feedback.js";
 import { EDITOR_KINDS } from "./editor.js";
@@ -8,6 +9,8 @@ import { render } from "./render.js";
 import { uiAudio } from "./audio.js";
 import { BOSS_CYCLE, MODES, MODE_LABELS, isBossKind } from "./modes.js";
 import { clearLeaderboard, loadForgePreset, saveBestWave, saveForgePreset, saveMuted, saveSelectedMode } from "./storage.js";
+
+
 /* ------------------------------------------------------------------ */
 /* Actions                                                            */
 /* ------------------------------------------------------------------ */
@@ -36,11 +39,13 @@ function openModal(name) {
     }
   });
 }
+
 // Auditions stop when a modal closes; the menu theme used to stay dead afterwards.
 function resumeAmbienceAfterPreview() {
   if (!settings.musicEnabled || state.muted) return;
   if (state.status === "menu" || state.status === "gameover") music.play({ menu: true });
 }
+
 function closeModal() {
   const wasPreviewing = music.preview;
   if (wasPreviewing) music.stop();
@@ -57,6 +62,7 @@ function closeModal() {
     requestAnimationFrame(() => { try { returnTo.focus({ preventScroll: true }); } catch { /* detached */ } });
   }
 }
+
 function startPractice() {
   state.modal = null;
   state.hudMountedStyle = "";
@@ -76,6 +82,7 @@ function startPractice() {
   engine.start("relay", { ship: state.selectedShip, bullet: shop.equipped.bullets, trail: shop.equipped.trails, best: state.prevBest });
   toast("Relay Rush active. Clear sectors for shields and overdrive.");
 }
+
 function startRun() {
   if (music.preview) music.stop();
   const mode = MODES.find((entry) => entry.id === state.selectedMode) || MODES[0];
@@ -98,6 +105,7 @@ function startRun() {
   resetTicker();
   engine.start(mode.id, { ship: state.selectedShip, bullet: shop.equipped.bullets, trail: shop.equipped.trails, best: top });
 }
+
 function startCustom() {
   if (music.preview) music.stop();
   const waves = state.editor.waves.slice(0, state.editor.count).map((wave) => ({
@@ -124,6 +132,7 @@ function startCustom() {
   resetTicker();
   engine.start("custom", { ship: state.selectedShip, bullet: shop.equipped.bullets, trail: shop.equipped.trails, customWaves: waves, best: state.prevBest });
 }
+
 function restartRun() {
   if (music.preview) music.stop();
   state.modal = null;
@@ -149,6 +158,7 @@ function restartRun() {
     best: state.prevBest,
   });
 }
+
 function returnMenu() {
   state.modal = null;
   state.upgrades = [];
@@ -157,6 +167,7 @@ function returnMenu() {
   engine.toMenu();
   render();
 }
+
 function toggleBillboard() {
   settings.hudStyle = settings.hudStyle === "billboard" ? "modern" : "billboard";
   applyDocumentPreferences();
@@ -166,11 +177,13 @@ function toggleBillboard() {
   announce(settings.hudStyle === "billboard" ? "Billboard display on" : "Modern display on");
   toast(settings.hudStyle === "billboard" ? "Billboard display on. Press B to switch back." : "Modern display on.");
 }
+
 function setHudStyle(style) {
   if (style !== "billboard" && style !== "modern") return;
   if (settings.hudStyle === style) return;
   toggleBillboard();
 }
+
 function toggleMute() {
   state.muted = !state.muted;
   saveMuted(state.muted);
@@ -193,12 +206,22 @@ function toggleMute() {
   render();
   toast(state.muted ? "Audio muted." : "Audio online.");
 }
+
 const NEW_SWITCH_LABELS = {
   uiSounds: "Interface sounds",
   showBanners: "Sector banners",
   lowPower: "Performance mode",
   compactHud: "Compact HUD",
+  clickBursts: "Background click pulses",
+  showEnemyHealthBars: "Enemy health bars",
+  showPickupLabels: "Pickup labels",
+  showAimReticle: "Aim reticle",
+  screenShake: "Screen shake",
+  backgroundStars: "Starfield",
+  arenaGrid: "Arena grid",
+  arenaFrame: "Arena frame",
 };
+
 function toggleSetting(key) {
   if (key === "sound") { toggleMute(); return; }
   if (!(key in defaultSettings)) return;
@@ -218,6 +241,7 @@ function toggleSetting(key) {
   render();
   if (NEW_SWITCH_LABELS[key]) toast(`${NEW_SWITCH_LABELS[key]} ${settings[key] ? "on" : "off"}.`);
 }
+
 async function toggleFullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -226,6 +250,7 @@ async function toggleFullscreen() {
     toast("Fullscreen is unavailable in this browser.");
   }
 }
+
 function resetArchive() {
   if (state.confirmReset !== "archive") { state.confirmReset = "archive"; render(); toast("Tap Clear again to erase the archive."); return; }
   state.scores = clearLeaderboard();
@@ -235,6 +260,7 @@ function resetArchive() {
   render();
   toast("Local score archive cleared. Sector progress kept.");
 }
+
 function resetProgress() {
   if (state.confirmReset !== "progress") { state.confirmReset = "progress"; render(); toast("Tap Reset again to relock advanced protocols."); return; }
   state.bestWave = saveBestWave(0);
@@ -247,6 +273,7 @@ function resetProgress() {
   render();
   toast("Sector progress reset. Advanced protocols relocked.");
 }
+
 function copyResult() {
   const run = state.lastRun;
   if (!run) return;
@@ -265,6 +292,7 @@ function copyResult() {
     area.remove();
   }
 }
+
 /* Editor actions */
 function editWave(index, mutate) {
   const wave = copy(state.editor.waves[index] ?? { boss: false, enemies: {} });
@@ -273,6 +301,7 @@ function editWave(index, mutate) {
   persistEditor();
   render();
 }
+
 function editorSetKind(index, kind, delta) {
   editWave(index, (wave) => {
     const current = wave.enemies[kind] ?? 0;
@@ -281,9 +310,10 @@ function editorSetKind(index, kind, delta) {
     else delete wave.enemies[kind];
   });
 }
+
 function editorRandomize() {
   const kinds = EDITOR_KINDS.map((entry) => entry.kind);
-  state.editor.waves = Array.from({ length: 8 }, (_, index) => {
+  state.editor.waves = Array.from({ length: 10 }, (_, index) => {
     if (index >= state.editor.count) return { boss: false, enemies: {} };
     const total = 2 + Math.floor(Math.random() * 6) + index;
     const enemies = {};
@@ -297,11 +327,13 @@ function editorRandomize() {
   render();
   toast("Protocol randomized.");
 }
+
 function savePreset() {
   saveForgePreset(copy(state.editor));
   render();
   toast("Protocol preset saved on this device.");
 }
+
 function loadPreset() {
   const preset = loadForgePreset();
   if (!preset || !Array.isArray(preset.waves)) { toast("No saved preset yet."); return; }
@@ -310,4 +342,5 @@ function loadPreset() {
   render();
   toast("Preset loaded into the forge.");
 }
+
 export { closeModal, copyResult, editWave, editorRandomize, editorSetKind, loadPreset, openModal, resetArchive, resetProgress, restartRun, returnMenu, savePreset, setHudStyle, startCustom, startPractice, startRun, toggleBillboard, toggleFullscreen, toggleMute, toggleSetting };

@@ -1,8 +1,10 @@
 // Live interactive canvas widgets for the Hangar Shop preview bay and Joystick test studio.
 import { SHIP_POLYS } from "./ships.js";
 import { prismaticColor } from "./shop.js";
+
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
 function drawHull(ctx, shape, color, secondary, clock, overdrive = false, alpha = 1) {
   const pts = SHIP_POLYS[shape] || SHIP_POLYS.dart;
   const col = overdrive ? "#ff70c6" : color;
@@ -17,6 +19,7 @@ function drawHull(ctx, shape, color, secondary, clock, overdrive = false, alpha 
   ctx.beginPath();
   ctx.arc(0, 0, overdrive ? 38 : 28, 0, TAU);
   ctx.fill();
+
   // Engine flame
   const flame = 10 + Math.sin(clock * 32) * 3.5 + (overdrive ? 6 : 0);
   ctx.globalAlpha = 0.42 * alpha;
@@ -35,6 +38,7 @@ function drawHull(ctx, shape, color, secondary, clock, overdrive = false, alpha 
   ctx.lineTo(-8 - flame * 0.68, 0);
   ctx.lineTo(-8, 2.2);
   ctx.stroke();
+
   const trace = () => {
     ctx.beginPath();
     for (let i = 0; i < pts.length; i += 1) {
@@ -56,6 +60,7 @@ function drawHull(ctx, shape, color, secondary, clock, overdrive = false, alpha 
   ctx.strokeStyle = secondary || "#ecfeff";
   ctx.lineWidth = 1.9;
   ctx.stroke();
+
   ctx.globalAlpha = 0.9 * alpha;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
@@ -63,6 +68,7 @@ function drawHull(ctx, shape, color, secondary, clock, overdrive = false, alpha 
   ctx.fill();
   ctx.restore();
 }
+
 function drawStyledBullet(ctx, b, clock) {
   const col = b.prismatic ? prismaticColor(clock, (b.x + b.y) * 0.02) : b.color;
   const heading = Math.atan2(b.vy, b.vx);
@@ -77,6 +83,7 @@ function drawStyledBullet(ctx, b, clock) {
   ctx.moveTo(b.x - b.vx * 0.032, b.y - b.vy * 0.032);
   ctx.lineTo(b.x, b.y);
   ctx.stroke();
+
   ctx.translate(b.x, b.y);
   ctx.globalAlpha = 0.95;
   if (b.shape === "diamond" || b.shape === "square") {
@@ -128,6 +135,7 @@ function drawStyledBullet(ctx, b, clock) {
     ctx.stroke();
   }
   ctx.restore();
+
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   ctx.strokeStyle = b.secondary || "#ffffff";
@@ -138,6 +146,7 @@ function drawStyledBullet(ctx, b, clock) {
   ctx.stroke();
   ctx.restore();
 }
+
 function emitTrail(particles, rings, x, y, angle, vx, vy, trail, clock, overdrive = false) {
   const kind = trail.kind || "line";
   const primary = overdrive ? "#ff70c6" : trail.prismatic ? prismaticColor(clock) : trail.color;
@@ -180,6 +189,7 @@ function emitTrail(particles, rings, x, y, angle, vx, vy, trail, clock, overdriv
   if (particles.length > 140) particles.splice(0, particles.length - 140);
   if (rings.length > 26) rings.splice(0, rings.length - 26);
 }
+
 function drawParticlesAndRings(ctx, particles, rings, dt) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
@@ -222,6 +232,7 @@ function drawParticlesAndRings(ctx, particles, rings, dt) {
   }
   ctx.restore();
 }
+
 export function startShopPreview(canvas, getConfig) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return { stop() {}, burst() {} };
@@ -238,6 +249,7 @@ export function startShopPreview(canvas, getConfig) {
   const bullets = [];
   const particles = [];
   const rings = [];
+
   const seedSnapshot = (cfg) => {
     bullets.length = 0;
     particles.length = 0;
@@ -268,6 +280,7 @@ export function startShopPreview(canvas, getConfig) {
       }
     }
   };
+
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
     width = Math.max(100, rect.width || 300);
@@ -285,11 +298,13 @@ export function startShopPreview(canvas, getConfig) {
   seedSnapshot(getConfig());
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
   if (ro) ro.observe(canvas);
+
   const shipPos = () => ({
     x: width * 0.42,
     y: height * 0.5 + Math.sin(clock * 2.3) * Math.min(13, height * 0.11),
     angle: Math.cos(clock * 2.3) * 0.09,
   });
+
   const fireVolley = (extraSpread = false) => {
     const { ship, bullet, overdrive } = getConfig();
     const pos = shipPos();
@@ -312,6 +327,7 @@ export function startShopPreview(canvas, getConfig) {
     }
     if (bullets.length > 48) bullets.splice(0, bullets.length - 48);
   };
+
   const burst = (color = "#ffcc66") => {
     const pos = shipPos();
     rings.push({ x: pos.x, y: pos.y, r: 6, maxR: Math.min(width, height) * 0.58, life: 0.55, maxLife: 0.55, color });
@@ -322,6 +338,7 @@ export function startShopPreview(canvas, getConfig) {
     }
     fireVolley(true);
   };
+
   const tick = (now) => {
     const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000));
     last = now;
@@ -345,9 +362,11 @@ export function startShopPreview(canvas, getConfig) {
       trailTimer = trail.kind === "ring" ? 0.085 : 0.032;
       emitTrail(particles, rings, pos.x, pos.y, pos.angle, -155 - (overdrive ? 60 : 0), Math.sin(clock * 5) * 14, trail, clock, overdrive);
     }
+
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = bgGrad || "#060b18";
     ctx.fillRect(0, 0, width, height);
+
     // Subtle moving grid
     const step = 28;
     const ox = -((clock * (overdrive ? 115 : 58)) % step);
@@ -357,6 +376,7 @@ export function startShopPreview(canvas, getConfig) {
     for (let x = ox; x < width; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }
     for (let y = 0; y < height; y += step) { ctx.moveTo(0, y); ctx.lineTo(width, y); }
     ctx.stroke();
+
     // Subtle holographic reticle pedestal behind ship
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -368,6 +388,7 @@ export function startShopPreview(canvas, getConfig) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
+
     drawParticlesAndRings(ctx, particles, rings, cfg.reducedMotion ? 0 : dt);
     for (let i = bullets.length - 1; i >= 0; i -= 1) {
       const b = bullets[i];
@@ -382,11 +403,13 @@ export function startShopPreview(canvas, getConfig) {
       }
       drawStyledBullet(ctx, b, clock);
     }
+
     ctx.save();
     ctx.translate(pos.x, pos.y);
     ctx.rotate(pos.angle);
     drawHull(ctx, ship.shape, ship.color, ship.secondary, clock, overdrive, 1);
     ctx.restore();
+
     if (ship.shield > 0) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
@@ -401,9 +424,11 @@ export function startShopPreview(canvas, getConfig) {
       }
       ctx.restore();
     }
+
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
+
   return {
     burst,
     stop() {
@@ -412,6 +437,7 @@ export function startShopPreview(canvas, getConfig) {
     },
   };
 }
+
 export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return { stop() {}, dash() {} };
@@ -431,6 +457,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
   const rings = [];
   const ghosts = [];
   const ship = { x: 230, y: 110, vx: 0, vy: 0, angle: 0, dashTime: 0, dashCd: 0, dx: 1, dy: 0 };
+
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
     width = Math.max(220, rect.width || 440);
@@ -446,11 +473,13 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
   ship.y = height * 0.5;
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
   if (ro) ro.observe(canvas);
+
   const metrics = (cfg) => {
     const s = clamp(cfg.joystickScale, 0.65, 1.45) * 0.82;
     const outerR = 38 * s;
     return { outerR, innerR: 26 * s, maxPull: 31 * s, knobR: 12 * s };
   };
+
   const anchorFor = (side, cfg) => {
     const { outerR } = metrics(cfg);
     const visualLeft = (side === "left") !== cfg.swapSticks;
@@ -461,6 +490,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
       y: clamp(height - my, outerR + 28, height - outerR - 8),
     };
   };
+
   const shapeMag = (raw, cfg) => {
     const dz = cfg.joystickDeadzone;
     if (raw <= dz) return 0;
@@ -468,6 +498,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     const curved = cfg.joystickCurve === "smooth" ? norm * norm : cfg.joystickCurve === "snappy" ? Math.sqrt(norm) : norm;
     return clamp(curved * cfg.joystickSensitivity, 0, 1);
   };
+
   const triggerDash = () => {
     if (ship.dashCd > 0) return;
     const spd = Math.hypot(ship.vx, ship.vy);
@@ -482,10 +513,12 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     }
     if (cfg.onDashSfx) cfg.onDashSfx();
   };
+
   const posOf = (e) => {
     const rect = canvas.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
+
   const onDown = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -501,6 +534,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     const base = cfg.joystickMode === "fixed" ? anchorFor(side, cfg) : pt;
     pointers.set(e.pointerId, { side, startX: base.x, startY: base.y, x: pt.x, y: pt.y });
   };
+
   const onMove = (e) => {
     const st = pointers.get(e.pointerId);
     if (!st) return;
@@ -509,17 +543,20 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     st.x = pt.x;
     st.y = pt.y;
   };
+
   const onUp = (e) => {
     pointers.delete(e.pointerId);
     try {
       if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
     } catch { /* optional */ }
   };
+
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
   window.addEventListener("pointerup", onUp);
+
   const tick = (now) => {
     const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000));
     last = now;
@@ -527,6 +564,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     const cfg = getConfig();
     const m = metrics(cfg);
     const pullSpan = Math.max(20, m.maxPull * 1.15);
+
     let mx = 0;
     let my = 0;
     let aiming = false;
@@ -550,6 +588,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     if (!aiming && Math.hypot(mx, my) > 0.12) {
       ship.angle = Math.atan2(my, mx);
     }
+
     ship.dashCd = Math.max(0, ship.dashCd - dt);
     if (ship.dashTime > 0) {
       ship.dashTime -= dt;
@@ -563,11 +602,13 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     }
     ship.x = clamp(ship.x + ship.vx * dt, 18, width - 18);
     ship.y = clamp(ship.y + ship.vy * dt, 18, height - 18);
+
     trailTimer -= dt;
     if ((Math.hypot(ship.vx, ship.vy) > 22 || ship.dashTime > 0) && trailTimer <= 0) {
       trailTimer = cfg.trail.kind === "ring" ? 0.07 : 0.032;
       emitTrail(particles, rings, ship.x, ship.y, ship.angle, -ship.vx * 0.28, -ship.vy * 0.28, cfg.trail, clock, false);
     }
+
     fireCooldown = Math.max(0, fireCooldown - dt);
     if (firing && fireCooldown <= 0) {
       fireCooldown = 0.15;
@@ -584,6 +625,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
         life: 1.2,
       });
     }
+
     // Draw mini sandbox arena
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = "#060c19";
@@ -595,6 +637,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     for (let x = 0; x < width; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }
     for (let y = 0; y < height; y += step) { ctx.moveTo(0, y); ctx.lineTo(width, y); }
     ctx.stroke();
+
     // Subtle split divider indicating left/right touch half
     ctx.save();
     ctx.setLineDash([4, 6]);
@@ -605,6 +648,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
+
     // Laser aim sightline preview
     if (cfg.aimLine && aiming) {
       ctx.save();
@@ -618,6 +662,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
       ctx.stroke();
       ctx.restore();
     }
+
     drawParticlesAndRings(ctx, particles, rings, dt);
     for (let i = ghosts.length - 1; i >= 0; i -= 1) {
       const g = ghosts[i];
@@ -629,6 +674,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
       drawHull(ctx, cfg.ship.shape, "#b99aff", "#b99aff", clock, false, g.life * 1.4);
       ctx.restore();
     }
+
     for (let i = bullets.length - 1; i >= 0; i -= 1) {
       const b = bullets[i];
       b.x += b.vx * dt;
@@ -640,11 +686,13 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
       }
       drawStyledBullet(ctx, b, clock);
     }
+
     ctx.save();
     ctx.translate(ship.x, ship.y);
     ctx.rotate(ship.angle);
     drawHull(ctx, cfg.ship.shape, cfg.ship.color, cfg.ship.secondary, clock, false, 1);
     ctx.restore();
+
     // Draw both real interactive joysticks matching engine rendering
     const op = cfg.joystickOpacity;
     const dzR = m.outerR * cfg.joystickDeadzone;
@@ -656,7 +704,8 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
       let active = null;
       pointers.forEach((st) => { if (st.side === side) active = st; });
       const base = active ? { x: active.startX, y: active.startY } : anchorFor(side, cfg);
-      const color = side === "left" ? cfg.ship.color : "#ff70c6";
+      const color = side === "right" ? "#ff70c6" : (cfg.joystickSkin?.color || cfg.ship.color);
+      const accent = side === "right" ? "#ffd6e8" : (cfg.joystickSkin?.secondary || color);
       const alpha = (active ? 0.85 : 0.45) * op;
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
@@ -665,6 +714,9 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
       ctx.beginPath();
       ctx.arc(base.x, base.y, m.outerR, 0, TAU);
       ctx.stroke();
+      ctx.save(); ctx.strokeStyle = accent; ctx.globalAlpha = alpha * 0.65; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(base.x, base.y, m.innerR * 0.58, 0, TAU); ctx.stroke(); ctx.restore();
+
       if (cfg.joystickStyle === "vector") {
         ctx.globalAlpha = alpha * 0.55;
         ctx.lineWidth = 1;
@@ -686,6 +738,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
         }
         ctx.stroke();
       }
+
       if (dzR > 2.5) {
         ctx.save();
         ctx.setLineDash([3, 3]);
@@ -696,6 +749,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
         ctx.stroke();
         ctx.restore();
       }
+
       let kx = base.x;
       let ky = base.y;
       if (active) {
@@ -745,6 +799,7 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
       }
     }
     ctx.restore();
+
     teleTimer -= dt;
     if (teleTimer <= 0 && onTelemetry) {
       teleTimer = 0.06;
@@ -757,9 +812,11 @@ export function startJoystickSandbox(canvas, getConfig, onTelemetry) {
         dashReady: ship.dashCd <= 0,
       });
     }
+
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
+
   return {
     dash: triggerDash,
     stop() {

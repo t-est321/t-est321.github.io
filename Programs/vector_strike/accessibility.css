@@ -1,0 +1,532 @@
+/* Accessibility and responsive polish */
+
+/* LAYOUT FIX 3 — quick controls are now a 4-up row; wrap on narrow desktops */
+.quick-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1180px) and (min-width: 721px) {
+  .quick-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+}
+
+/* LAYOUT FIX 4 — settings panel needs its own width + scroll for the longer list */
+.settings-panel { width: min(620px, 100%); }
+.settings-status { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: -4px 0 14px; }
+.status-chip { padding: 4px 8px; color: #9dc0d3; background: rgba(10, 22, 38, 0.8); border: 1px solid rgba(123, 172, 193, 0.18); border-radius: 2px; font: 700 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; }
+.status-chip--ok { color: var(--green); border-color: rgba(var(--green-rgb), 0.34); background: rgba(20, 60, 46, 0.3); }
+.status-chip--bad { color: #ff8d98; border-color: rgba(255, 95, 103, 0.4); background: rgba(70, 18, 28, 0.35); }
+.status-chip--warn { color: #ffd970; border-color: rgba(var(--gold-rgb), 0.4); background: rgba(60, 44, 10, 0.35); }
+.setting-group > span b { margin-left: 5px; padding: 2px 5px; color: #6f8ea2; background: rgba(122, 204, 230, 0.08); border-radius: 2px; font-weight: 700; }
+.settings-keys { margin-right: auto; display: inline-flex; align-items: center; gap: 5px; color: #4f697c; font: 600 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+
+/* Storage panel rows */
+.storage-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 38px; padding: 6px 11px; background: rgba(10, 20, 35, 0.55); border: 1px solid rgba(123, 172, 193, 0.1); border-bottom: 0; }
+.storage-row:nth-of-type(2) { border-radius: 2px 2px 0 0; }
+.storage-row code { color: #9fe6f5; font: 600 9px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.storage-row span { color: #6f8ea2; font-size: 8.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.storage-row b { color: #c7e4ef; font: 700 8.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; }
+.storage-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 11px; background: rgba(10, 20, 35, 0.35); border: 1px solid rgba(123, 172, 193, 0.1); border-bottom: 0; }
+.storage-actions .vector-button { min-height: 36px; font-size: 9px; padding: 0 10px; }
+
+/* Start screen improvements */
+.ship-card { position: relative; }
+.ship-check { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; display: grid; place-items: center; color: #04131a; background: var(--ship-color); border-radius: 50%; box-shadow: 0 0 8px var(--ship-color); pointer-events: none; }
+.mode-new { display: inline-block; margin-left: 6px; padding: 2px 4px; color: #05160e; background: var(--green); border-radius: 1px; font: 800 6px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; vertical-align: middle; }
+.mode-card--locked { cursor: not-allowed; }
+.lock-bar { display: block; height: 2px; margin-top: 5px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.lock-bar i { display: block; height: 100%; background: var(--mode-accent); opacity: 0.8; }
+.pilot-hint b { color: #9fd8e8; font-weight: 700; }
+.wallet-chip--data { color: #8fe6c2; background: rgba(16, 48, 38, 0.5); border-color: rgba(var(--green-rgb), 0.3); }
+.wallet-chip--bad { color: #ff8d98; background: rgba(70, 18, 28, 0.4); border-color: rgba(255, 95, 103, 0.4); }
+.launch-ship { display: inline-block; margin-left: 8px; padding: 3px 6px; color: #0b2a33; background: rgba(3, 16, 22, 0.16); border: 1px solid rgba(3, 16, 22, 0.22); border-radius: 2px; font-style: normal; font-size: 8px; letter-spacing: .1em; vertical-align: middle; }
+.storage-warning { width: min(1180px, 100%); margin: 10px auto 0; padding: 8px 12px; color: #ffb3bb; background: rgba(70, 18, 28, 0.4); border: 1px dashed rgba(255, 95, 103, 0.45); font: 600 9px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .03em; }
+
+/* HUD improvements */
+.hud-best-bar { width: 96px; height: 2px; margin-top: 5px; background: rgba(72, 104, 128, 0.3); overflow: hidden; }
+.hud-best-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width .2s linear; }
+.hud-wavepct { display: block; margin-top: 3px; color: #4a687c; font-size: 6.5px; letter-spacing: .1em; }
+.hud-lowhull { display: inline-flex; margin-top: 7px; padding: 3px 6px; color: #1a0505; background: #ff5f67; font: 700 6px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; animation: critical-pulse .55s infinite alternate; }
+.hm-dash { width: 44px; height: 2px; margin: 3px 0 0 auto; background: #1b2b44; overflow: hidden; }
+.hm-dash i { display: block; height: 100%; background: #b99aff; }
+.boss-hud > div:first-child { align-items: center; gap: 7px; }
+.boss-glyph { display: inline-grid; place-items: center; flex: none; }
+
+/* Results improvements */
+.wallet-earned small { color: #b79c5e; font-size: 8px; }
+.wallet-earned--custom { color: #9fb4c6; background: rgba(26, 38, 48, 0.5); border-color: rgba(159, 180, 198, 0.26); }
+.wallet-earned--custom small { color: #7b8f9f; }
+.saved-caption { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 12px; padding: 3px 7px; color: var(--green); background: rgba(16, 48, 38, 0.4); border: 1px solid rgba(var(--green-rgb), 0.26); border-radius: 2px; font: 700 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; }
+.next-unlock { display: flex; align-items: center; gap: 7px; margin: 0 0 14px; padding: 7px 10px; color: #9fc1d1; background: rgba(12, 24, 42, 0.7); border: 1px solid rgba(122, 204, 230, 0.16); border-left: 2px solid #75caff; font: 600 8px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
+.next-unlock b { color: #e2f6fc; }
+.result-keys { display: flex; align-items: center; gap: 5px; margin-top: 12px; color: #4f697c; font: 600 7.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+
+/* Shop improvements */
+.insp-index { margin-left: auto; color: #4c6a7f; font: 700 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; }
+.insp-reset { margin-left: 0 !important; }
+.shop-comp--pct { color: #ffd970; background: rgba(58, 42, 10, 0.4); border-color: rgba(var(--gold-rgb), 0.3); }
+.shop-wallet small { display: block; margin-top: 3px; max-width: 190px; color: #a99565; font: 600 6.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-loadout-line { color: #7fa3b6 !important; }
+.shop-keys { display: inline-flex; align-items: center; gap: 4px; color: #4f6b7f !important; }
+.shop-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Compact HUD switch */
+html.compact-hud .hud-score > strong { font-size: clamp(17px, 2vw, 24px); }
+html.compact-hud .hud-sector > strong { font-size: 10.5px; }
+html.compact-hud .hull-pip { width: 11px; height: 6px; }
+html.compact-hud .combo-hud { width: 78px; }
+html.compact-hud .combo-hud > strong { font-size: 32px; }
+html.compact-hud .billboard { padding: 6px 11px 5px; }
+html.compact-hud .led { font-size: clamp(16px, 2.1vw, 22px); }
+html.compact-hud .hud-mobile-bar { padding: 3px 8px; }
+html.compact-hud .run-stats strong { font-size: 12px; }
+html.compact-hud .score-row { min-height: 36px; }
+
+/* Toast accessibility & contrast */
+html.high-contrast .toast-item { color: #ffffff; border-color: var(--gold); border-left-color: var(--gold); background: rgba(4, 10, 20, 0.98); }
+html.reduce-motion .toast-item { transition: opacity .01s; transform: none; }
+
+@media (max-width: 720px) {
+  .storage-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .storage-row span { grid-column: 1 / -1; order: 3; }
+  .storage-actions { grid-template-columns: 1fr; }
+  .settings-keys { display: none; }
+  .quick-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-footer .shop-loadout-line { display: none; }
+  .shop-wallet small { display: none; }
+}
+
+/* Music selector: one visual hierarchy, five playable compositions. */
+.music-group { min-width: 0; }
+.music-list { display: grid; gap: 5px; padding: 7px 0 9px; }
+.music-track { --track-color: var(--cyan); display: grid; grid-template-columns: 30px 33px minmax(0, 1fr) 42px; align-items: center; gap: 9px; min-height: 43px; padding: 6px 11px; text-align: left; background: rgba(9, 20, 36, .72); border: 1px solid rgba(122, 204, 230, .15); border-left: 2px solid rgba(122, 204, 230, .22); border-radius: 2px; color: #c8e0ea; cursor: pointer; transition: background .15s, border-color .15s; }
+.music-track:hover { background: rgba(21, 42, 64, .88); border-color: color-mix(in srgb, var(--track-color) 50%, transparent); }
+.music-track--selected { border-color: color-mix(in srgb, var(--track-color) 63%, transparent); border-left-color: var(--track-color); background: color-mix(in srgb, var(--track-color) 10%, #0a1729); }
+.music-track__number { font: 700 10px/1 ui-monospace, Menlo, monospace; color: var(--track-color); }
+.music-track__bars { display: flex; align-items: end; gap: 3px; height: 17px; }
+.music-track__bars i { display: block; width: 3px; height: 6px; background: var(--track-color); opacity: .55; border-radius: 1px; }
+.music-track__bars i:nth-child(2) { height: 13px; }
+.music-track__bars i:nth-child(3) { height: 9px; }
+.music-track__bars i:nth-child(4) { height: 16px; }
+.music-track--selected .music-track__bars i { opacity: .95; animation: music-bars .68s ease-in-out infinite alternate; }
+.music-track--selected .music-track__bars i:nth-child(2) { animation-delay: -.23s; }
+.music-track--selected .music-track__bars i:nth-child(3) { animation-delay: -.46s; }
+.music-track--selected .music-track__bars i:nth-child(4) { animation-delay: -.15s; }
+@keyframes music-bars { to { height: 3px; } }
+.music-track__info { min-width: 0; }
+.music-track__info strong { display: block; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-track__info small { display: block; margin-top: 3px; color: #7090a1; font: 500 8px/1 ui-monospace, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-track__length { color: #93b4c4; font: 700 10px/1 ui-monospace, Menlo, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+.music-transport { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.music-transport button { min-height: 30px; padding: 0 9px; border: 1px solid rgba(var(--cyan-rgb), .35); border-radius: 2px; background: rgba(var(--cyan-rgb), .09); color: #a7f1f7; font: 700 8px/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; white-space: nowrap; cursor: pointer; }
+.music-transport button:hover:not(:disabled) { border-color: var(--cyan); background: rgba(var(--cyan-rgb), .18); }
+.music-transport button:disabled { opacity: .4; cursor: not-allowed; }
+.music-transport__next { display: inline-flex; align-items: center; gap: 4px; }
+.music-transport__time { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; min-width: 0; }
+.music-transport__time span { color: #b9d6e4; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.music-transport__time b { color: #6b8a9c; font: 600 8px/1 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.music-progress { height: 3px; margin-top: 7px; background: #17293b; overflow: hidden; border-radius: 2px; }
+.music-progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), #c58aff); transition: width .2s linear; }
+html.reduce-motion .music-track__bars i { animation: none !important; }
+@media (max-width: 460px) {
+  .music-track { grid-template-columns: 23px 24px minmax(0, 1fr) 35px; gap: 6px; padding: 6px 8px; }
+  .music-track__bars { gap: 2px; }
+  .music-track__info strong { font-size: 10px; }
+  .music-track__length { font-size: 9px; }
+  .music-transport { flex-wrap: wrap; }
+  .music-transport__time { flex: 1 1 100%; align-items: flex-start; margin: 3px 0 0; }
+}
+
+/* Menu now-playing strip: the soundtrack plays on the title screen, so surface it there. */
+/* Only hide it while the menu overlay itself is gone (in combat the title screen is replaced).
+   Scoping this to body.in-combat (which persists) hid the strip even back on the menu. */
+.start-screen:not(:has(.menu-music)) .menu-music { display: none; }
+.overlay-host:has(.combat-hud) .menu-music { display: none; }
+.menu-music { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 9px 12px; border: 1px solid rgba(var(--cyan-rgb), .16); border-radius: 4px; background: linear-gradient(90deg, rgba(var(--cyan-rgb), .06), rgba(var(--cyan-rgb), .01) 55%, transparent); }
+.menu-music__bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; width: 18px; flex: none; }
+.menu-music__bars i { display: block; width: 3px; height: 4px; background: rgba(var(--cyan-rgb), .35); border-radius: 1px; }
+.menu-music__bars.is-live i { background: var(--cyan); animation: menu-music-bars .9s ease-in-out infinite; }
+.menu-music__bars.is-live i:nth-child(2) { animation-delay: .12s; }
+.menu-music__bars.is-live i:nth-child(3) { animation-delay: .26s; }
+.menu-music__bars.is-live i:nth-child(4) { animation-delay: .4s; }
+.menu-music__meta { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.menu-music__meta em { font: 600 8px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .2em; color: #5f7d92; font-style: normal; }
+.menu-music__meta strong { font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #c9e6f3; }
+.menu-music__meta small { font: 500 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #4e6478; }
+.menu-music__bar { position: relative; flex: 1 1 60px; height: 2px; min-width: 40px; background: rgba(var(--cyan-rgb), .12); border-radius: 2px; overflow: hidden; }
+.menu-music__bar i { display: block; height: 100%; background: var(--cyan); box-shadow: 0 0 8px rgba(var(--cyan-rgb), .6); transition: width .3s linear; }
+.menu-music__buttons { display: flex; gap: 4px; flex: none; }
+.menu-music__buttons .icon-button { width: 26px; height: 26px; }
+@keyframes menu-music-bars { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+@media (prefers-reduced-motion: reduce) { .menu-music__bars.is-live i { animation: none; height: 10px; } }
+@media (max-width: 720px) { .menu-music { gap: 8px; } .menu-music__meta small { display: none; } .menu-music__bar { display: none; } }
+
+/* ==========================================================================
+   build 2.1 — interface polish pass (34 small improvements)
+   ========================================================================== */
+
+/* 1. Respect the user's system text-size preference without breaking the layout.
+      The whole UI is authored in px, which ignores Android's font scale and
+      Windows' 125% text setting; this lets text grow while the canvas keeps its
+      own geometry. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* 2. Momentum scrolling + contained overscroll in every scroll container, so a
+      flick on a phone scrolls the panel instead of the page behind it. */
+.start-screen, .modal-scroll, [data-scroll] { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+/* 3. A visible focus ring on every interactive element, not just <button> and
+      <input>. Cards and chips are buttons already; these are the div/svg cases. */
+[tabindex]:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--cyan); outline-offset: 3px;
+}
+
+/* 4. Never let a focus ring be clipped by a scrolling parent. */
+.start-screen :focus-visible, .modal-scroll :focus-visible { scroll-margin: 14px; }
+
+/* 5. Numbers that change every frame should not jitter: scores, timers, combo
+      counters and wallet figures all get fixed-width digits. */
+.hud-score > strong, .hud-sector > b, .combo-hud > strong, .wallet-chip, .loadout-pill,
+.hud-wavepct, .score-table td, .menu-music__time, .dash-hud kbd { font-variant-numeric: tabular-nums; }
+
+/* 6. Selection colour: the default blue clashes with the palette. */
+::selection { color: #02121a; background: var(--cyan); }
+
+/* 7. Custom scrollbars everywhere, matching the start screen's. */
+* { scrollbar-width: thin; scrollbar-color: #2b4658 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2b4658; border: 2px solid transparent; border-radius: 6px; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #3a5d74; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 8. Disabled controls should not invite a click. */
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+/* 9. iOS Safari zooms the whole page when an input smaller than 16px takes
+      focus, and never zooms back out -- typing a callsign left the game stuck
+      at 1.3x with the launch button off-screen. The visual size stays 14px;
+      the font-size floor below only applies on touch devices. */
+@media (pointer: coarse) {
+  /* 16px is the threshold, not a preference: below it Safari zooms on focus. */
+  input, select, textarea, .pilot-row input { font-size: 16px; }
+  .pilot-row input { height: 34px; }
+}
+
+/* 10. Text that can be long (pilot name, ship name, sector title) truncates
+      instead of pushing its row wider. */
+.pilot-row input, .menu-music__title, .mode-card strong, .ship-id, .archive-row__title {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 11. Comfortable line length for prose inside panels; long lines are harder
+      to read than short ones, and several panels hold whole paragraphs. */
+.modal-card p, .codex-entry p, .tutorial-copy p, .overlay-lead { max-width: 62ch; }
+
+/* 12. Real hover feedback is suppressed on touch, where :hover sticks after a tap
+      and leaves elements looking selected. */
+@media (hover: none) {
+  .mode-card:hover:not(:disabled), .ship-card:hover { transform: none; }
+}
+
+/* 13. Small chrome buttons get a bigger target without moving a pixel.
+      Padding grows the hit box, an equal negative margin gives the space back to
+      the layout, so the icon sits exactly where it did and nothing reflows. A
+      pseudo-element was the obvious route but it reports as scrollable overflow
+      (scrollHeight 40 vs clientHeight 35) and would clip under overflow:hidden. */
+/* `.random-name` is the class the markup actually uses; the earlier selector said
+   `.randomize-name` and therefore matched nothing. The icon-buttons have a fixed
+   width/height, so for those the target is grown in the coarse-pointer block
+   below instead -- padding alone cannot help a box with both dimensions set. */
+.random-name { padding: 5px; margin: -5px; background-clip: padding-box; }
+.random-name > svg, .icon-button > svg, .menu-music__bar button > svg { display: block; }
+
+/* 14. Chip rows (archive filters, shop tabs) get a taller hit box on coarse
+      pointers only, so the desktop layout is untouched. */
+@media (pointer: coarse) {
+  .archive-filter, .open-shop-tab, [data-action="archive-filter"] { min-height: 32px; padding-block: 6px; }
+  /* The music strip's three 26px buttons and the callsign dice are the last
+     controls under the 32px comfortable-touch size. */
+  .menu-music__buttons .icon-button { width: 32px; height: 32px; }
+  .random-name { width: 32px; height: 32px; }
+  .open-archive { min-height: 30px; padding: 6px 4px; }
+  .loadout-pill { min-height: 32px; padding-block: 8px; }
+  /* Link-style buttons are 7px text with 3px of padding; on a phone that is a
+     19px-tall target for text that is now 16px, so give them a real row. */
+  .link-button { min-height: 32px; padding: 8px 6px; margin: -4px; }
+}
+
+/* 15. Reduced motion: the blanket rule below already kills animation, but it
+      also kills the *transition* that makes a modal appear, which can leave
+      content at opacity 0 in some engines. Pin the end state explicitly. */
+@media (prefers-reduced-motion: reduce) {
+  .modal-card, .start-main, .overlay-host > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* 16. High-contrast mode: the palette is already dark-on-dark in places, so
+      push text and borders up when the user asks for more contrast. */
+@media (prefers-contrast: more) {
+  :root { --muted: #a9c2d6; --line: rgba(160, 220, 245, 0.42); }
+  .hud-score > small, .hud-sector > small, .mode-card p, .ship-trait, .codex-entry p { color: #b7cddd; }
+  .mode-card, .ship-card, .modal-card { border-color: rgba(150, 210, 235, 0.35); }
+}
+
+/* 17. Forced-colors (Windows High Contrast): drop the decorative gradients and
+      let the system palette through, but keep the focus ring visible. */
+@media (forced-colors: active) {
+  .scanlines, .screen-vignette { display: none; }
+  .mode-card, .ship-card, .modal-card, .icon-button { border: 1px solid ButtonBorder; }
+  .icon-button:focus-visible, button:focus-visible { outline: 2px solid Highlight; }
+  .hud-score > strong, .combo-hud > strong, .game-title strong { color: CanvasText; text-shadow: none; }
+}
+
+/* 18. Print: nobody prints a game, but a blank page with a black background and
+      no text is a bad failure mode. Make it legible and hide the canvas. */
+@media print {
+  body { background: #fff; color: #111; }
+  .game-canvas, .scanlines, .screen-vignette, .utility-bars, .system-mount { display: none !important; }
+  .screen-overlay, .modal-card { position: static; background: none; border: 0; color: #111; }
+}
+
+/* 19. Long toasts should wrap and stay on screen instead of running off the
+      edge on a narrow phone. */
+.toast { max-width: min(92vw, 460px); white-space: normal; text-align: center; overflow-wrap: anywhere; }
+
+/* 20. The toast region must not eat clicks meant for the game beneath it. */
+.toast { pointer-events: none; }
+
+/* 21. Skip-to-content for keyboard users: invisible until focused, then a real
+      skip link that moves focus past the start screen's repeated chrome. */
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 999;
+  padding: 10px 14px; color: #02121a; background: var(--cyan);
+  font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em;
+  border-radius: 2px; text-decoration: none; transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
+
+/* 22. A stable gutter where a scrollbar appears/disappears, so panels do not
+      shift sideways by 10px when a list grows past one screen. */
+.start-screen, .modal-scroll { scrollbar-gutter: stable; }
+
+/* 23. Readable text: the smallest labels in this UI go down to 7px. When the
+      player asks for larger text, every genuinely tiny rule is lifted to a
+      floor of 10px while the layout's boxes stay put. */
+.readable-text .hud-sector > small,
+.readable-text .hud-score > small,
+.readable-text .dash-hud > div:first-child,
+.readable-text .hud-wavepct,
+.readable-text .mode-code,
+.readable-text .locked-copy,
+.readable-text .ship-bars small,
+.readable-text .ship-id em,
+.readable-text .ship-trait,
+.readable-text .mode-card p,
+.readable-text .menu-music__bar,
+.readable-text .loadout-pill,
+.readable-text .wallet-chip,
+.readable-text .pilot-row > span,
+.readable-text .brand-line,
+.readable-text .build-tag { font-size: 10px; line-height: 1.5; letter-spacing: .06em; }
+.readable-text .hud-sector > b { font-size: 15px; }
+.readable-text .combo-hud > span { font-size: 10px; }
+
+/* 24. The shortcut sheet uses the same kbd chip as the settings footer. */
+.shortcut-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 22px; margin: 0; padding: 0; list-style: none; }
+.shortcut-sheet li { display: flex; align-items: center; gap: 8px; color: #93a9b9; font-size: 10px; }
+.shortcut-sheet li kbd { min-width: 22px; }
+
+/* 25. "Resume run" continues where the menu music left off: the strip shows a
+      position but has no scrubber, so the card states the trade plainly. */
+.mode-card .mode-best { font-variant-numeric: tabular-nums; }
+
+/* 26. Follow-along: when Tab moves focus inside a long panel the browser scrolls
+      it into view, which is easy to miss on a dense menu. A quiet left rail
+      tracks the focused element so the eye lands in the right place. */
+.screen-overlay :focus-visible {
+  outline: 2px solid var(--cyan); outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(var(--cyan-rgb), 0.10);
+  border-radius: 2px;
+}
+
+/* 27. Dialogs get a stable minimum so the panel does not resize between tabs
+      (shop categories differ in height by hundreds of pixels). */
+.settings-panel, .tool-panel { min-height: min(70vh, 620px); }
+
+/* 28. Long option lists scroll inside the panel instead of growing it past the
+      viewport, which used to push the footer buttons off-screen. */
+.tool-panel { max-height: min(92vh, 900px); }
+.tool-panel > .setting-group:last-of-type { margin-bottom: 6px; }
+
+/* 29. Toast text is 9px monospace, which is below comfortable reading size on a
+      phone; bump on coarse pointers only. */
+@media (pointer: coarse) {
+  .toast-item { font-size: 11px; line-height: 1.55; }
+}
+
+/* 30. The sector-clear percentage is the one HUD number that changes every
+      frame; give it room so it does not oscillate between 1% and 100%. */
+.hud-wavepct { display: inline-block; min-width: 4.5ch; }
+
+/* 31. HUD status column keeps its width when the chain count grows from 9 to
+      10, which used to nudge the whole top bar. */
+.hud-status { min-width: max(118px, 14ch); }
+.hud-scale { font-variant-numeric: tabular-nums; }
+
+/* 32. Cards that are keyboard-selected look identical to hover-selected ones;
+      give them the same accent the pointer gets so the two agree. */
+.mode-card:focus-visible, .ship-card:focus-visible, .shop-card:focus-visible {
+  border-color: color-mix(in srgb, var(--mode-accent, var(--ship-color, var(--cyan))) 62%, transparent);
+}
+
+/* 33. Empty states: an archive with no runs and a shop filter with no matches
+      both rendered as a blank rectangle with no explanation. */
+.empty-state { padding: 22px 16px; color: #6d8799; font-size: 11px; line-height: 1.6; text-align: center; border: 1px dashed rgba(122, 204, 230, 0.18); border-radius: 2px; }
+.empty-state strong { display: block; margin-bottom: 4px; color: #9fc1d1; font-size: 12px; }
+
+/* 34. Windows high-contrast and macOS "reduce transparency" both dislike large
+      translucent panels over a moving canvas; give the preference a solid
+      fallback so panels stay readable. */
+@media (prefers-reduced-transparency: reduce) {
+  .modal-card, .tool-panel, .settings-panel, .start-screen { background: #070c16; backdrop-filter: none; }
+  .tool-panel.cut-panel, .settings-panel.cut-panel { background:
+    linear-gradient(45deg, transparent calc(50% - .75px), var(--frame-line) calc(50% - .75px), var(--frame-line) 50%, transparent 50%) right top / 17px 17px no-repeat border-box,
+    linear-gradient(45deg, transparent 50%, var(--frame-line) 50%, var(--frame-line) calc(50% + .75px), transparent calc(50% + .75px)) left bottom / 17px 17px no-repeat border-box,
+    #070c16 border-box; }
+}
+
+/* ==========================================================================
+   callsign colour picker — `.btn` is the styled chamfered button
+   ========================================================================== */
+
+.btn {
+  --btn-fill: linear-gradient(150deg, rgba(17, 34, 52, 0.8), rgba(5, 11, 21, 0.9));
+  --btn-line: rgba(148, 190, 210, 0.45);
+  background: none;
+  border: none;
+  color: #bfd9e8;
+  padding: 12px 26px;
+  margin: 4px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  position: relative;
+  min-width: 180px;
+  text-align: center;
+  white-space: nowrap;
+  transition: color 0.2s;
+  z-index: 0;
+}
+
+/* Fill. This uses the same top-right / bottom-left chamfer as the other framed
+   controls; the cool graphite line is intentionally thinner and quieter than
+   the retired cyan block treatment. */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, calc(100% - 12.5px) 0, 100% 12.5px, 100% 100%, 12.5px 100%, 0 calc(100% - 12.5px));
+  background: var(--btn-fill);
+  z-index: -2;
+}
+
+/* A one-pixel even-odd hairline follows both diagonal cuts and the same
+   top-right / bottom-left silhouette used by the framed panels and controls. */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: polygon(evenodd,
+    0 0, calc(100% - 12.5px) 0, 100% 12.5px, 100% 100%, 12.5px 100%, 0 calc(100% - 12.5px),
+    1px 1px, 1px calc(100% - 12.914px), 12.914px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 12.914px, calc(100% - 12.914px) 1px);
+  background: var(--btn-line);
+  transition: background 0.2s;
+  z-index: -1;
+}
+
+.btn:hover { color: #eefaff; }
+.btn:hover::after { background: rgba(var(--cyan-rgb), 0.6); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+
+/* The chamfered button is authored for a dialog footer; in the pilot row it has
+   to sit in a 30px-tall line without pushing the label around, so the supplied
+   metrics are scaled down here rather than edited above. */
+/* The supplied .btn is a block with centred text; inline-flex made the label
+   overflow its own box, which clipped "COLOUR" to "COU". Keep it a block, let
+   the text centre, and give the chamfer room on both sides. */
+.name-color-btn {
+  display: inline-block;
+  min-width: 0;
+  margin: 0 2px 0 4px;
+  padding: 8px 20px;
+  font: 700 9px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.name-color-btn__chip { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; vertical-align: 0; box-shadow: 0 0 8px currentColor; }
+.name-color-btn[aria-expanded="true"]::after { background: rgba(var(--cyan-rgb), 0.85); }
+.name-color-btn[aria-expanded="true"]::before { background: linear-gradient(150deg, rgba(21, 46, 66, 0.9), rgba(6, 15, 27, 0.92)); }
+.name-color-btn__chip {
+  width: 10px; height: 10px; display: block; flex: none;
+  border-radius: 50%; box-shadow: 0 0 8px currentColor;
+}
+
+/* The 42 swatches: 7 hues across, 6 shades down. */
+.name-colors { margin: 10px 0 4px; padding: 14px 16px 16px; background: rgba(6, 13, 24, 0.86); border: 1px solid rgba(122, 204, 230, 0.18); border-radius: 2px; animation: interface-in .2s ease-out both; }
+.name-colors[hidden] { display: none; }
+.name-colors__head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 12px; color: #5f7d92; font: 600 8px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .18em; }
+.name-colors__head b { color: var(--cyan); }
+.name-colors__preview { overflow: hidden; font: 800 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 12px currentColor; }
+/* 7 hues x 6 shades. Each column is one hue running light to dark, which is how
+   the palette array is built; a 7-wide grid interleaved shades and hues into a
+   checkerboard that hid the ramps. */
+.name-colors__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(7, 1fr);   /* 7 shades down, 6 columns of hue */
+  grid-auto-flow: column;
+  gap: 6px;
+  width: min(100%, 320px);
+}
+.name-swatch { aspect-ratio: 1; min-height: 0; }
+.name-swatch { position: relative; width: 100%; padding: 0; background: var(--swatch); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 2px; cursor: pointer; transition: transform .12s, box-shadow .15s, border-color .15s; }
+.name-swatch:hover { transform: translateY(-2px); box-shadow: 0 4px 14px color-mix(in srgb, var(--swatch) 55%, transparent); }
+.name-swatch--active { border-color: #fff; box-shadow: 0 0 0 2px rgba(3, 5, 11, 0.9), 0 0 0 3px #fff; }
+.name-swatch--active::after { content: ""; position: absolute; inset: 0; margin: auto; width: 7px; height: 4px; border-left: 2px solid #04121a; border-bottom: 2px solid #04121a; transform: rotate(-45deg); }
+.name-swatch:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  /* On a phone a 42-swatch grid at full width is 370px tall and pushes the launch
+     button off the fold. Cap the swatch size so the whole grid is ~230px. */
+  .name-colors { padding: 10px 12px 12px; }
+  .name-colors__grid { gap: 5px; width: min(100%, 210px); }
+  .name-color-btn { padding: 6px 10px; font-size: 8px; }
+  .name-swatch { border-radius: 3px; }
+  .name-colors__head { margin-bottom: 8px; }
+}
+@media (pointer: coarse) {
+  .name-swatch { min-height: 34px; }
+  .name-color-btn { min-height: 34px; }
+}
+
+/* Field encyclopedia launcher + final polish pass. */
+.utility-bars { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.utility-bars .encyclopedia-bar { border-color: rgba(104, 237, 255, .26); background: linear-gradient(145deg, rgba(20, 39, 56, .78), rgba(7, 14, 26, .92)); }
+.utility-bars .encyclopedia-bar .tutorial-bar__icon,
+.utility-bars .encyclopedia-bar .tutorial-bar__text strong { color: #8eeaff; }
+.utility-bars .encyclopedia-bar:hover { border-color: #68edff; box-shadow: 0 0 18px rgba(104, 237, 255, .14); }
+.utility-bars .encyclopedia-bar svg { flex: none; }
+.mode-card { border-radius: 4px; }
+.mode-card:focus-visible, .tutorial-bar:focus-visible, .custom-bar:focus-visible { outline-offset: 3px; }
+.mode-card--selected { box-shadow: inset 0 0 22px color-mix(in srgb, var(--mode-accent) 5%, transparent), 0 6px 20px rgba(0,0,0,.18); }
+.mode-card strong { line-height: 1.3; }
+.tutorial-bar, .custom-bar { min-height: 48px; }
+@media (max-width: 1050px) {
+  .utility-bars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .utility-bars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .utility-bars .encyclopedia-bar { grid-column: 1 / -1; justify-content: center; }
+  .utility-bars .encyclopedia-bar .tutorial-bar__text small { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-card, .tutorial-bar, .custom-bar, .encyclopedia-bar { transition: none !important; }
+}

@@ -1,0 +1,52 @@
+/* 50 small interface and gameplay readability improvements. Deliberately CSS-only,
+   additive and low-risk: no balance, save data or control mapping changes. */
+/* 01 */ :where(button, input, select, textarea, [role="button"]) { -webkit-tap-highlight-color: transparent; }
+/* 02 */ :where(button, input, select, textarea, [role="button"]):focus-visible { outline: 2px solid var(--cyan, #5df6ff); outline-offset: 3px; }
+/* 03 */ :where(button, input, select, textarea):disabled { cursor: not-allowed; opacity: .58; }
+/* 04 */ :where(button, [role="button"]) { touch-action: manipulation; }
+/* 05 */ :where(input[type="range"]) { accent-color: var(--cyan, #5df6ff); }
+/* 06 */ :where(input, textarea, select) { color-scheme: dark; }
+/* 07 */ :where(button, a) { -webkit-user-select: none; user-select: none; }
+/* 08 */ ::selection { color: #06111b; background: #8eeaff; }
+/* 09 */ :where(.vector-button, .shop-card__btn) { min-height: 38px; }
+/* 10 */ :where(.vector-button, .shop-card__btn):active { transform: translateY(1px) scale(.99); }
+/* 11 */ :where(.mode-card, .ship-card, .shop-card) { scroll-margin-block: 16px; }
+/* 12 */ :where(.mode-card, .ship-card, .shop-card):focus-visible { outline-offset: 3px; }
+/* 13 */ :where(.settings-panel, .tool-panel, .modal-overlay) { overscroll-behavior: contain; }
+/* 14 */ :where(.settings-panel, .tool-panel, .modal-overlay) :where(input, select, textarea) { max-width: 100%; }
+/* 15 */ :where(.toast-item, .shop-empty, .storage-warning) { overflow-wrap: anywhere; }
+/* 16 */ :where(.score-table, .score-row) { font-variant-numeric: tabular-nums; }
+/* 17 */ .setting-row { min-height: 44px; }
+/* 18 */ :where(.music-track, .music-track__info) { min-width: 0; }
+/* 19 */ .music-track__info :where(strong, small) { overflow-wrap: anywhere; }
+/* 20 */ :where(.quick-controls, .storage-actions) > * { min-width: 0; }
+/* 21 */ .combat-hud { user-select: none; -webkit-user-select: none; }
+/* 22 */ .hull-pip { transition: background-color .16s ease, opacity .16s ease, box-shadow .16s ease; }
+/* 23 */ .shield-row { font-variant-numeric: tabular-nums; }
+/* 24 */ .boss-track { overflow: hidden; }
+/* 25 */ .boss-track i { will-change: width; }
+/* 26 */ .dash-track, .hm-dash, .hud-best-bar { overflow: hidden; }
+/* 27 */ .dash-track i, .hm-dash i, .hud-best-bar i { transform-origin: left center; }
+/* 28 */ .combo-hud > div { overflow: hidden; border-radius: 2px; }
+/* 29 */ .hud-sector > b, .hud-score > strong, .combo-hud > strong { font-variant-numeric: tabular-nums; }
+/* 30 */ .hud-mobile-bar { padding-bottom: 4px; }
+/* 31 */ .touch-dash { -webkit-user-select: none; user-select: none; }
+/* 32 */ .touch-dash:focus-visible { outline: 2px solid #e6d8ff; outline-offset: 3px; }
+/* 33 */ .touch-dash--ready { filter: brightness(1.08); }
+/* 34 */ .hull-pip:not(.hull-pip--full) { opacity: .76; }
+/* 35 */ .hud-lowhull { text-shadow: 0 1px 0 rgba(255,255,255,.25); }
+/* 36 */ .time-critical { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+/* 37 */ .boss-hud > div:first-child { font-variant-numeric: tabular-nums; }
+/* 38 */ .hud-wave-track, .hud-best-bar { border-radius: 2px; }
+/* 39 */ .hud-status { font-variant-numeric: tabular-nums; }
+/* 40 */ .result-keys, .shop-keys, .settings-keys { flex-wrap: wrap; line-height: 1.5; }
+/* 41 */ .toast-item { max-width: min(92vw, 460px); }
+/* 42 */ .upgrade-card .upgrade-number { font-variant-numeric: tabular-nums; }
+/* 43 */ .upgrade-card:hover { filter: brightness(1.08); }
+/* 44 */ .pause-panel, .gameover-panel { max-height: min(90vh, 860px); max-height: min(90dvh, 860px); overflow-y: auto; overscroll-behavior: contain; }
+/* 45 */ .game-canvas { touch-action: none; }
+/* 46 */ .game-canvas:focus-visible { outline: 1px solid rgba(93,246,255,.5); outline-offset: -2px; }
+/* 47 */ .boss-hud strong, .dash-hud kbd { text-shadow: 0 1px 3px #03050b; }
+/* 48 */ .boss-hud, .dash-hud, .combo-hud { pointer-events: none; }
+/* 49 */ .hud-record { font-variant-numeric: tabular-nums; }
+/* 50 */ @media (prefers-reduced-motion: reduce) { :where(.touch-dash, .boss-track i, .dash-track i, .hud-best-bar i, .combo-hud > div i) { transition-duration: .01ms !important; } }

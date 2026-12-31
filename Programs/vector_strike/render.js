@@ -1,14 +1,17 @@
 // render.js — Render router + system (mute/fullscreen) buttons.
+
 import { $, activeWidget, activeWidgetKind, beginActiveWidget, canvas, engine, formatNumber, overlay, settings, shop, state, stopActiveWidget, systemMount } from "./core.js";
 import { icon } from "./feedback.js";
 import { startScreen } from "./start.js";
 import { editorScreen } from "./editor.js";
 import { renderHud, syncDash } from "./hud.js";
 import { gameoverScreen, pauseScreen, upgradeScreen } from "./overlays.js";
-import { archiveScreen, codexScreen, joystickScreen, previewItemFor, settingsScreen, shopScreen, tutorialScreen } from "./tools.js";
+import { achievementsScreen, archiveScreen, codexScreen, joystickScreen, previewItemFor, settingsScreen, shopScreen, tutorialScreen } from "./tools.js";
 import { uiAudio } from "./audio.js";
 import { startJoystickSandbox, startShopPreview } from "./previews.js";
 import { equippedItem } from "./shop.js";
+
+
 /* ------------------------------------------------------------------ */
 /* Rendering & system controls                                        */
 /* ------------------------------------------------------------------ */
@@ -34,6 +37,7 @@ function systemButtons() {
   }
   systemMount.innerHTML = buttons.join("");
 }
+
 function mountModalWidgets() {
   if (state.modal === "shop") {
     const c = $("#shop-preview-canvas");
@@ -58,6 +62,7 @@ function mountModalWidgets() {
           ship: equippedItem(shop, "ships"),
           bullet: equippedItem(shop, "bullets"),
           trail: equippedItem(shop, "trails"),
+          joystickSkin: equippedItem(shop, "joysticks"),
           onDashSfx: () => { uiAudio.resume(); uiAudio.dash(); },
         }),
         (info) => {
@@ -70,6 +75,7 @@ function mountModalWidgets() {
     }
   }
 }
+
 function render() {
   cancelAnimationFrame(state.countRaf);
   stopActiveWidget();
@@ -85,6 +91,7 @@ function render() {
   document.body.classList.toggle("modal-open", state.modal !== null);
   document.body.classList.toggle("in-combat", state.status === "playing");
   if (state.modal === "settings") markup = settingsScreen();
+  else if (state.modal === "achievements") markup = achievementsScreen();
   else if (state.modal === "shop") markup = shopScreen();
   else if (state.modal === "joystick") markup = joystickScreen();
   else if (state.modal === "tutorial") markup = tutorialScreen();
@@ -111,6 +118,7 @@ function render() {
   }
   syncDash();
 }
+
 function animateFinalScore(target) {
   const el = $("#final-score-value");
   if (!el) return;
@@ -131,4 +139,5 @@ function animateFinalScore(target) {
   };
   state.countRaf = requestAnimationFrame(tick);
 }
+
 export { render, systemButtons };

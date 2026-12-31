@@ -1,6 +1,8 @@
 // core.js — Shared state and singletons: settings, shop, engine, music, DOM mounts.
 // Every other module imports from here, so it must stay free of screen/UI code.
+
 import { announce, persistSettings, syncMusicPreferences, toast } from "./feedback.js";
+import { eligibleAchievements } from "./achievements.js";
 import { pushTicker, renderHud, syncDash } from "./hud.js";
 import { markMusicTrackSelection, updateMusicDisplay } from "./tools.js";
 import { render } from "./render.js";
@@ -9,15 +11,20 @@ import { uiAudio } from "./audio.js";
 import { MUSIC_TRACKS, MusicPlayer } from "./music.js";
 import { MODES, MODE_LABELS, isBossKind } from "./modes.js";
 import { SHIPS } from "./ships.js";
-import { SHOP_KEYS, SHOP_SHIPS, awardPoints, loadShop, saveShop } from "./shop.js";
+import { SHOP_CATALOG, SHOP_KEYS, SHOP_SHIPS, awardPoints, equippedItem, loadShop, saveShop } from "./shop.js";
 import { loadBestWave, loadDataDoc, loadForgeDraft, loadMuted, loadName, loadNameColor, loadScores, loadSelectedMode, loadSettingsDoc, loadShip, randomCallsign, saveDataDoc, saveForgeDraft, saveName, saveNameColor, saveRun, saveSettingsDoc, storageAvailable } from "./storage.js";
+
+
 const SHIP_MAP = Object.fromEntries(SHOP_SHIPS.map((ship) => [ship.id, ship]));
 const SHOP_TABS = ["all", ...SHOP_KEYS];
 const SHOP_SECTION_META = {
   ships: { title: "SHIPS", subtitle: "Playable frames with unique hulls & stats", accent: "#5df6ff" },
   bullets: { title: "BULLETS", subtitle: "Cosmetic projectile shapes & hues", accent: "#ffcc66" },
   trails: { title: "TRAILS", subtitle: "Cosmetic engine wakes & thruster FX", accent: "#ff70c6" },
+  interfaces: { title: "INTERFACE COLORS", subtitle: "Colorways for your command display", accent: "#76a4ff" },
+  joysticks: { title: "JOYSTICK STYLES", subtitle: "Touch controller finishes and shapes", accent: "#55edaa" },
 };
+
 /* ------------------------------------------------------------------ */
 /* Safe local helpers                                                  */
 /* ------------------------------------------------------------------ */
@@ -38,11 +45,13 @@ const formatDateSafe = (value) => {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString();
 };
+
 const formatBytes = (bytes) => {
   const value = Number(bytes) || 0;
   if (value < 1024) return `${value} B`;
   return `${(value / 1024).toFixed(value < 10240 ? 1 : 0)} KB`;
 };
+
 /* ------------------------------------------------------------------ */
 /* Settings, storage and app state                                     */
 /* ------------------------------------------------------------------ */
@@ -58,6 +67,14 @@ const defaultSettings = {
   hudStyle: "modern",
   flashFx: true,
   animatedBg: !reduceQuery.matches,
+  clickBursts: true,
+  showEnemyHealthBars: false,
+  showPickupLabels: true,
+  showAimReticle: true,
+  screenShake: true,
+  backgroundStars: true,
+  arenaGrid: true,
+  arenaFrame: true,
   damageNumbers: true,
   uiSounds: true,
   showBanners: true,
@@ -65,7 +82,7 @@ const defaultSettings = {
   compactHud: false,
   musicEnabled: true,
   musicAutoNext: true,
-  musicVolume: 0.70,
+  musicVolume: 0.62,
   musicTrack: "signal",
   joystickScale: 1,
   joystickOpacity: 0.78,
@@ -96,7 +113,7 @@ settings.lowPower = settings.lowPower === true;
 settings.compactHud = settings.compactHud === true;
 settings.musicEnabled = settings.musicEnabled !== false;
 settings.musicAutoNext = settings.musicAutoNext !== false;
-settings.musicVolume = clamp(Number.isFinite(Number(settings.musicVolume)) ? Number(settings.musicVolume) : 0.70, 0, 1);
+settings.musicVolume = clamp(Number.isFinite(Number(settings.musicVolume)) ? Number(settings.musicVolume) : 0.62, 0, 1);
 if (!MUSIC_TRACKS.some((track) => track.id === settings.musicTrack)) settings.musicTrack = MUSIC_TRACKS[0].id;
 if (!settings.uiSounds) uiAudio.setUiSounds(false);
 settings.joystickScale = clamp(Number(settings.joystickScale) || 1, 0.65, 1.45);
@@ -106,6 +123,8 @@ settings.joystickSensitivity = clamp(Number(settings.joystickSensitivity) || 1, 
 settings.joystickCurve = ["linear", "smooth", "snappy"].includes(settings.joystickCurve) ? settings.joystickCurve : "smooth";
 settings.joystickMode = ["floating", "fixed"].includes(settings.joystickMode) ? settings.joystickMode : "floating";
 settings.joystickStyle = ["vector", "minimal", "tactical"].includes(settings.joystickStyle) ? settings.joystickStyle : "vector";
+for (const key of ["clickBursts", "showPickupLabels", "showAimReticle", "screenShake", "backgroundStars", "arenaGrid", "arenaFrame"]) settings[key] = settings[key] !== false;
+settings.showEnemyHealthBars = settings.showEnemyHealthBars === true;
 settings.joystickMarginX = clamp(Number.isFinite(Number(settings.joystickMarginX)) ? Number(settings.joystickMarginX) : 28, 12, 84);
 settings.joystickMarginY = clamp(Number.isFinite(Number(settings.joystickMarginY)) ? Number(settings.joystickMarginY) : 32, 12, 96);
 settings.dashPosition = ["left", "center", "right"].includes(settings.dashPosition) ? settings.dashPosition : "center";
@@ -116,6 +135,7 @@ settings.aimLine = settings.aimLine === true;
 settings.showStickLabels = settings.showStickLabels !== false;
 settings.haptics = settings.haptics !== false;
 settings.alwaysShowSticks = settings.alwaysShowSticks === true;
+
 const storedName = loadName();
 const shop = loadShop();
 const dataDoc = loadDataDoc();
@@ -158,6 +178,7 @@ const state = {
   shopOverdrive: false,
   shopPreview: { ...shop.equipped },
   earnedPoints: 0,
+  newAchievements: [],
   confirmQuit: false,
   confirmReset: null,
   modalReturnFocus: null,     // element to refocus when the open panel closes
@@ -182,12 +203,14 @@ const state = {
   lastPauseToast: 0,
 };
 saveName(state.name);
+
 const unlocked = (mode) => mode.unlockWave === 0 || state.bestWave >= mode.unlockWave;
 const savedMode = loadSelectedMode();
 if (savedMode && (MODE_LABELS[savedMode] || savedMode === "custom")) {
   const match = MODES.find((mode) => mode.id === savedMode);
   state.selectedMode = match && unlocked(match) ? savedMode : "survival";
 }
+
 const canvas = $("#game");
 const hudMount = $("#hud");
 const overlay = $("#overlay");
@@ -224,6 +247,7 @@ function beginActiveWidget(kind, widget) {
   activeWidgetKind = kind;
   return widget;
 }
+
 const engine = new VectorGame(canvas, {
   onState(status) {
     state.status = status;
@@ -273,6 +297,27 @@ const engine = new VectorGame(canvas, {
     state.earnedPoints = stats.score > 0 && stats.mode !== "custom"
       ? awardPoints(shop, stats.score)
       : 0;
+    state.newAchievements = [];
+    if (stats.mode !== "custom") {
+      const data = loadDataDoc();
+      const unlocked = Array.isArray(data.achievements?.unlocked) ? data.achievements.unlocked : [];
+      const ordinaryAchievements = eligibleAchievements(stats, unlocked, { roundPointsBeforeCache: 0 }).filter((achievement) => achievement.id !== "cache-404");
+      const ordinaryReward = ordinaryAchievements.reduce((sum, achievement) => sum + achievement.reward, 0);
+      // Cache 404 tests the round's score conversion plus other newly earned achievement
+      // rewards, but not its own +404 reward. This avoids a circular self-qualifying payout.
+      const roundPointsBeforeCache = state.earnedPoints + ordinaryReward;
+      const cacheAchievement = eligibleAchievements(stats, unlocked, { roundPointsBeforeCache }).find((achievement) => achievement.id === "cache-404");
+      state.newAchievements = cacheAchievement ? [...ordinaryAchievements, cacheAchievement] : ordinaryAchievements;
+      if (state.newAchievements.length) {
+        const reward = state.newAchievements.reduce((sum, achievement) => sum + achievement.reward, 0);
+        shop.points += reward;
+        saveShop(shop);
+        saveDataDoc({ achievements: { unlocked: [...new Set([...unlocked, ...state.newAchievements.map((achievement) => achievement.id)])] } });
+        state.earnedPoints += reward;
+        const first = state.newAchievements[0];
+        toast(`Achievement unlocked: ${first.name}${state.newAchievements.length > 1 ? ` +${state.newAchievements.length - 1}` : ""} · +${reward} pts`);
+      }
+    }
     state.prevBest = state.scores[0]?.score ?? 0;
     if (stats.score > 0) {
       const saved = saveRun(stats, state.name, state.nameColor);
@@ -302,7 +347,18 @@ function applyDocumentPreferences() {
   // Readable text is a class rather than a media query because it is a game
   // setting: the stylesheet scales every below-11px rule up from it.
   document.documentElement.classList.toggle("readable-text", Boolean(settings.readableText));
+  document.documentElement.classList.toggle("click-bursts-off", !settings.clickBursts || settings.reducedMotion);
   document.body.dataset.hud = settings.hudStyle === "billboard" ? "billboard" : "modern";
+  const palette = equippedItem(shop, "interfaces");
+  for (const [token, value] of Object.entries(palette.colors || {})) {
+    document.documentElement.style.setProperty(`--${token}`, value);
+    if (["cyan", "pink", "green", "gold"].includes(token) && /^#[0-9a-f]{6}$/i.test(value)) {
+      const hex = value.slice(1);
+      document.documentElement.style.setProperty(`--${token}-rgb`, `${parseInt(hex.slice(0,2),16)}, ${parseInt(hex.slice(2,4),16)}, ${parseInt(hex.slice(4,6),16)}`);
+    }
+  }
+  const stickSkin = equippedItem(shop, "joysticks");
+  settings.joystickStyle = stickSkin.style || "vector";
   document.body.dataset.dashPos = settings.dashPosition || "center";
   document.body.classList.toggle("always-sticks", Boolean(settings.alwaysShowSticks));
   document.documentElement.style.setProperty("--joy-bottom", `${settings.joystickMarginY}px`);
@@ -314,6 +370,13 @@ function applyDocumentPreferences() {
   engine.setOptions({
     lowPower: settings.lowPower,
     showBanners: settings.showBanners,
+    showEnemyHealthBars: settings.showEnemyHealthBars,
+    showPickupLabels: settings.showPickupLabels,
+    showAimReticle: settings.showAimReticle,
+    screenShake: settings.screenShake,
+    backgroundStars: settings.backgroundStars,
+    arenaGrid: settings.arenaGrid,
+    arenaFrame: settings.arenaFrame,
     joystickScale: settings.joystickScale,
     joystickOpacity: settings.joystickOpacity,
     joystickDeadzone: settings.joystickDeadzone,
@@ -321,6 +384,9 @@ function applyDocumentPreferences() {
     joystickCurve: settings.joystickCurve,
     joystickMode: settings.joystickMode,
     joystickStyle: settings.joystickStyle,
+    joystickColor: stickSkin.color,
+    joystickSecondaryColor: stickSkin.secondary,
+    joystickForm: stickSkin.form,
     joystickMarginX: settings.joystickMarginX,
     joystickMarginY: settings.joystickMarginY,
     swapSticks: settings.swapSticks,
@@ -340,15 +406,17 @@ function applyDocumentPreferences() {
     damageNumbers: settings.damageNumbers,
   });
 }
+
 function persistEditor() {
-  state.editor.count = clamp(state.editor.count, 3, 8);
-  state.editor.waves = state.editor.waves.slice(0, 8);
+  state.editor.count = clamp(state.editor.count, 1, 10);
+  state.editor.waves = state.editor.waves.slice(0, 10);
   saveForgeDraft(state.editor);
 }
+
 function sanitizeEditor(draft, fallbackCount = 5) {
-  const fallback = { count: fallbackCount, waves: Array.from({ length: 8 }, () => ({ boss: false, enemies: {} })) };
+  const fallback = { count: clamp(fallbackCount, 1, 10), waves: Array.from({ length: 10 }, () => ({ boss: false, enemies: {} })) };
   if (!draft || !Array.isArray(draft.waves)) return fallback;
-  const waves = Array.from({ length: 8 }, (_, index) => {
+  const waves = Array.from({ length: 10 }, (_, index) => {
     const wave = draft.waves[index];
     if (!wave || typeof wave !== "object") return { boss: false, enemies: {} };
     const enemies = {};
@@ -359,9 +427,11 @@ function sanitizeEditor(draft, fallbackCount = 5) {
     const boss = isBossKind(wave.boss) ? wave.boss : wave.boss === true ? "boss" : false;
     return { boss, enemies };
   });
-  return { count: clamp(Number(draft.count) || fallbackCount, 3, 8), waves };
+  return { count: clamp(Number(draft.count) || fallbackCount, 1, 10), waves };
 }
+
 function loadDraft() {
   return sanitizeEditor(loadForgeDraft());
 }
+
 export { $, SHIP_MAP, SHOP_SECTION_META, SHOP_TABS, activeWidget, activeWidgetKind, applyDocumentPreferences, beginActiveWidget, canvas, clamp, copy, defaultSettings, engine, escapeHTML, formatBytes, formatCountdown, formatDateSafe, formatNumber, formatTime, hudMount, music, musicPrefsCache, overlay, persistEditor, sanitizeEditor, settings, shop, state, stopActiveWidget, systemMount, toastEl, touchDash, unlocked };

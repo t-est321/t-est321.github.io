@@ -1,9 +1,12 @@
 // hud.js — In-run HUD: hull, wave, ticker, dash meter, boss glyph.
+
 import { $, clamp, escapeHTML, formatCountdown, formatNumber, formatTime, hudMount, settings, state, touchDash } from "./core.js";
 import { icon } from "./feedback.js";
 import { glyph } from "./editor.js";
 import { MODE_LABELS } from "./modes.js";
 import { sanitizeCallsignColor } from "./storage.js";
+
+
 /* ------------------------------------------------------------------ */
 /* Billboard ticker feed                                               */
 /* ------------------------------------------------------------------ */
@@ -40,6 +43,7 @@ function pushTicker(hud) {
   }
   if (hud.newBest && !state.recordToasted) push("NEW LOCAL RECORD", "tick-gold");
 }
+
 function resetTicker() {
   state.ticker = [];
   state.tickerVersion = 0;
@@ -48,18 +52,20 @@ function resetTicker() {
   state.lastMilestone = 0;
   state.lowHullNoted = false;
 }
+
 /* ------------------------------------------------------------------ */
 /* HUD                                                                */
 /* ------------------------------------------------------------------ */
 function bossGlyphSvg(kind) {
-  const sides = kind === "obelisk" ? 8 : kind === "hydra" ? 3 : kind === "hunter" ? 3 : 6;
-  const color = kind === "obelisk" ? "#ffbd45" : kind === "hydra" ? "#3effc8" : kind === "hunter" ? "#ff5f67" : "#ff5fc8";
+  const sides = kind === "obelisk" ? 8 : kind === "hydra" ? 3 : kind === "eclipse" ? 8 : kind === "chronarch" ? 12 : kind === "hunter" ? 3 : 6;
+  const color = kind === "obelisk" ? "#ffbd45" : kind === "hydra" ? "#3effc8" : kind === "eclipse" ? "#a275ff" : kind === "chronarch" ? "#5edcff" : kind === "hunter" ? "#ff5f67" : "#ff5fc8";
   const points = Array.from({ length: sides }, (_, i) => {
     const a = -Math.PI / 2 + (i / sides) * Math.PI * 2;
     return `${(6 + Math.cos(a) * 4.6).toFixed(1)},${(6 + Math.sin(a) * 4.6).toFixed(1)}`;
   }).join(" ");
   return `<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><polygon points="${points}" fill="none" stroke="${color}" stroke-width="1.5"/></svg>`;
 }
+
 function mountHud(style) {
   state.hudMountedStyle = style;
   state.lastTickerRendered = -1;
@@ -166,6 +172,7 @@ function mountHud(style) {
   refs._top3Key = "";
   state.hudRefs = refs;
 }
+
 function renderHud() {
   const inRun = ["playing", "paused", "upgrade"].includes(state.status);
   hudMount.hidden = !inRun;
@@ -195,6 +202,7 @@ function renderHud() {
   const boss = hud.boss;
   const scoreStr = String(Math.round(hud.score)).padStart(7, "0");
   const hullKey = `${hud.hp}/${hud.maxHp}`;
+
   if (style === "billboard") {
     r.score.textContent = scoreStr;
     r.sub.textContent = `BEST ${hud.best > 0 ? formatNumber(hud.best) : "—"} · ${accuracy}% ACC`;
@@ -248,6 +256,7 @@ function renderHud() {
     r.warn.hidden = hud.hp !== 1;
     return;
   }
+
   // Modern HUD surgical updates
   r.score.textContent = scoreStr;
   r.sub.textContent = hud.best > 0
@@ -286,6 +295,7 @@ function renderHud() {
   r.mwave.style.width = `${wavePct}%`;
   r.mleft.textContent = `${hud.enemies} LEFT`;
   r.mshards.textContent = hud.overdrive > 0 ? `OVR ${hud.overdrive.toFixed(0)}s` : `${hud.shards} SHD`;
+
   r.boss.hidden = !boss;
   if (boss) {
     const hunter = boss.name === "THE HUNTER";
@@ -298,6 +308,7 @@ function renderHud() {
     r.bseg1.hidden = hunter;
     r.bseg2.hidden = hunter;
   }
+
   r.combo.hidden = hud.combo <= 1;
   if (hud.combo > 1) {
     const tier = hud.multiplier >= 8 ? "MAX" : hud.multiplier >= 4 ? "BLAZING" : hud.multiplier >= 2 ? "RISING" : "";
@@ -312,11 +323,13 @@ function renderHud() {
     }
   }
   state.lastComboShown = hud.combo;
+
   r.dash.style.width = `${Math.round(hud.dashProgress * 100)}%`;
   r.dash.className = hud.dashProgress >= 1 ? "dash-ready" : "";
   r.mdash.style.width = `${Math.round(hud.dashProgress * 100)}%`;
   r.shards.textContent = String(hud.shards);
 }
+
 function syncDash() {
   const playing = state.status === "playing";
   if (touchDash.hidden === playing) touchDash.hidden = !playing;
@@ -328,4 +341,5 @@ function syncDash() {
   if (bar) bar.style.transform = `scaleX(${pct / 100})`;
   touchDash.classList.toggle("touch-dash--ready", pct >= 100);
 }
+
 export { pushTicker, renderHud, resetTicker, syncDash };

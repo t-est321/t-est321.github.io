@@ -1,4 +1,5 @@
 // tools.js — Settings, shop, joystick tuning, codex, tutorial and archive screens.
+
 import { $, SHOP_SECTION_META, SHOP_TABS, activeWidget, activeWidgetKind, applyDocumentPreferences, canvas, clamp, copy, defaultSettings, engine, escapeHTML, formatBytes, formatNumber, music, overlay, settings, shop, state } from "./core.js";
 import { changedSettingsCount, icon, toast } from "./feedback.js";
 import { FILTER_LABELS, filteredScores, modeBest, scoreRows } from "./scores.js";
@@ -6,11 +7,14 @@ import { glyph } from "./editor.js";
 import { render } from "./render.js";
 import { uiAudio } from "./audio.js";
 import { MUSIC_TRACKS, formatMusicTime } from "./music.js";
+import { ACHIEVEMENTS } from "./achievements.js";
 import { MODES } from "./modes.js";
 import { drawStatus } from "./draw.js";
 import { SHIPS, shipPolygonPoints, shipStatMetrics } from "./ships.js";
 import { RARITY_LABELS, RARITY_ORDER, SHOP_CATALOG, SHOP_KEYS, countAffordable, equippedItem } from "./shop.js";
-import { STORAGE_KEYS, exportAllData, importAllData, storageReport } from "./storage.js";
+import { STORAGE_KEYS, exportAllData, importAllData, loadDataDoc, storageReport } from "./storage.js";
+
+
 /* ------------------------------------------------------------------ */
 /* Tools: settings, codex, archive                                   */
 /* ------------------------------------------------------------------ */
@@ -27,24 +31,28 @@ const SHORTCUTS = Object.freeze([
   { keys: "H", what: "Open the tutorial" },
   { keys: "?", what: "This shortcut sheet" },
   { keys: "F", what: "Fullscreen" },
-  { keys: "1-4", what: "Shop categories" },
+  { keys: "1-6", what: "Shop categories" },
   { keys: "Esc", what: "Close the open panel" },
 ]);
+
 function settingRow(key, title, description, value = settings[key]) {
   return `<div class="setting-row"><div><strong>${title}</strong><small>${description}</small></div><button type="button" role="switch" aria-checked="${Boolean(value)}" aria-label="${title}" class="switch ${value ? "switch--on" : ""}" data-action="toggle-setting" data-key="${key}"><i></i></button></div>`;
 }
+
 function checkboxRow(key, title, description, value = settings[key]) {
   const id = `chk-${key}`;
   return `<label class="setting-row setting-row--check" for="${id}"><div><strong>${title}</strong><small>${description}</small></div><span class="checkbox-wrap"><input id="${id}" type="checkbox" class="setting-checkbox" data-check="${key}" ${value ? "checked" : ""} /><span class="checkbox-box" aria-hidden="true"></span></span></label>`;
 }
+
 function settingGroup(title, rows, badge) {
   return `<div class="setting-group"><span>${title} <b>${badge ?? rows.length}</b></span>${rows.join("")}</div>`;
 }
+
 function musicSettingsMarkup() {
   const snapshot = music.snapshot();
-  return `<div class="setting-group music-group"><span>ORIGINAL SOUNDTRACK <b>5 TRACKS</b></span>
+  return `<div class="setting-group music-group"><span>ORIGINAL SOUNDTRACK <b>${MUSIC_TRACKS.length} TRACKS</b></span>
     ${settingRow("musicEnabled", "Background music", "Original score in combat, plus a quieter theme on the menu.", settings.musicEnabled)}
-    ${settingRow("musicAutoNext", "Auto-play next track", "Continue through all five tracks, then return to track 1. Off loops the current track.", settings.musicAutoNext)}
+    ${settingRow("musicAutoNext", "Auto-play next track", "Continue through all ${MUSIC_TRACKS.length} tracks, then return to track 1. Off loops the current track.", settings.musicAutoNext)}
     <div class="setting-row setting-row--wrap"><div><strong>Music volume</strong><small>Independent of combat effects. Master volume and mute still apply.</small></div>
       <span class="volume-wrap"><input id="music-volume" type="range" min="0" max="100" step="1" value="${Math.round(settings.musicVolume * 100)}" aria-label="Music volume" /><b id="music-volume-readout">${Math.round(settings.musicVolume * 100)}%</b></span>
     </div>
@@ -62,6 +70,7 @@ function musicSettingsMarkup() {
     <div class="music-progress"><i data-music="progress" style="width:${Math.min(100, snapshot.elapsed / snapshot.track.duration * 100)}%"></i></div>
   </div>`;
 }
+
 function markMusicTrackSelection(activeId) {
   if (!overlay) return;
   overlay.querySelectorAll('[data-action="music-select"]').forEach((node) => {
@@ -70,6 +79,7 @@ function markMusicTrackSelection(activeId) {
     node.setAttribute("aria-checked", String(on));
   });
 }
+
 function updateMusicDisplay(snapshot) {
   const root = overlay;
   if (!root) return;
@@ -117,6 +127,7 @@ function updateMusicDisplay(snapshot) {
     node.setAttribute("aria-checked", String(selected));
   });
 }
+
 function settingsScreen() {
   const scoresWord = state.scores.length === 1 ? "run" : "runs";
   const report = storageReport();
@@ -146,6 +157,16 @@ function settingsScreen() {
         checkboxRow("animatedBg", "Animated background", "Drifting nebula halos, shooting stars, and sweeping arena pulse ring.", settings.animatedBg),
         checkboxRow("damageNumbers", "Show damage numbers", "Floating hit, crit, graze, and shard numbers during combat.", settings.damageNumbers),
       ])}
+      ${settingGroup("FIELD PRESENTATION", [
+        settingRow("clickBursts", "Background click pulses", "Animate a soft expanding ring when you click empty game space.", settings.clickBursts),
+        settingRow("showEnemyHealthBars", "Enemy health bars", "Show small health bars on damaged enemies.", settings.showEnemyHealthBars),
+        settingRow("showPickupLabels", "Pickup labels", "Show short HULL, SHLD, OVR and NOVA labels beneath pickups.", settings.showPickupLabels),
+        settingRow("showAimReticle", "Aim reticle", "Draw the rotating vector reticle at the mouse aim point.", settings.showAimReticle),
+        settingRow("screenShake", "Screen shake", "Allow impact and explosion camera shake; particle settings remain separate.", settings.screenShake),
+        settingRow("backgroundStars", "Starfield", "Show the parallax starfield and bright star glints.", settings.backgroundStars),
+        settingRow("arenaGrid", "Arena grid", "Show the fine and distant scrolling floor lattices.", settings.arenaGrid),
+        settingRow("arenaFrame", "Arena frame", "Show the perimeter lines and corner brackets.", settings.arenaFrame),
+      ])}
       ${settingGroup("READABILITY & ACCESS", [
         settingRow("readableText", "Larger text", "Raises the smallest interface text so readouts stay legible on small or distant screens.", settings.readableText),
         settingRow("stickyToasts", "Keep messages on screen", "Toasts wait for you instead of fading after a few seconds.", settings.stickyToasts),
@@ -155,7 +176,7 @@ function settingsScreen() {
         settingRow("lowPower", "Performance mode", "Caps resolution to 1×, halves particles and disables background extras.", settings.lowPower),
       ])}
       <div class="setting-group"><span>AUDIO ENGINE</span>
-        <div class="setting-row setting-row--wrap"><div><strong>Master volume</strong><small>Sound.js v1.0.0 · <span id="sound-engine-status">warming up…</span></small></div><span class="volume-wrap"><input id="volume" type="range" min="0" max="100" step="1" value="${Math.round(uiAudio.getVolume() * 100)}" aria-label="Master volume" /><b id="volume-readout">${Math.round(uiAudio.getVolume() * 100)}%</b></span></div>
+        <div class="setting-row setting-row--wrap"><div><strong>Master volume</strong><small>Sound.js v2.0.0 · <span id="sound-engine-status">warming up…</span></small></div><span class="volume-wrap"><input id="volume" type="range" min="0" max="100" step="1" value="${Math.round(uiAudio.getVolume() * 100)}" aria-label="Master volume" /><b id="volume-readout">${Math.round(uiAudio.getVolume() * 100)}%</b></span></div>
         ${settingRow("aimAssist", "Touch aim assist", "Softly snaps the right stick toward close hostiles.", settings.aimAssist)}
       </div>
       ${musicSettingsMarkup()}
@@ -180,6 +201,7 @@ function settingsScreen() {
     </section>
   </div>`;
 }
+
 function exportSaveData() {
   try {
     const payload = exportAllData();
@@ -197,6 +219,7 @@ function exportSaveData() {
     toast("Export failed on this browser.");
   }
 }
+
 function importSaveData(file) {
   if (!file) return;
   const reader = new FileReader();
@@ -214,6 +237,7 @@ function importSaveData(file) {
   reader.onerror = () => toast("Import failed: could not read file.");
   reader.readAsText(file);
 }
+
 function resetAllSettings() {
   if (state.confirmReset !== "settings") { state.confirmReset = "settings"; render(); toast("Tap Reset again to restore default settings."); return; }
   Object.assign(settings, defaultSettings);
@@ -222,20 +246,24 @@ function resetAllSettings() {
   render();
   toast("Settings restored to defaults.");
 }
+
 function activeShopTab() {
   return SHOP_TABS.includes(state.shopCategory) ? state.shopCategory : "all";
 }
+
 function activeInspectCategory() {
   const tab = activeShopTab();
   if (SHOP_KEYS.includes(tab)) return tab;
   return SHOP_KEYS.includes(state.shopInspectCategory) ? state.shopInspectCategory : "ships";
 }
+
 function previewItemFor(category) {
   const safeCat = SHOP_KEYS.includes(category) ? category : "ships";
   const list = SHOP_CATALOG[safeCat];
   const wanted = state.shopPreview?.[safeCat];
   return list.find((item) => item.id === wanted) || equippedItem(shop, safeCat);
 }
+
 function shopFilteredList(category) {
   const q = state.shopSearch.trim().toLowerCase();
   const ownedSet = new Set(shop.owned[category]);
@@ -258,10 +286,12 @@ function shopFilteredList(category) {
   }[state.shopSort] || ((a, b) => a.price - b.price);
   return list.sort(cmp);
 }
+
 function shopShownCount(tab) {
   if (tab === "all") return SHOP_KEYS.reduce((sum, key) => sum + shopFilteredList(key).length, 0);
   return shopFilteredList(tab).length;
 }
+
 function bulletSvgMarkup(item) {
   const c = item.color;
   const c2 = item.secondary || "#ffffff";
@@ -315,6 +345,7 @@ function bulletSvgMarkup(item) {
   }
   return `<svg class="${cls}" viewBox="0 0 54 32" style="--accent:${c}" aria-hidden="true">${body}</svg>`;
 }
+
 function trailSvgMarkup(item) {
   const c = item.color;
   const c2 = item.secondary || c;
@@ -353,7 +384,39 @@ function trailSvgMarkup(item) {
   }
   return `<svg class="${cls}" viewBox="0 0 54 32" style="--accent:${c}" aria-hidden="true">${body}</svg>`;
 }
+
+function joystickSkinSvg(item) {
+  const c = item.color, c2 = item.secondary || item.color;
+  const polygon = (n, r = 16, rotate = -90) => Array.from({length:n}, (_, i) => `${32 + Math.cos((rotate + i * 360 / n) * Math.PI / 180) * r},${32 + Math.sin((rotate + i * 360 / n) * Math.PI / 180) * r}`).join(" ");
+  const spoke = (n, inner = 12, outer = 22) => Array.from({length:n}, (_, i) => { const a=i*Math.PI*2/n; return `<path d="M${(32+Math.cos(a)*inner).toFixed(1)} ${(32+Math.sin(a)*inner).toFixed(1)}L${(32+Math.cos(a)*outer).toFixed(1)} ${(32+Math.sin(a)*outer).toFixed(1)}"/>`; }).join("");
+  let detail = "";
+  switch(item.form) {
+    case "double-ring": detail='<circle cx="32" cy="32" r="15"/><circle cx="32" cy="32" r="8"/>'; break;
+    case "triple-ring": detail='<circle cx="32" cy="32" r="16"/><circle cx="32" cy="32" r="11"/><circle cx="32" cy="32" r="6"/>'; break;
+    case "crosshair": detail=spoke(4,13,24)+"<circle cx='32' cy='32' r='4'/>"; break;
+    case "hex": detail=`<polygon points="${polygon(6,18)}"/>`; break;
+    case "diamond": detail=`<polygon points="${polygon(4,17, -45)}"/>`; break;
+    case "radar": detail='<path d="M32 32L32 10A22 22 0 0 1 54 32Z"/><circle cx="32" cy="32" r="8"/>'; break;
+    case "prism": detail=`<polygon points="${polygon(3,19)}"/><path d="M20 38h24"/>`; break;
+    case "cross": detail='<path d="M32 13v38M13 32h38M18 18l28 28M46 18L18 46"/>'; break;
+    case "wave": detail='<path d="M13 32c6-18 12 18 19 0s13 18 19 0"/>'; break;
+    case "chevron": detail='<path d="m16 25 16 15 16-15"/>'; break;
+    case "target": detail='<circle cx="32" cy="32" r="16"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="3"/>'; break;
+    case "spiral": { let d=''; for(let i=0;i<=72;i++){const a=i*.19,r=1+i*.22,x=32+Math.cos(a)*r,y=32+Math.sin(a)*r;d+=`${i?'L':'M'}${x.toFixed(1)} ${y.toFixed(1)}`;} detail=`<path d="${d}"/>`; break; }
+    case "square": detail=`<rect x="16" y="16" width="32" height="32" rx="2"/><path d="M24 24h16v16H24z"/>`; break;
+    case "sunburst": detail=spoke(12,13,23); break;
+    case "circuit": detail='<path d="M17 21h10v8h10v-8h10M17 43h9v-9h12v9h9"/><circle cx="17" cy="21" r="2"/><circle cx="47" cy="43" r="2"/>'; break;
+    case "bio": detail='<path d="M21 17c16 3 7 13 22 15-15 2-7 12-22 15M43 17c-16 3-7 13-22 15 15 2 7 12 22 15"/>'; break;
+    case "lattice": detail=`<polygon points="${polygon(8,18)}"/>${spoke(8,5,17)}<circle cx="32" cy="32" r="5"/>`; break;
+    default: detail=`<polygon points="${polygon(8,17)}"/>`;
+  }
+  const primary = ["minimal"].includes(item.style) ? c2 : c;
+  return `<svg class="shop-joystick-icon" viewBox="0 0 64 64" role="img" aria-label="${escapeHTML(item.name)} joystick artwork"><circle cx="32" cy="32" r="26" fill="rgba(8,18,32,.45)" stroke="${primary}" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="${c2}" stroke-opacity=".72" stroke-width="1"/><g fill="none" stroke="${primary}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${detail}</g><circle cx="32" cy="32" r="5" fill="${c2}" stroke="${primary}" stroke-width="1.4"/></svg>`;
+}
+
 function shopCardPreviewMarkup(category, item) {
+  if (category === "interfaces") return `<div class="shop-color-swatch" style="--skin-cyan:${item.colors.cyan};--skin-pink:${item.colors.pink};--skin-green:${item.colors.green};--skin-gold:${item.colors.gold};--skin-line:${item.colors.line}"><div class="shop-color-swatch__screen"><b>VECTOR</b><span>SECTOR 04</span><i></i></div><div class="shop-color-swatch__chips"><i title="Cyan"></i><i title="Pink"></i><i title="Green"></i><i title="Gold"></i></div></div>`;
+  if (category === "joysticks") return `<div class="shop-joy-swatch" style="--skin:${item.color};--skin2:${item.secondary}">${joystickSkinSvg(item)}<b>${escapeHTML(item.form.replaceAll("-", " ").toUpperCase())}</b></div>`;
   if (category === "ships") {
     return `<svg class="shop-ship-icon" viewBox="0 0 52 44" aria-hidden="true">
       <polygon points="${shipPolygonPoints(item.shape, 2)}" transform="translate(4 2)" fill="none" stroke="${item.color}" stroke-width="3.6" opacity=".28"/>
@@ -363,6 +426,7 @@ function shopCardPreviewMarkup(category, item) {
   if (category === "bullets") return bulletSvgMarkup(item);
   return trailSvgMarkup(item);
 }
+
 function shopInspectorMarkup() {
   const category = activeInspectCategory();
   const item = previewItemFor(category);
@@ -374,6 +438,8 @@ function shopInspectorMarkup() {
   const hasCustomPreview = SHOP_KEYS.some((k) => previewItemFor(k).id !== shop.equipped[k]);
   const catalogList = SHOP_CATALOG[category] || [];
   const itemIndex = catalogList.findIndex((entry) => entry.id === item.id);
+  const categoryLabel = { ships: "SHIP", bullets: "BULLET", trails: "TRAIL", interfaces: "PALETTE", joysticks: "JOYSTICK" }[category] || category.toUpperCase();
+
   let details = "";
   if (category === "ships") {
     const cur = equippedItem(shop, "ships");
@@ -395,29 +461,33 @@ function shopInspectorMarkup() {
         </div>
         <b>${row.txt}${row.diff !== 0 && !equipped ? `<em class="${row.diff > 0 ? "delta-up" : "delta-dn"}">${row.fmt(row.diff)}</em>` : ""}</b>
       </div>`).join("")}</div>`;
+  } else if (category === "interfaces") {
+    details = `<div class="insp-swatches insp-swatches--palette">${Object.entries(item.colors).map(([name, value]) => `<span><i style="background:${value};border-color:${value}"></i>${name.toUpperCase()} ${value.toUpperCase()}</span>`).join("")}</div>`;
   } else {
-    const kindTag = category === "bullets" ? `${item.shape.toUpperCase()} GEOMETRY` : `${item.kind.toUpperCase()} EMITTER`;
+    const kindTag = category === "bullets" ? `${item.shape.toUpperCase()} GEOMETRY` : category === "trails" ? `${item.kind.toUpperCase()} EMITTER` : `${item.form.toUpperCase()} JOYSTICK FORM`;
     details = `<div class="insp-swatches">
       <span><i style="background:${item.color}"></i>PRIMARY ${item.color.toUpperCase()}</span>
-      <span><i style="background:${item.secondary || "#ffffff"}"></i>CORE ${(item.secondary || "#ffffff").toUpperCase()}</span>
+      <span><i style="background:${item.secondary || "#ffffff"}"></i>ACCENT ${(item.secondary || "#ffffff").toUpperCase()}</span>
       <span>${kindTag}${item.prismatic ? " · PRISMATIC" : ""}</span>
     </div>`;
   }
+
   return `<div class="insp-head">
       <span class="rarity-pill rarity--${item.rarity}">${RARITY_LABELS[item.rarity] || "STANDARD"}</span>
-      <span class="insp-cat">${category === "ships" ? escapeHTML(item.role).toUpperCase() : category === "bullets" ? "BULLET" : "TRAIL"}</span>
+      <span class="insp-cat">${category === "ships" ? escapeHTML(item.role).toUpperCase() : categoryLabel}</span>
       <span class="insp-index">#${itemIndex + 1} / ${catalogList.length}</span>
       ${hasCustomPreview ? '<button type="button" class="link-button insp-reset" data-action="shop-reset-preview">RESET</button>' : ""}
     </div>
     <h3 class="insp-title" style="--accent:${item.color}">${escapeHTML(item.name)}</h3>
-    <p class="insp-trait">${escapeHTML(category === "ships" ? item.trait : category === "bullets" ? `Cosmetic ${item.shape} plasma profile${item.prismatic ? " with live rainbow shift" : ""}.` : `Cosmetic ${item.kind} thruster trail${item.prismatic ? " with harmonic hue cycling" : ""}.`)}</p>
+    <p class="insp-trait">${escapeHTML(category === "ships" ? item.trait : category === "bullets" ? `Cosmetic ${item.shape} plasma profile${item.prismatic ? " with live rainbow shift" : ""}.` : category === "trails" ? `Cosmetic ${item.kind} thruster trail${item.prismatic ? " with harmonic hue cycling" : ""}.` : category === "interfaces" ? "A purchasable palette applied across the command interface." : `Touch controller skin · ${item.form.replaceAll("-", " ")}.`)}</p>
     ${category === "ships" ? `<p class="insp-desc">${escapeHTML(item.description)}</p>` : ""}
     ${details}
     ${!owned && !afford ? `<div class="insp-progress"><div class="insp-progress__track"><i style="width:${pct}%;background:${item.color}"></i></div><span>${pct}% · NEED ${formatNumber(deficit)} MORE PTS</span></div>` : ""}
     <button type="button" class="insp-cta ${equipped ? "insp-cta--eq" : owned ? "insp-cta--own" : afford ? "insp-cta--buy" : "insp-cta--lock"}" style="--accent:${item.color}" data-action="shop-buy" data-category="${category}" data-value="${item.id}">
-      ${equipped ? `${icon("check", 15)} EQUIPPED` : owned ? `EQUIP ${category === "ships" ? "SHIP" : category === "bullets" ? "BULLET" : "TRAIL"}` : afford ? `UNLOCK · ${formatNumber(item.price)} PTS` : `${icon("lock", 13)} ${formatNumber(item.price)} PTS`}
+      ${equipped ? `${icon("check", 15)} EQUIPPED` : owned ? `EQUIP ${categoryLabel}` : afford ? `UNLOCK · ${formatNumber(item.price)} PTS` : `${icon("lock", 13)} ${formatNumber(item.price)} PTS`}
     </button>`;
 }
+
 function shopCardMarkup(category, item, previewedId, isInspCat) {
   const owned = shop.owned[category].includes(item.id);
   const equipped = shop.equipped[category] === item.id;
@@ -428,8 +498,10 @@ function shopCardMarkup(category, item, previewedId, isInspCat) {
     ? `${item.role} · ${item.hull}${item.shield ? `+${item.shield}` : ""} hull`
     : category === "bullets"
       ? `${item.shape}${item.prismatic ? " · prism" : ""}`
-      : `${item.kind}${item.prismatic ? " · prism" : ""}`;
-  return `<article class="shop-card rarity-card--${item.rarity} ${selected ? "shop-card--selected" : ""} ${selected && isInspCat ? "shop-card--inspected" : ""} ${equipped ? "shop-card--equipped" : ""} ${!owned && afford ? "shop-card--afford" : ""}" style="--accent:${item.color}" data-action="shop-select" data-category="${category}" data-value="${item.id}" tabindex="0">
+      : category === "trails"
+        ? `${item.kind}${item.prismatic ? " · prism" : ""}`
+        : category === "interfaces" ? "Interface palette" : `${item.style} · ${item.form}`;
+  return `<article class="shop-card rarity-card--${item.rarity} ${!owned ? "shop-card--locked" : ""} ${selected ? "shop-card--selected" : ""} ${selected && isInspCat ? "shop-card--inspected" : ""} ${equipped ? "shop-card--equipped" : ""} ${!owned && afford ? "shop-card--afford" : ""}" style="--accent:${item.color}" ${owned ? `data-action="shop-select" data-category="${category}" data-value="${item.id}" tabindex="0"` : `aria-label="${escapeHTML(item.name)} — locked; use the price button to unlock" tabindex="-1"`}>
     <div class="shop-card__top">
       <span class="rarity-dot" title="${RARITY_LABELS[item.rarity]}"></span>
       ${equipped ? '<span class="shop-state shop-state--eq">EQ</span>' : owned ? '<span class="shop-state shop-state--own">OWNED</span>' : item.prismatic ? '<span class="shop-state shop-state--prism">PRISM</span>' : `<span class="shop-state">${RARITY_LABELS[item.rarity]}</span>`}
@@ -445,6 +517,7 @@ function shopCardMarkup(category, item, previewedId, isInspCat) {
     ${!owned && !afford ? `<span class="shop-card__prog" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ""}
   </article>`;
 }
+
 function cheapestUnlockHint() {
   let cheapest = null;
   for (const key of SHOP_KEYS) {
@@ -459,6 +532,7 @@ function cheapestUnlockHint() {
     ? `NEXT · ${cheapest.name.toUpperCase()} ${formatNumber(cheapest.price)} PTS`
     : `NEXT · ${cheapest.name.toUpperCase()} · ${formatNumber(short)} TO GO`;
 }
+
 function shopGridMarkup() {
   const tab = activeShopTab();
   const inspCat = activeInspectCategory();
@@ -479,7 +553,7 @@ function shopGridMarkup() {
       </div>${list.map((item) => shopCardMarkup(category, item, previewedId, inspCat === category)).join("")}`;
     }).filter(Boolean);
     if (sections.length === 0) {
-      return `<div class="shop-empty">${icon("search", 24)}<strong>No matching items</strong><small>Adjust your search or filter chip to display all 15 ships, 38 bullets, and 27 trails.</small><button type="button" class="vector-button vector-button--secondary" data-action="shop-clear-filters">Show all 80 items</button></div>`;
+      return `<div class="shop-empty">${icon("search", 24)}<strong>No matching items</strong><small>Adjust your search or filter chip to display all ${SHOP_CATALOG.ships.length} ships, ${SHOP_CATALOG.bullets.length} bullets, and ${SHOP_CATALOG.trails.length} trails.</small><button type="button" class="vector-button vector-button--secondary" data-action="shop-clear-filters">Show all ${SHOP_TOTAL} items</button></div>`;
     }
     return sections.join("");
   }
@@ -490,9 +564,10 @@ function shopGridMarkup() {
   }
   return list.map((item) => shopCardMarkup(tab, item, previewedId, true)).join("");
 }
+
 function shopLoadoutDockMarkup() {
   const inspCat = activeInspectCategory();
-  return SHOP_KEYS.map((key) => {
+  return ["ships", "bullets", "trails"].map((key) => {
     const eq = equippedItem(shop, key);
     const label = key === "ships" ? "SHIP" : key === "bullets" ? "BULLET" : "TRAIL";
     return `<button type="button" class="dock-slot ${inspCat === key ? "dock-slot--active" : ""}" style="--accent:${eq.color}" data-action="shop-category-focus" data-value="${key}">
@@ -500,6 +575,7 @@ function shopLoadoutDockMarkup() {
     </button>`;
   }).join("");
 }
+
 function refreshShopInPlace(triggerBurstColor = null) {
   const panel = overlay.querySelector(".shop-panel");
   if (!panel) { render(); return; }
@@ -559,6 +635,7 @@ function refreshShopInPlace(triggerBurstColor = null) {
     activeWidget.burst(triggerBurstColor);
   }
 }
+
 function shopScreen() {
   const tab = activeShopTab();
   const totalOwned = SHOP_KEYS.reduce((n, k) => n + shop.owned[k].length, 0);
@@ -571,7 +648,7 @@ function shopScreen() {
     <section class="tool-panel shop-panel cut-panel" role="dialog" aria-modal="true" aria-labelledby="shop-title" tabindex="-1">
       <header class="shop-header">
         <div class="shop-header__id">
-          <span class="modal-kicker">HANGAR BAY · ${SHOP_CATALOG.ships.length} SHIPS · ${SHOP_CATALOG.bullets.length} BULLETS · ${SHOP_CATALOG.trails.length} TRAILS</span>
+          <span class="modal-kicker">HANGAR BAY · ${SHOP_CATALOG.ships.length} SHIPS · ${SHOP_CATALOG.bullets.length} BULLETS · ${SHOP_CATALOG.trails.length} TRAILS · ${SHOP_CATALOG.interfaces.length} PALETTES · ${SHOP_CATALOG.joysticks.length} JOYSTICK SKINS</span>
           <div class="shop-title-row"><h2 id="shop-title">Armory &amp; Hangar</h2><span class="shop-comp" data-s="completion">${totalOwned} / ${totalAll} UNLOCKED</span><span class="shop-comp shop-comp--pct" data-s="pct">${Math.round((totalOwned / totalAll) * 100)}%</span></div>
         </div>
         <div class="shop-header__right">
@@ -583,6 +660,7 @@ function shopScreen() {
           <button type="button" class="icon-button" data-action="close-modal" aria-label="Close hangar">${icon("close", 16)}</button>
         </div>
       </header>
+
       <div class="shop-body">
         <aside class="shop-showcase">
           <div class="stage-frame">
@@ -596,6 +674,7 @@ function shopScreen() {
           <div class="shop-inspector" data-s="inspector">${shopInspectorMarkup()}</div>
           <div class="loadout-dock" data-s="dock">${shopLoadoutDockMarkup()}</div>
         </aside>
+
         <div class="shop-browser">
           <div class="shop-tabs" role="tablist" aria-label="Shop categories">
             ${SHOP_TABS.map((key) => {
@@ -609,10 +688,11 @@ function shopScreen() {
               </button>`;
             }).join("")}
           </div>
+
           <div class="shop-toolbar">
             <label class="shop-search" for="shop-search-input">
               ${icon("search", 13)}
-              <input id="shop-search-input" type="text" placeholder="Search ${tab === "all" ? "all 80 items" : tab}…" value="${escapeHTML(state.shopSearch)}" autocomplete="off" spellcheck="false" />
+              <input id="shop-search-input" type="text" placeholder="Search ${tab === "all" ? `all ${SHOP_TOTAL} items` : tab}…" value="${escapeHTML(state.shopSearch)}" autocomplete="off" spellcheck="false" />
               <button type="button" class="shop-search__clear" data-action="shop-clear-search" aria-label="Clear search" ${state.shopSearch ? "" : "hidden"}>×</button>
             </label>
             <select id="shop-sort-select" class="shop-sort" aria-label="Sort shop items">
@@ -624,6 +704,7 @@ function shopScreen() {
             </select>
             <button type="button" class="shop-shuffle" data-action="shop-shuffle" ${canShuffle ? "" : "disabled"} title="Equip random owned loadout">${icon("dice", 14)}</button>
           </div>
+
           <div class="shop-filters" role="group" aria-label="Filter items">
             ${[
               ["all", "ALL"],
@@ -634,23 +715,29 @@ function shopScreen() {
             ${tab === "all" ? `<span class="shop-jumps" aria-label="Jump to section"><button type="button" class="jump-link" data-action="shop-jump" data-value="ships">Ships</button>·<button type="button" class="jump-link" data-action="shop-jump" data-value="bullets">Bullets</button>·<button type="button" class="jump-link" data-action="shop-jump" data-value="trails">Trails</button></span>` : ""}
             <span class="shop-shown" data-s="shown">${shown} SHOWN</span>
           </div>
+
           <div class="shop-grid" role="tabpanel" aria-label="${tab}">${shopGridMarkup()}</div>
         </div>
       </div>
+
       <footer class="shop-footer">
-        <span class="shop-loadout-line">LOADOUT · ${escapeHTML(equippedItem(shop, "ships").name)} · ${escapeHTML(equippedItem(shop, "bullets").name)} · ${escapeHTML(equippedItem(shop, "trails").name)}</span>
+        <span class="shop-loadout-line">LOADOUT · ${escapeHTML(equippedItem(shop, "ships").name)} · ${escapeHTML(equippedItem(shop, "bullets").name)} · ${escapeHTML(equippedItem(shop, "trails").name)} · ${escapeHTML(equippedItem(shop, "interfaces").name)} · ${escapeHTML(equippedItem(shop, "joysticks").name)}</span>
         <span class="shop-keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> switch tabs · click any item to preview live</span>
         <button type="button" class="vector-button vector-button--secondary" data-action="close-modal">Done</button>
       </footer>
     </section>
   </div>`;
 }
+
+const SHOP_TOTAL = SHOP_KEYS.reduce((sum, key) => sum + SHOP_CATALOG[key].length, 0);
+
 const JOY_PRESETS = {
-  default: { joystickScale: 1, joystickOpacity: 0.78, joystickDeadzone: 0.1, joystickSensitivity: 1, joystickCurve: "smooth", joystickMode: "floating", joystickStyle: "vector", joystickMarginX: 28, joystickMarginY: 32, dashPosition: "center", swapSticks: false, autoFireTouch: true, doubleTapDash: true, aimLine: false, showStickLabels: true, haptics: true, alwaysShowSticks: false },
-  compact: { joystickScale: 0.8, joystickOpacity: 0.58, joystickDeadzone: 0.08, joystickSensitivity: 1.2, joystickCurve: "snappy", joystickMode: "floating", joystickStyle: "minimal", joystickMarginX: 20, joystickMarginY: 22, dashPosition: "center", swapSticks: false, autoFireTouch: true, doubleTapDash: true, aimLine: false, showStickLabels: false, haptics: true },
-  fixed: { joystickScale: 1.12, joystickOpacity: 0.88, joystickDeadzone: 0.1, joystickSensitivity: 1.05, joystickCurve: "linear", joystickMode: "fixed", joystickStyle: "tactical", joystickMarginX: 30, joystickMarginY: 38, dashPosition: "right", swapSticks: false, autoFireTouch: true, doubleTapDash: true, aimLine: true, showStickLabels: true, haptics: true },
-  lefty: { joystickScale: 1.04, joystickOpacity: 0.8, joystickDeadzone: 0.1, joystickSensitivity: 1, joystickCurve: "smooth", joystickMode: "floating", joystickStyle: "vector", joystickMarginX: 28, joystickMarginY: 34, dashPosition: "left", swapSticks: true, autoFireTouch: true, doubleTapDash: true, aimLine: false, showStickLabels: true, haptics: true },
+  default: { joystickScale: 1, joystickOpacity: 0.78, joystickDeadzone: 0.1, joystickSensitivity: 1, joystickCurve: "smooth", joystickMode: "floating", joystickMarginX: 28, joystickMarginY: 32, dashPosition: "center", swapSticks: false, autoFireTouch: true, doubleTapDash: true, aimLine: false, showStickLabels: true, haptics: true, alwaysShowSticks: false },
+  compact: { joystickScale: 0.8, joystickOpacity: 0.58, joystickDeadzone: 0.08, joystickSensitivity: 1.2, joystickCurve: "snappy", joystickMode: "floating", joystickMarginX: 20, joystickMarginY: 22, dashPosition: "center", swapSticks: false, autoFireTouch: true, doubleTapDash: true, aimLine: false, showStickLabels: false, haptics: true },
+  fixed: { joystickScale: 1.12, joystickOpacity: 0.88, joystickDeadzone: 0.1, joystickSensitivity: 1.05, joystickCurve: "linear", joystickMode: "fixed", joystickMarginX: 30, joystickMarginY: 38, dashPosition: "right", swapSticks: false, autoFireTouch: true, doubleTapDash: true, aimLine: true, showStickLabels: true, haptics: true },
+  lefty: { joystickScale: 1.04, joystickOpacity: 0.8, joystickDeadzone: 0.1, joystickSensitivity: 1, joystickCurve: "smooth", joystickMode: "floating", joystickMarginX: 28, joystickMarginY: 34, dashPosition: "left", swapSticks: true, autoFireTouch: true, doubleTapDash: true, aimLine: false, showStickLabels: true, haptics: true },
 };
+
 function joySeg(key, title, subtitle, options) {
   return `<div class="joy-seg-row">
     <div><strong>${title}</strong><small>${subtitle}</small></div>
@@ -659,6 +746,7 @@ function joySeg(key, title, subtitle, options) {
     </div>
   </div>`;
 }
+
 function joySlider(key, title, min, max, step, displayVal, unit) {
   const id = `joy-${key}`;
   return `<label class="joystick-range" for="${id}">
@@ -667,6 +755,7 @@ function joySlider(key, title, min, max, step, displayVal, unit) {
     <b data-output="${key}">${displayVal}${unit}</b>
   </label>`;
 }
+
 function activeJoyPreset() {
   for (const [name, preset] of Object.entries(JOY_PRESETS)) {
     const match = Object.entries(preset).every(([k, v]) => (typeof v === "number" ? Math.abs(Number(settings[k]) - v) < 0.005 : settings[k] === v));
@@ -674,6 +763,7 @@ function activeJoyPreset() {
   }
   return "";
 }
+
 function joystickScreen() {
   const moveSide = settings.swapSticks ? "RIGHT" : "LEFT";
   const aimSide = settings.swapSticks ? "LEFT" : "RIGHT";
@@ -688,6 +778,7 @@ function joystickScreen() {
         </div>
         <button type="button" class="icon-button" data-action="close-modal" aria-label="Close joystick settings">${icon("close", 16)}</button>
       </header>
+
       <div class="joy-presets" role="group" aria-label="Control presets">
         <span>PRESETS</span>
         <button type="button" class="chip ${matchedPreset === "default" ? "chip--active" : ""}" data-action="joy-preset" data-value="default">DEFAULT</button>
@@ -695,16 +786,18 @@ function joystickScreen() {
         <button type="button" class="chip ${matchedPreset === "fixed" ? "chip--active" : ""}" data-action="joy-preset" data-value="fixed">PRO FIXED</button>
         <button type="button" class="chip ${matchedPreset === "lefty" ? "chip--active" : ""}" data-action="joy-preset" data-value="lefty">LEFTY</button>
       </div>
+
       <div class="joy-sandbox-wrap">
         <canvas id="joy-sandbox-canvas" class="joy-sandbox" aria-label="Interactive dual-joystick test arena"></canvas>
         <div class="joy-tele" data-j="tele">MOVE (${moveSide}) 0.00, 0.00 · AIM (${aimSide}) 0° · READY</div>
         <button type="button" class="joy-test-dash joy-test-dash--${settings.dashPosition}" data-action="joy-test-dash" aria-label="Test phase dash">${icon("bolt", 15)}<span>DASH</span></button>
       </div>
+
       <div class="joy-sections">
         <div class="joy-col">
           <span class="joy-col__title">BEHAVIOR &amp; APPEARANCE</span>
           ${joySeg("joystickMode", "Anchor mode", "Floating spawns under thumb; fixed locks to corners.", [["floating", "FLOAT"], ["fixed", "FIXED"]])}
-          ${joySeg("joystickStyle", "Stick artwork", "Reticle geometry drawn on screen.", [["vector", "VECTOR"], ["minimal", "CLEAN"], ["tactical", "TACT"]])}
+          <div class="joy-seg-row"><div><strong>Controller skin</strong><small>${escapeHTML(equippedItem(shop, "joysticks").name)} on MOVE · AIM/FIRE stick stays fixed pink for easy recognition.</small></div><button type="button" class="vector-button vector-button--secondary" data-action="open-shop-tab" data-value="joysticks">BROWSE SKINS</button></div>
           ${joySeg("joystickCurve", "Response curve", "Smooth = fine inner dodge; snappy = fast burst.", [["linear", "LINEAR"], ["smooth", "SMOOTH"], ["snappy", "SNAPPY"]])}
           ${joySeg("dashPosition", "Dash button", "Where the touch dash button anchors.", [["left", "LEFT"], ["center", "CENTER"], ["right", "RIGHT"]])}
         </div>
@@ -718,6 +811,7 @@ function joystickScreen() {
           ${joySlider("joystickMarginY", "Bottom offset", 12, 96, 2, Math.round(settings.joystickMarginY), "px")}
         </div>
       </div>
+
       <div class="joy-toggles">
         ${checkboxRow("swapSticks", "Left-handed layout", "Swap move and aim halves.", settings.swapSticks)}
         ${checkboxRow("autoFireTouch", "Aim to fire", "Fire once aim stick clears deadzone.", settings.autoFireTouch)}
@@ -728,6 +822,7 @@ function joystickScreen() {
         ${checkboxRow("haptics", "Vibration haptics", "Tactile pulse on dash, hit, and bosses.", settings.haptics)}
         ${checkboxRow("alwaysShowSticks", "Always show sticks", "Keep sticks drawn even on desktop.", settings.alwaysShowSticks)}
       </div>
+
       <footer class="tool-foot">
         <button type="button" class="link-button" data-action="reset-joystick" style="margin-right:auto">RESET DEFAULTS</button>
         <button type="button" class="vector-button vector-button--primary" data-action="close-modal">Done</button>
@@ -735,6 +830,7 @@ function joystickScreen() {
     </section>
   </div>`;
 }
+
 const CODEX = [
   { name: "Chaser", tag: "CORE", sides: 3, color: "#ff4f9a", desc: "Tracks directly. Fragile, relentless, arrives in packs.", value: 100 },
   { name: "Darter", tag: "CORE", sides: 4, color: "#ffad5c", desc: "Locks on, pauses, then lunges straight across the grid.", value: 180 },
@@ -752,6 +848,18 @@ const CODEX = [
   { name: "Solaris Obelisk", tag: "NEW BOSS", sides: 8, color: "#ffbd45", desc: "3-phase monolith: sweeping solar cross beams, dual flares, fans.", value: 6500 },
   { name: "Hydra Weaver", tag: "NEW BOSS", sides: 6, color: "#3effc8", desc: "3-phase brooder: twin helix ribbons, phase blinks, mine webs.", value: 7200 },
 ];
+const CODEX_BONUSES = [
+  {name:"Hull Repair",tag:"SUPPORT PICKUP",color:"#62ffb1",desc:"Restores one hull when damaged; at full hull converts to +300 score.",note:"Take it early while wounded; the full-hull conversion still pays."},
+  {name:"Shield Charge",tag:"SUPPORT PICKUP",color:"#76a4ff",desc:"Adds one shield layer, up to the five-layer cap.",note:"Collect before a dense volley or boss phase."},
+  {name:"Overdrive",tag:"WEAPON BOOST",color:"#ffbf5f",desc:"Boosts fire rate and empowers shots for up to eight seconds.",note:"Save the burst for a dangerous pack or boss window."},
+  {name:"Nova Discharge",tag:"SCREEN CLEAR",color:"#ba8cff",desc:"Clears hostile bullets and mines, then damages nearby enemies.",note:"Use as an emergency escape or to finish weakened targets."},
+  {name:"Score Shards",tag:"SCORE",color:"#5df6ff",desc:"Enemy drops bank score when collected; magnet upgrades pull them in.",note:"Sweep the arena after a kill to secure scattered shards."},
+  {name:"Bullet Graze",tag:"SCORE",color:"#ff77b9",desc:"Near misses award score scaled by mode and chain multiplier.",note:"Stay mobile; do not trade hull for a small payout."},
+  {name:"Dash Slipstream",tag:"SCORE",color:"#a6edff",desc:"Passing close to hostiles during a phase dash awards bonus score.",note:"Cut across the edge of a formation; each enemy rewards once per dash."},
+  {name:"Sector Clear",tag:"SCORE + RECOVERY",color:"#ffd36c",desc:"Wave-and-hull-based score bonus plus shield recovery on clear.",note:"Clear quickly and preserve hull to raise the payout."},
+  {name:"Enemy Drops",tag:"RANDOM SUPPORT",color:"#55edaa",desc:"Hostiles drop repair, shield, overdrive, or nova pickups; bosses guarantee one.",note:"Boss drops last longer; approach when the arena is safe."},
+];
+
 const TUTORIAL_STEPS = [
   {
     kicker: "STEP 01 / 04 · FLIGHT",
@@ -794,6 +902,7 @@ const TUTORIAL_STEPS = [
     </div>`,
   },
 ];
+
 function tutorialScreen() {
   const stepIdx = clamp(state.tutorialStep, 0, TUTORIAL_STEPS.length - 1);
   const step = TUTORIAL_STEPS[stepIdx];
@@ -815,23 +924,50 @@ function tutorialScreen() {
     </section>
   </div>`;
 }
+
+function achievementsScreen() {
+  const progress = loadDataDoc().achievements || { unlocked: [] };
+  const unlocked = new Set(Array.isArray(progress.unlocked) ? progress.unlocked : []);
+  const earned = ACHIEVEMENTS.filter((achievement) => unlocked.has(achievement.id));
+  const rewardTotal = earned.reduce((sum, achievement) => sum + achievement.reward, 0);
+  return `<div class="screen-overlay modal-overlay achievements-overlay">
+    <section class="tool-panel achievement-panel cut-panel" role="dialog" aria-modal="true" aria-labelledby="achievements-title" tabindex="-1">
+      <header class="tool-head"><div><span class="modal-kicker">FLIGHT RECORD · MILESTONES</span><h2 id="achievements-title">Achievements</h2><p>Earned in official runs, ordered from first sortie to apex feats. Custom Forge runs do not count.</p></div><button class="icon-button" data-action="close-modal" aria-label="Close achievements">${icon("close", 16)}</button></header>
+      <div class="achievement-summary"><strong>${earned.length}<small> / ${ACHIEVEMENTS.length} UNLOCKED</small></strong><span>${formatNumber(rewardTotal)} HANGAR POINTS EARNED</span></div>
+      <div class="achievement-list">${ACHIEVEMENTS.map((achievement, index) => {
+        const has = unlocked.has(achievement.id);
+        return `<article class="achievement-card ${has ? "achievement-card--earned" : "achievement-card--locked"}" aria-label="${escapeHTML(achievement.name)} · ${has ? "unlocked" : "locked"}">
+          <span class="achievement-card__rank">${String(index + 1).padStart(2, "0")}</span>
+          <div class="achievement-card__copy"><small>${escapeHTML(achievement.tier)}</small><strong>${escapeHTML(achievement.name)}</strong><p>${escapeHTML(achievement.description)}</p></div>
+          <div class="achievement-card__reward"><b>+${formatNumber(achievement.reward)}</b><small>PTS</small><em>${has ? "UNLOCKED" : "LOCKED"}</em></div>
+        </article>`;
+      }).join("")}</div>
+      <footer class="tool-foot"><span class="achievement-footnote">Cache 404 awards 404 Hangar points once.</span><button type="button" class="vector-button vector-button--secondary" data-action="close-modal">Back to the grid</button></footer>
+    </section>
+  </div>`;
+}
+
 function codexScreen() {
   return `<div class="screen-overlay modal-overlay">
     <section class="tool-panel codex-panel cut-panel" role="dialog" aria-modal="true" aria-labelledby="codex-title">
-      <header class="tool-head"><div><span class="modal-kicker">FIELD CODEX</span><h2 id="codex-title">Know the signal</h2><p>Fifteen hostile signatures — including 4 new threats and 3 multi-phase bosses.</p></div><button class="icon-button" data-action="close-modal" aria-label="Close codex">${icon("close", 16)}</button></header>
-      <div class="codex-grid">${CODEX.map((enemy) => `<div class="codex-card" style="--card-c:${enemy.color}">
+      <header class="tool-head"><div><span class="modal-kicker">FIELD ENCYCLOPEDIA</span><h2 id="codex-title">Know the signal</h2><p>Hostile signatures, pickups, score sources, and field notes — all inside the game.</p></div><button class="icon-button" data-action="close-modal" aria-label="Close encyclopedia">${icon("close", 16)}</button></header>
+      <label class="codex-search"><span class="sr-only">Search encyclopedia</span><input id="codex-search" type="search" placeholder="Search enemies, bonuses, or field notes…" autocomplete="off" /><small data-codex-count>${CODEX.length + CODEX_BONUSES.length} ENTRIES</small></label>
+      <div class="codex-grid">${CODEX.map((enemy) => `<div class="codex-card" data-codex-search="${escapeHTML(`${enemy.name} ${enemy.tag} ${enemy.desc}`.toLowerCase())}" style="--card-c:${enemy.color}">
         ${glyph(enemy.sides, enemy.color, 8)}
         <div><strong>${enemy.name} ${enemy.tag && enemy.tag !== "CORE" ? `<span class="codex-tag codex-tag--${enemy.tag.includes("BOSS") ? "boss" : enemy.tag === "NEW" ? "new" : "elite"}">${enemy.tag}</span>` : ""}</strong><p>${enemy.desc}</p></div><em>${formatNumber(enemy.value)}</em>
+      </div>`).join("")}${CODEX_BONUSES.map((entry) => `<div class="codex-card codex-card--bonus" data-codex-search="${escapeHTML(`${entry.name} ${entry.tag} ${entry.desc} ${entry.note}`.toLowerCase())}" style="--card-c:${entry.color}">
+        ${glyph(5, entry.color, 8)}<div><strong>${entry.name} <span class="codex-tag">${entry.tag}</span></strong><p>${entry.desc}<br><em>FIELD NOTE · ${entry.note}</em></p></div><em>FIELD</em>
       </div>`).join("")}</div>
       <div class="codex-note"><strong style="color:#9fc1d1">PILOT NOTES</strong><br>Graze hostile fire inside the danger ring for multiplied points. Chain kills within three seconds to raise your multiplier, up to 8×. Dash cancels bullets and breaks through ram contact. Shards are reward, not decoration: pull them in before they fade.</div>
       <div class="tool-grid" style="margin-top:10px">
-        <div class="codex-note" style="margin:0"><strong style="color:#9fc1d1">KEYBOARD</strong><br>WASD move · mouse/arrows fire · Shift or right mouse dash · P/Esc pause · R restart · Enter launch · H tutorial · B billboard · M mute.</div>
+        <div class="codex-note" style="margin:0"><strong style="color:#9fc1d1">KEYBOARD</strong><br>WASD move · mouse/arrows fire · Shift or right mouse dash · P/Esc/Pause key pause · R restart · Enter launch · H tutorial · B billboard · M mute.</div>
         <div class="codex-note" style="margin:0"><strong style="color:#9fc1d1">TOUCH</strong><br>Left thumb move · right thumb aim + auto-fire · center dash button · double-tap right side to dash. Aim assist optional in settings.</div>
       </div>
       <footer class="tool-foot"><button class="vector-button vector-button--secondary" data-action="close-modal">Back to the grid</button></footer>
     </section>
   </div>`;
 }
+
 function archiveScreen() {
   const entries = filteredScores();
   const totalScore = state.scores.reduce((total, entry) => total + entry.score, 0);
@@ -853,4 +989,5 @@ function archiveScreen() {
     </section>
   </div>`;
 }
-export { CODEX, JOY_PRESETS, SHORTCUTS, TUTORIAL_STEPS, activeJoyPreset, activeShopTab, archiveScreen, codexScreen, exportSaveData, importSaveData, joystickScreen, markMusicTrackSelection, previewItemFor, refreshShopInPlace, resetAllSettings, settingsScreen, shopScreen, tutorialScreen, updateMusicDisplay };
+
+export { CODEX, JOY_PRESETS, SHORTCUTS, TUTORIAL_STEPS, activeJoyPreset, activeShopTab, achievementsScreen, archiveScreen, codexScreen, exportSaveData, importSaveData, joystickScreen, markMusicTrackSelection, previewItemFor, refreshShopInPlace, resetAllSettings, settingsScreen, shopScreen, tutorialScreen, updateMusicDisplay };

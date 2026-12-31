@@ -2,6 +2,7 @@ var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 import { VectorAudio } from "./audio.js";
+import { EnemyAPI, BUILTIN_ENEMIES } from "./EnemyAPI.js";
 import { BOSS_META, bossForEncounter, enemyKindFor, getModeConfig, isBossKind } from "./modes.js";
 import { SHIP_MAP, SHIP_POLYS } from "./ships.js";
 import { SHOP_SHIPS, BULLET_STYLES, TRAIL_STYLES, prismaticColor } from "./shop.js";
@@ -23,6 +24,13 @@ function compact(list, keep) {
 const ALL_SHIPS = Object.fromEntries(SHOP_SHIPS.map((ship) => [ship.id, ship]));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const random = (min, max) => min + Math.random() * (max - min);
+function dimColor(value, factor = 0.36) {
+  const match = /^#([0-9a-f]{6})$/i.exec(String(value || ""));
+  if (!match) return "#303942";
+  const hex = match[1];
+  const channel = (offset) => Math.round(parseInt(hex.slice(offset, offset + 2), 16) * clamp(factor, 0, 1)).toString(16).padStart(2, "0");
+  return `#${channel(0)}${channel(2)}${channel(4)}`;
+}
 const segmentDistanceSq = (ax, ay, bx, by, px, py) => {
   const dx = bx - ax;
   const dy = by - ay;
@@ -33,6 +41,7 @@ const segmentDistanceSq = (ax, ay, bx, by, px, py) => {
   return x * x + y * y;
 };
 const ENEMY_DATA = {
+  ...Object.fromEntries(BUILTIN_ENEMIES.map((enemy) => [enemy.id, enemy])),
   chaser: { hp: 1, speed: 112, r: 13, color: "#ff4f9a", score: 100 },
   darter: { hp: 2, speed: 95, r: 14, color: "#ffad5c", score: 180 },
   wasp: { hp: 2, speed: 178, r: 11, color: "#b6ff4d", score: 170 },
@@ -47,7 +56,9 @@ const ENEMY_DATA = {
   hunter: { hp: 90, speed: 105, r: 27, color: "#ff5f67", score: 3e3 },
   boss: { hp: 110, speed: 65, r: 45, color: "#ff5fc8", score: 5e3 },
   obelisk: { hp: 135, speed: 58, r: 48, color: "#ffbd45", score: 6500 },
-  hydra: { hp: 145, speed: 74, r: 46, color: "#3effc8", score: 7200 }
+  hydra: { hp: 145, speed: 74, r: 46, color: "#3effc8", score: 7200 },
+  eclipse: { hp: 175, speed: 61, r: 49, color: "#a275ff", score: 8200 },
+  chronarch: { hp: 185, speed: 82, r: 44, color: "#5edcff", score: 8800 }
 };
 const STREAKS = { 2: "DOUBLE KILL", 3: "TRIPLE KILL", 5: "MULTI KILL", 8: "FRENZY", 12: "UNSTOPPABLE" };
 const MILESTONES = [10, 25, 50, 100, 200];
@@ -79,6 +90,9 @@ class VectorGame {
     __publicField(this, "joystickCurve", "smooth");
     __publicField(this, "joystickMode", "floating");
     __publicField(this, "joystickStyle", "vector");
+    __publicField(this, "joystickColor", "#5df6ff");
+    __publicField(this, "joystickSecondaryColor", "#ff70c6");
+    __publicField(this, "joystickForm", "octagon");
     __publicField(this, "joystickMarginX", 28);
     __publicField(this, "joystickMarginY", 32);
     __publicField(this, "swapSticks", false);
@@ -122,6 +136,13 @@ class VectorGame {
     __publicField(this, "fps", 60);
     __publicField(this, "flashFx", true);
     __publicField(this, "animatedBg", true);
+    __publicField(this, "backgroundStars", true);
+    __publicField(this, "arenaGrid", true);
+    __publicField(this, "arenaFrame", true);
+    __publicField(this, "showEnemyHealthBars", false);
+    __publicField(this, "showPickupLabels", true);
+    __publicField(this, "showAimReticle", true);
+    __publicField(this, "screenShake", true);
     __publicField(this, "damageNumbers", true);
     __publicField(this, "bgGradient", null);
     __publicField(this, "lowHpGradient", null);
@@ -182,6 +203,17 @@ class VectorGame {
     __publicField(this, "reducedMotionPref", false);
     __publicField(this, "stars", Array.from({ length: window.matchMedia("(pointer: coarse)").matches ? 56 : 92 }, () => ({ x: Math.random(), y: Math.random(), a: random(0.1, 0.46), s: random(0.6, 1.8), z: random(0.3, 1.25), p: random(0, TAU), tint: Math.random() > 0.8 ? "#ffd7f0" : "#9bc9e8" })));
     __publicField(this, "ambient", Array.from({ length: window.matchMedia("(pointer: coarse)").matches ? 9 : 14 }, (_, idx) => ({ x: Math.random(), y: Math.random(), r: random(10, 30), speed: random(0.04, 0.15), sides: Math.floor(random(3, 7)), star: idx % 3 === 0, spin: random(-0.45, 0.45), color: idx % 3 === 0 ? "#5df6ff" : idx % 3 === 1 ? "#b28aff" : "#ff70c6" })));
+    // Fifty quiet vector motifs add depth without competing with combat readability.
+    __publicField(this, "backdropDetails", Array.from({ length: 50 }, (_, i) => ({
+      type: i % 10,
+      x: ((i * 37 + 11) % 101) / 101,
+      y: ((i * 61 + 23) % 97) / 97,
+      size: 3.5 + ((i * 7) % 9),
+      alpha: 0.035 + ((i * 3) % 5) * 0.009,
+      phase: i * 2.399,
+      speed: 0.0015 + (i % 4) * 0.0008,
+      color: ["#75dfff", "#b69cff", "#ff8fcf", "#9debd1", "#ffda8a"][i % 5],
+    })));
     __publicField(this, "resizeObserver");
     __publicField(this, "resize", () => {
       const rect = this.canvas.getBoundingClientRect();
@@ -214,11 +246,13 @@ class VectorGame {
       }
     });
     __publicField(this, "loop", (timestamp) => {
-      const rawDt = this.lastTime === 0 ? 0.016 : (timestamp - this.lastTime) / 1e3;
-      const dt = Math.min(0.033, Math.max(0, rawDt));
-      this.lastTime = timestamp;
-      this.clock += dt;
-      if (rawDt > 0 && rawDt < 0.25) this.fps += (1 / rawDt - this.fps) * 0.05;
+      const stamp = Number.isFinite(timestamp) ? timestamp : performance.now();
+      const rawDt = this.lastTime === 0 || !Number.isFinite(this.lastTime) ? 0.016 : (stamp - this.lastTime) / 1e3;
+      const dt = Math.min(0.033, Math.max(0, Number.isFinite(rawDt) ? rawDt : 0));
+      this.lastTime = stamp;
+      // Keep animation phases precise in multi-hour sessions; gameplay timers remain run-relative.
+      this.clock = (this.clock + dt) % 3600;
+      if (rawDt > 0 && rawDt < 0.25 && Number.isFinite(rawDt)) this.fps += (1 / rawDt - this.fps) * 0.05;
       if (this.status === "playing") this.update(dt);
       else if (this.status === "menu") this.updateAmbient(dt);
       else if (this.status === "gameover") {
@@ -236,9 +270,10 @@ class VectorGame {
     });
     __publicField(this, "onKeyDown", (event) => {
       const target = event.target;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)) return;
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) event.preventDefault();
-      if ((event.code === "Escape" || event.code === "KeyP") && !event.repeat) {
+      if (["Escape", "KeyP", "Pause"].includes(event.code) && !event.repeat) {
+        event.preventDefault();
         this.togglePause();
         return;
       }
@@ -421,6 +456,13 @@ class VectorGame {
     if (typeof options.showFps === "boolean") this.showFps = options.showFps;
     if (typeof options.highContrast === "boolean") this.highContrast = options.highContrast;
     if (typeof options.flashFx === "boolean") this.flashFx = options.flashFx;
+    if (typeof options.backgroundStars === "boolean") this.backgroundStars = options.backgroundStars;
+    if (typeof options.arenaGrid === "boolean") this.arenaGrid = options.arenaGrid;
+    if (typeof options.arenaFrame === "boolean") this.arenaFrame = options.arenaFrame;
+    if (typeof options.showEnemyHealthBars === "boolean") this.showEnemyHealthBars = options.showEnemyHealthBars;
+    if (typeof options.showPickupLabels === "boolean") this.showPickupLabels = options.showPickupLabels;
+    if (typeof options.showAimReticle === "boolean") this.showAimReticle = options.showAimReticle;
+    if (typeof options.screenShake === "boolean") { this.screenShake = options.screenShake; if (!this.screenShake) this.shake = 0; this.applyPerformanceProfile(); }
     if (typeof options.animatedBg === "boolean") {
       this.animatedBg = options.animatedBg;
       if (!this.animatedBg) { this.meteors.length = 0; this.radarAlpha = 0; }
@@ -433,6 +475,9 @@ class VectorGame {
     if (options.joystickCurve === "linear" || options.joystickCurve === "smooth" || options.joystickCurve === "snappy") this.joystickCurve = options.joystickCurve;
     if (options.joystickMode === "floating" || options.joystickMode === "fixed") this.joystickMode = options.joystickMode;
     if (options.joystickStyle === "vector" || options.joystickStyle === "minimal" || options.joystickStyle === "tactical") this.joystickStyle = options.joystickStyle;
+    if (typeof options.joystickColor === "string" && /^#[0-9a-f]{6}$/i.test(options.joystickColor)) this.joystickColor = options.joystickColor;
+    if (typeof options.joystickSecondaryColor === "string" && /^#[0-9a-f]{6}$/i.test(options.joystickSecondaryColor)) this.joystickSecondaryColor = options.joystickSecondaryColor;
+    if (typeof options.joystickForm === "string") this.joystickForm = options.joystickForm;
     if (Number.isFinite(options.joystickMarginX)) this.joystickMarginX = clamp(options.joystickMarginX, 12, 84);
     if (Number.isFinite(options.joystickMarginY)) this.joystickMarginY = clamp(options.joystickMarginY, 12, 96);
     if (typeof options.swapSticks === "boolean") this.swapSticks = options.swapSticks;
@@ -464,7 +509,7 @@ class VectorGame {
     let particles = effectsOn ? (touch ? 280 : 560) : (touch ? 120 : 220);
     if (this.lowPower) particles = Math.max(60, Math.round(particles * 0.5));
     this.particleLimit = particles;
-    let shake = effectsOn ? 1 : 0.18;
+    let shake = this.screenShake ? (effectsOn ? 1 : 0.18) : 0;
     if (this.lowPower) shake *= 0.6;
     if (this.reducedMotionPref) shake *= 0.25;
     this.shakeScale = shake;
@@ -627,7 +672,7 @@ class VectorGame {
     this.burst(this.player.x, this.player.y, upgrade.color, 22, 210);
     this.currentUpgrades = [];
     this.setStatus("playing");
-    this.wave += 1;
+    this.wave = Math.min(1000000, this.wave + 1);
     this.beginWave();
   }
   setStatus(status) {
@@ -679,10 +724,14 @@ class VectorGame {
       return list;
     }
     if (cfg.bossEvery > 0 && wave % cfg.bossEvery === 0) {
-      const bossKind = bossForEncounter(this.bossEncounter);
+      const bossKind = bossForEncounter(this.bossEncounter, wave);
       this.bossEncounter += 1;
       const escortCount = 2 + Math.min(4, Math.floor(wave / 3));
-      const escortPool = bossKind === "obelisk" ? ["wasp", "orbiter"] : bossKind === "hydra" ? ["wasp", "splitter", "chaser"] : ["chaser", "darter"];
+      const escortPool = bossKind === "obelisk" ? ["wasp", "orbiter"]
+        : bossKind === "hydra" ? ["wasp", "splitter", "chaser"]
+        : bossKind === "eclipse" ? ["shooter", "orbiter", "mender"]
+        : bossKind === "chronarch" ? ["sniper", "wasp", "darter"]
+        : ["chaser", "darter"];
       const escorts = Array.from({ length: escortCount }, (_, idx) => escortPool[idx % escortPool.length]);
       return [bossKind, ...escorts];
     }
@@ -691,8 +740,8 @@ class VectorGame {
       const escorts = Array.from({ length: escortCount }, () => Math.random() > 0.5 ? "chaser" : "darter");
       return ["hunter", ...escorts];
     }
-    const baseCount = cfg.id === "swarm" ? 16 + wave * 4 : cfg.id === "precision" ? 5 + wave : 10 + wave * 2;
-    const cap = cfg.id === "swarm" ? 60 : cfg.id === "blitz" ? 24 : 38;
+    const baseCount = Math.floor(cfg.id === "swarm" ? 5 + wave * 1.5 : cfg.id === "precision" ? 5 + wave : 10 + wave * 2);
+    const cap = cfg.id === "swarm" ? 22 : cfg.id === "blitz" ? 24 : 38;
     const count = Math.min(baseCount, cap);
     return Array.from({ length: count }, () => this.enemyKindForWave(wave));
   }
@@ -702,7 +751,7 @@ class VectorGame {
   openUpgrade() {
     this.currentUpgrades = rollUpgrades(this.upgradeLevels);
     if (this.currentUpgrades.length === 0) {
-      this.wave += 1;
+      this.wave = Math.min(1000000, this.wave + 1);
       this.beginWave();
       return;
     }
@@ -797,7 +846,7 @@ class VectorGame {
       this.regenTimer += dt;
       if (this.regenTimer >= this.cfg.regen) {
         this.regenTimer = 0;
-        this.player.hp += 1;
+        this.player.hp = Math.min(this.player.maxHp, this.player.hp + 1);
         this.addText(this.player.x, this.player.y - 28, "HULL MENDED", "#62ffb1", 12, true);
         this.burst(this.player.x, this.player.y, "#62ffb1", 10, 120);
         this.audio.pickup();
@@ -941,7 +990,7 @@ class VectorGame {
         const by = bullet.y - p.y;
         if (bx * bx + by * by < clearSq) {
           bullet.dead = true;
-          this.score += 5;
+          this.addScore(5);
           this.burst(bullet.x, bullet.y, "#a892ff", 3, 80);
         }
       }
@@ -953,7 +1002,7 @@ class VectorGame {
         if (ex * ex + ey * ey < sr * sr) {
           enemy.slipMark = p.dashId;
           const bonus = 25 * this.multiplier();
-          this.score += bonus;
+          this.addScore(bonus);
           this.addText(p.x, p.y - 34, `SLIPSTREAM +${bonus}`, "#c58aff", 12);
           this.burst(p.x, p.y, "#c58aff", 6, 140);
         }
@@ -1025,7 +1074,9 @@ class VectorGame {
     const p = this.player;
     const overdrive = p.overdrive > 0;
     p.fireCooldown = 1 / (this.stats.fireRate * (overdrive ? 1.65 : 1));
-    const count = this.stats.multishot;
+    const count = Math.max(1, Math.min(12, Math.floor(Number(this.stats.multishot) || 1)));
+    const playerBulletCount = this.bullets.reduce((total, bullet) => total + (!bullet.enemy && !bullet.dead ? 1 : 0), 0);
+    if (playerBulletCount + count > 180) return;
     const spread = count === 1 ? 0 : 0.13;
     const pitch = Math.min(1.35, 1 + (this.multiplier() - 1) * 0.05);
     for (let i = 0; i < count; i += 1) {
@@ -1109,8 +1160,18 @@ class VectorGame {
     }
   }
   spawnEnemy(kind, x, y) {
-    const safeKind = ENEMY_DATA[kind] ? kind : "chaser";
-    const data = ENEMY_DATA[safeKind];
+    if ((x !== void 0 || y !== void 0) && (!Number.isFinite(x) || !Number.isFinite(y))) {
+      EnemyAPI.logger.warn("Invalid enemy coordinates; using a safe edge spawn.", { requested: String(kind) });
+      x = void 0;
+      y = void 0;
+    }
+    const registered = EnemyAPI.get(kind);
+    const safeKind = ENEMY_DATA[kind] || registered ? kind : "chaser";
+    const data = ENEMY_DATA[safeKind] || registered;
+    if (!data) {
+      EnemyAPI.logger.error("Enemy spawn failed; unknown type fell back to chaser.", { requested: String(kind) });
+      return this.spawnEnemy("chaser", x, y);
+    }
     const bossFlag = isBossKind(safeKind);
     const isDynamic = x !== void 0 && y !== void 0;
     if (!isDynamic) {
@@ -1152,8 +1213,9 @@ class VectorGame {
       y = clamp(this.player.y + Math.sin(angle) * safety, 26 + data.r, Math.max(26 + data.r, this.height - 26 - data.r));
     }
     const healthScale = bossFlag ? 1 + Math.max(0, this.wave - 5) * 0.055 : 1 + Math.max(0, this.wave - 6) * 0.035;
-    const bossPerWave = safeKind === "hydra" ? 12 : safeKind === "obelisk" ? 11 : 9;
-    const hp = (bossFlag ? data.hp + this.wave * bossPerWave : safeKind === "hunter" ? data.hp + this.wave * 22 : data.hp) * healthScale * (this.mode === "precision" ? 1.4 : 1);
+    const bossPerWave = safeKind === "chronarch" ? 15 : safeKind === "eclipse" ? 14 : safeKind === "hydra" ? 12 : safeKind === "obelisk" ? 11 : 9;
+    const modeHp = Number.isFinite(this.cfg.enemyHpMult) ? this.cfg.enemyHpMult : 1;
+    const hp = (bossFlag ? data.hp + this.wave * bossPerWave : safeKind === "hunter" ? data.hp + this.wave * 22 : data.hp) * healthScale * modeHp * (this.mode === "precision" ? 1.4 : 1);
     const enemy = {
       id: this.nextEnemyId++,
       kind: safeKind,
@@ -1184,6 +1246,9 @@ class VectorGame {
       beamAngle: 0,
       beamHit: false,
       healTargetId: 0,
+      custom: Boolean(data.custom || registered?.behavior),
+      behavior: data.behavior || "",
+      meshSides: data.sides || 5,
       blinkX: 0,
       blinkY: 0,
     };
@@ -1209,9 +1274,12 @@ class VectorGame {
       const ny = dy / dist;
       enemy.stateTimer -= dt;
       enemy.healTargetId = 0;
-      if (enemy.kind === "boss") this.updateBoss(enemy, dt, nx, ny, dist);
+      if (enemy.custom) this.updateCustomEnemy(enemy, dt, nx, ny, dist);
+      else if (enemy.kind === "boss") this.updateBoss(enemy, dt, nx, ny, dist);
       else if (enemy.kind === "obelisk") this.updateObelisk(enemy, dt, nx, ny, dist);
       else if (enemy.kind === "hydra") this.updateHydra(enemy, dt, nx, ny, dist);
+      else if (enemy.kind === "eclipse") this.updateEclipse(enemy, dt, nx, ny, dist);
+      else if (enemy.kind === "chronarch") this.updateChronarch(enemy, dt, nx, ny, dist);
       else if (enemy.kind === "hunter") this.updateHunter(enemy, dt, nx, ny, dist);
       else if (enemy.kind === "chaser" || enemy.kind === "mini" || enemy.kind === "splitter") {
         const wobble = enemy.kind === "splitter" ? Math.sin(this.clock * 3 + enemy.seed) * 0.45 : 0;
@@ -1248,6 +1316,7 @@ class VectorGame {
           }
         } else {
           this.damagePlayer(enemy.x, enemy.y);
+          if (enemy.behavior === "leech") enemy.hp = Math.min(enemy.maxHp, enemy.hp + 0.65);
           enemy.vx -= nx * 180;
           enemy.vy -= ny * 180;
         }
@@ -1279,6 +1348,68 @@ class VectorGame {
     const blend = 1 - Math.exp(-dt * response);
     enemy.vx += (vx - enemy.vx) * blend;
     enemy.vy += (vy - enemy.vy) * blend;
+  }
+  updateCustomEnemy(enemy, dt, nx, ny, dist) {
+    const behavior = enemy.behavior || "pursue";
+    if (behavior === "charge") {
+      if (enemy.state === "roam") {
+        this.steer(enemy, 0, 0, dt, 5);
+        if (enemy.stateTimer <= 0) {
+          enemy.state = "aim"; enemy.stateTimer = 0.48; enemy.attackAngle = Math.atan2(ny, nx);
+        }
+      } else if (enemy.state === "aim") {
+        this.steer(enemy, 0, 0, dt, 8); enemy.angle = enemy.attackAngle;
+        if (enemy.stateTimer <= 0) {
+          enemy.state = "charge"; enemy.stateTimer = 0.52;
+          enemy.vx = Math.cos(enemy.attackAngle) * enemy.speed * 3.1;
+          enemy.vy = Math.sin(enemy.attackAngle) * enemy.speed * 3.1;
+        }
+      } else if (enemy.stateTimer <= 0) { enemy.state = "roam"; enemy.stateTimer = 1.05; }
+    } else if (behavior === "guard") {
+      const dir = dist < 165 ? -0.62 : dist > 270 ? 0.42 : 0;
+      this.steer(enemy, nx * dir * enemy.speed, ny * dir * enemy.speed, dt, 2.2);
+      enemy.angle += dt * 0.34;
+    } else if (behavior === "leech") {
+      this.steer(enemy, nx * enemy.speed * 1.15, ny * enemy.speed * 1.15, dt, 3.8);
+      enemy.angle = Math.atan2(enemy.vy, enemy.vx);
+      if (enemy.stateTimer <= 0 && dist < 340) {
+        const aim = Math.atan2(ny, nx);
+        this.fireEnemyBullet(enemy.x, enemy.y, aim, 175, 4, enemy.color);
+        enemy.stateTimer = 2.3;
+      }
+    } else if (behavior === "weave") {
+      const side = Math.sin(this.clock * 1.65 + enemy.seed) >= 0 ? 1 : -1;
+      const range = dist < 180 ? -0.7 : dist > 320 ? 0.5 : 0;
+      this.steer(enemy, (nx * range - ny * side * 0.85) * enemy.speed, (ny * range + nx * side * 0.85) * enemy.speed, dt, 3.2);
+      enemy.angle += dt * 1.1;
+      if (enemy.stateTimer <= 0) {
+        const aim = Math.atan2(ny, nx);
+        this.fireEnemyBullet(enemy.x, enemy.y, aim - 0.075, 205, 4, enemy.color);
+        this.fireEnemyBullet(enemy.x, enemy.y, aim + 0.075, 205, 4, enemy.color);
+        enemy.stateTimer = 1.65;
+      }
+    } else if (behavior === "bounce") {
+      const wobble = Math.sin(this.clock * 5.2 + enemy.seed) * 0.7;
+      const angle = Math.atan2(ny, nx) + wobble;
+      this.steer(enemy, Math.cos(angle) * enemy.speed, Math.sin(angle) * enemy.speed, dt, 6.5);
+      enemy.angle = Math.atan2(enemy.vy, enemy.vx);
+    } else if (behavior === "orbit") {
+      const sign = Math.sin(enemy.seed) > 0 ? 1 : -1;
+      const radial = dist < 145 ? -0.75 : dist > 255 ? 0.65 : 0;
+      this.steer(enemy, (nx * radial - ny * sign) * enemy.speed, (ny * radial + nx * sign) * enemy.speed, dt, 3.5);
+      enemy.angle += dt * 1.6 * sign;
+    } else if (behavior === "sentry") {
+      this.steer(enemy, nx * (dist < 230 ? -0.55 : 0.3) * enemy.speed, ny * (dist < 230 ? -0.55 : 0.3) * enemy.speed, dt, 2.8);
+      enemy.angle = Math.atan2(ny, nx);
+      if (enemy.stateTimer <= 0 && dist < 620) {
+        this.fireEnemyBullet(enemy.x, enemy.y, Math.atan2(ny, nx), 230, 4.5, enemy.color);
+        enemy.stateTimer = 1.35;
+      }
+    } else {
+      const angle = Math.atan2(ny, nx) + (behavior === "orbit" ? Math.sin(this.clock * 2 + enemy.seed) * 0.45 : 0);
+      this.steer(enemy, Math.cos(angle) * enemy.speed, Math.sin(angle) * enemy.speed, dt, 3.5);
+      enemy.angle = Math.atan2(enemy.vy, enemy.vx);
+    }
   }
   updateHunter(enemy, dt, nx, ny, dist) {
     const aggression = 1 + (1 - enemy.hp / enemy.maxHp) * 0.65 + Math.min(0.5, this.wave * 0.03);
@@ -1818,6 +1949,123 @@ class VectorGame {
     }
     if (dist < 115 && enemy.state === "idle") this.steer(enemy, -nx * enemy.speed, -ny * enemy.speed, dt, 4);
   }
+  updateEclipse(enemy, dt, nx, ny, dist) {
+    this.triggerBossPhase(enemy, "UMBRA ENGINE");
+    enemy.angle += dt * (0.34 + enemy.phase * 0.2);
+    if (enemy.state === "idle" || enemy.state === "roam") {
+      enemy.state = "idle";
+      const tx = this.width * 0.5 + Math.sin(this.clock * 0.38 + enemy.seed) * this.width * 0.22;
+      const ty = this.height * 0.27 + Math.cos(this.clock * 0.53 + enemy.seed) * this.height * 0.1;
+      const dx = tx - enemy.x; const dy = ty - enemy.y; const len = Math.max(1, Math.hypot(dx, dy));
+      this.steer(enemy, dx / len * enemy.speed, dy / len * enemy.speed, dt, 2.5);
+      if (enemy.stateTimer <= 0) {
+        const cycle = enemy.phase === 1 ? [0, 1, 2] : [0, 1, 2, 3];
+        enemy.attack = cycle[enemy.attackCount % cycle.length]; enemy.attackCount += 1;
+        enemy.state = "telegraph"; enemy.stateTimer = 0.72; enemy.attackTick = 0;
+        enemy.attackAngle = Math.atan2(ny, nx);
+      }
+    } else if (enemy.state === "telegraph") {
+      this.steer(enemy, 0, 0, dt, 7);
+      enemy.attackAngle = Math.atan2(ny, nx);
+      if (enemy.stateTimer <= 0) {
+        enemy.attackTick = 0;
+        if (enemy.attack === 0) { enemy.state = "fan"; enemy.stateTimer = 1.45; }
+        else if (enemy.attack === 1) { enemy.state = "orbit"; enemy.stateTimer = 2.05; }
+        else if (enemy.attack === 2) {
+          const count = 6 + enemy.phase * 2;
+          for (let i = 0; i < count; i += 1) {
+            const a = i / count * TAU + enemy.angle;
+            this.spawnMine(enemy.x + Math.cos(a) * 60, enemy.y + Math.sin(a) * 60, Math.cos(a) * 95, Math.sin(a) * 95, enemy.color, 3.2);
+          }
+          this.addShockwave(enemy.x, enemy.y, 165, enemy.color, 0.62, 3);
+          enemy.state = "recover"; enemy.stateTimer = 0.62;
+        } else { enemy.state = "collapse"; enemy.stateTimer = 1.65; }
+      }
+    } else if (enemy.state === "fan") {
+      this.steer(enemy, -ny * enemy.speed * 0.45, nx * enemy.speed * 0.45, dt, 3);
+      enemy.attackTick -= dt;
+      if (enemy.attackTick <= 0) {
+        const count = 5 + enemy.phase * 2;
+        const spread = 0.14 + enemy.phase * 0.025;
+        const aim = Math.atan2(ny, nx) + Math.sin(this.clock * 2.2) * 0.12;
+        for (let i = 0; i < count; i += 1) this.fireEnemyBullet(enemy.x, enemy.y, aim + (i - (count - 1) / 2) * spread, 220 + enemy.phase * 16, 5, i % 2 ? "#d9c7ff" : enemy.color);
+        enemy.attackTick = 0.46;
+      }
+      if (enemy.stateTimer <= 0) this.bossRecover(enemy);
+    } else if (enemy.state === "orbit" || enemy.state === "collapse") {
+      this.steer(enemy, 0, 0, dt, 5);
+      enemy.attackTick -= dt;
+      if (enemy.attackTick <= 0) {
+        if (enemy.state === "orbit") {
+          const arms = enemy.phase + 2; const base = enemy.angle + this.clock * (enemy.phase === 3 ? 2.8 : 1.8);
+          for (let i = 0; i < arms; i += 1) this.fireEnemyBullet(enemy.x, enemy.y, base + i / arms * TAU, 178 + enemy.phase * 18, 5, enemy.color);
+          enemy.attackTick = enemy.phase === 3 ? 0.12 : 0.17;
+        } else {
+          const count = 10 + enemy.phase * 2; const base = this.clock * (enemy.phase % 2 ? 0.45 : -0.45);
+          for (let i = 0; i < count; i += 1) this.fireEnemyBullet(enemy.x, enemy.y, base + i / count * TAU, 145 + enemy.phase * 14, 4.6, i % 2 ? "#e9e0ff" : enemy.color);
+          enemy.attackTick = 0.58;
+        }
+      }
+      if (enemy.stateTimer <= 0) this.bossRecover(enemy);
+    } else if (enemy.state === "recover" && enemy.stateTimer <= 0) this.bossRecover(enemy);
+    if (dist < 118 && enemy.state === "idle") this.steer(enemy, -nx * enemy.speed, -ny * enemy.speed, dt, 4);
+  }
+  updateChronarch(enemy, dt, nx, ny, dist) {
+    this.triggerBossPhase(enemy, "CHRONARCH");
+    enemy.angle += dt * (enemy.phase === 3 ? 1.5 : 0.92);
+    if (enemy.state === "idle" || enemy.state === "roam") {
+      enemy.state = "idle";
+      const tx = this.width * 0.5 + Math.sin(this.clock * 0.75 + enemy.seed) * this.width * 0.27;
+      const ty = this.height * 0.29 + Math.sin(this.clock * 1.08 + enemy.seed * 0.5) * this.height * 0.13;
+      const dx = tx - enemy.x; const dy = ty - enemy.y; const len = Math.max(1, Math.hypot(dx, dy));
+      this.steer(enemy, dx / len * enemy.speed, dy / len * enemy.speed, dt, 3.5);
+      if (enemy.stateTimer <= 0) {
+        const cycle = enemy.phase === 1 ? [0, 1] : [0, 1, 2];
+        enemy.attack = cycle[enemy.attackCount % cycle.length]; enemy.attackCount += 1;
+        enemy.state = "telegraph"; enemy.stateTimer = enemy.attack === 1 ? 0.82 : 0.62;
+        enemy.attackTick = 0; enemy.attackAngle = Math.atan2(ny, nx);
+        if (enemy.attack === 1) {
+          let bx = this.width * 0.5; let by = this.height * 0.24;
+          for (let i = 0; i < 12; i += 1) {
+            const tx2 = random(85, Math.max(86, this.width - 85)); const ty2 = random(95, Math.max(96, this.height - 95));
+            if (Math.hypot(tx2 - this.player.x, ty2 - this.player.y) > 225) { bx = tx2; by = ty2; break; }
+          }
+          enemy.blinkX = bx; enemy.blinkY = by;
+        }
+      }
+    } else if (enemy.state === "telegraph") {
+      this.steer(enemy, 0, 0, dt, 8);
+      if (enemy.stateTimer <= 0) {
+        enemy.attackTick = 0;
+        if (enemy.attack === 0) { enemy.state = "slice"; enemy.stateTimer = 1.35; }
+        else if (enemy.attack === 1) {
+          const ox = enemy.x; const oy = enemy.y; const count = 8 + enemy.phase * 2;
+          for (let i = 0; i < count; i += 1) this.fireEnemyBullet(ox, oy, i / count * TAU + enemy.angle, 172 + enemy.phase * 12, 4.8, enemy.color);
+          enemy.x = clamp(enemy.blinkX, 65, Math.max(65, this.width - 65)); enemy.y = clamp(enemy.blinkY, 80, Math.max(80, this.height - 80));
+          this.addBolt(ox, oy, enemy.x, enemy.y, "#b5f3ff", 0.42, 4, 2.6);
+          this.addShockwave(ox, oy, 90, enemy.color, 0.32, 3); this.addShockwave(enemy.x, enemy.y, 120, "#c9f7ff", 0.42, 3);
+          this.audio.blink(this.panFor(enemy.x)); enemy.state = "recover"; enemy.stateTimer = 0.56;
+        } else { enemy.state = "crossfire"; enemy.stateTimer = 1.8; }
+      }
+    } else if (enemy.state === "slice") {
+      this.steer(enemy, 0, 0, dt, 6); enemy.attackTick -= dt;
+      if (enemy.attackTick <= 0) {
+        const aim = Math.atan2(ny, nx); const half = enemy.phase === 3 ? 2 : 1;
+        for (let i = -half; i <= half; i += 1) this.fireEnemyBullet(enemy.x, enemy.y, aim + i * 0.115, 280 + enemy.phase * 18, 4.7, i === 0 ? "#ffffff" : enemy.color);
+        enemy.attackTick = enemy.phase === 3 ? 0.27 : 0.38;
+      }
+      if (enemy.stateTimer <= 0) this.bossRecover(enemy);
+    } else if (enemy.state === "crossfire") {
+      this.steer(enemy, -ny * enemy.speed * 0.38, nx * enemy.speed * 0.38, dt, 3.2); enemy.attackTick -= dt;
+      if (enemy.attackTick <= 0) {
+        const arms = enemy.phase === 3 ? 8 : 4; const offset = enemy.angle + this.clock * 0.32;
+        for (let i = 0; i < arms; i += 1) this.fireEnemyBullet(enemy.x, enemy.y, offset + i / arms * TAU, 190 + enemy.phase * 18, 4.6, i % 2 ? "#d3f7ff" : enemy.color);
+        enemy.attackTick = enemy.phase === 3 ? 0.35 : 0.52;
+      }
+      if (enemy.stateTimer <= 0) this.bossRecover(enemy);
+    } else if (enemy.state === "recover" && enemy.stateTimer <= 0) this.bossRecover(enemy);
+    if (dist < 110 && enemy.state === "idle") this.steer(enemy, -nx * enemy.speed, -ny * enemy.speed, dt, 4);
+  }
   spawnMine(x, y, vx, vy, color = "#ff9233", fuse = 3.2) {
     if (this.mines.length >= 22) this.mines.shift();
     this.mines.push({ x, y, vx, vy, r: 10, hp: 1, fuse, maxFuse: fuse, arm: 0.45, color, dead: false, angle: random(0, TAU) });
@@ -1830,7 +2078,7 @@ class VectorGame {
     this.addShockwave(mine.x, mine.y, disarmed ? 44 : 74, disarmed ? "#a892ff" : mine.color, 0.3, 2.5);
     if (disarmed) {
       const pts = 40 * this.multiplier();
-      this.score += pts;
+      this.addScore(pts);
       this.addText(mine.x, mine.y - 16, `DISARM +${pts}`, "#c58aff", 11);
       this.audio.hit(1.3, this.panFor(mine.x));
       return;
@@ -1879,7 +2127,7 @@ class VectorGame {
     enemy.attackTick = 0;
   }
   fireEnemyBullet(x, y, angle, speed, radius, color) {
-    if (this.bullets.length > 380) return;
+    if (this.bullets.length >= 380 || ![x, y, angle, speed, radius].every(Number.isFinite)) return;
     const adjustedSpeed = speed * (this.cfg.id === "overdrive" ? 1.14 : 1);
     this.bullets.push({
       x,
@@ -1942,7 +2190,7 @@ class VectorGame {
         } else if (!bullet.grazed && gdx * gdx + gdy * gdy < grazeR * grazeR) {
           bullet.grazed = true;
           const grazePoints = 10 * this.cfg.grazeMult * this.multiplier();
-          this.score += grazePoints;
+          this.addScore(grazePoints);
           this.addText(this.player.x, this.player.y - 22, `GRAZE +${grazePoints}`, "#a892ff", 11);
           this.addShockwave(this.player.x, this.player.y, 24, "#a892ff", 0.16, 1.5);
           this.audio.graze();
@@ -2001,7 +2249,9 @@ class VectorGame {
   }
   damageEnemy(enemy, amount, critical) {
     if (enemy.dead || enemy.spawn > 0) return;
-    enemy.hp -= amount;
+    const applied = enemy.behavior === "guard" ? amount * 0.58 : amount;
+    enemy.hp -= applied;
+    amount = applied;
     enemy.flash = 0.09;
     this.audio.hit(Math.min(1.35, 1 + (this.multiplier() - 1) * 0.05), this.panFor(enemy.x));
     if (critical) {
@@ -2037,7 +2287,7 @@ class VectorGame {
     const totalPoints = Math.round(enemy.score * this.multiplier() * this.cfg.scoreMult * (this.mode === "precision" && criticalFinish ? 1.5 : 1));
     if (this.mode === "precision" && criticalFinish) this.addText(enemy.x, enemy.y - enemy.r - 14, "PRECISION +50%", "#ffcc66", 11);
     const directPoints = Math.round(totalPoints * 0.4);
-    this.score += directPoints;
+    this.addScore(directPoints);
     const bossKill = isBossKind(enemy.kind);
     this.addText(enemy.x, enemy.y - enemy.r, `+${directPoints}`, this.scoreColor(), bossKill ? 24 : 13);
     this.dropShards(enemy.x, enemy.y, totalPoints - directPoints, bossKill ? 10 : enemy.kind === "tank" ? 5 : 3);
@@ -2063,7 +2313,7 @@ class VectorGame {
       this.bullets.forEach((bullet) => { if (bullet.enemy) bullet.dead = true; });
       this.mines.length = 0;
       const meta = BOSS_META[enemy.kind] || BOSS_META.boss;
-      this.score += Math.round(2500 * Math.max(1, this.wave / 4.5) * this.cfg.scoreMult);
+      this.addScore(Math.round(2500 * Math.max(1, this.wave / 4.5) * this.cfg.scoreMult));
       this.setBanner({ title: meta.defeat, subtitle: "Grid control restored", color: "#62ffb1", life: 2.1, maxLife: 2.1 }, true);
     }
     if (enemy.kind === "hunter") {
@@ -2081,17 +2331,21 @@ class VectorGame {
     return "#9fd8e8";
   }
   dropShards(x, y, totalValue, count) {
-    if (totalValue <= 0) return;
-    const capped = Math.min(count, 8);
+    if (!Number.isFinite(totalValue) || totalValue <= 0 || !Number.isFinite(x) || !Number.isFinite(y)) return;
+    const capped = Math.max(1, Math.min(count, 8));
     const per = Math.floor(totalValue / capped);
     let remainder = totalValue - per * capped;
+    let delivered = 0;
     for (let i = 0; i < capped; i += 1) {
-      if (this.shards.length >= 140) break;
       const angle = i / capped * TAU + random(-0.4, 0.4);
       const value = per + (remainder > 0 ? 1 : 0);
       if (remainder > 0) remainder -= 1;
+      if (this.shards.length >= 140) break;
       this.shards.push({ x, y, vx: Math.cos(angle) * random(60, 150), vy: Math.sin(angle) * random(60, 150), value, life: 8, angle: random(0, TAU) });
+      delivered += value;
     }
+    // Never silently discard score when the visual shard cap is reached during long runs.
+    if (delivered < totalValue && this.shards.length) this.shards[this.shards.length - 1].value += totalValue - delivered;
   }
   updateShards(dt) {
     const p = this.player;
@@ -2128,11 +2382,17 @@ class VectorGame {
     }
   }
   collectShard(value, expired) {
-    this.score += value;
+    this.addScore(value);
     this.shardsCollected += 1;
     this.shardTextAccum += value;
     this.audio.shard(this.shardsCollected);
     if (!expired) this.burst(this.player.x, this.player.y, "#5df6ff", 2, 60);
+  }
+  addScore(points) {
+    const value = Number(points);
+    if (!Number.isFinite(value) || value <= 0) return this.score;
+    this.score = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Number(this.score) || 0) + value);
+    return this.score;
   }
   multiplier() {
     return Math.min(8, 1 + Math.floor(this.combo / 5));
@@ -2178,7 +2438,7 @@ class VectorGame {
       this.addShockwave(this.player.x, this.player.y, 240, "#ff5f67", 0.8, 5);
       this.audio.explode(true);
     } else {
-      this.score += Math.round(this.player.hp * 1e3 + this.wave * 250);
+      this.addScore(Math.round(this.player.hp * 1e3 + this.wave * 250));
       this.addShockwave(this.player.x, this.player.y, 260, "#62ffb1", 0.8, 5);
     }
     const newBest = this.bestScore > 0 ? this.score > this.bestScore : this.score > 0;
@@ -2212,6 +2472,7 @@ class VectorGame {
     this.emitHud(true);
   }
   dropPickup(x, y, boss) {
+    if (this.pickups.length >= 32 || !Number.isFinite(x) || !Number.isFinite(y)) return;
     let kind;
     const roll = Math.random();
     if (this.player.hp < this.player.maxHp && (boss || roll < 0.35)) kind = "repair";
@@ -2250,7 +2511,7 @@ class VectorGame {
     if (kind === "repair") {
       const repaired = p.hp < p.maxHp;
       if (repaired) p.hp += 1;
-      else this.score += 300;
+      else this.addScore(300);
       this.addText(p.x, p.y - 30, repaired ? "HULL RESTORED" : "+300", "#62ffb1", 14, true);
     } else if (kind === "shield") {
       p.shield = Math.min(5, p.shield + 1);
@@ -2294,7 +2555,7 @@ class VectorGame {
         this.player.overdrive = Math.min(14, this.player.overdrive + 4);
       }
       const bonus = this.wave * 250 + this.player.hp * 100;
-      this.score += bonus;
+      this.addScore(bonus);
       this.addText(this.width / 2, this.height * 0.42, `SECTOR BONUS +${bonus}`, "#62ffb1", 15, true);
       const isCustomEnd = this.cfg.custom && this.customWaves !== null && this.wave >= this.customWaves.length;
       this.pendingUpgrade = !isCustomEnd && (this.wave % this.cfg.upgradeEvery === 0 || this.cfg.bossEvery > 0 && this.wave % this.cfg.bossEvery === 0);
@@ -2307,7 +2568,7 @@ class VectorGame {
       if (this.waveTimer <= 0) {
         if (this.pendingUpgrade) this.openUpgrade();
         else {
-          this.wave += 1;
+          this.wave = Math.min(1000000, this.wave + 1);
           this.beginWave();
         }
       }
@@ -2351,7 +2612,8 @@ class VectorGame {
   }
   addText(x, y, text, color, size, important = false) {
     if (!important && !this.damageNumbers) return;
-    if (this.texts.length > 36) this.texts.shift();
+    if (![x, y, size].every(Number.isFinite)) return;
+    if (this.texts.length >= 36) this.texts.shift();
     this.texts.push({ x, y, text, color, life: 0.85, maxLife: 0.85, size });
   }
   updateTexts(dt) {
@@ -2441,7 +2703,7 @@ class VectorGame {
       this.drawTexts();
       ctx.restore();
       this.drawBanner();
-      if (this.mouseAim && !this.touchMode && this.status === "playing") this.drawCrosshair();
+      if (this.showAimReticle && this.mouseAim && !this.touchMode && this.status === "playing") this.drawCrosshair();
       if ((this.touchMode || this.alwaysShowSticks) && (this.status === "playing" || this.status === "paused")) this.drawTouchControls();
     }
     this.drawScreenFx();
@@ -2558,7 +2820,7 @@ class VectorGame {
     // Parallax starfield (batch fillStyle by tint).
     const px = this.animatedBg ? (this.status === "menu" ? (this.mouseX - this.width * 0.5) * 0.01 : (this.width * 0.5 - this.player.x) * 0.014) : 0;
     const py = this.animatedBg ? (this.status === "menu" ? (this.mouseY - this.height * 0.5) * 0.01 : (this.height * 0.5 - this.player.y) * 0.014) : 0;
-    for (const star of this.stars) {
+    if (this.backgroundStars) for (const star of this.stars) {
       const wave = Math.sin(this.clock * (1.1 + star.s) + star.p);
       const twinkle = this.animatedBg ? 0.68 + wave * 0.32 : 0.85;
       const sx = (star.x * this.width + px * star.z + this.width) % this.width;
@@ -2594,7 +2856,9 @@ class VectorGame {
       }
       ctx.restore();
     }
+    this.drawBackdropDetails();
     ctx.globalAlpha = 1;
+    if (this.arenaGrid) {
     // Batched scrolling vector arena grid. A second, far thinner lattice drifts at a fifth of
     // the speed underneath it, which gives the floor depth instead of one flat scan of lines.
     const grid = this.width < 500 ? 44 : 56;
@@ -2636,7 +2900,9 @@ class VectorGame {
       neonRing(this.width * 0.5, this.height * 0.5, Math.max(0, this.radarRadius - 2.2), this.radarRadius, 0, TAU, this.cfg.accent || "#5df6ff", this.radarAlpha);
       ctx.restore();
     }
+    }
     // Crisp arena perimeter & Drawing.js corner brackets.
+    if (this.arenaFrame) {
     const borderAlpha = 0.18 + this.gridPulse * 0.32 + (this.highContrast ? 0.16 : 0);
     ctx.strokeStyle = `rgba(93,246,255,${borderAlpha})`;
     ctx.lineWidth = 1;
@@ -2647,7 +2913,87 @@ class VectorGame {
     ctx.strokeRect(20.5, 20.5, Math.max(1, this.width - 41), Math.max(1, this.height - 41));
     const pulseBracket = 0.48 + (this.animatedBg ? Math.sin(this.clock * 2.2) * 0.12 : 0) + this.gridPulse * 0.35;
     cornerBrackets(this.width, this.height, 15, this.width < 480 ? 18 : 24, "#5df6ff", Math.min(1, pulseBracket), 2);
+    }
     ctx.globalAlpha = 1;
+  }
+  drawBackdropDetails() {
+    const ctx = this.ctx;
+    const detailCount = this.lowPower ? 18 : this.touchMode ? 30 : this.backdropDetails.length;
+    const focusX = this.status === "menu" ? this.mouseX : this.player.x;
+    const focusY = this.status === "menu" ? this.mouseY : this.player.y;
+    const parallaxX = this.animatedBg ? (this.width * 0.5 - focusX) * 0.002 : 0;
+    const parallaxY = this.animatedBg ? (this.height * 0.5 - focusY) * 0.002 : 0;
+    const t = this.animatedBg ? this.clock : 0;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineWidth = 0.72;
+    for (let i = 0; i < detailCount; i += 1) {
+      const item = this.backdropDetails[i];
+      const x = (item.x * this.width + t * item.speed * 18 + parallaxX * item.size + this.width) % this.width;
+      const y = item.y * this.height + Math.sin(t * 0.16 + item.phase) * item.size * 0.22 + parallaxY * item.size;
+      const r = item.size;
+      const pulse = this.animatedBg ? 0.78 + 0.22 * Math.sin(t * 0.42 + item.phase) : 0.9;
+      ctx.globalAlpha = item.alpha * pulse * (this.lowPower ? 0.72 : 1);
+      ctx.strokeStyle = item.color;
+      ctx.fillStyle = item.color;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      switch (item.type) {
+        case 0: // three-point dust constellation
+          ctx.fillRect(x - r * 0.6, y, 1.2, 1.2);
+          ctx.fillRect(x + r * 0.25, y - r * 0.4, 1, 1);
+          ctx.fillRect(x + r * 0.55, y + r * 0.35, 0.8, 0.8);
+          ctx.moveTo(x - r * 0.6, y); ctx.lineTo(x + r * 0.25, y - r * 0.4); ctx.lineTo(x + r * 0.55, y + r * 0.35); ctx.stroke();
+          break;
+        case 1: // open diamond beacon
+          ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.62, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.62, y); ctx.closePath(); ctx.stroke();
+          ctx.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
+          break;
+        case 2: // partial orbital arc with a satellite pin
+          ctx.arc(x, y, r * 0.72, item.phase, item.phase + Math.PI * 1.32); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x + Math.cos(item.phase) * r * 0.72, y + Math.sin(item.phase) * r * 0.72, 1.1, 0, TAU); ctx.fill();
+          break;
+        case 3: // four quiet corner brackets
+          for (let q = 0; q < 4; q += 1) {
+            const sx = q % 2 ? 1 : -1; const sy = q > 1 ? 1 : -1;
+            ctx.moveTo(x + sx * r, y + sy * r * 0.55); ctx.lineTo(x + sx * r, y + sy * r); ctx.lineTo(x + sx * r * 0.55, y + sy * r);
+          }
+          ctx.stroke();
+          break;
+        case 4: // fine scanline telemetry bars
+          ctx.moveTo(x - r, y - r * 0.35); ctx.lineTo(x + r * 0.45, y - r * 0.35);
+          ctx.moveTo(x - r * 0.5, y); ctx.lineTo(x + r, y);
+          ctx.moveTo(x - r * 0.75, y + r * 0.35); ctx.lineTo(x + r * 0.2, y + r * 0.35); ctx.stroke();
+          break;
+        case 5: // tiny polygonal asteroid
+          for (let q = 0; q < 6; q += 1) {
+            const a = item.phase + q * TAU / 6; const px = x + Math.cos(a) * r * 0.72; const py = y + Math.sin(a) * r * 0.72;
+            if (q === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.stroke();
+          break;
+        case 6: // four-ray navigation star
+          ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r);
+          ctx.moveTo(x - r * 0.58, y - r * 0.58); ctx.lineTo(x + r * 0.58, y + r * 0.58);
+          ctx.moveTo(x + r * 0.58, y - r * 0.58); ctx.lineTo(x - r * 0.58, y + r * 0.58); ctx.stroke();
+          break;
+        case 7: // nested signal rings
+          ctx.arc(x, y, r * 0.34, 0, TAU); ctx.moveTo(x + r * 0.62, y); ctx.arc(x, y, r * 0.62, 0, TAU); ctx.stroke();
+          break;
+        case 8: // paired drifting chevrons
+          for (let q = 0; q < 2; q += 1) {
+            const ox = (q - 0.5) * r * 0.72;
+            ctx.moveTo(x + ox - r * 0.28, y - r * 0.35); ctx.lineTo(x + ox + r * 0.16, y); ctx.lineTo(x + ox - r * 0.28, y + r * 0.35);
+          }
+          ctx.stroke();
+          break;
+        default: // target reticle with four separated ticks
+          ctx.arc(x, y, r * 0.38, 0, TAU); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 0.62, y);
+          ctx.moveTo(x + r * 0.62, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y - r * 0.62);
+          ctx.moveTo(x, y + r * 0.62); ctx.lineTo(x, y + r); ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
   drawAmbient(baseAlpha = 0.14, includeParticles = true) {
     const ctx = this.ctx;
@@ -2775,7 +3121,15 @@ class VectorGame {
       const r = Math.max(2, enemy.r);
       const a = enemy.angle;
       const kind = enemy.kind;
-      if (kind === "boss") {
+      if (enemy.custom) {
+        glowHalo(x, y, r * 1.55, enemy.color, 0.2);
+        neonPoly(x, y, r, enemy.meshSides || 5, color, a, 2, 0.12, true);
+        wirePoly(x, y, r * 0.48, Math.max(3, (enemy.meshSides || 5) - 1), "#f1feff", -a * 1.35, 1.1, 0.7);
+        if (enemy.behavior === "charge" && enemy.state === "aim") {
+          const aim = enemy.attackAngle;
+          dashLine(x, y, x + Math.cos(aim) * 560, y + Math.sin(aim) * 560, [7, 7], enemy.color, 0.38, 1.4);
+        }
+      } else if (kind === "boss") {
         glowHalo(x, y, r * 1.65, enemy.color, 0.22);
         neonPoly(x, y, r, 6, color, a, 2.4, 0.1, true);
         neonRing(x, y, r + 6, r + 8.5, a * 1.4, a * 1.4 + Math.PI * 1.2, color, 0.42);
@@ -2822,6 +3176,31 @@ class VectorGame {
         neonPoly(x, y, r * 0.88, 3, "#8ef6ff", a + Math.PI, 1.5, 0.06, false);
         neonStar(x, y, r * 0.46, r * 0.22, 6, color, -this.clock * 3.1, 1.2, 0.3, 0.95, false);
         dot(x + Math.cos(a) * (r * 0.52), y + Math.sin(a) * (r * 0.52), 4.2, "#ffffff", 0.95);
+      } else if (kind === "eclipse") {
+        glowHalo(x, y, r * 1.92, enemy.color, 0.26);
+        neonRing(x, y, r * 1.02, r * 1.12, a, a + Math.PI * 1.7, "#e5d8ff", 0.72);
+        neonRing(x, y, r * 1.28, r * 1.34, -a * 0.72, -a * 0.72 + Math.PI * 1.28, enemy.color, 0.48);
+        neonPoly(x, y, r * 0.82, 8, color, a * 0.35, 2.2, 0.12, true);
+        ctx.fillStyle = "#090814"; ctx.globalAlpha = 0.92; ctx.beginPath(); ctx.arc(x, y, r * 0.46, 0, TAU); ctx.fill();
+        neonRing(x, y, r * 0.44, r * 0.5, a * 1.7, a * 1.7 + Math.PI * 1.5, "#f2ecff", 0.72);
+        const satellites = 4 + enemy.phase;
+        for (let i = 0; i < satellites; i += 1) {
+          const sa = -a * 1.25 + i / satellites * TAU;
+          const sx = x + Math.cos(sa) * (r + 13); const sy = y + Math.sin(sa) * (r + 13);
+          neonPoly(sx, sy, 4.5, 4, i % 2 ? "#e5d8ff" : enemy.color, sa, 1.1, 0.82, false);
+        }
+      } else if (kind === "chronarch") {
+        glowHalo(x, y, r * 1.85, enemy.color, 0.22);
+        neonRing(x, y, r * 1.12, r * 1.2, a, a + Math.PI * 1.55, enemy.color, 0.68);
+        neonRing(x, y, r * 0.88, r * 0.94, -a * 1.4, -a * 1.4 + Math.PI * 1.2, "#d8f8ff", 0.56);
+        neonPoly(x, y, r * 0.72, 6, color, -a * 0.65, 2.3, 0.14, true);
+        for (let i = 0; i < 12; i += 1) {
+          const tick = a + i / 12 * TAU; const outer = r * (i % 3 === 0 ? 1.2 : 1.08); const inner = r * 0.95;
+          ctx.strokeStyle = i % 3 === 0 ? "#e9fbff" : enemy.color; ctx.globalAlpha = i % 3 === 0 ? 0.76 : 0.38;
+          ctx.lineWidth = i % 3 === 0 ? 1.7 : 1; ctx.beginPath(); ctx.moveTo(x + Math.cos(tick) * inner, y + Math.sin(tick) * inner); ctx.lineTo(x + Math.cos(tick) * outer, y + Math.sin(tick) * outer); ctx.stroke();
+        }
+        neonStar(x, y, r * 0.42, r * 0.19, 4, "#ffffff", a * 2.1, 1.3, 0.2, 0.88, false);
+        dot(x, y, 4.4, enemy.color, 0.9);
       } else if (kind === "wasp") {
         const c = Math.cos(a);
         const sn = Math.sin(a);
@@ -2916,7 +3295,7 @@ class VectorGame {
         neonPoly(x, y, r, 3, color, a, 1.65, 0.14, !this.touchMode || this.enemies.length < 40);
         wirePoly(x, y, r * 0.44, 3, "#ffe3f1", a, 0.9, 0.6);
       }
-      if ((kind === "tank" || kind === "bomber" || isBossKind(kind) || kind === "hunter") && enemy.hp < enemy.maxHp) {
+      if ((this.showEnemyHealthBars || enemy.custom || kind === "tank" || kind === "bomber" || isBossKind(kind) || kind === "hunter") && enemy.hp < enemy.maxHp) {
         const ratio = clamp(enemy.hp / enemy.maxHp, 0, 1);
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = 0.6;
@@ -2977,6 +3356,19 @@ class VectorGame {
         wirePoly(enemy.blinkX, enemy.blinkY, enemy.r * (0.85 + Math.sin(this.clock * 24) * 0.12), 6, enemy.color, this.clock * 3, 1.8, 0.56, [6, 6]);
       } else if (enemy.kind === "hydra" && enemy.state === "telegraph") {
         wirePoly(enemy.x, enemy.y, 88 + Math.sin(this.clock * 14) * 8, 6, enemy.color, -enemy.angle, 1.8, 0.4, [8, 8]);
+      } else if (enemy.kind === "eclipse" && enemy.state === "telegraph") {
+        const radius = 76 + Math.sin(this.clock * 20) * 7;
+        wirePoly(enemy.x, enemy.y, radius, enemy.attack === 2 ? 10 : 8, enemy.color, enemy.angle, 1.6, 0.4, [7, 7]);
+        if (enemy.attack === 0) {
+          const aim = enemy.attackAngle; const reach = Math.hypot(this.width, this.height);
+          for (let i = -2; i <= 2; i += 1) dashLine(enemy.x, enemy.y, enemy.x + Math.cos(aim + i * 0.17) * reach, enemy.y + Math.sin(aim + i * 0.17) * reach, [7, 8], enemy.color, 0.22, 1.2);
+        }
+      } else if (enemy.kind === "chronarch" && enemy.state === "telegraph" && enemy.attack === 1) {
+        dashLine(enemy.x, enemy.y, enemy.blinkX, enemy.blinkY, [7, 7], enemy.color, 0.46, 1.8);
+        wirePoly(enemy.blinkX, enemy.blinkY, enemy.r * (0.9 + Math.sin(this.clock * 23) * 0.1), 8, "#e6fbff", this.clock * 2.4, 1.7, 0.48, [6, 6]);
+      } else if (enemy.kind === "chronarch" && enemy.state === "telegraph") {
+        wirePoly(enemy.x, enemy.y, 86 + Math.sin(this.clock * 18) * 8, 12, enemy.color, -enemy.angle, 1.6, 0.38, [7, 7]);
+        if (enemy.attack === 0) dashLine(enemy.x, enemy.y, enemy.x + Math.cos(enemy.attackAngle) * 980, enemy.y + Math.sin(enemy.attackAngle) * 980, [8, 8], enemy.color, 0.28, 1.3);
       }
       if ((enemy.kind === "darter" || enemy.kind === "shooter") && enemy.state === "aim") {
         const pulse = 0.25 + Math.sin(this.clock * 25) * 0.15;
@@ -3065,16 +3457,18 @@ class VectorGame {
       if (bullet.dead || bullet.enemy !== enemyOnly) continue;
       if (bullet.x < -24 || bullet.x > w || bullet.y < -24 || bullet.y > h) continue;
       if (bullet.enemy) {
+        const darkSectorAlpha = this.cfg.darkEntities ? 0.22 : 1;
+        const hostileColor = this.cfg.darkEntities ? dimColor(bullet.color, 0.34) : bullet.color;
         if (drawBulletHalo) {
-          ctx.fillStyle = bullet.color;
-          ctx.globalAlpha = 0.2;
+          ctx.fillStyle = hostileColor;
+          ctx.globalAlpha = 0.2 * darkSectorAlpha;
           ctx.beginPath();
           ctx.arc(bullet.x, bullet.y, bullet.r + 4.8, 0, TAU);
           ctx.fill();
         }
-        neonStar(bullet.x, bullet.y, bullet.r * 1.25, bullet.r * 0.55, 4, bullet.color, spin, 0, 0.96, 1, false);
-        ctx.fillStyle = "#ffffff";
-        ctx.globalAlpha = 0.82;
+        neonStar(bullet.x, bullet.y, bullet.r * 1.25, bullet.r * 0.55, 4, hostileColor, spin, 0, 0.96 * darkSectorAlpha, darkSectorAlpha, false);
+        ctx.fillStyle = this.cfg.darkEntities ? "#343940" : "#ffffff";
+        ctx.globalAlpha = 0.82 * darkSectorAlpha;
         ctx.fillRect(bullet.x - 1.2, bullet.y - 1.2, 2.4, 2.4);
       } else {
         const col = bullet.prismatic ? prismaticColor(this.clock, (bullet.x + bullet.y) * 0.01) : bullet.color;
@@ -3166,12 +3560,13 @@ class VectorGame {
     for (const shard of this.shards) {
       if (shard.life < 2 && Math.floor(shard.life * 8) % 2 === 0) continue;
       const sy = shard.y + Math.sin(t4 + shard.angle) * 1.5;
-      ctx.globalAlpha = 0.22;
-      ctx.fillStyle = "#5df6ff";
+      const shardColor = this.cfg.darkEntities ? dimColor("#5df6ff", 0.32) : "#5df6ff";
+      ctx.globalAlpha = this.cfg.darkEntities ? 0.08 : 0.22;
+      ctx.fillStyle = shardColor;
       ctx.beginPath();
       ctx.arc(shard.x, sy, 7.5, 0, TAU);
       ctx.fill();
-      neonStar(shard.x, sy, 5.4, 2.2, 4, "#d9fbff", shard.angle, 0, 0.96, 1, false);
+      neonStar(shard.x, sy, 5.4, 2.2, 4, this.cfg.darkEntities ? dimColor("#d9fbff", 0.35) : "#d9fbff", shard.angle, 0, this.cfg.darkEntities ? 0.32 : 0.96, this.cfg.darkEntities ? 0.36 : 1, false);
     }
     ctx.restore();
   }
@@ -3186,11 +3581,12 @@ class VectorGame {
     ctx.font = "700 7px ui-monospace, SFMono-Regular, Menlo, monospace";
     for (const pickup of this.pickups) {
       if (pickup.life < 3 && Math.floor(pickup.life * 8) % 2 === 0) continue;
-      const color = colors[pickup.kind];
+      const color = this.cfg.darkEntities ? dimColor(colors[pickup.kind], 0.4) : colors[pickup.kind];
+      const aura = this.cfg.darkEntities ? 0.075 : 0.22;
       const bob = Math.sin(this.clock * 3.4 + pickup.angle) * 2;
       const x = pickup.x;
       const y = pickup.y + bob;
-      glowHalo(x, y, 22, color, 0.22);
+      glowHalo(x, y, 22, color, aura);
       if (pickup.kind === "overdrive") {
         neonStar(x, y, 13.5, 7, 4, color, pickup.angle, 1.5, 0.14, 0.96, true);
       } else if (pickup.kind === "nova") {
@@ -3198,8 +3594,8 @@ class VectorGame {
       } else {
         neonPoly(x, y, 12.5, pickup.kind === "shield" ? 6 : 4, color, pickup.angle + Math.PI / 4, 1.5, 0.14, true);
       }
-      ctx.strokeStyle = "#ffffff";
-      ctx.globalAlpha = 0.95;
+      ctx.strokeStyle = this.cfg.darkEntities ? "#596068" : "#ffffff";
+      ctx.globalAlpha = this.cfg.darkEntities ? 0.42 : 0.95;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       if (pickup.kind === "repair") {
@@ -3220,9 +3616,9 @@ class VectorGame {
         ctx.lineTo(x - 4, y + 4);
       }
       ctx.stroke();
-      ctx.globalAlpha = 0.85;
+      ctx.globalAlpha = this.cfg.darkEntities ? 0.38 : 0.85;
       ctx.fillStyle = color;
-      ctx.fillText(labels[pickup.kind], x, y + 23);
+      if (this.showPickupLabels) ctx.fillText(labels[pickup.kind], x, y + 23);
     }
     ctx.restore();
   }
@@ -3251,7 +3647,7 @@ class VectorGame {
     ctx.textBaseline = "middle";
     for (const text of this.texts) {
       ctx.globalAlpha = clamp(text.life / text.maxLife, 0, 1);
-      ctx.fillStyle = text.color;
+      ctx.fillStyle = this.cfg.darkEntities ? dimColor(text.color, 0.38) : text.color;
       ctx.font = `700 ${text.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
       ctx.fillText(text.text, text.x, text.y);
     }
@@ -3320,7 +3716,8 @@ class VectorGame {
       const rest = this.stickAnchor(side);
       const x = active ? active.startX : rest.x;
       const y = active ? active.startY : rest.y;
-      const color = side === "left" ? this.ship.color : "#ff70c6";
+      const color = side === "right" ? "#ff70c6" : (this.joystickColor || this.ship.color);
+      const accent = side === "right" ? "#ffd6e8" : (this.joystickSecondaryColor || color);
       const baseAlpha = (active ? 0.62 : 0.24) * op;
       if (style === "minimal") {
         neonRing(x, y, outerR - 1.4, outerR, 0, TAU, color, baseAlpha);
@@ -3342,6 +3739,42 @@ class VectorGame {
         neonRing(x, y, outerR - 1.6, outerR, 0, TAU, color, baseAlpha);
         wirePoly(x, y, innerR, 8, color, side === "left" ? this.clock * 0.3 : -this.clock * 0.3, 1, baseAlpha * 0.62);
       }
+      // Purchased skins vary the actual control geometry as well as its color.
+      const form = this.joystickForm;
+      ctx.save(); ctx.strokeStyle = accent; ctx.globalAlpha = baseAlpha * 0.86; ctx.lineWidth = 1.15; ctx.beginPath();
+      if (["double-ring", "triple-ring", "target"].includes(form)) {
+        const rings = form === "triple-ring" ? 2 : form === "double-ring" ? 1 : 2;
+        for (let r = 1; r <= rings; r++) { const radius = outerR * r / (rings + 1); ctx.moveTo(x + radius, y); ctx.arc(x, y, radius, 0, TAU); }
+        if (form === "target") { ctx.moveTo(x + outerR * .78, y); ctx.arc(x, y, outerR * .78, 0, TAU); }
+      } else if (form === "radar") {
+        ctx.moveTo(x + outerR * .78, y); ctx.arc(x, y, outerR * .78, 0, TAU);
+        ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(this.clock * .65) * outerR * .82, y + Math.sin(this.clock * .65) * outerR * .82);
+        ctx.moveTo(x, y); ctx.arc(x, y, outerR * .48, -Math.PI / 4, Math.PI / 2);
+      } else if (form === "spiral") {
+        for (let j = 0; j <= 56; j++) { const a = j * .21, radius = outerR * .04 + outerR * .68 * j / 56; const px = x + Math.cos(a) * radius, py = y + Math.sin(a) * radius; j ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      } else if (["crosshair", "cross", "sunburst"].includes(form)) {
+        const rays = form === "sunburst" ? 12 : form === "cross" ? 8 : 4;
+        for (let j = 0; j < rays; j++) { const a = TAU * j / rays; ctx.moveTo(x + Math.cos(a) * outerR * .38, y + Math.sin(a) * outerR * .38); ctx.lineTo(x + Math.cos(a) * outerR * .94, y + Math.sin(a) * outerR * .94); }
+        if (form === "crosshair") { ctx.moveTo(x - 3, y); ctx.lineTo(x + 3, y); ctx.moveTo(x, y - 3); ctx.lineTo(x, y + 3); }
+      } else if (["square", "diamond", "hex", "prism", "octagon"].includes(form)) {
+        const sides = form === "square" || form === "diamond" ? 4 : form === "hex" ? 6 : form === "prism" ? 3 : 8;
+        for (let j = 0; j <= sides; j++) { const a = TAU * j / sides + (form === "diamond" ? Math.PI / 4 : -Math.PI / 2); const px = x + Math.cos(a) * outerR * .76, py = y + Math.sin(a) * outerR * .76; j ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+        if (form === "prism") { ctx.moveTo(x - outerR * .38, y + outerR * .28); ctx.lineTo(x + outerR * .38, y + outerR * .28); }
+      } else if (form === "lattice") {
+        for (let j = -1; j <= 1; j++) { ctx.moveTo(x - outerR * .62, y + j * outerR * .34); ctx.lineTo(x + outerR * .62, y + j * outerR * .34); ctx.moveTo(x + j * outerR * .34, y - outerR * .62); ctx.lineTo(x + j * outerR * .34, y + outerR * .62); }
+        ctx.moveTo(x, y - outerR * .75); ctx.lineTo(x + outerR * .75, y); ctx.lineTo(x, y + outerR * .75); ctx.lineTo(x - outerR * .75, y); ctx.closePath();
+      } else if (form === "circuit") {
+        ctx.moveTo(x - outerR * .65, y - outerR * .34); ctx.lineTo(x - outerR * .2, y - outerR * .34); ctx.lineTo(x - outerR * .2, y + outerR * .08); ctx.lineTo(x + outerR * .2, y + outerR * .08); ctx.lineTo(x + outerR * .2, y - outerR * .42); ctx.lineTo(x + outerR * .65, y - outerR * .42);
+        ctx.moveTo(x - outerR * .65, y + outerR * .42); ctx.lineTo(x - outerR * .28, y + outerR * .42); ctx.lineTo(x - outerR * .28, y + outerR * .2); ctx.lineTo(x + outerR * .62, y + outerR * .2);
+      } else if (form === "bio") {
+        ctx.moveTo(x - outerR * .54, y - outerR * .62); ctx.bezierCurveTo(x + outerR * .65, y - outerR * .56, x - outerR * .65, y - outerR * .12, x + outerR * .54, y);
+        ctx.bezierCurveTo(x - outerR * .65, y + outerR * .12, x + outerR * .65, y + outerR * .56, x - outerR * .54, y + outerR * .62);
+      } else if (form === "wave") {
+        ctx.moveTo(x - outerR * .68, y); ctx.quadraticCurveTo(x - outerR * .38, y - outerR * .62, x, y); ctx.quadraticCurveTo(x + outerR * .38, y + outerR * .62, x + outerR * .68, y);
+      } else if (form === "chevron") {
+        ctx.moveTo(x - outerR * .6, y - outerR * .2); ctx.lineTo(x, y + outerR * .36); ctx.lineTo(x + outerR * .6, y - outerR * .2);
+      }
+      ctx.stroke(); ctx.restore();
       if (dzR > 3) {
         wirePoly(x, y, dzR, 12, color, 0, 0.9, baseAlpha * 0.48, [3, 4]);
       }
@@ -3360,12 +3793,12 @@ class VectorGame {
       }
       const knobAlpha = (active ? 0.78 : 0.28) * op;
       if (style === "minimal") {
-        dot(knobX, knobY, knobR * 0.88, color, knobAlpha);
+        dot(knobX, knobY, knobR * 0.88, accent, knobAlpha);
       } else if (style === "tactical") {
-        neonRing(knobX, knobY, knobR * 0.52, knobR * 0.95, 0, TAU, color, knobAlpha);
+        neonRing(knobX, knobY, knobR * 0.52, knobR * 0.95, 0, TAU, accent, knobAlpha);
         dot(knobX, knobY, 2.6, "#ffffff", knobAlpha);
       } else {
-        neonPoly(knobX, knobY, knobR, 4, color, this.clock * 0.8, 1.5, knobAlpha, false);
+        neonPoly(knobX, knobY, knobR, 4, accent, this.clock * 0.8, 1.5, knobAlpha, false);
       }
       if (this.showStickLabels && !active) {
         ctx.globalAlpha = 0.44 * op;

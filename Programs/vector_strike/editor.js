@@ -1,8 +1,11 @@
 // editor.js — Custom wave editor screen and its glyph helpers.
+
 import { $, overlay, state } from "./core.js";
 import { icon } from "./feedback.js";
 import { BOSS_META, isBossKind } from "./modes.js";
 import { loadForgePreset } from "./storage.js";
+
+
 /* ------------------------------------------------------------------ */
 /* Custom editor                                                      */
 /* ------------------------------------------------------------------ */
@@ -18,6 +21,7 @@ const EDITOR_KINDS = [
   { kind: "tank", label: "Tank", sides: 5, color: "#ff765e", threat: 4 },
   { kind: "sniper", label: "Sniper", sides: 3, color: "#ff5f67", threat: 3.2 },
 ];
+
 function glyph(sides, color, radius = 7) {
   const points = Array.from({ length: sides }, (_, index) => {
     const angle = -Math.PI / 2 + (index / sides) * Math.PI * 2;
@@ -25,15 +29,18 @@ function glyph(sides, color, radius = 7) {
   }).join(" ");
   return `<svg viewBox="0 0 20 20" aria-hidden="true" style="color:${color}"><polygon points="${points}" fill="none" stroke="${color}" stroke-width="1.6"/></svg>`;
 }
+
 function waveThreat(wave) {
   return (wave.boss ? 9 : 0) + EDITOR_KINDS.reduce((total, entry) => total + (wave.enemies[entry.kind] ?? 0) * entry.threat, 0);
 }
+
 function difficultyLabel(threat) {
   if (threat <= 5) return "LIGHT";
   if (threat <= 12) return "MODERATE";
   if (threat <= 22) return "SEVERE";
   return "BRUTAL";
 }
+
 function editorScreen() {
   const count = state.editor.count;
   const waves = state.editor.waves.slice(0, count);
@@ -51,8 +58,8 @@ function editorScreen() {
           ${(() => {
             const bk = isBossKind(wave.boss) ? wave.boss : wave.boss ? "boss" : null;
             const bm = bk ? BOSS_META[bk] : null;
-            const short = bk === "obelisk" ? "OBELISK" : bk === "hydra" ? "HYDRA" : bk === "boss" ? "WARDEN" : "NO BOSS";
-            return `<button type="button" class="boss-toggle ${bk ? "boss-toggle--on" : ""}" style="${bm ? `--boss-c:${bm.color}` : ""}" data-action="editor-boss" data-index="${index}" aria-pressed="${Boolean(bk)}" title="Click to cycle boss: None → Warden → Solaris Obelisk → Hydra Weaver">${icon("crosshair", 12)}${short}</button>`;
+            const short = bk === "obelisk" ? "OBELISK" : bk === "hydra" ? "HYDRA" : bk === "eclipse" ? "UMBRA" : bk === "chronarch" ? "CHRONARCH" : bk === "boss" ? "WARDEN" : "NO BOSS";
+            return `<button type="button" class="boss-toggle ${bk ? "boss-toggle--on" : ""}" style="${bm ? `--boss-c:${bm.color}` : ""}" data-action="editor-boss" data-index="${index}" aria-pressed="${Boolean(bk)}" title="Cycle: None → Warden → Solaris Obelisk → Hydra → Umbra Engine → Chronarch">${icon("crosshair", 12)}${short}</button>`;
           })()}
         </span>
       </div>
@@ -78,9 +85,9 @@ function editorScreen() {
       </header>
       <div class="editor-wavecount">
         <span>SECTORS</span>
-        <button type="button" class="step-button" data-action="editor-wave-count" data-delta="-1" aria-label="Fewer sectors" ${count <= 3 ? "disabled" : ""}>${icon("minus", 14)}</button>
+        <button type="button" class="step-button" data-action="editor-wave-count" data-delta="-1" aria-label="Fewer sectors" ${count <= 1 ? "disabled" : ""}>${icon("minus", 14)}</button>
         <strong>${count}</strong>
-        <button type="button" class="step-button" data-action="editor-wave-count" data-delta="1" aria-label="More sectors" ${count >= 8 ? "disabled" : ""}>${icon("plus", 14)}</button>
+        <button type="button" class="step-button" data-action="editor-wave-count" data-delta="1" aria-label="More sectors" ${count >= 10 ? "disabled" : ""}>${icon("plus", 14)}</button>
         <span class="editor-summary">QUEUED <b>${hostiles}</b> · THREAT <b>${Math.round(threat)}</b> · ${difficultyLabel(threat)}${hostiles > 200 ? ' · <em class="editor-warning">OVERLOAD: MAY CHUG ON PHONES</em>' : ""}</span>
       </div>
       <div class="preset-bar">
@@ -98,4 +105,5 @@ function editorScreen() {
     </section>
   </div>`;
 }
+
 export { EDITOR_KINDS, editorScreen, glyph };

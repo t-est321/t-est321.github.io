@@ -1,9 +1,10 @@
 import { getSOUND } from "./audio.js";
 import { SONGS } from "./score.js";
+
 // --------------------------------------------------------------------------------------
 // Music, played by the Sound library.
 //
-// There is no encoded audio in this project: no MP3, no Ogg, no audio file of any kind. The five
+// There is no encoded audio in this project: no MP3, no Ogg, no audio file of any kind. The eight
 // scores are written arrangements in score.js -- layers of (beat, MIDI note, length) events -- and
 // this module performs them through soundlib.js, which synthesises every note with its own
 // instruments and runs them through its delay and reverb sends.
@@ -22,15 +23,18 @@ import { SONGS } from "./score.js";
 //     modulo its length, which is why it sounded like a loop rather than a piece. That is not
 //     what this does: it schedules the actual written themes, harmonies and drums from score.js.
 // --------------------------------------------------------------------------------------
-const MUSIC_BUS_GAIN = 0.61;   // stacked voices are denser; trimmed so a dense bar still lands near 0.030 RMS at 70%
-const MENU_DUCK = 0.5;        // menu rides ~6 dB below combat
-const VOLUME_TARGET = 0.70;   // default slider position
+
+const MUSIC_BUS_GAIN = 0.40;  // keep the score supportive under combat SFX; dense stacks stay intentionally soft
+const MENU_DUCK = 0.44;       // menu ambience sits gently below combat
+const VOLUME_TARGET = 0.62;   // conservative default; the player can raise it in Settings
 const VOLUME_CURVE = 1.5;
 const VOLUME_CEILING = 0.92;
+
 // How far ahead the sequencer writes into the AudioContext clock, and how often it wakes up.
 // 1.4 s of lookahead survives a long frame; 120 ms of poll keeps it cheap.
 const LOOKAHEAD = 1.4;
 const POLL_MS = 120;
+
 // Instrument voicing. A layer can be played by more than one soundlib instrument at once: `stack`
 // lists extra voices, each at its own level, transposition, length and filter, so a single written
 // line becomes a small section instead of one synth. Every voice is still scheduled from the notes
@@ -78,6 +82,7 @@ const VOICES = {
     ],
   },
 };
+
 const DRUM_VOICES = {
   kick:  { play: "kick",  vol: 0.115 },
   snare: { play: "snare", vol: 0.085 },
@@ -85,11 +90,14 @@ const DRUM_VOICES = {
   ohat:  { play: "openHat", vol: 0.035 },
   crash: { play: "crash", vol: 0.026 },
 };
+
 const perceptualVolume = (v) => {
   const x = Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
   return Math.pow(x, VOLUME_CURVE) * VOLUME_CEILING;
 };
+
 const midiToFreq = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
 const TRACKS = SONGS.map((song) => ({
   id: song.id,
   name: song.name,
@@ -99,12 +107,15 @@ const TRACKS = SONGS.map((song) => ({
   bars: song.bars,
   duration: song.duration,
 }));
+
 export const MUSIC_TRACKS = Object.freeze(TRACKS);
 export const PREVIEW_SECONDS = 15;
+
 export const formatMusicTime = (seconds) => {
   const s = Math.max(0, Math.floor(seconds || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+
 export class MusicPlayer {
   constructor(onUpdate = () => {}) {
     this.onUpdate = onUpdate;
@@ -116,20 +127,24 @@ export class MusicPlayer {
     this.preview = false;
     this.menuMode = false;
     this.muted = false;
+
     this.ctx = null;
     this.out = null;            // gain feeding the Sound master
     this.sends = {};
+
     this.startBeat = 0;         // beat the current schedule window began at
     this.songStart = 0;         // AudioContext time that `startBeat` lands on
     this.scheduledTo = 0;       // beat position already written to the clock
     this.pausedAt = 0;          // beat position the transport was paused at
     this.elapsed = 0;
     this.song = SONGS[0];
+
     this.timer = 0;
     this.lastUiUpdate = 0;
     this.watchdogs = [];
     this.reportedPlaybackIssues = new Set();
   }
+
   reportPlaybackIssue(scope, error) {
     const key = `${this.song?.id || this.track.id}:${scope}`;
     if (this.reportedPlaybackIssues.has(key)) return;
@@ -144,7 +159,9 @@ export class MusicPlayer {
       }));
     }
   }
+
   get track() { return TRACKS[this.trackIndex]; }
+
   snapshot() {
     return {
       // `track` is the shape every caller expects (the settings screen, the menu strip and the
@@ -167,7 +184,9 @@ export class MusicPlayer {
       volume: this.volume,
     };
   }
+
   notify() { this.onUpdate(this.snapshot()); }
+
   // ------------------------------------------------------------------------------------
   // Bus
   // ------------------------------------------------------------------------------------
@@ -180,6 +199,7 @@ export class MusicPlayer {
     const ctx = sound.ctx ? sound.ctx() : null;
     if (!ctx) return false;
     if (this.ctx === ctx && this.out && !force) return true;
+
     this.ctx = ctx;
     try {
       this.out = ctx.createGain();
@@ -190,6 +210,7 @@ export class MusicPlayer {
       this.reportPlaybackIssue("output bus", error);
       return false;
     }
+
     // Effect sends are optional fallbacks: playback continues dry, but the degraded sound
     // path is reported instead of being silently swallowed.
     this.sends = {};
@@ -197,9 +218,11 @@ export class MusicPlayer {
     catch (error) { this.sends.reverb = null; this.reportPlaybackIssue("reverb send", error); }
     try { this.sends.delay = sound.delay(0.42, 0.34, 0.22, this.out); }
     catch (error) { this.sends.delay = null; this.reportPlaybackIssue("delay send", error); }
+
     this.installWatchdogs();
     return true;
   }
+
   get outputGain() {
     if (this.muted) return 0;
     const sound = getSOUND();
@@ -208,6 +231,7 @@ export class MusicPlayer {
     const duck = this.menuMode && !this.preview ? MENU_DUCK : 1;
     return perceptualVolume(this.volume) * MUSIC_BUS_GAIN * duck;
   }
+
   setBusGain(value, immediate = false) {
     if (!this.out || !this.ctx) return;
     const param = this.out.gain;
@@ -225,6 +249,7 @@ export class MusicPlayer {
     } catch { /* gone */ }
     param.setTargetAtTime(value, now, 0.05);
   }
+
   setMuted(muted) {
     this.muted = Boolean(muted);
     this.setBusGain(this.outputGain, this.muted);
@@ -232,15 +257,18 @@ export class MusicPlayer {
     // and let play() pick it up from the same beat when sound comes back.
     if (this.muted && this.playing) this.pause();
   }
+
   setMode(mode) {
     const menu = mode === "menu";
     if (this.menuMode === menu) return;
     this.menuMode = menu;
     this.setBusGain(this.outputGain);
   }
+
   syncMasterVolume() {
     this.setBusGain(this.outputGain);
   }
+
   installWatchdogs() {
     if (typeof document === "undefined" || this.watchdogs.length) return;
     const revive = () => {
@@ -256,6 +284,7 @@ export class MusicPlayer {
     document.addEventListener("visibilitychange", () => { if (!document.hidden) revive(); });
     this.watchdogs.push(revive);
   }
+
   // ------------------------------------------------------------------------------------
   // Transport
   // ------------------------------------------------------------------------------------
@@ -269,16 +298,20 @@ export class MusicPlayer {
     if (Number.isFinite(volume)) this.volume = Math.max(0, Math.min(1, volume));
     this.setBusGain(this.outputGain);
   }
+
   play({ preview = false, menu = this.menuMode } = {}) {
     if (!this.enabled) return false;
     if (!this.init()) return false;
     if (this.ctx.state === "suspended") {
       void this.ctx.resume().catch((error) => this.reportPlaybackIssue("audio context resume", error));
     }
+
     this.preview = preview;
     this.menuMode = preview ? false : Boolean(menu);
+
     const restarting = !this.playing;
     this.playing = true;
+
     if (restarting) {
       // Resume from where the transport was paused, so pausing during a run does not restart the
       // piece from bar one every time the player opens a menu.
@@ -286,10 +319,12 @@ export class MusicPlayer {
     } else {
       this.setBusGain(this.outputGain);
     }
+
     this.startTimer();
     this.notify();
     return true;
   }
+
   startFrom(elapsed) {
     const sound = getSOUND();
     if (sound && sound.resume) {
@@ -311,18 +346,22 @@ export class MusicPlayer {
     this.elapsed = elapsed || 0;
     this.setBusGain(this.outputGain, true);
   }
+
   startTimer() {
     clearInterval(this.timer);
     this.timer = setInterval(() => this.tick(), POLL_MS);
     this.tick();
   }
+
   // Beat position the transport is at right now.
   position() {
     if (!this.playing || !this.ctx) return this.pausedAt;
     const beatLength = 60 / this.track.bpm;
     return this.scheduledStartBeat() + Math.max(0, (this.ctx.currentTime - this.songStart) / beatLength);
   }
+
   scheduledStartBeat() { return this.startBeat || 0; }
+
   tick() {
     if (!this.playing || !this.ctx) return;
     const song = this.song;
@@ -330,11 +369,14 @@ export class MusicPlayer {
     const totalBeats = song.bars * 4;
     const beatNow = this.scheduledStartBeat() + (this.ctx.currentTime - this.songStart) / beatLength;
     const beatUntil = Math.min(totalBeats, beatNow + LOOKAHEAD / beatLength);
+
     if (beatUntil > this.scheduledTo) {
       this.scheduleWindow(this.scheduledTo, beatUntil);
       this.scheduledTo = beatUntil;
     }
+
     this.elapsed = Math.max(0, beatNow * beatLength);
+
     // End of piece: loop, or hand over to the next song.
     if (!this.preview && beatNow >= totalBeats - 0.05) {
       this.wrapTrack();
@@ -344,12 +386,14 @@ export class MusicPlayer {
       this.stop();
       return;
     }
+
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
     if (now - this.lastUiUpdate > 250) {
       this.lastUiUpdate = now;
       this.notify();
     }
   }
+
   // Write every event that starts inside [from, to) into the audio clock.
   scheduleWindow(from, to) {
     const song = this.song;
@@ -359,6 +403,7 @@ export class MusicPlayer {
     const at = (beat) => this.songStart + (beat - this.scheduledStartBeat()) * beatLength;
     // Instruments take `when` as an offset from *now*, not an absolute context time.
     const whenAt = (beat) => Math.max(0, at(beat) - this.ctx.currentTime);
+
     for (const layer of song.layers) {
       const voice = VOICES[layer.i] || VOICES.lead;
       for (const note of layer.d) {
@@ -382,15 +427,18 @@ export class MusicPlayer {
       }
     }
   }
+
   // The effects a layer feeds: the lead echoes, the sustaining voices share the room.
   sendFor(layer) {
     if (layer.i === "lead") return this.sends.delay;
     if (layer.i === "pad" || layer.i === "strings") return this.sends.reverb;
     return null;
   }
+
   emit(sound, voice, layer, note, when, beatLength) {
     const send = this.sendFor(layer) || this.out;
     this.voice(sound, voice, layer, note, when, beatLength, send);
+
     // Extra voices in the stack play the same written note, quieter and usually at another
     // octave or interval, which is what turns one line into an arrangement.
     if (!voice.stack) return;
@@ -399,6 +447,7 @@ export class MusicPlayer {
       this.voice(sound, extra, layer, note, when, beatLength, send);
     }
   }
+
   voice(sound, spec, layer, note, when, beatLength, send) {
     const fn = sound[spec.play];
     if (typeof fn !== "function") {
@@ -416,6 +465,7 @@ export class MusicPlayer {
       this.reportPlaybackIssue(`instrument ${spec.play}`, error);
     }
   }
+
   resync() {
     // After a suspend/resume the clock kept running; re-anchor so we do not dump a burst of
     // overdue notes into the present.
@@ -426,6 +476,7 @@ export class MusicPlayer {
     this.startBeat = beat;
     this.scheduledTo = beat;
   }
+
   wrapTrack() {
     if (!this.autoNext) {
       this.startBeat = 0;
@@ -445,6 +496,7 @@ export class MusicPlayer {
     this.elapsed = 0;
     this.notify();
   }
+
   pause() {
     if (!this.playing) return;
     this.pausedAt = this.position();
@@ -454,12 +506,14 @@ export class MusicPlayer {
     this.silence();
     this.notify();
   }
+
   // Stop scheduling and drop anything already queued, without losing the position.
   silence() {
     const sound = getSOUND();
     if (sound && typeof sound.stopAll === "function") { try { sound.stopAll(); } catch { /* noop */ } }
     this.setBusGain(0, true);
   }
+
   stop() {
     this.playing = false;
     this.preview = false;
@@ -470,9 +524,11 @@ export class MusicPlayer {
     this.silence();
     this.notify();
   }
+
   halt() {
     this.stop();
   }
+
   select(id) {
     const index = TRACKS.findIndex((candidate) => candidate.id === id);
     if (index < 0) return;
@@ -488,6 +544,7 @@ export class MusicPlayer {
     }
     this.notify();
   }
+
   next() {
     this.trackIndex = (this.trackIndex + 1) % TRACKS.length;
     this.song = SONGS[this.trackIndex];
@@ -501,6 +558,7 @@ export class MusicPlayer {
     }
     this.notify();
   }
+
   dispose() {
     clearInterval(this.timer);
     this.timer = 0;

@@ -15,7 +15,10 @@ const base = {
   steep: false,
   upgradeEvery: 3
 };
-const BOSS_CYCLE = ["boss", "obelisk", "hydra"];
+
+const BOSS_CYCLE = ["boss", "obelisk", "hydra", "eclipse", "chronarch"];
+const EARLY_BOSS_CYCLE = ["boss", "obelisk", "hydra"];
+const LATE_BOSS_CYCLE = ["boss", "obelisk", "hydra", "eclipse", "chronarch"];
 const BOSS_META = {
   boss: {
     name: "VECTOR WARDEN",
@@ -41,14 +44,38 @@ const BOSS_META = {
     subtitle: "Phase-blinking helix brooder",
     color: "#3effc8",
   },
+  eclipse: {
+    name: "UMBRA ENGINE",
+    altName: "TOTALITY ENGINE",
+    signal: "ECLIPSE SIGNATURE",
+    defeat: "ECLIPSE BROKEN",
+    subtitle: "Dark-core fan volleys and drifting mine rings",
+    color: "#a275ff",
+  },
+  chronarch: {
+    name: "CHRONARCH",
+    altName: "PARADOX CHRONARCH",
+    signal: "CHRONO DISTORTION",
+    defeat: "TIMELINE RESTORED",
+    subtitle: "Blink strikes and time-slice barrages",
+    color: "#5edcff",
+  },
 };
+
 function isBossKind(kind) {
-  return kind === "boss" || kind === "obelisk" || kind === "hydra";
+  return BOSS_CYCLE.includes(kind);
 }
-function bossForEncounter(index) {
+
+function bossForEncounter(index, wave = 0) {
   const safe = Math.max(0, Math.floor(index));
-  return BOSS_CYCLE[safe % BOSS_CYCLE.length];
+  // The first four boss encounters teach the classic trio. Two new signatures enter
+  // only after a long run; once introduced, the full roster rotates from encounter seven.
+  if (safe === 4) return "eclipse";
+  if (safe === 5) return "chronarch";
+  if (safe >= 6 || wave >= 35) return LATE_BOSS_CYCLE[safe % LATE_BOSS_CYCLE.length];
+  return EARLY_BOSS_CYCLE[safe % EARLY_BOSS_CYCLE.length];
 }
+
 const MODES = [
   {
     ...base,
@@ -86,13 +113,18 @@ const MODES = [
   {
     ...base,
     id: "swarm",
-    name: "Swarm Tide",
+    name: "Iron Armada",
     code: "04",
-    accent: "#8affca",
+    accent: "#ff9b67",
     unlockWave: 3,
-    description: "Seventy fast hostiles and wasps at once. Small targets, huge chains.",
-    enemyCap: 70,
-    spawnMult: 0.5
+    description: "Heavy armor columns, bastions, and siege tanks. Fewer targets, much tougher hulls.",
+    enemyCap: 32,
+    spawnMult: 0.82,
+    speedMult: 0.88,
+    enemyHpMult: 1.75,
+    scoreMult: 1.45,
+    bossEvery: 5,
+    steep: true
   },
   {
     ...base,
@@ -101,9 +133,10 @@ const MODES = [
     code: "05",
     accent: "#75caff",
     unlockWave: 5,
-    description: "Sensors offline. Only the light around your hull reveals the grid.",
+    description: "Sensors offline. Darkness also swallows hostile fire and drifting rewards until they enter your light.",
     bossEvery: 5,
-    fog: 245
+    fog: 228,
+    darkEntities: true
   },
   {
     ...base,
@@ -132,11 +165,11 @@ const MODES = [
   {
     ...base,
     id: "hunted",
-    name: "The Hunt",
+    name: "Pursuit Protocol",
     code: "08",
     accent: "#ff5f67",
     unlockWave: 10,
-    description: "An elite Hunter locks onto you every sector. It leads shots and speeds up.",
+    description: "An elite pursuer tracks your route each sector, leads shots, and escalates its speed.",
     hunter: true,
     scoreMult: 1.5
   },
@@ -152,8 +185,39 @@ const MODES = [
     scoreMult: 1.5,
     speedMult: 1.18,
     spawnMult: 0.72
+  },
+  {
+    ...base,
+    id: "siege",
+    name: "Siege Protocol",
+    code: "10",
+    accent: "#ff9a62",
+    unlockWave: 12,
+    description: "Armored lines and breach units press inward; a heavy command boss appears every fourth sector.",
+    bossEvery: 4,
+    enemyCap: 56,
+    spawnMult: 0.82,
+    speedMult: 0.92,
+    scoreMult: 1.35,
+    steep: true
+  },
+  {
+    ...base,
+    id: "rift",
+    name: "Rift Protocol",
+    code: "11",
+    accent: "#b28aff",
+    unlockWave: 15,
+    description: "Unstable formations warp between lanes, mixing fast flankers with weaving fire.",
+    enemyCap: 54,
+    spawnMult: 0.76,
+    speedMult: 1.12,
+    scoreMult: 1.6,
+    fog: 210,
+    steep: true
   }
 ];
+
 const MODE_MAP = Object.fromEntries(MODES.map((mode) => [mode.id, mode]));
 const CUSTOM_MODE = {
   ...base,
@@ -165,20 +229,25 @@ const CUSTOM_MODE = {
   custom: true,
   upgradeEvery: 2
 };
+
 function getModeConfig(mode) {
   return mode === "custom" ? CUSTOM_MODE : (MODE_MAP[mode] || MODE_MAP.survival);
 }
+
 const MODE_LABELS = Object.fromEntries(
   [...MODES, CUSTOM_MODE].map((mode) => [mode.id, mode.name])
 );
+
 function enemyKindFor(mode, wave, roll) {
   const cfg = getModeConfig(mode);
   const w = cfg.steep ? wave + 2 : wave;
   switch (mode) {
     case "swarm":
-      if (w >= 4 && roll > 0.92) return "splitter";
-      if (w >= 2 && roll > 0.72) return "wasp";
-      return roll > 0.36 ? "mini" : "chaser";
+      if (roll > 0.80) return "bastion";
+      if (roll > 0.58) return "tank";
+      if (roll > 0.39) return "bomber";
+      if (roll > 0.20) return "shooter";
+      return w >= 5 ? "lancer" : "darter";
     case "storm":
       if (roll > 0.84) return "tank";
       if (roll > 0.68) return "bomber";
@@ -202,6 +271,20 @@ function enemyKindFor(mode, wave, roll) {
     case "hunted":
       if (roll > 0.72) return "wasp";
       return roll > 0.38 ? "darter" : "chaser";
+    case "siege":
+      if (roll > 0.91) return "bastion";
+      if (roll > 0.80) return "lancer";
+      if (roll > 0.68) return "tank";
+      if (roll > 0.54) return "shooter";
+      if (roll > 0.37) return "leech";
+      return roll > 0.18 ? "chaser" : "darter";
+    case "rift":
+      if (roll > 0.90) return "weaver";
+      if (roll > 0.78) return "ricochet";
+      if (roll > 0.65) return "lancer";
+      if (roll > 0.48) return "orbiter";
+      if (roll > 0.30) return "wasp";
+      return roll > 0.12 ? "leech" : "chaser";
     case "precision":
       if (roll > 0.82) return "mender";
       if (roll > 0.6) return "sniper";
@@ -220,6 +303,7 @@ function enemyKindFor(mode, wave, roll) {
       return "chaser";
   }
 }
+
 export {
   BOSS_CYCLE,
   BOSS_META,

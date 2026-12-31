@@ -1,7 +1,10 @@
 // feedback.js — Small UI helpers: toasts, icons, announcements, formatting.
+
 import { $, SHIP_MAP, copy, defaultSettings, escapeHTML, music, musicPrefsCache, settings, shop, state, toastEl } from "./core.js";
 import { uiAudio } from "./audio.js";
 import { saveSettingsDoc } from "./storage.js";
+
+
 /* ------------------------------------------------------------------ */
 /* Icons and small shared templates                                    */
 /* ------------------------------------------------------------------ */
@@ -39,6 +42,7 @@ const shipDot = (shipId) => {
   return `<i class="score-ship" style="color:${ship.color};background:${ship.color}" title="${escapeHTML(ship.name)}"></i>`;
 };
 const modeClass = (mode) => mode === "blitz" ? "mode-badge--blitz" : ["overdrive", "precision"].includes(mode) ? "mode-badge--overdrive" : mode === "custom" ? "mode-badge--custom" : "";
+
 function toast(message, tone = "") {
   if (!toastEl) return;
   const item = document.createElement("div");
@@ -58,12 +62,14 @@ function toast(message, tone = "") {
     window.setTimeout(() => item.remove(), 250);
   }, 2400);
 }
+
 function announce(message) {
   const live = $("#status-live");
   if (!live) return;
   live.textContent = "";
   requestAnimationFrame(() => { live.textContent = message; });
 }
+
 function changedSettingsCount() {
   let count = 0;
   for (const [key, value] of Object.entries(defaultSettings)) {
@@ -71,9 +77,11 @@ function changedSettingsCount() {
   }
   return count;
 }
+
 function persistSettings() {
   saveSettingsDoc({ prefs: settings, mode: state.selectedMode, muted: state.muted, volume: uiAudio.getVolume() });
 }
+
 // Push only what actually changed. A blanket configure() on every settings write used to
 // restart the current song from zero whenever any unrelated switch was toggled.
 function syncMusicPreferences({ force = false } = {}) {
@@ -91,4 +99,6 @@ function syncMusicPreferences({ force = false } = {}) {
   Object.assign(musicPrefsCache, next);
   music.configure(patch);
 }
+
+
 export { announce, changedSettingsCount, icon, modeClass, persistSettings, shipDot, syncMusicPreferences, toast };
