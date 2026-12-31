@@ -104,3 +104,40 @@
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+/* Added catalog controls and dialogs use the same restrained motion language. */
+.featured-card,.tool-tile,.group-section,.detail-sheet{
+  transition:grid-template-columns var(--hub-motion-duration) cubic-bezier(.22,1,.36,1),gap var(--hub-motion-duration) ease,padding var(--hub-motion-duration) ease,border-color var(--hub-motion-duration) ease,background var(--hub-motion-duration) ease,box-shadow var(--hub-motion-duration) ease,transform var(--hub-motion-duration) cubic-bezier(.22,1,.36,1),opacity var(--hub-motion-duration) ease;
+}
+.tag-pill,.group-section__count,.status-pill,.preview-badge{
+  transition:color var(--hub-motion-duration) ease,background-color var(--hub-motion-duration) ease,border-color var(--hub-motion-duration) ease,opacity var(--hub-motion-duration) ease,transform var(--hub-motion-duration) ease;
+}
+.hub-setting select,.hub-setting input,.hub-setting__range output,.hub-settings__close{
+  transition:background-color var(--hub-motion-duration) ease,border-color var(--hub-motion-duration) ease,color var(--hub-motion-duration) ease,box-shadow var(--hub-motion-duration) ease,transform var(--hub-motion-duration) ease;
+}
+@keyframes hub-dialog-open{
+  from{opacity:0;transform:translate3d(0,12px,0) scale(.985)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.hub-settings-dialog[open],.hub-backup-dialog[open],.shortcuts-dialog[open],.change-log-dialog[open],.screenshot-viewer[open]{animation:hub-dialog-open 240ms cubic-bezier(.22,1,.36,1) both}
+.hub-settings-dialog[open] .hub-settings__group{animation:hub-rise-in 320ms cubic-bezier(.22,1,.36,1) both}
+.hub-settings-dialog[open] .hub-settings__group:nth-child(2){animation-delay:35ms}
+.hub-settings-dialog[open] .hub-settings__group:nth-child(3){animation-delay:70ms}
+.hub-settings__close:hover{transform:rotate(90deg)}
+@media (hover:none){.hub-settings__close:hover{transform:none}}
+
+/* Motion for newer settings/back-up windows follows the same gentle entrance as the catalog cards. */
+.hub-settings-dialog[open] .hub-settings__header,
+.hub-backup-dialog[open] .hub-backup__header,
+.hub-backup-dialog[open] .hub-backup__grid,
+.hub-backup-dialog[open] .hub-backup__actions,
+.hub-backup-dialog[open] .hub-backup__status {
+  animation:hub-rise-in 340ms cubic-bezier(.22,1,.36,1) both;
+}
+.hub-backup-dialog[open] .hub-backup__grid { animation-delay:35ms; }
+.hub-backup-dialog[open] .hub-backup__actions { animation-delay:70ms; }
+.hub-settings-dialog[open] .hub-settings__backup,
+.hub-settings-dialog[open] .hub-settings__status {
+  animation:hub-rise-in 340ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay:90ms;
+}

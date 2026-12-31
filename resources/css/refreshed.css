@@ -7,8 +7,8 @@
   --line-soft: rgba(166, 184, 220, .13);
   --line-strong: rgba(111, 231, 205, .34);
   --text-primary: #f3f6ff;
-  --text-secondary: #b2bfd4;
-  --text-muted: #7e8ba2;
+  --text-secondary: #c1d6f5;
+  --text-muted: #a5c5f3;
   --accent-primary: #7c8cff;
   --accent-secondary: #bc82ff;
   --accent-mint: #6fe7cd;
@@ -212,8 +212,8 @@ body.theme-light {
   --line-soft: rgba(36, 52, 84, .12);
   --line-strong: rgba(87, 111, 219, .28);
   --text-primary: #172238;
-  --text-secondary: #53617a;
-  --text-muted: #7b879d;
+  --text-secondary: #385b8d;
+  --text-muted: #45699f;
   --shadow-soft: 0 22px 60px rgba(44, 63, 103, .11);
   --shadow-card: 0 10px 28px rgba(44, 63, 103, .08);
   background:
@@ -385,6 +385,7 @@ body.theme-light .tool-preview-image-wrap, body.theme-light .tool-tile__preview-
   min-width: 0;
 }
 .section-switcher { display: none !important; }
+.documentaries-link[aria-pressed="true"] { border-color: rgba(145,167,255,.55); background: linear-gradient(135deg,rgba(124,140,255,.24),rgba(111,231,205,.12)); }
 .compact-controls {
   display: flex !important;
   width: auto;
@@ -866,8 +867,8 @@ body.theme-light .top-bar:not(.is-collapsed) {
   line-height: 1.2;
 }
 /* Visual finish: crisp focus, gentle lift, and stronger text contrast. */
-:root { --text-muted: #94a2b8; }
-body.theme-light { --text-muted: #64748b; }
+:root { --text-muted: #a5c5f3; }
+body.theme-light { --text-muted: #45699f; }
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 3px solid var(--accent-mint);
   outline-offset: 3px;

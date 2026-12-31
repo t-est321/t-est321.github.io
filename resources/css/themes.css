@@ -18,6 +18,7 @@ body.theme-light .hero-panel__badge,
 body.theme-light .tag-pill,
 body.theme-light .status-pill,
 body.theme-light .counter-pill{background:rgba(255,255,255,0.8)}
+body.theme-light .desktop-optimized-badge{color:#0f6654;border-color:rgba(15,117,92,.28);background:linear-gradient(135deg,rgba(28,178,145,.13),rgba(82,127,224,.11));}
 body.theme-light .hero-panel__grid{
   background:
     linear-gradient(90deg,rgba(49,82,147,0.08) 1px,transparent 1px),
