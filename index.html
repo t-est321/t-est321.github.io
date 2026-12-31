@@ -4,23 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="application-name" content="Size Hub">
-<meta name="information" content="Size Hub · 26 browser-based programs · Responsive browser apps · English and Russian">
-<meta name="description" content="Explore 26 browser-based programs for chess, games, scanning, archives, storage, development, encoding, and creative tools, with English and Russian interfaces.">
+<meta name="information" content="Size Hub · 28 browser-based programs · Responsive browser apps · English and Russian">
+<meta name="description" content="Explore 28 browser-based programs for chess, games, scanning, archives, storage, development, encoding, and creative tools, with English and Russian interfaces.">
 <meta name="theme-color" content="#090d18">
 <link rel="icon" type="image/svg+xml" href="resources/icons/size-hub.svg" sizes="any">
-<title>Size Hub — 26 browser programs for games, scanning, storage, archives, and development</title>
+<title>Size Hub — 28 browser programs for games, scanning, storage, archives, and development</title>
 <link rel="stylesheet" href="resources/css/base.css">
 <link rel="stylesheet" href="resources/css/layout.css">
-<link rel="stylesheet" href="resources/css/components.css?v=20260830-8.6.5">
-<link rel="stylesheet" href="resources/css/animations.css">
+<link rel="stylesheet" href="resources/css/components.css?v=20260830-8.7.2">
+<link rel="stylesheet" href="resources/css/animations.css?v=20260830-8.7.4">
 <link rel="stylesheet" href="resources/css/themes.css">
 <link rel="stylesheet" href="resources/css/mobile.css">
-<link rel="stylesheet" href="resources/css/refreshed.css?v=20260830-8.6.6">
+<link rel="stylesheet" href="resources/css/refreshed.css?v=20260830-8.7.2">
 <link rel="stylesheet" href="resources/css/preview-size.css">
 <link rel="stylesheet" href="resources/css/description-toggle.css">
 <link rel="stylesheet" href="resources/css/screenshot-viewer.css">
+<link rel="stylesheet" href="resources/css/hub_personalization.css?v=20260830-8.7.5">
 <noscript>
-<style>    html,body{min-height:100%;}
+<style>
+    html,body{min-height:100%;}
     body{overflow:hidden!important;}
     .noscript-notice{position:fixed!important;inset:0!important;z-index:2147483647!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(1rem,3vw,2rem)!important;width:100vw!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:clamp(1.25rem,6vw,5rem)!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 18% 10%,rgba(255,199,121,.12),transparent 36rem),#080d18!important;box-shadow:none!important;overflow:auto!important;}
     .noscript-notice__icon{flex:0 0 3rem!important;width:3rem!important;height:3rem!important;font-size:1.5rem!important;}
@@ -28,7 +30,8 @@
     .noscript-notice__title{font-size:clamp(1.5rem,4vw,2.4rem)!important;line-height:1.15!important;}
     .noscript-notice__text{font-size:clamp(1rem,2vw,1.2rem)!important;line-height:1.7!important;}
     @media(max-width:560px){.noscript-notice{align-items:flex-start!important;flex-direction:column!important;justify-content:center!important;padding:1.35rem!important;}}
-</style></noscript>
+</style>
+</noscript>
 </head>
 <body class="theme-dark">
 <noscript>
@@ -63,6 +66,10 @@
           <button class="language-switcher__button is-active" data-language="en">EN</button>
         <button class="language-switcher__button" data-language="ru">RU</button>
       </div>
+      <button class="icon-button documentaries-link" id="documentariesLink" type="button" aria-label="Documentaries" aria-pressed="false" title="Documentaries">
+        <span class="compact-control-icon" aria-hidden="true">▤</span>
+        <span class="compact-control-label" id="documentariesLinkLabel">Documentaries</span>
+      </button>
       <button class="icon-button" id="themeToggleButton" type="button" aria-label="Dark theme" aria-keyshortcuts="T">
           <span class="compact-control-icon" aria-hidden="true">◐</span>
           <span id="themeToggleLabel" class="compact-control-label">Dark theme</span>
@@ -71,6 +78,14 @@
           <span class="compact-control-icon" aria-hidden="true">☆</span>
           <span id="favoritesOnlyLabel" class="compact-control-label">Favorites only</span>
           <span class="counter-pill" id="favoritesCounter">0</span>
+        </button>
+        <button class="icon-button" id="changeLogButton" type="button" aria-label="Change log" aria-haspopup="dialog" aria-controls="changeLogDialog">
+          <span class="compact-control-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.7l3.2 1.9"/></svg></span>
+          <span id="changeLogButtonLabel" class="compact-control-label">Change Log</span>
+        </button>
+        <button class="icon-button" id="hubSettingsButton" type="button" aria-label="Site settings" aria-haspopup="dialog" aria-controls="hubSettingsDialog">
+          <span class="compact-control-icon" aria-hidden="true">⚙</span>
+          <span id="hubSettingsButtonLabel" class="compact-control-label">Settings</span>
         </button>
         <button class="icon-button toolbar-mobile-toggle" id="toolbarMobileToggleButton" type="button" aria-label="Show filters" aria-keyshortcuts="Shift+F" aria-controls="toolbarPanel" aria-expanded="false" aria-pressed="false">
           <span class="compact-control-icon" aria-hidden="true">☷</span>
@@ -99,6 +114,12 @@
   </header>
 </div>
 <main class="page-shell">
+  <section class="featured-row-panel is-hidden" id="favoritesRowPanel" hidden>
+    <div class="featured-row-panel__header">
+      <div><h2 class="featured-row-panel__title" id="favoritesTitle">Your favorites programs</h2></div>
+    </div>
+    <div class="featured-row" id="favoritesRow"></div>
+  </section>
   <section class="featured-row-panel is-hidden" id="featuredRowPanel" hidden>
     <div class="featured-row-panel__header">
       <div>
@@ -109,15 +130,12 @@
         <div class="status-strip">
           <span class="status-pill" id="featuredHintPill">UI screenshots</span>
         </div>
+        <button class="button button--ghost featured-toggle" id="featuredToggleButton" type="button" aria-controls="featuredRow" aria-expanded="true">
+          <span aria-hidden="true">⌄</span><span id="featuredToggleLabel">Collapse</span>
+        </button>
       </div>
     </div>
     <div class="featured-row" id="featuredRow"></div>
-  </section>
-  <section class="featured-row-panel is-hidden" id="favoritesRowPanel" hidden>
-    <div class="featured-row-panel__header">
-      <div><h2 class="featured-row-panel__title" id="favoritesTitle">Your favorites programs</h2></div>
-    </div>
-    <div class="featured-row" id="favoritesRow"></div>
   </section>
   <section class="toolbar-panel" id="toolbarPanel">
     <div class="toolbar-panel__main-row">
@@ -171,6 +189,69 @@
 </main>
 <p id="storageManagerVisibilityStatus" class="screen-reader-only" role="status" aria-live="polite" aria-atomic="true"></p>
 <div class="toolbar-overlay is-hidden" id="toolbarOverlay"></div>
+<dialog class="hub-settings-dialog" id="hubSettingsDialog" aria-labelledby="hubSettingsTitle" aria-describedby="hubSettingsDescription">
+  <div class="hub-settings__shell">
+    <header class="hub-settings__header">
+      <div><p class="hub-settings__eyebrow"><span class="hub-locale-en" lang="en">SIZE HUB · PERSONALIZE</span><span class="hub-locale-ru" lang="ru">SIZE HUB · ПЕРСОНАЛИЗАЦИЯ</span></p><h2 id="hubSettingsTitle"><span class="hub-locale-en" lang="en">Site settings</span><span class="hub-locale-ru" lang="ru">Настройки сайта</span></h2><p id="hubSettingsDescription"><span class="hub-locale-en" lang="en">Personalize the catalog. Changes are saved in this browser.</span><span class="hub-locale-ru" lang="ru">Настройте каталог. Изменения сохраняются в этом браузере.</span></p></div>
+      <button class="hub-settings__close" id="hubSettingsCloseButton" type="button" aria-label="Close settings">×</button>
+    </header>
+    <div class="hub-settings__groups">
+<section class="hub-settings__group"><h3><span class="hub-locale-en" lang="en">Appearance</span><span class="hub-locale-ru" lang="ru">Внешний вид</span></h3><div class="hub-settings__fields"><label class="hub-setting" for="hubSetting_theme"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Theme</span><span class="hub-locale-ru" lang="ru">Тема</span></span><select id="hubSetting_theme" data-setting-key="theme"><option value="dark" selected data-en="Dark" data-ru="Тёмная">Dark</option><option value="light" data-en="Light" data-ru="Светлая">Light</option><option value="system" data-en="System" data-ru="Системная">System</option></select></label><label class="hub-setting hub-setting--color" for="hubSetting_backgroundColor"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Background color</span><span class="hub-locale-ru" lang="ru">Цвет фона</span></span><input id="hubSetting_backgroundColor" data-setting-key="backgroundColor" type="color" value="#090d18"></label><label class="hub-setting hub-setting--color" for="hubSetting_accentColor"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Primary accent</span><span class="hub-locale-ru" lang="ru">Основной акцент</span></span><input id="hubSetting_accentColor" data-setting-key="accentColor" type="color" value="#7c8cff"></label><label class="hub-setting hub-setting--color" for="hubSetting_secondaryColor"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Secondary accent</span><span class="hub-locale-ru" lang="ru">Вторичный акцент</span></span><input id="hubSetting_secondaryColor" data-setting-key="secondaryColor" type="color" value="#6fe7cd"></label><label class="hub-setting hub-setting--color" for="hubSetting_surfaceColor"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Panel color</span><span class="hub-locale-ru" lang="ru">Цвет панелей</span></span><input id="hubSetting_surfaceColor" data-setting-key="surfaceColor" type="color" value="#151e30"></label><label class="hub-setting hub-setting--color" for="hubSetting_textColor"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Text color</span><span class="hub-locale-ru" lang="ru">Цвет текста</span></span><input id="hubSetting_textColor" data-setting-key="textColor" type="color" value="#f3f6ff"></label><label class="hub-setting hub-setting--color" for="hubSetting_mutedTextColor"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Muted text</span><span class="hub-locale-ru" lang="ru">Приглушённый текст</span></span><input id="hubSetting_mutedTextColor" data-setting-key="mutedTextColor" type="color" value="#a9c8ff"></label><label class="hub-setting" for="hubSetting_fontFamily"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Font family</span><span class="hub-locale-ru" lang="ru">Шрифт</span></span><select id="hubSetting_fontFamily" data-setting-key="fontFamily"><option value="system" selected data-en="System" data-ru="Системный">System</option><option value="geometric" data-en="Geometric" data-ru="Геометрический">Geometric</option><option value="mono" data-en="Monospace" data-ru="Моноширинный">Monospace</option><option value="serif" data-en="Serif" data-ru="С засечками">Serif</option><option value="rounded" data-en="Rounded" data-ru="Скруглённый">Rounded</option><option value="condensed" data-en="Condensed" data-ru="Узкий">Condensed</option></select></label><label class="hub-setting" for="hubSetting_fontScale"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Text scale</span><span class="hub-locale-ru" lang="ru">Масштаб текста</span></span><select id="hubSetting_fontScale" data-setting-key="fontScale"><option value="0.9" data-en="90%" data-ru="90%">90%</option><option value="1" selected data-en="100%" data-ru="100%">100%</option><option value="1.1" data-en="110%" data-ru="110%">110%</option><option value="1.2" data-en="120%" data-ru="120%">120%</option></select></label><label class="hub-setting" for="hubSetting_panelOpacity"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Panel opacity</span><span class="hub-locale-ru" lang="ru">Непрозрачность панелей</span></span><span class="hub-setting__range"><input id="hubSetting_panelOpacity" data-setting-key="panelOpacity" type="range" min="45" max="100" step="1" value="88"><output data-setting-output="panelOpacity">88%</output></span></label><label class="hub-setting hub-setting--check" for="hubSetting_disableBlur"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Disable background blur</span><span class="hub-locale-ru" lang="ru">Отключить размытие фона</span></span><input id="hubSetting_disableBlur" data-setting-key="disableBlur" type="checkbox"></label><label class="hub-setting" for="hubSetting_backgroundStyle"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Background effect</span><span class="hub-locale-ru" lang="ru">Эффект фона</span></span><select id="hubSetting_backgroundStyle" data-setting-key="backgroundStyle"><option value="glow" selected data-en="Soft glow" data-ru="Мягкое свечение">Soft glow</option><option value="grid" data-en="Fine grid" data-ru="Тонкая сетка">Fine grid</option><option value="dots" data-en="Dots" data-ru="Точки">Dots</option><option value="solid" data-en="Solid" data-ru="Однотонный">Solid</option></select></label><label class="hub-setting" for="hubSetting_backgroundIntensity"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Background intensity</span><span class="hub-locale-ru" lang="ru">Интенсивность фона</span></span><span class="hub-setting__range"><input id="hubSetting_backgroundIntensity" data-setting-key="backgroundIntensity" type="range" min="0" max="40" value="18"><output data-setting-output="backgroundIntensity">18</output></span></label><label class="hub-setting" for="hubSetting_cornerRadius"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Corner radius</span><span class="hub-locale-ru" lang="ru">Скругление углов</span></span><select id="hubSetting_cornerRadius" data-setting-key="cornerRadius"><option value="0" data-en="Square" data-ru="Квадратное">Square</option><option value="10" data-en="Subtle" data-ru="Лёгкое">Subtle</option><option value="18" selected data-en="Rounded" data-ru="Скруглённое">Rounded</option><option value="26" data-en="Pill-like" data-ru="Сильно скруглённое">Pill-like</option></select></label></div></section><section class="hub-settings__group"><h3><span class="hub-locale-en" lang="en">Layout</span><span class="hub-locale-ru" lang="ru">Макет</span></h3><div class="hub-settings__fields"><label class="hub-setting" for="hubSetting_contentWidth"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Content width</span><span class="hub-locale-ru" lang="ru">Ширина содержимого</span></span><select id="hubSetting_contentWidth" data-setting-key="contentWidth"><option value="1120" data-en="1120 px" data-ru="1120 px">1120 px</option><option value="1280" data-en="1280 px" data-ru="1280 px">1280 px</option><option value="1440" selected data-en="1440 px" data-ru="1440 px">1440 px</option><option value="full" data-en="Full width" data-ru="На всю ширину">Full width</option></select></label><label class="hub-setting" for="hubSetting_density"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Layout density</span><span class="hub-locale-ru" lang="ru">Плотность интерфейса</span></span><select id="hubSetting_density" data-setting-key="density"><option value="comfortable" selected data-en="Comfortable" data-ru="Свободная">Comfortable</option><option value="compact" data-en="Compact" data-ru="Компактная">Compact</option></select></label><label class="hub-setting" for="hubSetting_catalogColumns"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Program columns</span><span class="hub-locale-ru" lang="ru">Колонки программ</span></span><select id="hubSetting_catalogColumns" data-setting-key="catalogColumns"><option value="auto" selected data-en="Auto" data-ru="Авто">Auto</option><option value="2" data-en="2 columns" data-ru="2 колонки">2 columns</option><option value="3" data-en="3 columns" data-ru="3 колонки">3 columns</option><option value="4" data-en="4 columns" data-ru="4 колонки">4 columns</option></select></label><label class="hub-setting" for="hubSetting_previewSize"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Preview size</span><span class="hub-locale-ru" lang="ru">Размер превью</span></span><select id="hubSetting_previewSize" data-setting-key="previewSize"><option value="small" data-en="Small" data-ru="Маленький">Small</option><option value="medium" selected data-en="Medium" data-ru="Средний">Medium</option><option value="large" data-en="Large" data-ru="Большой">Large</option></select></label><label class="hub-setting hub-setting--check" for="hubSetting_showScreenshots"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Show screenshots</span><span class="hub-locale-ru" lang="ru">Показывать скриншоты</span></span><input id="hubSetting_showScreenshots" data-setting-key="showScreenshots" type="checkbox" checked></label><label class="hub-setting hub-setting--check" for="hubSetting_showIcons"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Show program icons</span><span class="hub-locale-ru" lang="ru">Показывать значки программ</span></span><input id="hubSetting_showIcons" data-setting-key="showIcons" type="checkbox" checked></label><label class="hub-setting hub-setting--check" for="hubSetting_showDescriptions"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Show descriptions</span><span class="hub-locale-ru" lang="ru">Показывать описания</span></span><input id="hubSetting_showDescriptions" data-setting-key="showDescriptions" type="checkbox" checked></label><label class="hub-setting hub-setting--check" for="hubSetting_showStatuses"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Show status badges</span><span class="hub-locale-ru" lang="ru">Показывать статусы</span></span><input id="hubSetting_showStatuses" data-setting-key="showStatuses" type="checkbox" checked></label><label class="hub-setting hub-setting--check" for="hubSetting_showTags"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Show card tags</span><span class="hub-locale-ru" lang="ru">Показывать теги карточек</span></span><input id="hubSetting_showTags" data-setting-key="showTags" type="checkbox" checked></label><label class="hub-setting hub-setting--check" for="hubSetting_showItemCounts"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Show item counts</span><span class="hub-locale-ru" lang="ru">Показывать количество элементов</span></span><input id="hubSetting_showItemCounts" data-setting-key="showItemCounts" type="checkbox" checked></label><label class="hub-setting" for="hubSetting_previewFit"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Screenshot fit</span><span class="hub-locale-ru" lang="ru">Вписывание скриншота</span></span><select id="hubSetting_previewFit" data-setting-key="previewFit"><option value="cover" data-en="Fill frame" data-ru="Заполнить рамку">Fill frame</option><option value="contain" data-en="Fit entire image" data-ru="Показать целиком">Fit entire image</option></select></label><label class="hub-setting" for="hubSetting_catalogSpacing"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Card spacing</span><span class="hub-locale-ru" lang="ru">Расстояние между карточками</span></span><select id="hubSetting_catalogSpacing" data-setting-key="catalogSpacing"><option value="compact" data-en="Compact" data-ru="Компактное">Compact</option><option value="comfortable" data-en="Comfortable" data-ru="Обычное" selected>Comfortable</option><option value="spacious" data-en="Spacious" data-ru="Свободное">Spacious</option></select></label><label class="hub-setting hub-setting--check" for="hubSetting_stickyHeader"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Sticky header</span><span class="hub-locale-ru" lang="ru">Закреплённая шапка</span></span><input id="hubSetting_stickyHeader" data-setting-key="stickyHeader" type="checkbox" checked></label><label class="hub-setting hub-setting--check" for="hubSetting_compactHeader"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Compact header</span><span class="hub-locale-ru" lang="ru">Компактная шапка</span></span><input id="hubSetting_compactHeader" data-setting-key="compactHeader" type="checkbox"></label></div></section><section class="hub-settings__group"><h3><span class="hub-locale-en" lang="en">Behavior</span><span class="hub-locale-ru" lang="ru">Поведение</span></h3><div class="hub-settings__fields"><label class="hub-setting" for="hubSetting_shadowStrength"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Shadow strength</span><span class="hub-locale-ru" lang="ru">Сила теней</span></span><select id="hubSetting_shadowStrength" data-setting-key="shadowStrength"><option value="none" data-en="Off" data-ru="Нет">Off</option><option value="soft" selected data-en="Soft" data-ru="Мягкие">Soft</option><option value="strong" data-en="Strong" data-ru="Выраженные">Strong</option></select></label><label class="hub-setting" for="hubSetting_hoverMotion"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Hover motion</span><span class="hub-locale-ru" lang="ru">Движение при наведении</span></span><select id="hubSetting_hoverMotion" data-setting-key="hoverMotion"><option value="none" data-en="None" data-ru="Нет">None</option><option value="subtle" data-en="Subtle" data-ru="Лёгкое">Subtle</option><option value="lift" selected data-en="Lift" data-ru="Подъём">Lift</option></select></label><label class="hub-setting" for="hubSetting_animationSpeed"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Animation style</span><span class="hub-locale-ru" lang="ru">Анимация</span></span><select id="hubSetting_animationSpeed" data-setting-key="animationSpeed"><option value="off" data-en="Off" data-ru="Выключена">Off</option><option value="reduced" data-en="Reduced" data-ru="Уменьшенная">Reduced</option><option value="standard" selected data-en="Standard" data-ru="Стандартная">Standard</option><option value="quick" data-en="Quick" data-ru="Быстрая">Quick</option></select></label><label class="hub-setting" for="hubSetting_language"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Language</span><span class="hub-locale-ru" lang="ru">Язык</span></span><select id="hubSetting_language" data-setting-key="language"><option value="auto" selected data-en="Browser default" data-ru="По браузеру">Browser default</option><option value="en" data-en="English" data-ru="Английский">English</option><option value="ru" data-en="Russian" data-ru="Русский">Russian</option></select></label><label class="hub-setting hub-setting--check" for="hubSetting_rememberFilters"><span class="hub-setting__label"><span class="hub-locale-en" lang="en">Remember filters</span><span class="hub-locale-ru" lang="ru">З��поминать фильтры</span></span><input id="hubSetting_rememberFilters" data-setting-key="rememberFilters" type="checkbox" checked></label></div></section>
+    </div>
+    <section class="hub-settings__backup" aria-labelledby="hubBackupTitle">
+      <div><h3 id="hubBackupTitle"><span class="hub-locale-en" lang="en">All site data</span><span class="hub-locale-ru" lang="ru">Все данные сайта</span></h3><p><span class="hub-locale-en" lang="en">Choose exactly which browser-storage sections to transfer. Backups can include sensitive or encrypted app data; keep the file private.</span><span class="hub-locale-ru" lang="ru">Выберите, какие разделы хранилища браузера переносить. Копии могут содержать чувствительные или зашифрованные данные приложений — храните файл в безопасном месте.</span></p></div>
+      <div class="hub-settings__backup-actions">
+        <button class="button button--primary" id="exportAllDataButton" type="button"><span class="hub-locale-en" lang="en">Export data…</span><span class="hub-locale-ru" lang="ru">Экспортировать…</span></button>
+        <button class="button button--secondary" id="importAllDataButton" type="button"><span class="hub-locale-en" lang="en">Import data…</span><span class="hub-locale-ru" lang="ru">Импортировать…</span></button>
+        <button class="button button--ghost" id="resetHubSettingsButton" type="button"><span class="hub-locale-en" lang="en">Reset settings</span><span class="hub-locale-ru" lang="ru">Сбросить настройки</span></button>
+      </div>
+      <p class="hub-settings__status" id="hubSettingsStatus" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</dialog>
+<dialog class="hub-backup-dialog" id="hubBackupDialog" aria-labelledby="hubBackupTitleDialog" aria-describedby="hubBackupDescriptionDialog">
+  <div class="hub-backup__shell">
+    <header class="hub-backup__header">
+      <div><p class="hub-settings__eyebrow">SIZE HUB · DATA TRANSFER</p><h2 id="hubBackupTitleDialog"><span class="hub-locale-en" lang="en">Backup and restore</span><span class="hub-locale-ru" lang="ru">Резервная копия и восстановление</span></h2><p id="hubBackupDescriptionDialog"><span class="hub-locale-en" lang="en">Select sections, verify the checksum, and review the transfer size before continuing.</span><span class="hub-locale-ru" lang="ru">Выберите разделы, проверьте контрольную сумму и оценку размера перед продолжением.</span></p></div>
+      <button class="hub-settings__close" id="hubBackupCloseButton" type="button" aria-label="Close backup dialog">×</button>
+    </header>
+    <div class="hub-backup__grid">
+      <fieldset class="hub-backup__section-pick"><legend><span class="hub-locale-en" lang="en">Sections</span><span class="hub-locale-ru" lang="ru">Разделы</span></legend>
+        <label><input type="checkbox" data-backup-section="localStorage" checked><span>LocalStorage</span></label>
+        <label><input type="checkbox" data-backup-section="sessionStorage" checked><span>SessionStorage</span></label>
+        <label><input type="checkbox" data-backup-section="cookies" checked><span><span class="hub-locale-en" lang="en">Readable cookies</span><span class="hub-locale-ru" lang="ru">Доступные cookie</span></span></label>
+        <label><input type="checkbox" data-backup-section="indexedDB" checked><span>IndexedDB</span></label>
+        <p class="hub-backup__hint" id="backupIndexedDBHint"><span class="hub-locale-en" lang="en">Only script-readable cookies can be transferred. HttpOnly cookies are never exposed to this page.</span><span class="hub-locale-ru" lang="ru">Переносятся только доступные JavaScript cookie. HttpOnly-cookie этой странице недоступны.</span></p>
+      </fieldset>
+      <div class="hub-backup__options">
+        <fieldset id="backupChecksumFieldset"><legend><span class="hub-locale-en" lang="en">Integrity checksum (stored in the file)</span><span class="hub-locale-ru" lang="ru">Контрольная сумма (записывается в файл)</span></legend>
+          <label class="hub-backup__control" for="backupChecksumAlgorithm"><span class="hub-locale-en" lang="en">Algorithm</span><span class="hub-locale-ru" lang="ru">Алгоритм</span><select id="backupChecksumAlgorithm"><option value="SHA-256">SHA-256</option><option value="CRC-32">CRC-32</option></select></label>
+        </fieldset>
+        <fieldset id="backupModeFieldset" hidden><legend><span class="hub-locale-en" lang="en">Restore mode</span><span class="hub-locale-ru" lang="ru">Режим восстановления</span></legend>
+          <label class="hub-backup__radio"><input type="radio" name="backupMode" value="merge" checked><span><strong><span class="hub-locale-en" lang="en">Merge</span><span class="hub-locale-ru" lang="ru">Слияние</span></strong><small><span class="hub-locale-en" lang="en">Keep other data; imported keys/records overwrite matching keys.</span><span class="hub-locale-ru" lang="ru">Остальные данные сохраняются; совпадающие ключи/записи перезаписываются.</span></small></span></label>
+          <label class="hub-backup__radio"><input type="radio" name="backupMode" value="replace"><span><strong><span class="hub-locale-en" lang="en">Replace</span><span class="hub-locale-ru" lang="ru">Замена</span></strong><small><span class="hub-locale-en" lang="en">Clear selected sections first, then restore them from this file.</span><span class="hub-locale-ru" lang="ru">Сначала очистить выбранные разделы, затем восстановить их из файла.</span></small></span></label>
+        </fieldset>
+        <div class="hub-backup__file-picker" id="backupImportFilePicker" hidden>
+          <label class="hub-backup__control" for="importAllDataInput"><span class="hub-locale-en" lang="en">Backup file</span><span class="hub-locale-ru" lang="ru">Файл копии</span><input id="importAllDataInput" type="file" accept="application/json,.json"></label>
+          <p class="hub-backup__file-summary" id="backupFileSummary"><span class="hub-locale-en" lang="en">Choose a backup file to inspect it.</span><span class="hub-locale-ru" lang="ru">Выберите файл копии для проверки.</span></p>
+        </div>
+        <div class="hub-backup__file-picker" id="backupExportNamePicker" hidden>
+          <label class="hub-backup__control" for="backupExportFileName"><span class="hub-locale-en" lang="en">File name</span><span class="hub-locale-ru" lang="ru">Имя файла</span><input id="backupExportFileName" type="text" autocomplete="off" spellcheck="false"></label>
+          <p class="hub-backup__file-summary" id="backupExportSummary"><span class="hub-locale-en" lang="en">Prepare the backup to calculate its exact file size.</span><span class="hub-locale-ru" lang="ru">Подготовьте копию, чтобы узнать точный размер файла.</span></p>
+        </div>
+      </div>
+      <section class="hub-backup__quota" aria-labelledby="backupQuotaTitle"><h3 id="backupQuotaTitle"><span class="hub-locale-en" lang="en">Transfer and storage estimate</span><span class="hub-locale-ru" lang="ru">Оценка переноса и квоты памяти</span></h3><p id="backupTransferEstimate" role="status" aria-live="polite"><span class="hub-locale-en" lang="en">Select sections to estimate the data to transfer.</span><span class="hub-locale-ru" lang="ru">Выберите разделы для оценки объёма переноса.</span></p><p class="hub-backup__hint"><span class="hub-locale-en" lang="en">Import compares the restore estimate with the quota reported by this browser on the device where the file is opened. Export cannot inspect a separate destination, such as your phone. This is only a rough browser-storage estimate, not free RAM or total disk space.</span><span class="hub-locale-ru" lang="ru">При импорте объём сравнивается с квотой, которую сообщает браузер именно на устройстве с выбранным файлом. Экспорт не может проверить другое устройство назначения, например телефон. Это приблизительная оценка хранилища браузера, а не свободная ОЗУ или место на всём диске.</span></p></section>
+    </div>
+    <p class="hub-backup__warning" id="backupReplaceWarning" hidden></p>
+    <p class="hub-backup__status" id="hubBackupStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+    <footer class="hub-backup__actions">
+      <button class="button button--ghost" id="hubBackupCancelButton" type="button"><span class="hub-locale-en" lang="en">Cancel</span><span class="hub-locale-ru" lang="ru">Отмена</span></button>
+      <button class="button button--secondary" id="backupPrepareButton" type="button" hidden><span class="hub-locale-en" lang="en">Prepare backup</span><span class="hub-locale-ru" lang="ru">Подготовить копию</span></button>
+      <button class="button button--primary" id="backupDownloadButton" type="button" hidden><span class="hub-locale-en" lang="en">Download backup</span><span class="hub-locale-ru" lang="ru">Скачать копию</span></button>
+      <button class="button button--primary" id="backupApplyButton" type="button" hidden disabled><span class="hub-locale-en" lang="en">Restore selected data</span><span class="hub-locale-ru" lang="ru">Восстановить выбранные данн��е</span></button>
+    </footer>
+  </div>
+</dialog>
 <dialog class="shortcuts-dialog" id="shortcutsDialog" aria-labelledby="shortcutsTitle">
   <div class="shortcuts-dialog__header">
     <div>
@@ -191,6 +272,25 @@
     <div class="shortcuts-list__row"><kbd>Esc</kbd><span id="shortcutEscapeLabel">Close the active panel or menu</span></div>
   </div>
   <p class="shortcuts-dialog__hint" id="shortcutsHelpHint">Press ? at any time to show this list.</p>
+</dialog>
+<dialog class="change-log-dialog" id="changeLogDialog" aria-labelledby="changeLogTitle" aria-describedby="changeLogIntro">
+  <div class="change-log-dialog__header">
+    <div>
+      <p class="change-log-dialog__eyebrow">Size Hub</p>
+      <h2 class="change-log-dialog__title" id="changeLogTitle">Change Log</h2>
+    </div>
+    <button class="icon-button change-log-dialog__close" id="changeLogCloseButton" type="button" aria-label="Close change log">×</button>
+  </div>
+  <p class="change-log-dialog__intro" id="changeLogIntro">A dated summary of recent updates to Size Hub and its programs.</p>
+  <ol class="change-log-list" aria-label="Dated changes">
+    <li class="change-log-list__item">
+      <time class="change-log-list__date" datetime="2026-08-30">2026-08-30</time>
+      <div class="change-log-list__body">
+        <h3 class="change-log-list__title" id="changeLogEntryTitle">Program catalog and editor improvements</h3>
+        <p class="change-log-list__description" id="changeLogEntryDescription">Refreshed descriptions for every program, improved text contrast, added SpectraGrid instructions and import feedback, and refined Mesh Studio line selection and its desktop workspace.</p>
+      </div>
+    </li>
+  </ol>
 </dialog>
 <dialog class="screenshot-viewer" id="screenshotViewerDialog" aria-labelledby="screenshotViewerTitle">
   <div class="screenshot-viewer__header">
@@ -226,5 +326,5 @@
     <button class="button button--primary orbital-cleanup-dialog__clear" id="orbitalCleanupClear" type="button"><span id="orbitalCleanupClearEn" lang="en">Remove obsolete entries</span><span class="orbital-cleanup-dialog__ru" id="orbitalCleanupClearRu" lang="ru">Удалить устаревшие записи</span></button>
   </main>
 </dialog>
-<script src="resources/js/site_links.js?v=20260830-8.5.8"></script><script src="resources/js/tool_data.js?v=20260830-8.6.9"></script><script src="resources/js/cookie_store.js"></script><script src="resources/js/localization.js?v=20260830-8.6.4"></script><script src="resources/js/rendering.js?v=20260830-8.6.0"></script><script src="resources/js/application.js?v=20260830-8.6.4"></script></body>
+<script src="resources/js/site_links.js?v=20260830-8.7.1"></script><script src="resources/js/tool_data.js?v=20260830-8.7.6"></script><script src="resources/js/cookie_store.js"></script><script src="resources/js/localization.js?v=20260830-8.7.2"></script><script src="resources/js/rendering.js?v=20260830-8.7.2"></script><script src="resources/js/site_backup.js?v=20260830-backup-v2"></script><script src="resources/js/application.js?v=20260830-8.7.5"></script></body>
 </html>
