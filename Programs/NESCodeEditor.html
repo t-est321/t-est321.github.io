@@ -128,11 +128,18 @@
     .data-search-controls { display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap; min-width:0; }
     .data-search-controls input[type="text"] { width:min(36vw,260px); min-width:120px; }
     .data-search-status { min-height:1.3em; padding:4px 12px; color:var(--mut); font: .72rem var(--sans); }
-    .data-search-row { display:grid; grid-template-columns:92px minmax(0,1fr) auto; align-items:center; gap:8px; padding:5px 6px; border-bottom:1px solid rgba(148,163,184,.12); }
+    .data-search-row { display:grid; grid-template-columns:92px minmax(130px,auto) minmax(0,1fr) auto; align-items:center; gap:8px; padding:6px; border-bottom:1px solid rgba(148,163,184,.12); }
     .data-search-offset { color:var(--cyan); font-family:var(--mono); }
+    .data-search-kind { width:max-content; max-width:100%; padding:2px 7px; border:1px solid rgba(56,189,248,.28); border-radius:999px; background:rgba(8,145,178,.12); color:#a5f3fc; font: .66rem var(--sans); line-height:1.25; }
     .data-search-preview { min-width:0; overflow:hidden; color:var(--mut); white-space:pre; text-overflow:ellipsis; font-family:var(--mono); }
     .data-search-jump { min-width:54px; padding:3px 7px; font-size:.68rem; }
-    @media(max-width:600px){.data-search-controls{justify-content:flex-start;width:100%}.data-search-controls input[type="text"]{flex:1 1 150px;width:auto;min-width:0}.diff-columns,.diff-row{grid-template-columns:68px 42px 42px minmax(48px,1fr) 48px;gap:3px;font-size:.62rem}.diff-revert-byte{min-width:46px;padding:3px 4px;font-size:.58rem}.data-search-row{grid-template-columns:72px minmax(0,1fr) auto;gap:5px}.data-search-jump{min-width:46px;padding:3px 4px;font-size:.62rem}}
+    .data-search-section { padding:7px 10px; border-bottom:1px solid rgba(148,163,184,.2); background:rgba(56,189,248,.045); }
+    .data-search-section strong { color:var(--txt); font-size:.74rem; }
+    .data-search-section small { display:block; margin-top:2px; color:var(--dim); font-size:.66rem; line-height:1.4; }
+    .data-search-row--tile .data-search-preview { display:flex; align-items:center; gap:8px; }
+    .data-search-tile-preview { flex:none; width:40px; height:40px; image-rendering:pixelated; border:1px solid var(--bdr); border-radius:4px; background:#070a10; }
+    .data-search-auto-note { margin:8px 10px; padding:7px 9px; border:1px solid rgba(245,158,11,.28); border-radius:6px; color:#fcd34d; background:rgba(245,158,11,.07); font-size:.68rem; line-height:1.45; }
+    @media(max-width:600px){.data-search-controls{justify-content:flex-start;width:100%}.data-search-controls input[type="text"]{flex:1 1 150px;width:auto;min-width:0}.diff-columns,.diff-row{grid-template-columns:68px 42px 42px minmax(48px,1fr) 48px;gap:3px;font-size:.62rem}.diff-revert-byte{min-width:46px;padding:3px 4px;font-size:.58rem}.data-search-row{grid-template-columns:72px minmax(105px,auto) minmax(0,1fr) auto;gap:5px;font-size:.66rem}.data-search-kind{white-space:normal}.data-search-jump{min-width:46px;padding:3px 4px;font-size:.62rem}}
     .side { display: flex; flex-direction: column; gap: 10px; }
     .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 10px; font-family: var(--mono); font-size: .74rem; }
     .stat { background: rgba(14,19,29,.65); border: 1px solid var(--bdr); border-radius: 6px; padding: 6px 8px; transition: border-color .2s var(--ease); }
@@ -296,7 +303,9 @@
     .help-tip { margin:0 16px 15px; padding:8px 10px; border-radius:7px; color:#cbd5e1; background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.16); font-size:.7rem; line-height:1.45; }
     @media(max-width:680px) { .help-grid { grid-template-columns:1fr; } .help-dialog { max-height:88vh; } }
     @media(max-width:420px) { .help-head { padding:11px; } .help-grid { padding:10px; } .help-context { margin:10px 10px 0; } .shortcut-list>div { grid-template-columns:1fr; gap:2px; } .keymap-row { grid-template-columns:52px minmax(0,1fr) auto; } .keymap-row .keymap-clear { grid-column:3; } .help-tip { margin:0 10px 10px; } }
-</style><link rel="icon" type="image/svg+xml" href="../resources/icons/nes-code-editor.svg" sizes="any">
+</style>
+  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/nes-code-editor.svg" sizes="any">
 </head>
 <body>
   <div class="bg"><div class="grid-bg"></div></div>
@@ -594,9 +603,11 @@
           <div class="row">
             <select id="memTarget">
               <option value="ram">CPU RAM ($0000–$07FF / 2048B)</option>
+              <option value="sram">Work/Battery SRAM ($6000–$7FFF / 8192B)</option>
               <option value="vram">Video Memory VRAM ($2000–$2FFF / 4096B)</option>
               <option value="pal">Video Palette RAM ($3F00–$3F1F / 32B)</option>
               <option value="oam">Video Sprite OAM ($00–$FF / 256B)</option>
+              <option value="chr" disabled>CHR-RAM Pattern Memory ($0000–$1FFF)</option>
             </select>
             <select id="ramAutoRefresh">
               <option value="0" selected>Auto: Off</option>
@@ -703,12 +714,13 @@
           <div class="data-search-controls">
             <label class="visually-hidden" for="dataSearchMode">Search format</label>
             <select id="dataSearchMode" disabled aria-label="Search text or hex data"><option value="text">Text / UTF-8</option><option value="hex">Hex bytes</option></select>
-            <input type="text" id="dataSearchInput" placeholder="Text to search" disabled aria-label="Text or hexadecimal byte sequence">
+            <input type="text" id="dataSearchInput" placeholder="Text/hex query for targeted search" disabled aria-label="Text or hexadecimal query for targeted search">
             <label class="chk"><input type="checkbox" id="dataSearchIgnoreCase" checked disabled><span>Ignore case</span></label>
-            <button id="btnDataSearch" disabled>Search</button>
+            <button id="btnDataSearch" type="button" disabled title="Automatically scan the currently loaded NES ROM for text, CHR tiles, and data-table candidates">Auto-scan current NES</button>
+            <button id="btnQuerySearch" type="button" disabled title="Search for the text or hex query entered above">Search query</button>
           </div>
         </div>
-        <div id="dataSearchStatus" class="data-search-status" role="status" aria-live="polite">Load a ROM to search its text and byte data.</div>
+        <div id="dataSearchStatus" class="data-search-status" role="status" aria-live="polite">Load a .NES, then scan ROM data plus the current live RAM snapshot.</div>
         <div class="l-box" id="dataSearchResults" role="list" aria-label="ROM search results"></div>
       </div>
       <div class="view" id="diffView">
@@ -1565,7 +1577,7 @@
         cb: 0, tl: 0, pi: 0, bc: 1, palette: PALETTE_PRESETS[0].slice(), tool: "pen",
         symX: false, symY: false, drawing: false, shapeStart: null, shapeBase: null,
         clipboardTile: null, clipboardSourceBank: null, clipboardSourceTile: null,
-        chrRam: null, pendingMerge: null,
+        chrRam: null, pendingMerge: null, dataScanResults: null,
         roff: 0, rnib: null, rtimer: null, impMode: "ram", strCache: []
       };
       const apu = new Apu();
@@ -1650,9 +1662,42 @@
       }
       apu.onStatus = text => { const node=$("apuStatus"); if(node)node.textContent=text; };
       apu.onMeter = level => { const node=$("apuMeter"); if(node)node.style.width=`${Math.round(level*100)}%`; };
-      if($("masterVolume")) $("masterVolume").oninput=e=>{const value=Math.max(0,Math.min(100,Number(e.target.value)||0));apu.setVolume(value/100);$("masterVolumeValue").textContent=`${value}%`;};
-      document.querySelectorAll("[data-apu-channel]").forEach(input=>input.onchange=e=>apu.setChannelEnabled(e.target.dataset.apuChannel,e.target.checked));
-      document.querySelectorAll("[data-apu-volume]").forEach(input=>input.oninput=e=>{const value=Number(e.target.value)||0;apu.setChannelVolume(e.target.dataset.apuVolume,value/100);const output=e.target.parentElement.querySelector("output");if(output)output.textContent=`${value}%`;});
+      const AUDIO_SETTINGS_KEY="NES_STUDIO_AUDIO_MIXER";
+      function readAudioSettings(){
+        const defaults={enabled:true,master:70,channels:{pulse1:true,pulse2:true,triangle:true,noise:true,dmc:true},volumes:{pulse1:100,pulse2:100,triangle:100,noise:100,dmc:100}};
+        try{
+          const saved=JSON.parse(localStorage.getItem(AUDIO_SETTINGS_KEY)||"null");
+          if(!saved||typeof saved!=="object"||Array.isArray(saved))return defaults;
+          const settings={enabled:typeof saved.enabled==="boolean"?saved.enabled:defaults.enabled,master:Number.isFinite(Number(saved.master))?Math.max(0,Math.min(100,Number(saved.master))):defaults.master,channels:{},volumes:{}};
+          Object.keys(defaults.channels).forEach(name=>{
+            settings.channels[name]=saved.channels&&typeof saved.channels[name]==="boolean"?saved.channels[name]:defaults.channels[name];
+            const value=Number(saved.volumes&&saved.volumes[name]);settings.volumes[name]=Number.isFinite(value)?Math.max(0,Math.min(100,value)):defaults.volumes[name];
+          });
+          return settings;
+        }catch(error){return defaults;}
+      }
+      function persistAudioSettings(){
+        const settings={enabled:$("chkAudio").checked,master:Number($("masterVolume").value)||0,channels:{},volumes:{}};
+        Object.keys(apu.channels).forEach(name=>{
+          const toggle=document.querySelector(`[data-apu-channel="${name}"]`),slider=document.querySelector(`[data-apu-volume="${name}"]`);
+          settings.channels[name]=toggle?toggle.checked:apu.channels[name];settings.volumes[name]=slider?Number(slider.value):Math.round(apu.channelVolume[name]*100);
+        });
+        try{localStorage.setItem(AUDIO_SETTINGS_KEY,JSON.stringify(settings));}catch(error){}
+      }
+      function applyAudioSettings(settings){
+        $("chkAudio").checked=settings.enabled;apu.en=settings.enabled;
+        $("masterVolume").value=String(settings.master);apu.setVolume(settings.master/100);$("masterVolumeValue").textContent=`${settings.master}%`;
+        Object.keys(apu.channels).forEach(name=>{
+          const toggle=document.querySelector(`[data-apu-channel="${name}"]`),slider=document.querySelector(`[data-apu-volume="${name}"]`);
+          apu.setChannelEnabled(name,settings.channels[name]);apu.setChannelVolume(name,settings.volumes[name]/100);
+          if(toggle)toggle.checked=settings.channels[name];
+          if(slider){slider.value=String(settings.volumes[name]);const output=slider.parentElement.querySelector("output");if(output)output.textContent=`${settings.volumes[name]}%`;}
+        });
+      }
+      applyAudioSettings(readAudioSettings());
+      if($("masterVolume")) $("masterVolume").oninput=e=>{const value=Math.max(0,Math.min(100,Number(e.target.value)||0));apu.setVolume(value/100);$("masterVolumeValue").textContent=`${value}%`;persistAudioSettings();};
+      document.querySelectorAll("[data-apu-channel]").forEach(input=>input.onchange=e=>{apu.setChannelEnabled(e.target.dataset.apuChannel,e.target.checked);persistAudioSettings();});
+      document.querySelectorAll("[data-apu-volume]").forEach(input=>input.oninput=e=>{const value=Number(e.target.value)||0;apu.setChannelVolume(e.target.dataset.apuVolume,value/100);const output=e.target.parentElement.querySelector("output");if(output)output.textContent=`${value}%`;persistAudioSettings();});
       let activeEditGroup = null;
       function recordHistoryChange(change) {
         const kind = change.kind || "rom", key = kind + ":" + change.o;
@@ -1724,6 +1769,14 @@
         $("btnRedo").disabled = !r;
         $("btnDiffRedo").disabled = !r;
       }
+      function syncDataSearchControls() {
+        const hasRom=st.rom.length>0,mode=$("dataSearchMode"),input=$("dataSearchInput"),ignoreCase=$("dataSearchIgnoreCase"),button=$("btnDataSearch"),queryButton=$("btnQuerySearch");
+        if(mode)mode.disabled=!hasRom;
+        if(input)input.disabled=!hasRom;
+        if(button)button.disabled=!hasRom;
+        if(queryButton)queryButton.disabled=!hasRom;
+        if(ignoreCase)ignoreCase.disabled=!hasRom||!!(mode&&mode.value==="hex");
+      }
       function enableUi(on) {
         document.querySelectorAll("button,input,select").forEach((el) => {
           if ([
@@ -1738,6 +1791,7 @@
         syncUR();
         syncChrUi();
         syncPlayerControls();
+        syncDataSearchControls();
       }
       function loadFile(buf, name) {
         try {
@@ -1758,12 +1812,15 @@
           st.cb = 0;
           st.tl = 0;
           st.strCache = [];
+          st.dataScanResults = null;
           st.pendingMerge = null;
           if ($("hitCountLbl")) $("hitCountLbl").textContent = "0 hits";
           enableUi(true);
           syncHdr();
           popChr();
+          emu.sram.fill(0);
           if(!emu.load(st.rom,st.chrRam)){syncPlayerControls("Idle");return false;}
+          syncRamTargetOptions();
           syncPlayerControls("Ready");
           document.title=`${cleanDownloadFilename(name)} · NES Studio`;
           renderAll();
@@ -1930,6 +1987,8 @@
       }
       function getMemInfo() {
         const t = $("memTarget").value;
+        if (t === "sram") return { arr: emu.sram, base: 0x6000, name: "SRAM" };
+        if (t === "chr") return { arr: emu.chr, base: 0x0000, name: "CHR-RAM" };
         if (t === "vram") return { arr: emu.vram, base: 0x2000, name: "VRAM" };
         if (t === "pal") return { arr: emu.pal, base: 0x3F00, name: "Palette" };
         if (t === "oam") return { arr: emu.oam, base: 0x0000, name: "OAM" };
@@ -1948,10 +2007,12 @@
         if (st.rnib === null) {
           st.rnib = n;
           arr[st.roff] = (n << 4) | (arr[st.roff] & 15);
+          st.dataScanResults = null;
           $("ramNibStat").textContent = `High: ${n.toString(16).toUpperCase()}_`;
           renderRam();
         } else {
           arr[st.roff] = (st.rnib << 4) | n;
+          st.dataScanResults = null;
           st.rnib = null;
           $("ramNibStat").textContent = "Ready";
           if ($("memTarget").value !== "ram") emu.drawFull();
@@ -2053,6 +2114,7 @@
               emu.drawFull();
               toast(`Imported Video Memory (${data.length}B)`);
             }
+            st.dataScanResults=null;
             renderRam();
           } catch (err) {
             logCrash("Memory Import", err.message || String(err));
@@ -2175,6 +2237,14 @@
           else $("chrInfoLbl").textContent = `CHR-RAM workspace · ${(chrByteLength()/1024).toFixed(0)} KB · pattern table ${st.cb+1}/${pages}`;
         }
         updateTileNavStatus();
+        syncRamTargetOptions();
+      }
+      function syncRamTargetOptions(){
+        const select=$("memTarget"),option=select&&select.querySelector('option[value="chr"]');
+        if(!option)return;
+        const available=!!st.rom.length&&emu.cb===0&&!!(emu.chr&&emu.chr.length);
+        option.disabled=!available;
+        if(!available&&select.value==="chr"){select.value="ram";st.roff=0;}
       }
       function popChr() { syncChrUi(); renderSw(); }
       function renderSw() {
@@ -2607,6 +2677,78 @@
         for(let i=0;i<bytes.length;i++)bytes[i]=parseInt(clean.slice(i*2,i*2+2),16);
         return bytes;
       }
+      function scanPrintableRomStrings(data,limit=120) {
+        const shown=[];let total=0,start=-1;
+        const finish=end=>{
+          if(start<0)return;
+          const length=end-start;
+          if(length>=4){
+            total++;
+            if(shown.length<limit){let text="";const previewEnd=Math.min(end,start+160);for(let i=start;i<previewEnd;i++)text+=String.fromCharCode(data[i]);shown.push({offset:start,length,text});}
+          }
+          start=-1;
+        };
+        for(let i=0;i<data.length;i++){const value=data[i];if(value>=32&&value<=126){if(start<0)start=i;}else finish(i);}
+        finish(data.length);
+        return {total,shown};
+      }
+      function scanChrPatternTiles(data,info,limit=96) {
+        const chrStart=info.valid?Math.min(data.length,info.chrOffset):data.length;
+        const chrBytes=info.valid?Math.max(0,Math.min(info.chrBytes,data.length-chrStart)):0;
+        const totalTiles=Math.floor(chrBytes/16),tiles=[];let nonblank=0;
+        for(let tileIndex=0;tileIndex<totalTiles;tileIndex++){
+          const offset=chrStart+tileIndex*16;let allZero=true,allFF=true;
+          for(let byte=0;byte<16;byte++){const value=data[offset+byte];if(value!==0)allZero=false;if(value!==255)allFF=false;}
+          if(allZero||allFF)continue;
+          nonblank++;
+          if(tiles.length<limit){const withinTable=tileIndex%256;tiles.push({offset,tileIndex,table:Math.floor(tileIndex/256),tileWithinTable:withinTable,bank8k:Math.floor(tileIndex/512)+1,x:withinTable%16,y:Math.floor(withinTable/16),bytes:Array.from(data.subarray(offset,offset+16))});}
+        }
+        return {available:chrBytes>=16,chrBytes,totalTiles,nonblank,tiles};
+      }
+      function scanNumericTableCandidates(data,info,startOverride) {
+        const start=Number.isInteger(startOverride)?Math.max(0,Math.min(data.length,startOverride)):(info.valid?Math.max(16,info.prgOffset):Math.min(16,data.length));
+        const end=info.valid?Math.min(data.length,info.prgOffset+info.prgBytes):data.length;
+        const byteRamps=[],pointerTables=[];let byteRampTotal=0,pointerTableTotal=0;
+        for(let offset=start;offset+8<=end;offset++){
+          const step=data[offset+1]-data[offset];
+          if(!step||Math.abs(step)>4)continue;
+          let cursor=offset+2;
+          while(cursor<end&&data[cursor]-data[cursor-1]===step)cursor++;
+          const length=cursor-offset;
+          if(length>=8){
+            byteRampTotal++;
+            if(byteRamps.length<32)byteRamps.push({offset,length,step,first:data[offset],last:data[cursor-1]});
+            offset=cursor-1;
+          }
+        }
+        if(info.valid)for(let offset=start;offset+16<=end;offset+=2){
+          const values=[];let valid=true,ascending=true,descending=true;
+          for(let index=0;index<8;index++){
+            const value=data[offset+index*2]|(data[offset+index*2+1]<<8);
+            if(value<0x8000){valid=false;break;}
+            values.push(value);
+            if(index){const delta=value-values[index-1];if(delta<0||delta>0x2000)ascending=false;if(delta>0||delta< -0x2000)descending=false;}
+          }
+          if(!valid||(!ascending&&!descending)||new Set(values).size<6)continue;
+          pointerTableTotal++;
+          if(pointerTables.length<32)pointerTables.push({offset,values});
+          offset+=14;
+        }
+        return {byteRamps,byteRampTotal,pointerTables,pointerTableTotal};
+      }
+      function scanRuntimeRamData(regions){
+        return regions.map(region=>{
+          const strings=scanPrintableRomStrings(region.data,24),numeric=scanNumericTableCandidates(region.data,{valid:false},0),seen=new Uint8Array(256);
+          let nonzero=0,uniqueValues=0;
+          for(const value of region.data){if(value!==0)nonzero++;if(!seen[value]){seen[value]=1;uniqueValues++;}}
+          const chr=region.chr?scanChrPatternTiles(region.data,{valid:true,chrOffset:0,chrBytes:region.data.length},48):null;
+          return {...region,strings,numeric,chr,nonzero,uniqueValues};
+        });
+      }
+      function scanStaticRomData(data,filename) {
+        const info=nesHeaderInfo(data),strings=scanPrintableRomStrings(data),chr=scanChrPatternTiles(data,info),numeric=scanNumericTableCandidates(data,info),ram=scanRuntimeRamData(getRuntimeRamRegions());
+        return {filename:filename||"current NES ROM",size:data.length,info,strings,chr,numeric,ram};
+      }
       function findByteOffsets(data,pattern,ignoreAsciiCase) {
         const hits=[],maxResults=500,length=pattern.length;
         if(!length||length>data.length)return {hits:hits,truncated:false};
@@ -2622,6 +2764,23 @@
         }
         return {hits:hits,truncated:truncated};
       }
+      function describeRomDataAt(offset) {
+        const info = nesHeaderInfo(st.rom);
+        if (offset < 16) return { region: 'NES header', detail: 'iNES / NES 2.0 metadata' };
+        if (!info.valid) return { region: 'Unparsed data', detail: 'ROM header is missing or invalid' };
+        if (offset < info.prgOffset) return { region: 'Trainer', detail: '512-byte cartridge trainer' };
+        const prgEnd = info.prgOffset + info.prgBytes;
+        if (offset < prgEnd) {
+          const bank = Math.floor((offset - info.prgOffset) / 16384) + 1;
+          return { region: 'PRG-ROM', detail: 'Program / data · 16 KB bank ' + bank };
+        }
+        const chrEnd = info.chrOffset + info.chrBytes;
+        if (info.chrBytes > 0 && offset < chrEnd) {
+          const bank = Math.floor((offset - info.chrOffset) / 8192) + 1;
+          return { region: 'CHR-ROM', detail: 'Graphics / tile patterns · 8 KB bank ' + bank };
+        }
+        return { region: 'Extra data', detail: 'Trailing bytes outside declared ROM banks' };
+      }
       function renderDataSearch() {
         const out=$("dataSearchResults"),status=$("dataSearchStatus"),count=$("dataSearchCount");
         if(!out||!status)return;
@@ -2629,31 +2788,142 @@
         const query=$("dataSearchInput")?$("dataSearchInput").value:"",mode=$("dataSearchMode")?$("dataSearchMode").value:"text";
         const ignoreCase=mode==="text"&&!!$("dataSearchIgnoreCase")&&$("dataSearchIgnoreCase").checked;
         if(count)count.textContent="0";
-        if($("dataSearchIgnoreCase"))$("dataSearchIgnoreCase").disabled=!st.rom.length||mode==="hex";
-        if(!st.rom.length){status.textContent="Load a ROM to search its text and byte data.";return;}
-        if(!query){status.textContent="Enter text or hexadecimal bytes to search the loaded ROM.";return;}
+        syncDataSearchControls();
+        if(!st.rom.length){status.textContent="Load a .NES, then scan ROM data plus the current live RAM snapshot.";return;}
+        const sourceName=st.name?`${st.name} (current ROM)`:"the current ROM";
+        if(!query){
+          if(st.dataScanResults){renderAutoScanResults(st.dataScanResults);return;}
+          status.textContent=`Enter a query and click Search query, or click Auto-scan current NES to analyze ${sourceName}.`;
+          return;
+        }
         let pattern;
         try{pattern=mode==="hex"?parseHexSearchBytes(query):encodeSearchText(query);}
         catch(error){status.textContent=error.message;return;}
-        const result=findByteOffsets(st.rom,pattern,ignoreCase),hits=result.hits;
-        if(count)count.textContent=result.truncated?String(hits.length)+"+":String(hits.length);
-        if(!hits.length){status.textContent="No matches found.";return;}
-        status.textContent=hits.length+(result.truncated?"+ matches; showing the first 500. ":" match(es). ")+"Offsets are hexadecimal.";
-        const fragment=document.createDocumentFragment();
-        hits.forEach(offset=>{
-          const row=document.createElement("div");row.className="data-search-row";row.setAttribute("role","listitem");
-          const offsetText="0x"+offset.toString(16).toUpperCase().padStart(6,"0");
-          const label=document.createElement("span");label.className="data-search-offset";label.textContent=offsetText;
-          const preview=document.createElement("span");preview.className="data-search-preview";
-          const bytes=st.rom.subarray(offset,Math.min(st.rom.length,offset+16));
-          const ascii=Array.from(bytes,byteToAscii).join("");
-          const hex=Array.from(bytes,value=>value.toString(16).toUpperCase().padStart(2,"0")).join(" ");
-          preview.textContent=ascii+"  |  "+hex;preview.title=ascii+"  |  "+hex;
-          const jump=document.createElement("button");jump.type="button";jump.className="data-search-jump";jump.textContent="JUMP";jump.setAttribute("aria-label","Jump to ROM offset "+offsetText);
-          jump.addEventListener("click",()=>{const hexTab=$("tab-hexView");if(hexTab)hexTab.click();selOff(offset);});
-          row.append(label,preview,jump);fragment.appendChild(row);
+        const searchRegions=[{type:"rom",name:"ROM",data:st.rom,base:0},...getRuntimeRamRegions()],perRegionLimit=60,totalLimit=500;
+        const hits=[],summary=[];let truncated=false;
+        for(const region of searchRegions){
+          const result=findByteOffsets(region.data,pattern,ignoreCase),shown=result.hits.slice(0,perRegionLimit),more=result.truncated||result.hits.length>perRegionLimit;
+          if(more)truncated=true;
+          if(shown.length)summary.push(`${region.name} (${shown.length}${more?"+":""})`);
+          for(const offset of shown){if(hits.length>=totalLimit){truncated=true;break;}hits.push({region,offset});}
+          if(hits.length>=totalLimit)break;
+        }
+        if(count)count.textContent=String(hits.length)+(truncated?"+":"");
+        if(!hits.length){status.textContent=`No matches found in ${sourceName} or the current RAM snapshot.`;return;}
+        status.textContent=`Showing ${hits.length}${truncated?"+":""} match(es) in ${sourceName} and live RAM snapshot: ${summary.join(" · ")}. RAM results reflect values at search time.`;
+        hits.forEach(({region,offset})=>{
+          const classification=region.type==="rom"?describeRomDataAt(offset):{region:region.name,detail:`Runtime memory snapshot · ${region.name}`};
+          const bytes=region.data.subarray(offset,Math.min(region.data.length,offset+16));
+          const ascii=Array.from(bytes,byteToAscii).join(""),hex=Array.from(bytes,value=>value.toString(16).toUpperCase().padStart(2,"0")).join(" ");
+          const preview=ascii+"  |  "+hex;
+          out.appendChild(createDataSearchResultRow(offset,classification.region,preview,{addressText:formatDataSearchAddress(region,offset),detail:classification.detail,onJump:()=>jumpToSearchRegion(region,offset)}));
         });
-        out.appendChild(fragment);
+      }
+      function formatRomOffset(offset){return "0x"+offset.toString(16).toUpperCase().padStart(6,"0");}
+      function getRuntimeRamRegions(){
+        const regions=[
+          {type:"ram",name:"CPU RAM",data:emu.ram,base:0x0000,target:"ram"},
+          {type:"ram",name:"SRAM",data:emu.sram,base:0x6000,target:"sram"},
+          {type:"ram",name:"VRAM",data:emu.vram,base:0x2000,target:"vram"},
+          {type:"ram",name:"Palette RAM",data:emu.pal,base:0x3F00,target:"pal"},
+          {type:"ram",name:"Sprite OAM",data:emu.oam,base:0x0000,target:"oam",oam:true}
+        ];
+        if(st.rom.length&&emu.cb===0&&emu.chr&&emu.chr.length)regions.push({type:"ram",name:"CHR-RAM",data:emu.chr,base:0x0000,target:"chr",chr:true});
+        return regions.filter(region=>region.data&&region.data.length);
+      }
+      function formatDataSearchAddress(region,offset){
+        if(region.type==="rom")return formatRomOffset(offset);
+        if(region.oam)return "OAM+$"+offset.toString(16).toUpperCase().padStart(2,"0");
+        return "$"+(region.base+offset).toString(16).toUpperCase().padStart(4,"0");
+      }
+      function jumpToSearchRegion(region,offset){
+        if(region.type==="rom"){
+          const hexTab=$("tab-hexView");if(hexTab)hexTab.click();selOff(offset);return;
+        }
+        const ramTab=$("tab-ramView");if(ramTab)ramTab.click();
+        const select=$("memTarget");
+        if(select&&region.target){const option=select.querySelector(`option[value="${region.target}"]`);if(option&&!option.disabled){select.value=region.target;select.dispatchEvent(new Event("change",{bubbles:true}));}}
+        selRam(offset);
+      }
+      function drawChrTilePreview(bytes){ 
+        const canvas=document.createElement("canvas");canvas.width=8;canvas.height=8;canvas.className="data-search-tile-preview";canvas.setAttribute("aria-label","8 by 8 CHR tile preview");
+        const ctx=canvas.getContext("2d"),colors=["#080b11","#64748b","#38bdf8","#f8fafc"];
+        if(ctx)for(let y=0;y<8;y++)for(let x=0;x<8;x++){const bit=7-x,color=((bytes[y]>>bit)&1)|(((bytes[y+8]>>bit)&1)<<1);ctx.fillStyle=colors[color];ctx.fillRect(x,y,1,1);}
+        return canvas;
+      }
+      function createDataSearchResultRow(offset,kindText,previewText,options={}){
+        const row=document.createElement("div");row.className="data-search-row"+(options.tileBytes?" data-search-row--tile":"");row.setAttribute("role","listitem");
+        const offsetText=options.addressText||formatRomOffset(offset),label=document.createElement("span");label.className="data-search-offset";label.textContent=offsetText;
+        const kind=document.createElement("span");kind.className="data-search-kind";kind.textContent=kindText;kind.title=options.detail||kindText;
+        const preview=document.createElement("span");preview.className="data-search-preview";preview.title=options.detail||previewText;
+        if(options.tileBytes){preview.classList.add("data-search-tile-cell");preview.append(drawChrTilePreview(options.tileBytes),document.createTextNode(previewText));}
+        else preview.textContent=previewText;
+        const jump=document.createElement("button");jump.type="button";jump.className="data-search-jump";jump.textContent="JUMP";jump.setAttribute("aria-label","Jump to "+kindText+" location "+offsetText);
+        jump.addEventListener("click",()=>{if(typeof options.onJump==="function")options.onJump();else jumpToSearchRegion({type:"rom"},offset);});
+        row.append(label,kind,preview,jump);return row;
+      }
+      function appendAutoScanSection(out,title,detail,items,emptyText,renderItem){
+        const heading=document.createElement("div");heading.className="data-search-section";
+        const strong=document.createElement("strong");strong.textContent=title;
+        const small=document.createElement("small");small.textContent=detail;
+        heading.append(strong,small);out.appendChild(heading);
+        if(!items.length){const empty=document.createElement("div");empty.className="diff-empty";empty.textContent=emptyText;out.appendChild(empty);return;}
+        items.forEach(item=>out.appendChild(renderItem(item)));
+      }
+      function renderAutoScanResults(findings){
+        const out=$("dataSearchResults"),status=$("dataSearchStatus"),count=$("dataSearchCount");if(!out||!status||!findings)return;
+        out.replaceChildren();
+        const strings=findings.strings,chr=findings.chr,numeric=findings.numeric,ram=findings.ram||[];
+        const tableCount=numeric.byteRampTotal+numeric.pointerTableTotal,ramStrings=ram.reduce((sum,region)=>sum+region.strings.total,0),ramRamps=ram.reduce((sum,region)=>sum+region.numeric.byteRampTotal,0),ramChrTiles=ram.reduce((sum,region)=>sum+(region.chr?region.chr.nonblank:0),0),ramBytes=ram.reduce((sum,region)=>sum+region.data.length,0);
+        const totalFindings=strings.total+chr.nonblank+tableCount+ramStrings+ramRamps+ramChrTiles;
+        if(count)count.textContent=String(totalFindings);
+        status.textContent=`ROM + RAM scan complete for ${findings.filename}: ${strings.total} ROM text fragment(s), ${chr.nonblank} CHR-ROM tile(s), ${tableCount} ROM table candidate(s), ${ramStrings} RAM text fragment(s), ${ramChrTiles} CHR-RAM tile(s), ${ramRamps} RAM numeric candidate(s) · ${findings.size.toLocaleString()} ROM bytes + ${ramBytes.toLocaleString()} live-memory bytes.`;
+        appendAutoScanSection(out,`Printable ROM text · ${strings.total}`,`ASCII runs of at least 4 characters; showing ${strings.shown.length}. Some may be coincidental data.`,strings.shown,"No printable ASCII strings of 4+ characters detected in the ROM.",item=>{
+          const preview=item.text+(item.length>item.text.length?"…":"")+` · ${item.length} chars`;
+          return createDataSearchResultRow(item.offset,"ROM text",preview,{detail:"Printable ASCII sequence found by static ROM scan."});
+        });
+        const chrDetail=chr.available?`${chr.nonblank} nonblank of ${chr.totalTiles} CHR-ROM tiles; showing ${chr.tiles.length}. Coordinates are in each 16×16 pattern-table grid.`:"No CHR-ROM pattern bytes are stored in this file; graphics may be in CHR-RAM.";
+        appendAutoScanSection(out,`CHR-ROM pattern tiles · ${chr.nonblank}`,chrDetail,chr.tiles,"No nonblank CHR-ROM tiles detected.",tile=>{
+          const preview=`4 KB table #${tile.table} · tile #${tile.tileWithinTable} · 8 KB bank ${tile.bank8k} · grid x=${tile.x}, y=${tile.y}`;
+          return createDataSearchResultRow(tile.offset,`CHR tile ${tile.tileWithinTable}`,preview,{tileBytes:tile.bytes,detail:`CHR-ROM byte offset ${formatRomOffset(tile.offset)}; pattern table #${tile.table}, 8 KB bank ${tile.bank8k}, tile-grid coordinate (${tile.x}, ${tile.y}).`});
+        });
+        const numericItems=[];
+        numeric.byteRamps.forEach(item=>numericItems.push({kind:"ROM numeric ramp",offset:item.offset,preview:`${item.length} bytes · ${item.first} → ${item.last} · step ${item.step}`,detail:"Monotonic byte sequence; a possible lookup table, not a confirmed game counter."}));
+        numeric.pointerTables.forEach(item=>numericItems.push({kind:"PRG pointer table?",offset:item.offset,preview:item.values.map(value=>"$"+value.toString(16).toUpperCase().padStart(4,"0")).join(" "),detail:"Ordered 16-bit values in the NES PRG address range; candidate pointer table, not confirmed."}));
+        appendAutoScanSection(out,`ROM numeric / pointer candidates · ${tableCount}`,`${numeric.byteRampTotal} byte ramp(s), ${numeric.pointerTableTotal} ordered PRG-address sequence(s); showing ${numericItems.length}. These are heuristics, not semantic labels.`,numericItems,"No clear numeric ramps or ordered PRG pointer tables detected in PRG-ROM.",item=>createDataSearchResultRow(item.offset,item.kind,item.preview,{detail:item.detail}));
+        const runtimeItems=[];
+        ram.forEach(region=>{
+          runtimeItems.push({region,offset:0,kind:`${region.name} snapshot`,addressText:formatDataSearchAddress(region,0),preview:`${region.data.length.toLocaleString()} B · ${region.nonzero.toLocaleString()} nonzero · ${region.uniqueValues} distinct byte values`,detail:`Current runtime snapshot of ${region.name}.`});
+          region.strings.shown.slice(0,6).forEach(item=>runtimeItems.push({region,offset:item.offset,kind:`${region.name} text`,addressText:formatDataSearchAddress(region,item.offset),preview:item.text+(item.length>item.text.length?"…":"")+` · ${item.length} chars`,detail:`Printable text fragment in the current ${region.name} snapshot.`}));
+          region.numeric.byteRamps.slice(0,3).forEach(item=>runtimeItems.push({region,offset:item.offset,kind:`${region.name} numeric?`,addressText:formatDataSearchAddress(region,item.offset),preview:`${item.length} bytes · ${item.first} → ${item.last} · step ${item.step}`,detail:"Numeric sequence candidate in live memory; not a confirmed score or counter."}));
+        });
+        appendAutoScanSection(out,`Runtime RAM snapshot · ${ram.length} regions`,`${ramBytes.toLocaleString()} bytes sampled at scan time; CPU RAM, SRAM, VRAM, palette/OAM, and CHR-RAM when present. Showing region summaries plus up to 6 text and 3 numeric candidates per region.`,runtimeItems,"No runtime memory regions are available.",item=>createDataSearchResultRow(item.offset,item.kind,item.preview,{addressText:item.addressText,detail:item.detail,onJump:()=>jumpToSearchRegion(item.region,item.offset)}));
+        ram.filter(region=>region.chr).forEach(region=>{
+          const tiles=region.chr.tiles;
+          appendAutoScanSection(out,`CHR-RAM pattern tiles · ${region.chr.nonblank}`,`${region.chr.nonblank} nonblank of ${region.chr.totalTiles} runtime tiles; coordinates are in each 16×16 pattern-table grid.`,tiles,"No nonblank CHR-RAM tiles detected.",tile=>{
+            const preview=`4 KB table #${tile.table} · tile #${tile.tileWithinTable} · grid x=${tile.x}, y=${tile.y}`;
+            return createDataSearchResultRow(tile.offset,`CHR-RAM tile ${tile.tileWithinTable}`,preview,{addressText:formatDataSearchAddress(region,tile.offset),tileBytes:tile.bytes,detail:`Current CHR-RAM tile at PPU address ${formatDataSearchAddress(region,tile.offset)}; grid coordinate (${tile.x}, ${tile.y}).`,onJump:()=>jumpToSearchRegion(region,tile.offset)});
+          });
+        });
+        const note=document.createElement("div");note.className="data-search-auto-note";note.textContent="RAM findings are a snapshot—run Auto-scan again after gameplay changes. Static heuristics identify candidate values, not guaranteed meanings: exact score/coordinate labels depend on the game. ASCII scanning may miss games that use custom text encodings.";out.appendChild(note);
+      }
+      function autoScanCurrentRom(){
+        const status=$("dataSearchStatus"),out=$("dataSearchResults"),count=$("dataSearchCount");
+        if(!st.rom.length){renderDataSearch();return;}
+        const source=st.rom,filename=st.name||"current NES ROM";
+        if(out)out.replaceChildren();if(count)count.textContent="…";
+        if(status)status.textContent=`Scanning ${filename} and taking a live RAM snapshot…`;
+        setTimeout(()=>{
+          try{
+            if(source!==st.rom){if(status)status.textContent="The loaded ROM changed before the scan finished. Run the scan again.";if(count)count.textContent="0";return;}
+            const start=performance.now(),findings=scanStaticRomData(source,filename);findings.durationMs=Math.round(performance.now()-start);st.dataScanResults=findings;renderAutoScanResults(findings);
+          }catch(error){if(status)status.textContent="ROM scan failed: "+(error.message||String(error));if(count)count.textContent="0";logCrash("ROM Data Scan",error.message||String(error));}
+        },0);
+      }
+      function runCurrentDataSearch(){
+        if(!st.rom.length){renderDataSearch();return;}
+        if(!$("dataSearchInput").value.trim()){autoScanCurrentRom();return;}
+        renderDataSearch();
       }
       function byteToAscii(value) {
         return value >= 32 && value <= 126 ? String.fromCharCode(value) : ".";
@@ -2697,6 +2967,7 @@
         out.appendChild(frag);
       }
       function renderAll() {
+        st.dataScanResults = null;
         renderHex();
         renderMeta();
         renderTiles();
@@ -2711,6 +2982,7 @@
         const previous=workspaceTabs.find(item=>item.classList.contains('active'));
         if(previous&&previous!==tab&&previous.dataset.tab==="playerView"){
           clearControllerInput();
+          st.dataScanResults=null;
           if(emu.run){emu.stop();syncPlayerControls("Paused");toast("Playback paused because NES Player is no longer active");}
         }
         workspaceTabs.forEach(item=>{const active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;});
@@ -2923,13 +3195,15 @@
       if ($("strFilterIn")) $("strFilterIn").oninput = renderStringsList;
       function syncDataSearchMode(){
         const hexMode=$("dataSearchMode").value==="hex";
-        $("dataSearchInput").placeholder=hexMode?"Hex bytes (4E 45 53)":"Text to search";
-        $("dataSearchIgnoreCase").disabled=!st.rom.length||hexMode;
+        $("dataSearchInput").placeholder=hexMode?"Hex bytes to search (4E 45 53)":"Text query to search";
+        if(hexMode)$("dataSearchIgnoreCase").checked=false;
+        syncDataSearchControls();
       }
       $("dataSearchMode").addEventListener("change",()=>{syncDataSearchMode();renderDataSearch();});
-      $("dataSearchInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();renderDataSearch();}});
+      $("dataSearchInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();runCurrentDataSearch();}});
       $("dataSearchIgnoreCase").addEventListener("change",renderDataSearch);
-      $("btnDataSearch").addEventListener("click",renderDataSearch);
+      $("btnDataSearch").addEventListener("click",autoScanCurrentRom);
+      $("btnQuerySearch").addEventListener("click",renderDataSearch);
       $("btnRevert").onclick = () => {
         st.rom = new Uint8Array(st.orig);
         st.undo = [];
@@ -2941,6 +3215,7 @@
       };
       $("chkAudio").onchange = e => {
         apu.en = e.target.checked;
+        persistAudioSettings();
         if (apu.en) { if(emu.run)apu.init(); apu.statusText(emu.run?"Audio enabled":"Audio is idle until Play is pressed."); }
         else { apu.statusText("Sound muted"); apu.onMeter?.(0); }
       };
@@ -2949,13 +3224,15 @@
       $("btnPlay").onclick=()=>{if(emu.start()){syncPlayerControls("Running");$("nesCanvas").focus({preventScroll:true});}};
       $("btnPause").onclick=()=>{clearControllerInput();emu.stop();syncPlayerControls("Paused");};
       $("btnReset").onclick=()=>{
-        const wasRunning=emu.run;clearControllerInput();if(wasRunning)emu.stop();emu.reset();
+        const wasRunning=emu.run;clearControllerInput();if(wasRunning)emu.stop();emu.reset();st.dataScanResults=null;
         if(wasRunning){emu.start();$("nesCanvas").focus({preventScroll:true});}else syncPlayerControls("Ready");
         renderRam();toast("Console reset");
       };
       $("btnReloadRom").onclick=()=>{
         const wasRunning=emu.run,previousState=$("emuBadge").textContent;clearControllerInput();emu.stop();
         if(!emu.load(st.rom,st.chrRam)){syncPlayerControls("Idle");return;}
+        syncRamTargetOptions();
+        st.dataScanResults=null;
         if(wasRunning)emu.start();else syncPlayerControls(previousState==="Paused"?"Paused":"Ready");
         toast(wasRunning?"Edits applied; playback resumed":"Edits applied to the player");
       };
@@ -3029,7 +3306,7 @@
       renderKeyMap();renderKeyHints();
       $("btnResetKeyMap").addEventListener("click",()=>{captureKeyFor=null;clearControllerInput();KM=Object.assign(Object.create(null),DEFAULT_KM);saveControllerMap();renderKeyMap();renderKeyHints();$("keymapStatus").textContent="Default NES keyboard mappings restored.";toast("Default controller keys restored");});
       const helpDialog=$("helpDialog");
-      const workspaceTips={hexView:"Hex & Keypad: jump to an offset, search bytes, and edit a selected byte with the hex pad or keyboard.",tileView:"CHR Tiles: draw with P, fill with F, line with L, rectangle with R, circle with O, and picker with I. Use [ and ] to move between tiles.",playerView:"NES Player: playback stops automatically when you leave this workspace. Choose 50/60 FPS or toggle Fast 2×; use Help to change controller keys.",ramView:"CPU RAM & VRAM: choose the memory region, refresh it, or use arrow keys and hexadecimal digits to inspect/edit the active address.",headerView:"iNES Header: review ROM bank counts, mapper, mirroring, battery, and TV-system header fields before applying edits.",stringsView:"Strings: filter extracted readable text to spot labels, messages, and other embedded text in the ROM.",searchView:"Text / Data Search: search ASCII text or hexadecimal byte sequences, then jump directly to a matching offset.",diffView:"Diff: review changed bytes, compare their ASCII view, or revert a single byte without discarding other edits."};
+      const workspaceTips={hexView:"Hex & Keypad: jump to an offset, search bytes, and edit a selected byte with the hex pad or keyboard.",tileView:"CHR Tiles: draw with P, fill with F, line with L, rectangle with R, circle with O, and picker with I. Use [ and ] to move between tiles.",playerView:"NES Player: playback stops automatically when you leave this workspace. Choose 50/60 FPS or toggle Fast 2×; use Help to change controller keys.",ramView:"CPU RAM & VRAM: choose the memory region, refresh it, or use arrow keys and hexadecimal digits to inspect/edit the active address.",headerView:"iNES Header: review ROM bank counts, mapper, mirroring, battery, and TV-system header fields before applying edits.",stringsView:"Strings: filter extracted readable text to spot labels, messages, and other embedded text in the ROM.",searchView:"Text / Data Search: auto-scan the current ROM plus CPU RAM, SRAM, VRAM, OAM, palette, and CHR-RAM; exact text/hex queries search those same live regions.",diffView:"Diff: review changed bytes, compare their ASCII view, or revert a single byte without discarding other edits."};
       function openHelp(){const active=workspaceTabs.find(tab=>tab.classList.contains("active"));$("helpContext").textContent=workspaceTips[active?.dataset.tab]||"Choose a workspace tab to see a contextual tip.";if(!helpDialog.open)helpDialog.showModal();}
       $("btnHelp").addEventListener("click",openHelp);$("btnCloseHelp").addEventListener("click",()=>helpDialog.close());
       helpDialog.addEventListener("click",event=>{if(event.target===helpDialog)helpDialog.close();});

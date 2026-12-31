@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJDSUItT1MiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjaWItc2hlbGwiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMTcyNzFkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjA5Ii8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9ImNpYi1nbG93IiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxLjIiIHJlc3VsdD0iYmx1ciIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYmx1ciIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT48L2ZpbHRlcj4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTYiIGZpbGw9InVybCgjY2liLXNoZWxsKSIgc3Ryb2tlPSIjNDdmZjYyIiBzdHJva2Utb3BhY2l0eT0iLjUiLz4KICA8cmVjdCB4PSI5IiB5PSI5IiB3aWR0aD0iNDYiIGhlaWdodD0iMzQiIHJ4PSI2IiBmaWxsPSIjMDEwNTAyIiBzdHJva2U9IiMyNGE4M2IiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPHBhdGggZD0iTTE3IDE4aDE4TTE3IDI0aDhtLTggNmg3bTggMCA1LTcgNSA3bS0xMCAwIDUtNyA1IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzYyZmY3MiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbHRlcj0idXJsKCNjaWItZ2xvdykiLz4KICA8cGF0aCBkPSJNMjUgNDR2NW0xNC01djVNMTggNTFoMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2EwZmZhOSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDx0ZXh0IHg9IjMyIiB5PSI1OSIgZmlsbD0iIzYyZmY3MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI2IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DSUItT1M8L3RleHQ+Cjwvc3ZnPgo=" sizes="any">
+  
   <title>CRT Retro Station Pro - Pro Edition</title>
 <style>    :root {
       --prim: #0f0;
@@ -68,8 +68,8 @@
     #btn-power { background: var(--bg-color); color: #f44; border: 1px solid #f44; font-family: monospace; font-size: 10px; padding: 4px 8px; cursor: pointer; transition: all 0.2s ease; }
     #btn-power:hover { box-shadow: 0 0 8px #f44; }
     #stats-btn:hover, #file-manager-btn:hover { box-shadow: 0 0 6px var(--prim); }
-    #file-manager-panel { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 1000; background: #000; border: 1px solid var(--prim); padding: 12px 16px; font-family: monospace; font-size: 10px; color: var(--prim); max-width: 95vw; width: 680px; height: 80vh; box-shadow: 0 0 20px var(--prim); scrollbar-width: thin; scrollbar-color: var(--prim) transparent; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
-    #patches-panel { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 1000; background: #000; border: 1px solid var(--prim); padding: 12px 16px; font-family: monospace; font-size: 10px; color: var(--prim); max-width: 95vw; width: 420px; height: 50vh; box-shadow: 0 0 20px var(--prim); scrollbar-width: thin; scrollbar-color: var(--prim) transparent; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
+    #file-manager-panel { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 1000; background: #000; border: 1px solid var(--prim); padding: 12px 16px; font-family: monospace; font-size: 10px; color: var(--prim); max-width: 95vw; width: min(1060px,94vw); height: min(84dvh,860px); max-height: calc(100dvh - 24px); box-shadow: 0 0 20px var(--prim); scrollbar-width: thin; scrollbar-color: var(--prim) transparent; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #patches-panel { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 1000; background: #000; border: 1px solid var(--prim); padding: 12px 16px; font-family: monospace; font-size: 10px; color: var(--prim); max-width: 95vw; width: min(820px,94vw); height: min(76dvh,760px); max-height: calc(100dvh - 24px); box-shadow: 0 0 20px var(--prim); scrollbar-width: thin; scrollbar-color: var(--prim) transparent; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .fm-dir-header { display: flex; align-items: center; gap: 6px; padding: 4px 0; cursor: pointer; font-weight: bold; color: var(--prim); user-select: none; }
     .fm-dir-header:hover { text-shadow: 0 0 5px var(--prim); }
     .fm-dir-content { padding-left: 14px; display: none; }
@@ -84,9 +84,29 @@
     .fm-preview-content { background: rgba(255,255,255,0.05); padding: 8px; border: 1px solid var(--prim-dim); font-size: 9px; white-space: pre; overflow-x: auto !important; overflow-y: scroll !important; flex: 1; min-height: 0; min-width: 0; scrollbar-width: thin; scrollbar-color: var(--prim) transparent; -webkit-overflow-scrolling: touch; }
     .fm-btn { background: #000; color: var(--prim); border: 1px solid var(--prim); font-family: monospace; font-size: 9px; padding: 4px 8px; cursor: pointer; text-align: center; }
     .fm-btn:hover { background: var(--prim); color: #000; }
-    #stats-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 1000; background: #000; border: 1px solid var(--prim); padding: 12px 16px; font-family: monospace; font-size: 10px; color: var(--prim); display: none; width: min(94vw, 560px); max-width: calc(100vw - 16px); max-height: 80vh; overflow-y: auto; overflow-x: hidden; box-shadow: 0 0 20px var(--prim); white-space: normal; line-height: 1.6; scrollbar-width: thin; scrollbar-color: var(--prim) transparent; -webkit-overflow-scrolling: touch; }
+    #stats-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 1000; background: #000; border: 1px solid var(--prim); padding: 12px 16px; font-family: monospace; font-size: 10px; color: var(--prim); display: none; width: min(94vw, 760px); max-width: calc(100vw - 16px); max-height: min(82vh,760px); max-height: min(82dvh,760px); overflow-y: auto; overflow-x: hidden; box-shadow: 0 0 20px var(--prim); white-space: normal; line-height: 1.6; scrollbar-width: thin; scrollbar-color: var(--prim) transparent; -webkit-overflow-scrolling: touch; }
     .stats-panel-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; white-space: normal; }
     #stats-panel-content { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #cib-about-dialog { position:fixed; inset:0; margin:auto; padding:0; width:min(920px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:min(88vh,820px); max-height:min(88dvh,820px); border:1px solid var(--prim); border-radius:8px; background:#020806; color:var(--prim); font:12px/1.55 monospace; overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,.72),0 0 18px rgba(0,255,0,.18); }
+    #cib-about-dialog[open] { display:flex; flex-direction:column; }
+    #cib-about-dialog::backdrop { background:rgba(0,0,0,.82); }
+    .cib-about-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:clamp(10px,1.4vw,16px); border-bottom:1px solid var(--prim-dim); }
+    .cib-about-head h2 { margin:0; display:flex; align-items:center; gap:6px; font-size:16px; }
+    .cib-about-head button { min-height:32px; padding:5px 10px; flex:0 0 auto; }
+    .cib-about-content { min-height:0; padding:clamp(10px,1.4vw,16px); overflow:auto; max-height:none; line-height:1.6; overscroll-behavior:contain; }
+    .cib-about-content>p { margin:0 0 10px; overflow-wrap:anywhere; }
+    #cib-about-dialog .cib-about-grid,#cib-about-panel .cib-about-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0; }
+    .cib-about-component { min-width:0; padding:10px; border:1px solid var(--prim-dim); background:rgba(255,255,255,.035); }
+    .cib-about-component b,.cib-about-component span { display:block; overflow-wrap:anywhere; }
+    .cib-about-component b { margin-bottom:4px; }
+    #cib-about-dialog :focus-visible,#cib-about-panel :focus-visible { outline:2px solid var(--prim); outline-offset:2px; }
+    @media (max-width: 800px) { #cib-about-dialog .cib-about-grid,#cib-about-panel .cib-about-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 600px) {
+      #cib-about-dialog { width:calc(100vw - 16px); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+      #cib-about-dialog .cib-about-grid,#cib-about-panel .cib-about-grid { grid-template-columns:minmax(0,1fr); }
+      #patches-panel { width:96vw; height:min(72vh,720px); height:min(72dvh,720px); max-height:calc(100dvh - 16px); padding:8px; }
+      #stats-panel { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); padding:10px; }
+    }
     @media (max-width: 600px) {
       #controls { bottom: 6px; left: 6px; font-size: 9px; gap: 4px; padding: 6px 8px; max-height: 50vh; }
       #stats { top: 10px; left: 10px; font-size: 9px; }
@@ -172,7 +192,9 @@
     body.cib-maze-active #controls, body.cib-maze-active #menu-toggle-btn, body.cib-maze-active #stats, body.cib-maze-active #top-actions { display:none !important; }
     @media (max-width:420px) { .cib-maze-controls { padding:7px; } .cib-maze-heading { font-size:9px; } .cib-maze-status,.cib-maze-help { font-size:8px; } }
     @media (max-height:480px) and (orientation:landscape) { body.cib-maze-active #monitor { width:min(84vw,500px,max(180px,calc(100dvh - 174px))); } }
-</style></head>
+</style>  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/cib-os.svg" sizes="any">
+</head>
 <body>
   <div id="power-overlay" class="active">
     <canvas id="power-logo" width="280" height="120" role="img" aria-label="CIB-OS animated power-symbol logo"></canvas>
@@ -205,6 +227,28 @@
     <div class="stats-panel-header"><strong>STATS</strong><button class="fm-btn" id="stats-close-btn" type="button" aria-label="Close statistics panel">CLOSE</button></div>
     <div id="stats-panel-content" aria-live="polite"></div>
   </div>
+  <dialog id="cib-about-dialog" aria-labelledby="cib-about-title" aria-modal="true">
+    <div class="cib-about-head">
+      <h2 id="cib-about-title"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.2h.01" stroke-linecap="round"/></svg> ABOUT CIB-OS</h2>
+      <button type="button" class="fm-btn" id="cib-about-dialog-close" aria-label="Close About">CLOSE</button>
+    </div>
+    <div class="cib-about-content">
+      <p id="cib-about-version">CIB-OS v9.0.0 BASE · A local browser-based CRT computer simulation.</p>
+      <p id="cib-about-base-version">BASE BUILD: CIB-OS 9.0.0 BASE · INSTALLED RUNTIME: CIB-OS v9.0.0 BASE</p>
+      <div class="cib-about-grid">
+        <div class="cib-about-component"><b>CPU · CIB Lynx R4-2400</b><span>1 virtual core at 2.40 GHz; modest entry-level simulation profile.</span></div>
+        <div class="cib-about-component"><b>GPU · CIB PixelForge G704</b><span>704 shader lanes and 0.78 TFLOP/s virtual peak; modest graphics profile.</span></div>
+        <div class="cib-about-component"><b>ROM · CIB NOR-52M</b><span>52 MB emulated NOR boot flash.</span></div>
+        <div class="cib-about-component"><b>DISPLAY · CIB CRT-17/60</b><span>17-inch, 1024 × 768 at 60 Hz; software canvas remains 256 × 256.</span></div>
+        <div class="cib-about-component"><b>RAM · CIB DDR3-8M/1333</b><span>8 MB virtual capacity at 1333 MT/s; HEAP at 95% or higher triggers a BSOD. Browser-process memory is not sampled.</span></div>
+        <div class="cib-about-component"><b>SOFTWARE RASTERIZER</b><span>Canvas 2D renderer for the animated 3D scene, lens optics, CRT and post-processing.</span></div>
+        <div class="cib-about-component"><b>CPU + GPU</b><span>Four-decimal values are local simulation estimates, not host telemetry. The GPU meter marks warning at 60% and critical status at 90%.</span></div>
+        <div class="cib-about-component"><b>VIRTUAL FILE MANAGER</b><span>Searchable system tree, multi-row grid view, virtual drivers, commands and documents.</span></div>
+        <div class="cib-about-component"><b>AUDIO + EXPORT</b><span>Web Audio tones and ambience; PNG, DMP, LOG and browser-dependent video capture.</span></div>
+      </div>
+      <p data-cib-about-note>All five named components and capacities above are fictional, modest CIB-OS profiles, not host hardware. CPU and GPU percentages are separate simulation estimates, not physical-device utilization or speed. System files, installation and visual effects are simulated locally.</p>
+    </div>
+  </dialog>
   <div id="file-manager-panel" role="region" aria-label="CIB-OS disk file manager">
     <div class="fm-header">
       <span class="fm-header-title"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.4"><path d="M1.5 4h4.2l1.4 1.7h7.4v7.8H1.5zM1.5 4V2.7h4.2l1.4 1.5"/></svg> CIB-OS DISK FILE MANAGER</span>
@@ -238,6 +282,7 @@
     <button id="btn-load-patches" type="button" aria-label="Open patch manager" aria-controls="patches-panel" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg> PATCH</button>
     <button id="file-manager-btn" type="button" aria-label="Open file manager" aria-controls="file-manager-panel" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg> FILE-MANAGER</button>
     <button id="stats-btn" type="button" aria-label="Open system statistics" aria-controls="stats-panel" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg> STATS</button>
+    <button id="about-system-btn" type="button" aria-label="About CIB-OS" aria-haspopup="dialog" aria-controls="cib-about-dialog" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.2h.01" stroke-linecap="round"/></svg> ABOUT</button>
   </div>
 <div id="patches-panel" role="region" aria-label="CIB-OS patch manager">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--prim); padding-bottom:6px;">
@@ -1205,6 +1250,8 @@
     var rotationX = 0.45, rotationY = 0.35;
     var lastFrameTime = performance.now(), lastTimestamp = performance.now();
     var renderLoopLastMs = 0;
+    var renderLoopRafId = 0, renderLoopActive = false;
+    window.CIB_OS_RENDER_LOOP_ACTIVE = false;
     var frameCounter = 0, totalFrames = 0;
     var isTouching = false, lastMouseX = 0, lastMouseY = 0;
     var audioContext = null;
@@ -1220,6 +1267,8 @@
       if (historyLog.length > MAX_HISTORY_LOG_ENTRIES) historyLog.splice(0, historyLog.length - MAX_HISTORY_LOG_ENTRIES);
     };
     var lensDistortAmount = 13.5, lastFps = 0, lastRam = 0, lastHeapPct = 0, lastDmpSize = 0;
+    var noiseLastUpdateAt = -Infinity, NOISE_UPDATE_INTERVAL_MS = 50;
+    var lensLastUpdateAt = -Infinity, LENS_UPDATE_INTERVAL_MS = 1000 / 30;
     var scaleMultiplier = 65, scaleTarget = 65;
     var pulsePhase = 0;
     var particles = [];
@@ -1263,6 +1312,9 @@
     var fxBuffer = document.createElement('canvas');
     fxBuffer.width = 256; fxBuffer.height = 256;
     var fxCtx = fxBuffer.getContext('2d');
+    var pixelateBuffer = document.createElement('canvas');
+    pixelateBuffer.width = 64; pixelateBuffer.height = 64;
+    var pixelateCtx = pixelateBuffer.getContext('2d');
     var glitchBuffer = document.createElement('canvas');
     glitchBuffer.width = 256; glitchBuffer.height = 256;
     var glitchCtx = glitchBuffer.getContext('2d');
@@ -1772,6 +1824,7 @@
       var powerButton = document.getElementById('btn-power');
       if (powerButton) { powerButton.textContent = 'SYSTEM FAULT'; powerButton.disabled = false; }
       systemOn = false;
+      stopRenderLoop();
       var shutdownButton = document.getElementById('cib-ram-bsod-power-off');
       if (shutdownButton) shutdownButton.focus();
       return true;
@@ -4343,6 +4396,7 @@
       gs.lastShutdown = new Date().toISOString();
       saveStats(gs);
       systemOn = false;
+      stopRenderLoop();
       if (typeof window.CIB_OS_SYNC_USER_SETTINGS === 'function') window.CIB_OS_SYNC_USER_SETTINGS();
       statusValueEl.innerText = 'STABLE'; statusValueEl.className = '';
       setPowerBtnWait();
@@ -4460,6 +4514,7 @@
         lastFrameTime = performance.now();
         lastTimestamp = lastFrameTime;
         frameCounter = 0;
+        queueRenderLoop();
         if (typeof window.CIB_OS_RESET_RENDER_DEVIATION === 'function') window.CIB_OS_RESET_RENDER_DEVIATION();
         restoreUserSettingsDirectoryOnStartup();
         if (typeof window.CIB_OS_SYNC_USER_SETTINGS === 'function') window.CIB_OS_SYNC_USER_SETTINGS();
@@ -4613,14 +4668,18 @@
       }
       targetCtx.globalAlpha = 1.0;
     };
-    var drawNoise = function(targetCtx) {
+    var drawNoise = function(targetCtx, now) {
       if (!noiseCheckbox.checked) return;
-      var data = noiseImageData.data;
-      for (var i = 0; i < data.length; i += 4) {
-        var v = Math.random() * 255 | 0;
-        data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = Math.random() * noiseAmplitude | 0;
+      var frameTime = Number.isFinite(Number(now)) ? Number(now) : performance.now();
+      if (frameTime - noiseLastUpdateAt >= NOISE_UPDATE_INTERVAL_MS) {
+        var data = noiseImageData.data;
+        for (var i = 0; i < data.length; i += 4) {
+          var v = Math.random() * 255 | 0;
+          data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = Math.random() * noiseAmplitude | 0;
+        }
+        noiseCtx.putImageData(noiseImageData, 0, 0);
+        noiseLastUpdateAt = frameTime;
       }
-      noiseCtx.putImageData(noiseImageData, 0, 0);
       targetCtx.drawImage(noiseBuffer, 0, 0);
     };
     var drawShapeShadow = function(targetCtx) {
@@ -4674,8 +4733,11 @@
       }
       lensMapCache.amount = amount;
     };
-    var drawLensDistort = function() {
+    var drawLensDistort = function(now) {
       if (!lensCheckbox.checked) return;
+      var frameTime = Number.isFinite(Number(now)) ? Number(now) : performance.now();
+      if (frameTime - lensLastUpdateAt < LENS_UPDATE_INTERVAL_MS) return;
+      lensLastUpdateAt = frameTime;
       if (lensMapCache.amount !== lensDistortAmount) rebuildLensMap(lensDistortAmount);
       lensPhase += 0.018;
       try {
@@ -4922,16 +4984,13 @@
           targetCtx.putImageData(imgd, 0, 0);
         } catch(e) {}
       }
-      if (pixelateCheckbox.checked) {
-        var psize = 4;
+      if (pixelateCheckbox.checked && pixelateCtx) {
+        var pixelSize = pixelateBuffer.width;
+        pixelateCtx.imageSmoothingEnabled = false;
+        pixelateCtx.drawImage(canvas, 0, 0, pixelSize, pixelSize);
         targetCtx.save();
         targetCtx.imageSmoothingEnabled = false;
-        var tmp = document.createElement('canvas');
-        tmp.width = Math.max(1, Math.floor(256 / psize));
-        tmp.height = Math.max(1, Math.floor(256 / psize));
-        var tc = tmp.getContext('2d');
-        tc.drawImage(canvas, 0, 0, tmp.width, tmp.height);
-        targetCtx.drawImage(tmp, 0, 0, 256, 256);
+        targetCtx.drawImage(pixelateBuffer, 0, 0, pixelSize, pixelSize, 0, 0, 256, 256);
         targetCtx.restore();
       }
     };
@@ -5247,9 +5306,30 @@
       return true;
     };
     window.CIB_OS_DRAW_CANVAS_RAM_STATS=drawCibCanvasRamStats;
+    var queueRenderLoop = function() {
+      if (!systemOn || renderLoopRafId) return false;
+      renderLoopActive = true;
+      window.CIB_OS_RENDER_LOOP_ACTIVE = true;
+      renderLoopRafId = requestAnimationFrame(mainLoop);
+      return true;
+    };
+    var stopRenderLoop = function() {
+      if (renderLoopRafId) {
+        try { cancelAnimationFrame(renderLoopRafId); } catch(e) {}
+        renderLoopRafId = 0;
+      }
+      renderLoopActive = false;
+      window.CIB_OS_RENDER_LOOP_ACTIVE = false;
+      return true;
+    };
     function mainLoop(now) {
+      renderLoopRafId = 0;
+      if (!systemOn) {
+        renderLoopActive = false;
+        window.CIB_OS_RENDER_LOOP_ACTIVE = false;
+        return;
+      }
       var renderLoopStart = performance.now();
-      if (!systemOn) { requestAnimationFrame(mainLoop); return; }
       var msDelta = now - lastFrameTime;
       lastFrameTime = now;
       frameCounter++;
@@ -5381,8 +5461,8 @@
         ctx.fillRect(0, beamY - 8, 256, 16);
         ctx.restore();
       }
-      drawNoise(ctx);
-      drawLensDistort();
+      drawNoise(ctx, now);
+      drawLensDistort(now);
       processAudioSequencer();
       if (glitchCheckbox.checked) {
         if (Math.random() > 0.85) {
@@ -5418,14 +5498,40 @@
       renderLoopLastMs = Math.max(0, performance.now() - renderLoopStart);
       var renderDeviationStats=recordCibOsRenderDeviation(msDelta);
       drawCibCanvasRamStats(renderDeviationStats);
-      requestAnimationFrame(mainLoop);
+      if (systemOn) queueRenderLoop();
+      else stopRenderLoop();
+    }
+    var baseAboutButton = document.getElementById('about-system-btn');
+    var baseAboutDialog = document.getElementById('cib-about-dialog');
+    if (baseAboutButton && baseAboutDialog) {
+      var closeBaseAboutDialog = function(restoreFocus) {
+        if (baseAboutDialog.open && typeof baseAboutDialog.close === 'function') baseAboutDialog.close();
+        else baseAboutDialog.removeAttribute('open');
+        baseAboutButton.setAttribute('aria-expanded','false');
+        if (restoreFocus && baseAboutButton.isConnected) baseAboutButton.focus({preventScroll:true});
+      };
+      baseAboutButton.addEventListener('click', function() {
+        if (!baseAboutDialog.isConnected || baseAboutDialog.open) return;
+        ['file-manager-panel','stats-panel','patches-panel'].forEach(function(id) {
+          var panel = document.getElementById(id);
+          if (panel) panel.style.display = 'none';
+        });
+        if (typeof baseAboutDialog.showModal === 'function') baseAboutDialog.showModal();
+        else baseAboutDialog.setAttribute('open','');
+        baseAboutButton.setAttribute('aria-expanded','true');
+        var closeButton = document.getElementById('cib-about-dialog-close');
+        if (closeButton) closeButton.focus({preventScroll:true});
+      });
+      document.getElementById('cib-about-dialog-close').addEventListener('click', function() { closeBaseAboutDialog(true); });
+      baseAboutDialog.addEventListener('click', function(event) { if (event.target === baseAboutDialog) closeBaseAboutDialog(true); });
+      baseAboutDialog.addEventListener('close', function() { baseAboutButton.setAttribute('aria-expanded','false'); });
+      baseAboutDialog.addEventListener('cancel', function() { baseAboutButton.setAttribute('aria-expanded','false'); });
     }
     if (hasPatch1InstallMarker()) installPatch1({ silent:true, preserveVersion:true });
     powerLogoEl.classList.add('visible');
     powerOnBtn.textContent = 'POWER ON';
     powerOnBtn.disabled = false;
     powerOnBtn.style.display = 'block';
-    requestAnimationFrame(mainLoop);
     if (autoBootAfterRestart) {
       powerLogoEl.classList.add('visible');
       drawPowerLogo(powerLogoEl);

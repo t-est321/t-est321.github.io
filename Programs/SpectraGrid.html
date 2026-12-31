@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="../resources/icons/spectragrid.svg" sizes="any">
+  
   <meta name="theme-color" content="#060912">
-  <meta name="information" content="SpectraGrid VM · 32×32 opcode matrix · 113 opcodes · local browser virtual machine.">
+  <meta name="information" content="SpectraGrid VM · 32×32 opcode matrix · 117 opcodes · local browser virtual machine.">
   <meta name="description" content="Build and run programs in a colour-coded instruction grid, step through execution, inspect output and view the virtual machine memory.">
   <title>SpectraGrid VM</title>
 <style>    :root {
@@ -620,6 +620,47 @@
       border-left-color: var(--accent);
       color: #7dd3fc;
     }
+    .logger-search {
+      flex: 1 1 210px;
+      width: min(100%, 250px);
+      min-width: 150px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: rgba(5, 8, 17, .85);
+      color: var(--text);
+      font: inherit;
+      font-size: .72rem;
+    }
+    .logger-search::placeholder { color: var(--muted); }
+    .logger-summary { color: var(--text); font-size: .7rem; white-space: nowrap; }
+    .log-entry[role="button"] { cursor: pointer; }
+    .log-entry[role="button"]:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+    .log-empty { padding: 12px 8px; color: var(--text); font-size: .8rem; text-align: center; }
+    .io-import-status {
+      padding: 9px 11px;
+      border: 1px solid rgba(56, 189, 248, .4);
+      border-radius: 8px;
+      background: rgba(56, 189, 248, .10);
+      color: #b8f0ff;
+      font-size: .82rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .io-import-status.is-error {
+      border-color: rgba(248, 113, 113, .65);
+      background: rgba(239, 68, 68, .14);
+      color: #ffd0d0;
+    }
+    .io-import-status.is-success {
+      border-color: rgba(52, 211, 153, .55);
+      background: rgba(52, 211, 153, .11);
+      color: #c8ffdf;
+    }
+    @media (max-width: 620px) {
+      .logger-search { flex-basis: 100%; width: 100%; }
+      .logger-summary { flex: 1 0 100%; }
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -945,7 +986,9 @@
       #ramModal .io-actions { gap: 4px; }
       #ramModal .io-actions button { padding: 6px 7px; font-size: 0.7rem; }
     }
-</style></head>
+</style>  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/spectragrid.svg" sizes="any">
+</head>
 <body>
   <header>
     <div class="brand">
@@ -1035,7 +1078,7 @@
           </div>
         </div>
         <div class="binary-actions">
-          <span class="binary-note">Versioned 32×32 binary · 2,056 bytes (8-byte header + 2,048-byte payload); legacy 2,048-byte v4 import supported</span>
+          <span class="binary-note">Versioned 32×32 binary · 2,056 bytes (8-byte header + 2,048-byte payload); v4–v10 imports supported</span>
           <div class="storage-btn-group">
             <button id="exportBinaryBtn">Export Matrix .bin</button>
             <button id="importBinaryBtn">Import Matrix .bin</button>
@@ -1045,9 +1088,9 @@
       </section>
       <section class="card">
         <div class="palette-header">
-          <span class="card-title" style="margin:0;">Opcode Brush Selector · 113 (most useful first)</span>
+          <span class="card-title" style="margin:0;">Opcode Brush Selector · 117 (most useful first)</span>
           <div class="cat-tabs" id="catTabs">
-            <button class="cat-btn active" data-cat="ALL" data-label="All">All (113)</button>
+            <button class="cat-btn active" data-cat="ALL" data-label="All">All (117)</button>
             <button class="cat-btn" data-cat="FAVORITES" data-label="★ Favorites">★ Favorites (0)</button>
             <button class="cat-btn" data-cat="RAM" data-label="Memory & Stack">Memory & Stack</button>
             <button class="cat-btn" data-cat="MATH" data-label="Math">Math</button>
@@ -1061,7 +1104,7 @@
           <input id="paletteSearchInput" type="search" aria-label="Search opcodes" placeholder="Find by opcode name, ID, or description…" />
           <select id="paletteSortSelect" aria-label="Opcode order">
             <option value="usefulness">Most useful first</option>
-            <option value="id">Opcode ID (0–112)</option>
+            <option value="id">Opcode ID (0–116)</option>
           </select>
         </div>
         <div id="pixelPalette" class="pixel-palette"></div>
@@ -1086,14 +1129,16 @@
         <div class="card-title">
           <span>Diagnostics & Error Logger</span>
           <div class="logger-controls">
-            <button class="log-filter-btn active" data-level="ALL" id="logFilterAll">All (0)</button>
-            <button class="log-filter-btn err-tab" data-level="err" id="logFilterErr">Errors (0)</button>
-            <button class="log-filter-btn warn-tab" data-level="warn" id="logFilterWarn">Warnings (0)</button>
-            <button id="copyLogBtn">Copy</button>
-            <button id="clearLogBtn">Clear</button>
+            <button class="log-filter-btn active" data-level="ALL" id="logFilterAll" aria-pressed="true">All (0)</button>
+            <button class="log-filter-btn err-tab" data-level="err" id="logFilterErr" aria-pressed="false">Errors (0)</button>
+            <button class="log-filter-btn warn-tab" data-level="warn" id="logFilterWarn" aria-pressed="false">Warnings (0)</button>
+            <input id="logSearchInput" class="logger-search" type="search" maxlength="120" placeholder="Filter by message, level, time, or pixel…" aria-label="Filter diagnostics log">
+            <span id="logSummary" class="logger-summary" aria-live="polite">0 entries</span>
+            <button id="copyLogBtn" title="Copy the visible filtered entries">Copy visible</button>
+            <button id="clearLogBtn">Clear all</button>
           </div>
         </div>
-        <div id="loggerBox" class="logger-box"></div>
+        <div id="loggerBox" class="logger-box" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Diagnostics entries"></div>
       </section>
     </div>
   </main>
@@ -1173,7 +1218,9 @@
       <p id="ioModalDesc" style="font-size:0.83rem;color:var(--muted);">
         Copy the serialized slot data or paste a comma-separated sequence or JSON export for all 9 slots.
       </p>
-<textarea id="ioTextarea" class="io-textarea" placeholder="Paste 0,0,3,4,4,1,4,... or JSON backup here..."></textarea>      <div class="io-actions">
+<textarea id="ioTextarea" class="io-textarea" aria-describedby="ioModalDesc ioImportStatus" placeholder="Paste 0,0,3,4,4,1,4,... or JSON backup here..."></textarea>
+      <div id="ioImportStatus" class="io-import-status" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      <div class="io-actions">
         <button id="ioCopyBtn" class="primary">Copy to Clipboard</button>
         <button id="ioDownloadBtn">Download .txt/.json</button>
         <button id="ioApplyBtn" class="success" style="display:none;">Import Data</button>
@@ -1185,13 +1232,13 @@
   <div id="helpModal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2>SpectraGrid VM — Complete Reference &amp; Guide (113 Opcodes)</h2>
+        <h2>SpectraGrid VM — Complete Reference &amp; Guide (117 Opcodes)</h2>
         <button id="closeHelpBtn">Close</button>
       </div>
       <div class="help-tabs">
-        <button class="help-tab-btn active" data-tab="paneOpcodes">Opcode Reference (113)</button>
+        <button class="help-tab-btn active" data-tab="paneOpcodes">Opcode Reference (117)</button>
         <button class="help-tab-btn" data-tab="paneArch">1KB 6-Region Memory Map</button>
-        <button class="help-tab-btn" data-tab="paneRecipes">Sound, Pause, IF & GOTO Guide</button>
+        <button class="help-tab-btn" data-tab="paneRecipes">Opcodes, Interactions &amp; Migration Guide</button>
       </div>
       <div id="paneOpcodes" class="help-pane active">
         <input id="helpSearchInput" class="help-search" type="text" placeholder="Search opcode by number, name (e.g., RAND, CLS, ERROR, ADD_50, OUT_U8, RET) or description..." />
@@ -1219,20 +1266,26 @@
           <span class="code-inline">080–09F (32B)</span>: Variables Page (3-bit physical ID + 7-bit value entries, 0..127). Public IDs 1–8 map to physical slots 0–7.<br>
           <span class="code-inline">0A0–14F (176B)</span>: Output Page for text, ASCII strings, and signed/unsigned numeric records. All 176 bytes share one append cursor; writes stop with VM ERROR rather than wrapping or overwriting. Forty-four bytes were reallocated from Data to Output so the Data banks are equal-sized.<br>
           <span class="code-inline">150–3FF (688B)</span>: Matrix Code (7-bit cells for opcode IDs and operand data, up to 786 cells in RAM). The VM stack remains outside the RAM map.<br>
-          Current binary exports use an 8-byte <span class="code-inline">SGVM</span> v10 opcode-map header plus 2,048 bytes of 32×32 row-major, 16-bit little-endian cells (2,056 bytes total). Versioned v5/v6/v7/v8/v9 binaries are accepted and migrated; headerless 2,048-byte files are treated as v4. The fixed physical 1KB RAM map is unchanged; the Output Page now uses all 176 bytes for ordinary output.<br>
-          New CSV exports start with <span class="code-inline">SGRID10,&lt;size&gt;</span>. SGRID9/8/7/6/5 CSV and v4 untagged CSV remain importable. Legacy v6 flat RAM offsets 108–127 become explicit VM errors because the Data Page is 108 bytes. Resizing preserves linear cell order; shrinking is blocked if non-NOP code would be lost.</p>
+          Current binary exports use an 8-byte <span class="code-inline">SGVM</span> v11 opcode-map header plus 2,048 bytes of 32×32 row-major, 16-bit little-endian cells (2,056 bytes total). Versioned v5/v6/v7/v8/v9/v10 binaries are accepted and migrated; headerless 2,048-byte files are treated as v4. v10 migration preserves opcode IDs 0–112 exactly, and IDs 113–116 are new in v11. The fixed physical 1KB RAM map is unchanged; the Output Page uses all 176 bytes for ordinary output.<br>
+          New CSV exports start with <span class="code-inline">SGRID11,&lt;size&gt;</span>. SGRID10/9/8/7/6/5 CSV and v4 untagged CSV remain importable. Legacy v6 flat RAM offsets 108–127 become explicit VM errors because the Data Page is 108 bytes. Resizing preserves linear cell order; shrinking is blocked if non-NOP code would be lost.</p>
         </div>
       </div>
       <div id="paneRecipes" class="help-pane">
         <div class="help-card">
-          <h3>Opcode v10 ranges and migration</h3>
-          <p><strong>Complexity bands:</strong> <span class="code-inline">0–24 Simple</span>, <span class="code-inline">25–54 Medium</span>, <span class="code-inline">55–76 Complex</span>, and <span class="code-inline">77–112 Very complex</span>. Functional palette groups (Math, I/O, Flow, Memory, RAM, Logic) remain available; every opcode has its own color.<br>
+          <h3>Opcode v11 ranges and migration</h3>
+          <p><strong>Complexity bands:</strong> <span class="code-inline">0–24 Simple</span>, <span class="code-inline">25–54 Medium</span>, <span class="code-inline">55–76 Complex</span>, and <span class="code-inline">77–116 Very complex</span>. Functional palette groups (Math, I/O, Flow, Memory, RAM, Logic) remain available; every opcode has its own color.<br>
           <strong>Identifiers and variables:</strong> <span class="code-inline">ID_1…ID_8</span> are operand-only tokens, not executable instructions. Use forms such as <span class="code-inline">CLS_VAR,ID_3</span>, <span class="code-inline">VAR_SET,ID_3,value</span>, <span class="code-inline">VAR_GET,ID_3</span>, and <span class="code-inline">VAR_ADD/SUB/INC/DEC,ID_n</span>. IDs 1–8 map to physical variable slots 0–7. v4/v5/v6 register-selected forms remain supported only through migration tags. <span class="code-inline">CLS_INC</span> sets ACC to 0.<br>
           <strong>RAM banks:</strong> <span class="code-inline">RAM_PTR,ID_1…ID_3,offset</span> selects a bank and a local byte offset 0..35. ID_1 is temporary; ID_2 and ID_3 are user data banks. <span class="code-inline">RAM_WR/RD/INC/DEC</span> never wrap; attempting to cross a bank boundary stops the VM with ERROR. <span class="code-inline">RAM_ZERO</span> clears all three banks and points to ID_1 offset 0. v4/v5 ACC-based RAM pointers remain supported over the full reduced 108-byte region through migration tags.<br>
           <strong>Output colors:</strong> <span class="code-inline">COL_RED/GRN/BLU/WHT</span> set the foreground for subsequent text until another color or clear; colors are UI styling only and are not stored as marker bytes. Initial/reset color is white. Any full bounded page (Input, Data, Variables, or Output) causes VM ERROR instead of wrap/overwrite.<br>
-          <strong>Migration:</strong> v4/v5/v6 programs remap into v10 by command name; v7 IDs 0–109, v8 IDs 0–110, and v9 IDs 0–112 retain their meanings. Retired v8 screen opcodes 111–120 become NOP with warnings; SOUND and PAUSE remain IDs 111–112. A v9 SOUND gains a tagged compatibility operand, preserving its old ACC-based frequency behavior. Legacy slot keys are copied unchanged to versioned backups before migrating. Old v6 clear-all expands to eight <span class="code-inline">CLS_VAR,ID_n</span> pairs; timer opcodes removed in v7 become NOP with warnings. v6 flat RAM offsets beyond 107 become ERROR.<br>
+          <strong>Migration:</strong> v4/v5/v6 programs remap into v11 by command name; v7 IDs 0–109, v8 IDs 0–110, and v9 IDs 0–112 retain their meanings. v10 IDs 0–112 are preserved exactly in v11; only new instructions occupy IDs 113–116. Retired v8 screen opcodes 111–120 become NOP with warnings; SOUND and PAUSE remain IDs 111–112. A v9 SOUND gains a tagged compatibility operand, preserving its old ACC-based frequency behavior. Stored v10 slots are migrated after keeping an unchanged v10 safety backup. Old v6 clear-all expands to eight <span class="code-inline">CLS_VAR,ID_n</span> pairs; timer opcodes removed in v7 become NOP with warnings. v6 flat RAM offsets beyond 107 become ERROR.<br>
           <strong>GOTO blocks:</strong> <span class="code-inline">GOTO_STR</span> opens a block, <span class="code-inline">GOTO_END</span> closes it, and <span class="code-inline">GOTO_CMD</span> jumps to the LABEL matching ACC only while inside that block. Outside it, GOTO_CMD is inert.<br>
-          <strong>Compatibility:</strong> v4/v5/v6 slots are remapped by command name; v7/v8/v9 slots and files are validated and migrated into v10. Source storage keys are left untouched and copied to a versioned backup when possible. Removed commands use a safe equivalent where possible, otherwise NOP with a warning. TMP_SET/TMP_GET map to the current variable operations with warnings about the reduced slot/value range; legacy VAR_SET/VAR_GET/RAM_PTR, register-selected variable arithmetic, and EQ/GT/LT preserve their REG/ACC behavior through tagged operand cells; old GOTO is enclosed in a GOTO_STR…GOTO_END block; removed constants, conditional GOTO forms, and retired screen commands become NOP with warnings.</p>
+          <strong>Compatibility:</strong> v4/v5/v6 slots and files remap by command name; v7/v8/v9/v10 inputs are validated and migrated into v11. v10 IDs 0–112 stay unchanged, including SOUND and PAUSE. Removed commands use a safe equivalent where possible, otherwise NOP with a warning. TMP_SET/TMP_GET map to current variable operations with warnings about the reduced slot/value range; legacy VAR_SET/VAR_GET/RAM_PTR, register-selected variable arithmetic, and EQ/GT/LT preserve their REG/ACC behavior through tagged operand cells; old GOTO is enclosed in a GOTO_STR…GOTO_END block; removed constants, conditional GOTO forms, and retired screen commands become NOP with warnings.</p>
+        </div>
+        <div class="help-card">
+          <h3>New v11 opcodes and how they combine</h3>
+          <p><strong>SET_50 (ID 113):</strong> sets <span class="code-inline">ACC = 50</span>. <strong>SQR (ID 114):</strong> squares the accumulator, so <span class="code-inline">SET_50, SQR, OUT_N</span> prints <span class="code-inline">2500</span>.<br>
+          <strong>ABS_R (ID 115)</strong> makes <span class="code-inline">REG</span> non-negative; <strong>NEG_R (ID 116)</strong> flips the sign of <span class="code-inline">REG</span>. They do not change ACC directly: use <span class="code-inline">MOV_R</span> to copy ACC into REG and <span class="code-inline">MOV_A</span> to copy REG back. For example, <span class="code-inline">SET_50, MOV_R, NEG_R, MOV_A, OUT_N, HALT</span> prints −50; inserting <span class="code-inline">ABS_R</span> after NEG_R prints 50.<br>
+          <strong>Branch interaction:</strong> <span class="code-inline">IF_MIN/IF_MAX/IF_EQU</span> set a comparison result, and the following <span class="code-inline">IF_CMD</span> consumes it inside an <span class="code-inline">IF…ELSE_IF…ELSE…IF_END</span> block. <span class="code-inline">RAND</span> leaves its 1–99 draw in ACC and ID_1; it prints only when followed by <span class="code-inline">OUT_N</span>. <span class="code-inline">SOUND</span> reads its frequency operand and REG duration, while <span class="code-inline">PAUSE</span> reads ACC milliseconds. These commands are one-cell instructions unless their reference entry specifies operands.</p>
         </div>
         <div class="help-card">
           <h3>SOUND &amp; PAUSE</h3>
@@ -1388,9 +1441,13 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       { id: 109, name: 'COL_WHT', tier: 'Very complex', cat: 'IO', color: '#FFFFFF', desc: 'Sets the foreground color of subsequent text output to white.' },
       { id: 110, name: 'OUT_STR', tier: 'Very complex', cat: 'IO', color: '#F72585', desc: 'Consumes a length operand (0..127) and that many inline ASCII byte cells (0..127), appends them to text Output and the Output Page, then advances past the entire string.' },
       { id: 111, name: 'SOUND', tier: 'Very complex', cat: 'IO', color: '#06D6A0', desc: 'Consumes one 7-bit logarithmic frequency index (0..127 → 20..20000 Hz); REG is duration in milliseconds (20..5000), and ACC is unchanged. v9 programs retain their old ACC frequency behavior.' },
-      { id: 112, name: 'PAUSE', tier: 'Very complex', cat: 'FLOW', color: '#F9844A', desc: 'Waits asynchronously for ACC milliseconds (0..60000); the page stays responsive and Run resumes automatically.' }
+      { id: 112, name: 'PAUSE', tier: 'Very complex', cat: 'FLOW', color: '#F9844A', desc: 'Waits asynchronously for ACC milliseconds (0..60000); the page stays responsive and Run resumes automatically.' },
+      { id: 113, name: 'SET_50', tier: 'Very complex', cat: 'MATH', color: '#FF5D8F', desc: 'Sets ACC = 50.' },
+      { id: 114, name: 'SQR', tier: 'Very complex', cat: 'MATH', color: '#7B61FF', desc: 'Squares the accumulator: ACC = ACC * ACC.' },
+      { id: 115, name: 'ABS_R', tier: 'Very complex', cat: 'MATH', color: '#F4A261', desc: 'Takes the absolute value of the register: REG = Math.abs(REG).' },
+      { id: 116, name: 'NEG_R', tier: 'Very complex', cat: 'MATH', color: '#2EC4B6', desc: 'Negates the register: REG = -REG.' }
     ];
-    const OPCODE_MAP_VERSION = 10;
+    const OPCODE_MAP_VERSION = 11;
     // Operand-only migration tag: never an executable opcode.
     const LEGACY_DYNAMIC_OPERAND = 127;
     // v9 SOUND had no operand; this out-of-range tag preserves ACC-based playback after migration.
@@ -1421,7 +1478,10 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
     ]);
     const OPCODE_ID = Object.freeze(Object.fromEntries(OPCODES.map(op => [op.name, op.id])));
     const OPCODE_NAMES = Object.freeze(OPCODES.map(op => op.name));
-    // Migration-only v8 map: v7 IDs 0–109, OUT_STR 110, retired screen IDs 111–120; never exposed or executed in v10.
+    // v10 used IDs 0–112; they are retained byte-for-byte in v11.
+    const OPCODE_NAMES_V10 = Object.freeze(OPCODE_NAMES.slice(0, 113));
+    const MAX_OPCODE_ID_V10 = OPCODE_NAMES_V10.length - 1;
+    // Migration-only v8 map: v7 IDs 0–109, OUT_STR 110, retired screen IDs 111–120; never exposed or executed in v11.
     const OPCODE_NAMES_V7 = Object.freeze(OPCODE_NAMES.slice(0, 110));
     const OPCODE_NAMES_V8 = Object.freeze([
       ...OPCODE_NAMES_V7, 'OUT_STR', 'SCR_PUT', 'SCR_GET', 'SCR_CLR', 'SCR_FILL',
@@ -1438,7 +1498,7 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       { name: 'Simple', min: 0, max: 24 },
       { name: 'Medium', min: 25, max: 54 },
       { name: 'Complex', min: 55, max: 76 },
-      { name: 'Very complex', min: 77, max: 112 }
+      { name: 'Very complex', min: 77, max: 116 }
     ]);
     const LEGACY_OPCODE_NAMES = Object.freeze([
       'NOP', 'INC', 'DEC', 'ADD', 'SUB', 'MUL', 'DIV', 'MOD',
@@ -1777,8 +1837,8 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       const legacy = Array.from(values, Number);
       for (let ip = 0; ip < legacy.length;) {
         const opcode = Number(legacy[ip]);
-        if (!Number.isInteger(opcode) || opcode < 0 || opcode > MAX_OPCODE_ID) {
-          return `Opcode ${legacy[ip]} at pixel #${ip} is outside the v9 map (0–${MAX_OPCODE_ID}).`;
+        if (!Number.isInteger(opcode) || opcode < 0 || opcode > MAX_OPCODE_ID_V10) {
+          return `Opcode ${legacy[ip]} at pixel #${ip} is outside the v9 map (0–${MAX_OPCODE_ID_V10}).`;
         }
         if (isIdToken(opcode)) return `${OPCODE_NAMES[opcode]} at pixel #${ip} is an operand-only identifier and cannot execute by itself.`;
         if (opcode === OPCODE_ID.SOUND) { legacy[ip] = OPCODE_ID.NOP; ip++; continue; }
@@ -1829,6 +1889,31 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       }] : [];
       return { data, changes };
     }
+    // v10 and v11 share every existing ID; validate against the old 0–112 range before preserving it.
+    function validateV10OpcodeSequence(values, capacity = values.length) {
+      const source = Array.from(values, Number);
+      for (let ip = 0; ip < source.length;) {
+        const opcode = source[ip];
+        if (!Number.isInteger(opcode) || opcode < 0 || opcode > MAX_OPCODE_ID_V10) {
+          return `Opcode ${values[ip]} at pixel #${ip} is outside the v10 map (0–${MAX_OPCODE_ID_V10}).`;
+        }
+        if (isIdToken(opcode)) {
+          return `${OPCODE_NAMES_V10[opcode]} at pixel #${ip} is an operand-only identifier and cannot execute by itself.`;
+        }
+        const length = instructionLengthAt(ip, source);
+        if (ip + length > source.length || ip + length > capacity) {
+          return `${OPCODE_NAMES_V10[opcode]} at pixel #${ip} is missing its following operand cell.`;
+        }
+        ip += length;
+      }
+      return validateOpcodeSequence(source, capacity);
+    }
+    function migrateV10OpcodeSequence(values, capacity = values.length) {
+      const data = Array.from(values, Number);
+      const validationError = validateV10OpcodeSequence(data, capacity);
+      if (validationError) throw new Error(validationError);
+      return { data, changes: [] };
+    }
     // v7 IDs 0–109 retain their meanings in later maps; validate old instructions before preserving them.
     function validateV7OpcodeSequence(values, capacity = values.length) {
       for (let ip = 0; ip < values.length;) {
@@ -1867,7 +1952,8 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       'MUL','DIV','MOD','DBL','HLV','ABS','NEG','INC_R','DEC_R','MAX','MIN','MADD_1','MADD_5','MADD_10','FACT','GCD','LCM','CLAMP',
       'AND','OR','XOR','NOT','SHL','SHR','VAR_SET','VAR_GET','VAR_ADD','VAR_SUB','VAR_INC','VAR_DEC','CLS_INC',
       'RAM_PTR','RAM_WR','RAM_RD','RAM_INC','RAM_DEC','RAM_ZERO','ID_1','ID_2','PUSH','POP','DUP','LOG_A','LOG_M','WARN_A','NOP',
-      'ID_3','ID_4','ID_5','ID_6','ID_7','ID_8','COL_RED','COL_GRN','COL_BLU','COL_WHT','SOUND','PAUSE'
+      'ID_3','ID_4','ID_5','ID_6','ID_7','ID_8','COL_RED','COL_GRN','COL_BLU','COL_WHT','SOUND','PAUSE',
+      'SET_50','SQR','ABS_R','NEG_R'
     ].map(name => OPCODE_ID[name]));
     const OPCODES_BY_USEFULNESS = Object.freeze(OPCODE_USEFULNESS_ORDER.map(id => OPCODES[id]));
     // v7 moved 44 bytes from Data to Output; the 176-byte Output Page is now fully user output.
@@ -1894,7 +1980,8 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
     const BINARY_HEADER_BYTES = 8;
     const BINARY_MATRIX_BYTES = BINARY_HEADER_BYTES + BINARY_MATRIX_PAYLOAD_BYTES;
     const BINARY_MAGIC = 'SGVM';
-    const MATRIX_CSV_MAGIC = 'SGRID10';
+    const MATRIX_CSV_MAGIC = 'SGRID11';
+    const V10_MATRIX_CSV_MAGIC = 'SGRID10';
     const V9_MATRIX_CSV_MAGIC = 'SGRID9';
     const V8_MATRIX_CSV_MAGIC = 'SGRID8';
     const V7_MATRIX_CSV_MAGIC = 'SGRID7';
@@ -2315,39 +2402,63 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       if (logs.length > 300) logs.shift();
       renderLogs();
     }
+    function getVisibleLogs() {
+      const query = document.getElementById('logSearchInput').value.trim().toLowerCase();
+      return logs.filter(item => {
+        if (activeLogFilter !== 'ALL' && item.level !== activeLogFilter) return false;
+        if (!query) return true;
+        const searchable = [item.ts, item.level, item.msg, item.hint, item.ip === null ? '' : `pixel ${item.ip}`].join(' ').toLowerCase();
+        return searchable.includes(query);
+      });
+    }
     function renderLogs() {
       const errCount = logs.filter(l => l.level === 'err').length;
       const warnCount = logs.filter(l => l.level === 'warn').length;
       document.getElementById('logFilterAll').textContent = `All (${logs.length})`;
       document.getElementById('logFilterErr').textContent = `Errors (${errCount})`;
       document.getElementById('logFilterWarn').textContent = `Warnings (${warnCount})`;
-      const filtered = activeLogFilter === 'ALL' ? logs : logs.filter(l => l.level === activeLogFilter);
-      loggerBoxEl.innerHTML = '';
+      document.querySelectorAll('.log-filter-btn').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.level === activeLogFilter)));
+      const wasNearBottom = loggerBoxEl.scrollHeight - loggerBoxEl.scrollTop - loggerBoxEl.clientHeight < 28;
+      const filtered = getVisibleLogs();
+      document.getElementById('logSummary').textContent = `${filtered.length} shown · ${logs.length} retained`;
+      loggerBoxEl.replaceChildren();
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'log-empty';
+        empty.textContent = logs.length ? 'No entries match the selected filter.' : 'No diagnostics yet. Run, import, or edit a program to see activity.';
+        loggerBoxEl.appendChild(empty);
+      }
       for (const item of filtered) {
         const div = document.createElement('div');
         div.className = `log-entry log-${item.level}`;
         if (item.level === 'err' && item.ip !== null) {
           div.classList.add('clickable-err');
-          div.title = 'Click to highlight pixel in matrix';
-          div.addEventListener('click', () => {
+          div.setAttribute('role', 'button');
+          div.tabIndex = 0;
+          div.setAttribute('aria-label', `Highlight pixel ${item.ip}: ${item.msg}`);
+          div.title = 'Activate to highlight this pixel in the matrix';
+          const focusErrorPixel = () => {
             inspectedIdx = item.ip;
             updateMatrixHighlights();
             updateCoordDisplay(item.ip);
+            matrixGridEl.querySelector(`[data-idx="${item.ip}"]`)?.focus({ preventScroll: true });
+          };
+          div.addEventListener('click', focusErrorPixel);
+          div.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); focusErrorPixel(); }
           });
         }
         const posLabel = item.ip !== null
           ? ` | Pixel #${item.ip} (${item.ip % gridSize}, ${Math.floor(item.ip / gridSize)})`
           : '';
         div.innerHTML = `
-          <div class="log-entry-head">
-            <span>[${item.ts}] ${item.level.toUpperCase()}${posLabel}</span>
-          </div>
+          <div class="log-entry-head"><span>[${item.ts}] ${item.level.toUpperCase()}${posLabel}</span></div>
           <div class="log-entry-body">${escapeHtml(item.msg)}</div>
           ${item.hint ? `<div class="log-entry-hint">${escapeHtml(item.hint)}</div>` : ''}
         `;
         loggerBoxEl.appendChild(div);
       }
-      loggerBoxEl.scrollTop = loggerBoxEl.scrollHeight;
+      if (wasNearBottom) loggerBoxEl.scrollTop = loggerBoxEl.scrollHeight;
     }
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, ch => ({
@@ -2356,9 +2467,14 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
     }
     // ---------------- GRID & EDITING ----------------
     function setDirty(flag) {
-      isDirty = flag;
+      isDirty = Boolean(flag);
       unsavedBadgeEl.classList.toggle('visible', isDirty);
     }
+    window.addEventListener('beforeunload',event=>{
+      if(!isDirty)return;
+      event.preventDefault();
+      event.returnValue='';
+    });
     function pushUndoSnapshot() {
       undoStack.push({ size: gridSize, data: new Uint8Array(gridData) });
       if (undoStack.length > MAX_HISTORY) undoStack.shift();
@@ -2458,6 +2574,9 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
         cell.dataset.idx = i;
         cell.style.backgroundColor = matrixCellColor(i);
         cell.title = matrixCellTitle(i);
+        cell.setAttribute('role', 'gridcell');
+        cell.setAttribute('aria-label', cell.title);
+        cell.tabIndex = -1;
         frag.appendChild(cell);
       }
       matrixGridEl.appendChild(frag);
@@ -2469,6 +2588,7 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
         cells[i].style.backgroundColor = matrixCellColor(i);
         cells[i].classList.toggle('operand-cell', Boolean(operandMask[i]));
         cells[i].title = matrixCellTitle(i);
+        cells[i].setAttribute('aria-label', cells[i].title);
       }
       syncMatrixToRam();
     }
@@ -3381,6 +3501,22 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
           vm.acc = 10;
           vm.ip++;
           break;
+        case 'SET_50': // SET_50 (v11)
+          vm.acc = 50;
+          vm.ip++;
+          break;
+        case 'SQR': // SQR (v11)
+          vm.acc *= vm.acc;
+          vm.ip++;
+          break;
+        case 'ABS_R': // ABS_R (v11)
+          vm.reg = Math.abs(vm.reg);
+          vm.ip++;
+          break;
+        case 'NEG_R': // NEG_R (v11)
+          vm.reg = -vm.reg;
+          vm.ip++;
+          break;
         case 'ADD_10': // ADD_10
           vm.acc += 10;
           vm.ip++;
@@ -4096,7 +4232,7 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       if (!Array.isArray(rawSlots) || rawSlots.length !== SLOT_COUNT) {
         throw new Error(`Backup must contain exactly ${SLOT_COUNT} slots.`);
       }
-      if (![4,5,6,7,8,9,OPCODE_MAP_VERSION].includes(sourceVersion)) {
+      if (![4,5,6,7,8,9,10,OPCODE_MAP_VERSION].includes(sourceVersion)) {
         throw new Error(`Slot backup opcode map v${sourceVersion} is unsupported.`);
       }
       const reports = [];
@@ -4136,6 +4272,9 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
             const migrated=migrateV9OpcodeSequence(rawData,size*size);
             data=migrated.data;
             if(migrated.changes.length)reports.push({slotName:name||`Slot ${index+1}`,changes:migrated.changes});
+          } else if(sourceVersion===10){
+            const migrated=migrateV10OpcodeSequence(rawData,size*size);
+            data=migrated.data;
           } else {
             data = rawData;
             const validationError = validateOpcodeSequence(data, size * size);
@@ -4158,10 +4297,35 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
         const currentRaw = localStorage.getItem(STORAGE_KEY);
         if (currentRaw) {
           const parsed = JSON.parse(currentRaw);
-          if (!parsed || parsed.format !== SLOTS_FORMAT || parsed.opcodeVersion !== OPCODE_MAP_VERSION || !Array.isArray(parsed.slots)) {
-            throw new Error(`Saved slots do not match the current ${SLOTS_FORMAT} format.`);
+          if (!parsed || parsed.format !== SLOTS_FORMAT || !Array.isArray(parsed.slots)) {
+            throw new Error(`Saved slots do not match the ${SLOTS_FORMAT} format.`);
           }
-          slots = validateSlotArray(parsed.slots, { sourceVersion: OPCODE_MAP_VERSION }).slots;
+          if (parsed.opcodeVersion === OPCODE_MAP_VERSION) {
+            slots = validateSlotArray(parsed.slots, { sourceVersion: OPCODE_MAP_VERSION }).slots;
+          } else if (parsed.opcodeVersion === 10) {
+            const migrated = validateSlotArray(parsed.slots, { sourceVersion: 10 });
+            slots = migrated.slots;
+            const backupKey = `${STORAGE_KEY}_v10_backup`;
+            let backupAvailable = false;
+            try {
+              if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, currentRaw);
+              backupAvailable = Boolean(localStorage.getItem(backupKey));
+            } catch (backupError) {
+              backupAvailable = false;
+            }
+            if (backupAvailable) {
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ format: SLOTS_FORMAT, opcodeVersion: OPCODE_MAP_VERSION, slots }));
+                addLog('info', 'Saved v10 slots were migrated to v11; opcode IDs 0–112 were retained and an unchanged v10 backup was kept.');
+              } catch (saveError) {
+                addLog('warn', `v10 slots are available for this session, but the v11 migration could not be saved; the v10 backup remains intact. ${saveError.message}`);
+              }
+            } else {
+              addLog('warn', 'v10 slots are available for this session, but a v10 safety backup could not be written; the original saved data was left untouched.');
+            }
+          } else {
+            throw new Error(`Saved slot opcode map v${parsed.opcodeVersion} is unsupported.`);
+          }
         }
       } catch (error) {
         slots = Array.from({ length: SLOT_COUNT }, (_, id) => ({ id, name: `Slot ${id + 1}`, size: 32, data: null, updatedAt: null, opcodeVersion: OPCODE_MAP_VERSION }));
@@ -4334,19 +4498,31 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
         renderLogs();
       });
     });
+    document.getElementById('logSearchInput').addEventListener('input', renderLogs);
     document.getElementById('clearLogBtn').addEventListener('click', () => {
       logs = [];
+      activeLogFilter = 'ALL';
+      document.getElementById('logSearchInput').value = '';
+      document.querySelectorAll('.log-filter-btn').forEach(button => button.classList.toggle('active', button.dataset.level === 'ALL'));
       renderLogs();
     });
-    document.getElementById('copyLogBtn').addEventListener('click', () => {
-      const txt = logs.map(l => `[${l.ts}] ${l.level.toUpperCase()}: ${l.msg}`).join('\n');
-      const ta = document.createElement('textarea');
-      ta.value = txt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      addLog('info', 'Logs copied to clipboard.');
+    document.getElementById('copyLogBtn').addEventListener('click', async () => {
+      const txt = getVisibleLogs().map(item => `[${item.ts}] ${item.level.toUpperCase()}${item.ip === null ? '' : ` Pixel #${item.ip}`} : ${item.msg}${item.hint ? ` — ${item.hint}` : ''}`).join('\n');
+      if (!txt) { addLog('warn', 'There are no visible log entries to copy.'); return; }
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(txt);
+        else throw new Error('Clipboard API unavailable');
+        addLog('info', 'Visible filtered log entries copied to clipboard.');
+      } catch (error) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const copied = document.execCommand('copy');
+        ta.remove();
+        addLog(copied ? 'info' : 'warn', copied ? 'Visible filtered log entries copied to clipboard.' : 'Copy failed; select and copy the visible log entries manually.');
+      }
     });
     // Slots Operations
     slotSelectEl.addEventListener('change', renderSlotDropdown);
@@ -4466,7 +4642,7 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
     document.getElementById('exportBinaryBtn').addEventListener('click', () => {
       const bytes = serializeMatrixBinary();
       if (!bytes) return;
-      downloadBlob(new Blob([bytes], { type: 'application/octet-stream' }), 'spectragrid_matrix_32x32_v10.bin');
+      downloadBlob(new Blob([bytes], { type: 'application/octet-stream' }), 'spectragrid_matrix_32x32_v11.bin');
       addLog('info', `Exported a versioned v${OPCODE_MAP_VERSION} 32x32 binary matrix (${BINARY_MATRIX_BYTES} bytes including header; 16-bit little-endian opcode IDs).`);
     });
     const binaryFileInput = document.getElementById('binaryFileInput');
@@ -4477,7 +4653,7 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       try {
         const isHeaderlessV4 = file.size === BINARY_MATRIX_PAYLOAD_BYTES;
         if (!isHeaderlessV4 && file.size !== BINARY_MATRIX_BYTES) {
-          throw new Error(`Binary matrix must be ${BINARY_MATRIX_BYTES} bytes (versioned v5/v6/v7/v8/v9/v10) or ${BINARY_MATRIX_PAYLOAD_BYTES} bytes (legacy v4); received ${file.size}.`);
+          throw new Error(`Binary matrix must be ${BINARY_MATRIX_BYTES} bytes (versioned v5/v6/v7/v8/v9/v10/v11) or ${BINARY_MATRIX_PAYLOAD_BYTES} bytes (legacy v4); received ${file.size}.`);
         }
         const buffer = await file.arrayBuffer();
         const expectedLength = isHeaderlessV4 ? BINARY_MATRIX_PAYLOAD_BYTES : BINARY_MATRIX_BYTES;
@@ -4489,8 +4665,8 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
           const magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
           if (magic !== BINARY_MAGIC) throw new Error('Versioned binary header signature is invalid.');
           sourceVersion = view.getUint8(4);
-          if(![5,6,7,8,9,OPCODE_MAP_VERSION].includes(sourceVersion)){
-            throw new Error(`Binary opcode-map version ${sourceVersion} is unsupported; accepted versions are 5, 6, 7, 8, 9, and ${OPCODE_MAP_VERSION}, plus headerless v4.`);
+          if(![5,6,7,8,9,10,OPCODE_MAP_VERSION].includes(sourceVersion)){
+            throw new Error(`Binary opcode-map version ${sourceVersion} is unsupported; accepted versions are 5, 6, 7, 8, 9, 10, and ${OPCODE_MAP_VERSION}, plus headerless v4.`);
           }
           if (view.getUint8(5) !== BINARY_MATRIX_SIZE || view.getUint8(6) !== BINARY_CELL_BYTES || view.getUint8(7) !== 0) {
             throw new Error('Versioned binary matrix dimensions or cell format are invalid.');
@@ -4521,6 +4697,9 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
         }else if(sourceVersion===9){
           const migrated=migrateV9OpcodeSequence(rawPixels,rawPixels.length);pixels=Uint8Array.from(migrated.data);
           logLegacyMigration(`Imported v9 binary "${file.name||'matrix.bin'}"`,migrated.changes);
+        }else if(sourceVersion===10){
+          const migrated=migrateV10OpcodeSequence(rawPixels,rawPixels.length);pixels=Uint8Array.from(migrated.data);
+          addLog('info',`Imported v10 binary "${file.name||'matrix.bin'}"; opcode IDs 0–112 were preserved.`);
         }else{
           const validationError = validateOpcodeSequence(Array.from(rawPixels), rawPixels.length);
           if (validationError) throw new Error(validationError);
@@ -4528,7 +4707,9 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
         }
         guardUnsaved(() => loadProgramIntoMatrix(BINARY_MATRIX_SIZE, pixels, `Imported ${file.name || 'binary matrix'}`));
       } catch (error) {
-        addLog('err', `Binary import failed: ${error.message}`);
+        const message = `Binary matrix import failed: ${error.message || String(error)}`;
+        addLog('err', message);
+        showImportFeedback(message, { error: true, open: true, title: 'Binary Import Failed', lockActions: true });
       } finally {
         event.target.value = '';
       }
@@ -4539,6 +4720,31 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
     const ioApplyBtn = document.getElementById('ioApplyBtn');
     const ioUploadFileBtn = document.getElementById('ioUploadFileBtn');
     const ioFileInput = document.getElementById('ioFileInput');
+    const ioImportStatus = document.getElementById('ioImportStatus');
+    function clearImportFeedback() {
+      ioImportStatus.textContent = '';
+      ioImportStatus.hidden = true;
+      ioImportStatus.classList.remove('is-error', 'is-success');
+      ioImportStatus.setAttribute('role', 'status');
+      ioImportStatus.setAttribute('aria-live', 'polite');
+    }
+    function showImportFeedback(message, options = {}) {
+      const isError = Boolean(options.error);
+      if (options.title) document.getElementById('ioModalTitle').textContent = options.title;
+      if (options.lockActions) {
+        ioTextarea.value = '';
+        ioApplyBtn.style.display = 'none';
+        ioUploadFileBtn.style.display = 'none';
+      }
+      ioImportStatus.textContent = String(message || '');
+      ioImportStatus.hidden = !message;
+      ioImportStatus.classList.toggle('is-error', isError);
+      ioImportStatus.classList.toggle('is-success', Boolean(message) && !isError);
+      ioImportStatus.setAttribute('role', isError ? 'alert' : 'status');
+      ioImportStatus.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+      if (options.open) ioModal.classList.add('open');
+    }
+    ioTextarea.addEventListener('input', clearImportFeedback);
     document.getElementById('exportSlotBtn').addEventListener('click', () => {
       const idx = Number(slotSelectEl.value);
       document.getElementById('ioModalTitle').textContent = `Export ${slots[idx].name}`;
@@ -4559,6 +4765,7 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       ioApplyBtn.style.display = 'inline-block';
       ioUploadFileBtn.style.display = 'inline-block';
       ioTextarea.value = '';
+      clearImportFeedback();
       ioModal.classList.add('open');
     });
     document.getElementById('closeIoBtn').addEventListener('click', () => ioModal.classList.remove('open'));
@@ -4579,14 +4786,25 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { ioTextarea.value = String(reader.result || ''); };
-      reader.onerror = () => addLog('err', 'Unable to read the selected import file.');
+      reader.onload = () => {
+        ioTextarea.value = String(reader.result || '');
+        showImportFeedback(`Loaded ${file.name || 'text file'}. Review it, then choose Import Data.`);
+      };
+      reader.onerror = () => {
+        const message = `Unable to read the selected import file${reader.error && reader.error.message ? `: ${reader.error.message}` : '.'}`;
+        addLog('err', message);
+        showImportFeedback(message, { error: true });
+      };
       reader.onloadend = () => { ioFileInput.value = ''; };
       reader.readAsText(file);
     });
     ioApplyBtn.addEventListener('click', () => {
       const raw = ioTextarea.value.trim();
-      if (!raw) return;
+      if (!raw) {
+        showImportFeedback('Paste or load a CSV sequence or JSON backup before importing.', { error: true });
+        return;
+      }
+      clearImportFeedback();
       try {
         if (raw.startsWith('[') || raw.startsWith('{')) {
           const parsed = JSON.parse(raw);
@@ -4599,23 +4817,40 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
             addLog('info', 'Imported legacy v4 all-slots JSON; the import text remains available until the dialog is closed.');
             for (const report of validated.reports) addLog('warn', `Slot "${report.slotName}" contains v4 replacements: ${formatMigrationChanges(report.changes)}.`);
           } else {
-            if(!parsed||parsed.format!==SLOTS_FORMAT||![4,5,6,7,8,9,OPCODE_MAP_VERSION].includes(parsed.opcodeVersion)||!Array.isArray(parsed.slots)){
-              throw new Error(`JSON backup must be a ${SLOTS_FORMAT} envelope for opcode map v4, v5, v6, v7, v8, v9, or v${OPCODE_MAP_VERSION}, or an unversioned legacy slot array.`);
+            if(!parsed||parsed.format!==SLOTS_FORMAT||![4,5,6,7,8,9,10,OPCODE_MAP_VERSION].includes(parsed.opcodeVersion)||!Array.isArray(parsed.slots)){
+              throw new Error(`JSON backup must be a ${SLOTS_FORMAT} envelope for opcode map v4, v5, v6, v7, v8, v9, v10, or v${OPCODE_MAP_VERSION}, or an unversioned legacy slot array.`);
             }
             const sourceVersion = parsed.opcodeVersion;
             const validated = validateSlotArray(parsed.slots, { sourceVersion });
             slots = validated.slots;
+            if (sourceVersion === 10) {
+              const backupKey = `${STORAGE_KEY}_v10_backup`;
+              try {
+                if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, raw);
+                if (localStorage.getItem(backupKey)) {
+                  addLog('info', 'Preserved the unchanged imported v10 slot JSON in the v10 safety backup before saving its v11 migration.');
+                } else {
+                  addLog('warn', 'Imported v10 slots were migrated in this session, but the v10 safety backup could not be confirmed.');
+                }
+              } catch (backupError) {
+                addLog('warn', `Imported v10 slots are being migrated, but the v10 safety backup could not be written: ${backupError.message || String(backupError)}`);
+              }
+            }
             persistSlotsToStorage();
             ioModal.classList.remove('open');
-            const migrationSummary=sourceVersion===OPCODE_MAP_VERSION?'':sourceVersion===8
-              ?' with v8 screen opcodes retired to NOP':sourceVersion===7?' with v7 opcode IDs preserved':' and remapped by command name';
+            const migrationSummary=sourceVersion===OPCODE_MAP_VERSION?'':sourceVersion===10
+              ?' with v10 opcode IDs 0–112 preserved':sourceVersion===9
+                ?' with v9 SOUND compatibility preserved':sourceVersion===8
+                  ?' with v8 screen opcodes retired to NOP':sourceVersion===7
+                    ?' with v7 opcode IDs preserved':' and remapped by command name';
             addLog('info', `Imported all ${SLOT_COUNT} memory slots from v${sourceVersion} JSON${migrationSummary}.`);
             for (const report of validated.reports) addLog('warn', `Slot "${report.slotName}" contains v${sourceVersion} replacements: ${formatMigrationChanges(report.changes)}.`);
           }
         } else {
           const tokens = raw.split(',').map(s => s.trim());
           const sourceVersion=tokens[0]===MATRIX_CSV_MAGIC?OPCODE_MAP_VERSION
-            :tokens[0]===V9_MATRIX_CSV_MAGIC?9
+            :tokens[0]===V10_MATRIX_CSV_MAGIC?10
+              :tokens[0]===V9_MATRIX_CSV_MAGIC?9
               :tokens[0]===V8_MATRIX_CSV_MAGIC?8
               :tokens[0]===V7_MATRIX_CSV_MAGIC?7
                 :tokens[0]===V6_MATRIX_CSV_MAGIC?6
@@ -4632,7 +4867,7 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
             bodyTokens = tokens.slice(1);
           }
           if (!/^-?\d+$/.test(sizeToken) || bodyTokens.some(token => !/^-?\d+$/.test(token))) {
-            throw new Error('Invalid CSV sequence: use SGRID10,<size>,<v10 IDs>, SGRID9,<size>,<v9 IDs>, SGRID8,<size>,<v8 IDs>, SGRID7,<size>,<v7 IDs>, SGRID6,<size>,<v6 IDs>, SGRID5,<size>,<v5 IDs>, or legacy <size>,<v4 IDs>.');
+            throw new Error('Invalid CSV sequence: use SGRID11,<size>,<v11 IDs>, SGRID10,<size>,<v10 IDs>, SGRID9,<size>,<v9 IDs>, SGRID8,<size>,<v8 IDs>, SGRID7,<size>,<v7 IDs>, SGRID6,<size>,<v6 IDs>, SGRID5,<size>,<v5 IDs>, or legacy <size>,<v4 IDs>.');
           }
           const sz = Number(sizeToken);
           const body = bodyTokens.map(Number);
@@ -4644,7 +4879,10 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
             const validationError = validateOpcodeSequence(body, sz * sz);
             if (validationError) throw new Error(validationError);
             imported = Uint8Array.from(body);
-            importLabel='Imported v10 CSV';
+            importLabel='Imported v11 CSV';
+          }else if(sourceVersion===10){
+            const migrated=migrateV10OpcodeSequence(body,sz*sz);imported=Uint8Array.from(migrated.data);
+            importLabel='Imported v10 CSV (IDs preserved)';
           }else if(sourceVersion===9){
             const migrated=migrateV9OpcodeSequence(body,sz*sz);imported=Uint8Array.from(migrated.data);
             logLegacyMigration('Imported v9 CSV',migrated.changes);importLabel='Imported migrated v9 CSV';
@@ -4675,7 +4913,9 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
           guardUnsaved(() => loadProgramIntoMatrix(sz, imported, importLabel));
         }
       } catch (err) {
-        addLog('err', `Import failed: ${err.message}`);
+        const message = `Import failed: ${err.message || String(err)}`;
+        addLog('err', message);
+        showImportFeedback(message, { error: true });
       }
     });
     // Keyboard Shortcuts
@@ -4697,6 +4937,6 @@ end</pre>          <p>In the matrix, direct IDs 1 and 2 address the first and se
     buildMatrixGrid();
     renderPalette();
     updateVmStatusUI();
-    addLog('info','SpectraGrid VM initialized (113 opcodes · opcode map v10 · 1KB RAM · 688B Matrix Code · full 176B Output Page · SOUND and non-blocking PAUSE).');
+    addLog('info','SpectraGrid VM initialized (117 opcodes · opcode map v11 · 1KB RAM · 688B Matrix Code · full 176B Output Page · SOUND, PAUSE, and four appended opcodes).');
 </script></body>
 </html>

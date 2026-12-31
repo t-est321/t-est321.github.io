@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="description" content="Offline PewPew Live mesh editor with a 3D viewport, Lua import/export, symmetry, history, and resilient local saves.">
+  <meta name="theme-color" content="#070b16">
+  <title>PewPew Live Mesh Studio</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: rgba(8, 17, 31, 0.94);
+      --card: rgba(13, 27, 48, 0.76);
+      --border: rgba(67, 207, 232, 0.28);
+      --cyan: #00f0ff;
+      --pink: #ff2a85;
+      --green: #00ff88;
+      --yellow: #ffd000;
+      --text: #e8f1ff;
+      --muted: #7c90b2;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 240, 255, 0.3) rgba(6, 9, 18, 0.4);
+    }
+    *::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    *::-webkit-scrollbar-track {
+      background: rgba(6, 9, 18, 0.4);
+    }
+    *::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.3);
+      border-radius: 4px;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font: 12px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(circle at 18% 22%, rgba(0, 240, 255, 0.13), transparent 42%),
+                  radial-gradient(circle at 82% 78%, rgba(255, 42, 133, 0.13), transparent 45%),
+                  radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.05), transparent 60%);
+      animation: nebula 16s ease-in-out infinite alternate;
+    }
+    @keyframes nebula {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(3%, 2%) scale(1.05); }
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+      background: rgba(7, 11, 22, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.18s var(--ease);
+    }
+    button {
+      cursor: pointer;
+      padding: 5px 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    button:hover {
+      border-color: var(--cyan);
+      background: rgba(14, 24, 46, 0.95);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.28);
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    button.act {
+      background: rgba(0, 240, 255, 0.22);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.38);
+    }
+    button.warn {
+      border-color: rgba(255, 42, 133, 0.45);
+      color: #ff9ec5;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .sw:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.24);
+    }
+    button.warn:hover {
+      border-color: var(--pink);
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.35);
+    }
+    button.ok {
+      border-color: rgba(0, 255, 136, 0.45);
+      color: #9effcf;
+    }
+    button.ok:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.35);
+    }
+    input[type="number"], input[type="text"], select {
+      padding: 5px 6px;
+      width: 100%;
+      min-width: 0;
+      user-select: text;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.22);
+    }
+    input[type="range"] {
+      accent-color: var(--cyan);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    input[type="checkbox"] {
+      accent-color: var(--cyan);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    textarea {
+      width: 100%;
+      resize: none;
+      font: 11px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+      padding: 8px;
+      user-select: text;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: 46px minmax(0, 1fr) 26px;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 12px;
+      background: linear-gradient(180deg, rgba(12, 24, 41, 0.98), rgba(5, 12, 23, 0.96));
+      backdrop-filter: blur(16px) saturate(1.15);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 5px 22px rgba(0, 0, 0, .24);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .top::-webkit-scrollbar {
+      display: none;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+      margin-right: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .main {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 325px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .main.focus-vp {
+      grid-template-columns: 0px minmax(0, 1fr) 0px;
+    }
+    .main.focus-vp .side {
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (min-width: 1480px) {
+      .main {
+        grid-template-columns: 310px minmax(0, 1fr) 370px;
+      }
+      .main.focus-vp {
+        grid-template-columns: 0px minmax(0, 1fr) 0px;
+      }
+    }
+    .side {
+      background: linear-gradient(180deg, rgba(10, 20, 36, .98), rgba(7, 13, 26, .96));
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      transition: opacity 0.2s var(--ease);
+    }
+    .left {
+      border-right: 1px solid var(--border);
+    }
+    .right {
+      border-left: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      background: rgba(6, 9, 18, 0.6);
+    }
+    .tabs button {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      padding: 8px 4px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      font-weight: 600;
+    }
+    .tabs button.act {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.09);
+      box-shadow: none;
+    }
+    .color-dock {
+      flex: 0 0 auto;
+      display: grid;
+      gap: 7px;
+      margin: 9px 9px 0;
+      padding: 9px;
+      border: 1px solid rgba(0, 240, 255, .36);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(0, 240, 255, .09), rgba(7, 11, 22, .88));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .05);
+    }
+    .color-dock h3 { display:flex; justify-content:space-between; align-items:center; gap:6px; margin:0; color:var(--cyan); font-size:12px; letter-spacing:.02em; }
+    .color-dock h3 span { color:var(--text); font:10px ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .color-dock__controls { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:6px; }
+    .color-dock__controls input[type="color"] { width:44px; height:34px; min-width:0; padding:2px; }
+    .color-dock__controls input[type="text"] { min-width:0; height:32px; padding:5px 7px; font:11px ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .color-dock__alpha { display:flex; align-items:center; gap:8px; color:var(--text); font-size:10px; }
+    .color-dock__alpha input { flex:1; min-width:0; }
+    .color-dock__alpha output { width:30px; color:var(--text); font:11px ui-monospace,SFMono-Regular,Consolas,monospace; text-align:right; }
+    .color-dock .pal { margin:0; }
+    @media (min-width: 901px) {
+      .main { grid-template-columns: minmax(260px, 300px) minmax(0, 1fr) minmax(310px, 350px); }
+      .main.focus-vp { grid-template-columns: 0px minmax(0, 1fr) 0px; }
+    }
+    .pane {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pane.act {
+      display: flex;
+    }
+    .sec {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .sec h4 {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      min-width: 0;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pal {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .sw {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      transition: transform 0.15s var(--ease);
+    }
+    .sw:hover {
+      transform: scale(1.18);
+      border-color: #ffffff;
+    }
+    .vp {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #cv {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+      outline: none;
+    }
+    .tool-status {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      top: 48px;
+      transform: translateX(-50%);
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      background: rgba(5, 9, 18, .76);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      white-space: nowrap;
+      max-width: calc(100% - 16px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: box-shadow .2s ease;
+    }
+    .tool-status.is-dragging { cursor: grabbing; transition: none; box-shadow: 0 8px 24px rgba(0, 240, 255, .3); }
+    .tool-status:focus-visible { outline: 2px solid #b7fbff; outline-offset: 3px; }
+    .hud {
+      position: absolute;
+      pointer-events: none;
+      display: flex;
+      gap: 6px;
+      z-index: 4;
+    }
+    .hud > * {
+      pointer-events: auto;
+    }
+    .tl {
+      top: 10px;
+      left: 10px;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: calc(100% - 260px);
+    }
+    .tr {
+      top: 10px;
+      right: 10px;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .bl {
+      bottom: 52px;
+      left: 10px;
+    }
+    .bc {
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      justify-content: center;
+    }
+    .badge {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(4, 34px);
+      gap: 4px;
+      background: var(--panel);
+      padding: 5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    .pad button {
+      padding: 0;
+      height: 30px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .qbar {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--panel);
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      max-width: 100%;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+    .qbar::-webkit-scrollbar {
+      display: none;
+    }
+    .list-status {
+      color: var(--muted);
+      font-size: 10px;
+      min-height: 14px;
+      padding: 2px 1px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 5px;
+      background: rgba(7, 11, 22, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s var(--ease);
+    }
+    .item:hover {
+      border-color: rgba(0, 240, 255, 0.35);
+    }
+    .item.sel {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.15);
+    }
+    #tab-lists{overflow:hidden;gap:7px;}
+    .list-toggle-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:0 0 auto;}
+    .list-toggle-row button{min-width:0;padding:6px 4px;font-size:10px;}
+    .mesh-list-card{display:flex;flex:1 1 0;min-height:0;flex-direction:column;gap:5px;padding:7px;border:1px solid rgba(67,207,232,.18);border-radius:8px;background:rgba(5,10,19,.34);overflow:hidden;}
+    .mesh-list-card.is-collapsed{display:none;}
+    .mesh-list-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:24px;}
+    .mesh-list-head label{min-width:0;color:var(--cyan);font-weight:700;}
+    .mesh-list-head label span{color:var(--text);font-weight:600;}
+    .list-clear{width:26px;height:24px;min-width:26px;padding:0;border-radius:5px;font-size:15px;}
+    .mesh-list-items{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;}
+    .lua-metadata{flex:0 0 auto;padding:7px;border:1px solid rgba(67,207,232,.2);border-radius:8px;background:rgba(5,10,19,.34);}
+    .lua-metadata summary{cursor:pointer;color:var(--cyan);font-weight:700;}
+    .lua-metadata p{margin:6px 0;color:var(--text);font-size:10px;line-height:1.45;}
+    .lua-metadata textarea{min-height:56px;resize:vertical;user-select:text;}
+    .lua-metadata label{display:block;margin:6px 0 3px;color:var(--text);font-weight:600;}
+    .item{cursor:default;}
+    .item-select{flex:1 1 auto;min-width:0;white-space:normal;text-align:left;justify-content:flex-start;padding:2px 4px;border:0;background:transparent;box-shadow:none;font:inherit;overflow-wrap:anywhere;}
+    .item-select:hover{background:transparent;box-shadow:none;border-color:transparent;color:#fff;}
+    .item-select:focus-visible{outline:2px solid #fff;outline-offset:1px;}
+    .item-delete{flex:0 0 26px;width:26px;height:26px;padding:0;}
+    .dotc {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid #ffffff;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .mobnav {
+      display: none;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      height: 40px;
+    }
+    .mobnav button {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      padding: 8px 4px;
+      background: transparent;
+      color: var(--muted);
+    }
+    .mobnav button.act {
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal.open {
+      display: flex;
+      animation: pop 0.2s var(--ease);
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .mbox {
+      background: #0b1020;
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 14px;
+      width: min(540px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.24);
+    }
+    .toast {
+      position: fixed;
+      top: max(54px, calc(env(safe-area-inset-top, 0px) + 54px));
+      left: 50%;
+      max-width: min(90vw, 560px);
+      transform: translate(-50%, -10px);
+      background: #0c152b;
+      border: 1px solid var(--cyan);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      line-height: 1.4;
+      opacity: 0;
+      pointer-events: none;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.2s ease;
+      z-index: 60;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+    }
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    .toast.is-dragging { cursor: grabbing; transition: none; box-shadow: 0 8px 28px rgba(0, 240, 255, .4); }
+    .toast:focus-visible { outline: 2px solid #b7fbff; outline-offset: 3px; }
+    label.chk {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .lua-format-grid { align-items: start; }
+    .lua-format-grid .chk { min-width: 0; font-size: 10px; line-height: 1.25; overflow-wrap: anywhere; }
+    .lua-format-grid input[type="checkbox"] { flex: 0 0 auto; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+    @media (max-width: 900px) {
+      .app {
+        grid-template-rows: 46px minmax(0, 1fr) 40px;
+      }
+      .main, .main.focus-vp {
+        grid-template-columns: 1fr;
+      }
+      .side {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: none;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+      .side.mopen {
+        display: flex;
+      }
+      .bot {
+        display: none;
+      }
+      .mobnav {
+        display: flex;
+      }
+      .tl {
+        max-width: calc(100% - 20px);
+      }
+      .tr {
+        top: 66px;
+      }
+      .bl {
+        bottom: 50px;
+      }
+    }
+  </style>
+  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/mesh-studio.svg" sizes="any">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">◆ PPL MESH STUDIO</div>
+      <button class="tool act" data-t="select" title="Select (V)">Select</button>
+      <button class="tool" data-t="add" title="Add Vertex (X)">+ Vertex</button>
+      <button class="tool" data-t="connect" title="Connect (C)">Connect</button>
+      <button class="tool" data-t="extrude" title="Extrude (F)">Extrude</button>
+      <button class="tool" data-t="paint" title="Paint (P)">Paint</button>
+      <button class="tool" data-t="split" title="Split (K)">Split</button>
+      <div class="sep"></div>
+      <button id="bUndo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button id="bRedo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+      <button id="bOpt" class="ok" title="Join open paths at degree-2 vertices, merge duplicate vertices, simplify safe collinear points, remove duplicate edges and orphan dots">Optimize</button>
+      <div class="sep"></div>
+      <button id="bMin" title="Minify to single line">Minify Lua</button>
+      <button id="bStrip" title="Strip spaces after commas & drop Z=0">Strip , &amp; Z=0</button>
+      <button id="bPaste">Paste Lua</button>
+      <button id="bUp">Upload</button>
+      <input id="fIn" type="file" accept=".lua,.txt" hidden>
+      <button id="bImg">IMG.png</button>
+      <button id="bExp" class="act" aria-label="Export Lua source">Export .lua</button>
+      <button id="bJsonExp" title="Download an editable mesh backup">Export JSON</button>
+      <button id="bJsonIn" title="Import an editable mesh backup">Import JSON</button>
+      <input id="jsonIn" type="file" accept=".json,application/json" hidden>
+      <div class="sep"></div>
+      <button id="bSave" title="Save to browser storage">Save</button>
+      <button id="bLoad" title="Load from browser storage">Load</button>
+      <button id="bZen" title="Toggle Wide Viewport (Alt+W)">Wide</button>
+      <button id="bHelp">?</button>
+    </header>
+    <main class="main" id="mainGrid">
+      <aside class="side left" id="pLeft">
+        <div class="tabs" data-grp="L" role="tablist" aria-label="Mesh editing panels">
+          <button class="act" data-tab="insp">Inspect</button>
+          <button data-tab="tran">Transform</button>
+          <button data-tab="view">View</button>
+        </div>
+        <section class="color-dock" id="colorDock" aria-label="Always-visible mesh color controls">
+          <h3>Color Studio <span>0xRRGGBBAA</span></h3>
+          <div class="color-dock__controls">
+            <input type="color" id="inCol" value="#00f0ff" aria-label="Choose mesh color">
+            <input type="text" id="inHex" value="0x00F0FFFF" maxlength="10" aria-label="Color as 0xRRGGBBAA">
+            <button id="bPickCol" title="Pick color from selected vertex">Pick</button>
+          </div>
+          <label class="color-dock__alpha" for="inAlp"><span>Alpha</span><input type="range" id="inAlp" min="0" max="255" value="255"><output id="alpVal">255</output></label>
+          <div class="pal" id="pal"></div>
+          <div class="grid2"><button id="bApplyCol">Apply to Sel</button><button id="bAllCol">Paint All</button></div>
+        </section>
+        <div class="pane act" id="tab-insp">
+          <div class="sec">
+            <h4>Vertex Coordinates (<span id="selCnt">0</span> selected)</h4>
+            <div class="grid3">
+              <div><small>X</small><input type="number" id="inX" step="1"></div>
+              <div><small>Y</small><input type="number" id="inY" step="1"></div>
+              <div><small>Z</small><input type="number" id="inZ" step="1"></div>
+            </div>
+            <div class="grid2">
+              <button id="bRound">Snap Int</button>
+              <button id="bCopyV">Copy XYZ</button>
+            </div>
+          </div>
+          <div class="sec">
+            <h4>Workplane Z &amp; Quick Edit</h4>
+            <div class="row">
+              <small>Z:</small>
+              <input type="range" id="wpZ" min="-64" max="64" value="0" style="flex:1;min-width:0">
+              <span id="wpZVal" style="width:26px;text-align:right">0</span>
+            </div>
+            <div class="grid3">
+              <button id="bInvSel">Invert</button>
+              <button id="bSelConn" title="Select connected component (L)">Linked</button>
+              <button id="bDelSel" class="warn">Delete</button>
+            </div>
+          </div>
+        </div>
+        <div class="pane" id="tab-tran">
+          <div class="sec">
+            <h4>Alignment &amp; Mirror</h4>
+            <div class="grid2">
+              <button id="bCenter">Center {0,0,0}</button>
+              <button id="bFit32">Fit to 32×32</button>
+            </div>
+            <div class="grid3">
+              <button id="bFlipX">Flip X</button>
+              <button id="bFlipY">Flip Y</button>
+              <button id="bFlipZ">Flip Z</button>
+            </div>
+            <div class="grid2">
+              <button id="bRot90">Rotate +90°</button>
+              <button id="bMirrorAdd">+ Mirror X</button>
+            </div>
+          </div>
+          <div class="sec">
+            <h4>Translate (dX, dY, dZ)</h4>
+            <div class="grid3">
+              <input type="number" id="mvX" value="0">
+              <input type="number" id="mvY" value="0">
+              <input type="number" id="mvZ" value="0">
+            </div>
+            <button id="bMove">Apply Move</button>
+          </div>
+          <div class="sec">
+            <h4>Scale &amp; Arbitrary Rotation</h4>
+            <div class="grid2">
+              <div class="row">
+                <input type="number" id="scVal" value="1.5" step="0.1">
+                <button id="bScale">Scale</button>
+              </div>
+              <div class="row">
+                <input type="number" id="rtVal" value="45" step="5">
+                <button id="bRotA">Rot Z°</button>
+              </div>
+            </div>
+          </div>
+          <div class="sec">
+            <h4>Generators &amp; Cleanup</h4>
+            <div class="grid2">
+              <button id="bAddRing">+ Octagon Ring</button>
+              <button id="bSubdiv">Subdivide All</button>
+              <button id="bPurge">Purge Unused</button>
+              <button id="bClear" class="warn">Clear Mesh</button>
+            </div>
+          </div>
+        </div>
+        <div class="pane" id="tab-view">
+          <div class="sec">
+            <h4>Viewport Display</h4>
+            <label class="chk"><input type="checkbox" id="v3D" checked> 3D Perspective</label>
+            <label class="chk"><input type="checkbox" id="vIds" checked> 0-Based Vertex IDs</label>
+            <label class="chk"><input type="checkbox" id="vDots" checked> Show Vertices</label>
+            <label class="chk"><input type="checkbox" id="vGiz" checked> 3D Axis Gizmo</label>
+            <label class="chk"><input type="checkbox" id="vGrid" checked> Reference Grid</label>
+            <label class="chk"><input type="checkbox" id="vBox" checked> 32×32 Bounds Box</label>
+            <label class="chk"><input type="checkbox" id="vDir" checked> +X Nose Arrow</label>
+            <label class="chk"><input type="checkbox" id="vGlow" checked> Neon Glow</label>
+            <label class="chk"><input type="checkbox" id="vSymX" checked> Live Symmetry X</label>
+            <label class="chk"><input type="checkbox" id="vSymY" checked> Live Symmetry Y</label>
+          </div>
+          <div class="sec">
+            <h4>Camera &amp; Stroke</h4>
+            <div class="row"><small style="width:66px">Fly Speed</small><input type="range" id="vSpd" min="1" max="20" value="6" style="flex:1;min-width:0"></div>
+            <div class="row"><small style="width:66px">Line Width</small><input type="range" id="vLw" min="1" max="5" step="0.5" value="2" style="flex:1;min-width:0"></div>
+            <div class="row"><small style="width:66px">Grid Step</small><select id="vStep"><option value="1">1 unit</option><option value="2">2 units</option><option value="4">4 units</option></select></div>
+          </div>
+        </div>
+      </aside>
+      <section class="vp" id="vp" aria-label="Mesh viewport">
+        <canvas id="cv" tabindex="0" role="img" aria-label="Interactive 3D mesh viewport. Use the editor controls or keyboard shortcuts to edit the mesh."></canvas>
+        <div class="hud tl">
+          <div class="badge">
+            <span id="stDim">32×32</span>
+            <span>|</span>
+            <span id="stCnt">0v / 0s</span>
+            <span>|</span>
+            <span id="stSize">0 B</span>
+          </div>
+          <div class="badge" id="stCursor">X: 0 Y: 0 Z: 0</div>
+        </div>
+        <div class="hud tr">
+          <div class="row">
+            <button id="c2D">2D</button>
+            <button id="c3D" class="act">3D</button>
+            <button id="cTop" title="Top View (1)">Top</button>
+            <button id="cSide" title="Side View (2)">Side</button>
+            <button id="cIso" title="Isometric View (3)">ISO</button>
+            <button id="cFoc" title="Focus Selection (G)">◎</button>
+            <button id="cRst" title="Reset Camera (R)">⌖</button>
+            <button id="cZIn">+</button>
+            <button id="cZOut">−</button>
+          </div>
+        </div>
+        <div class="hud bl">
+          <div class="pad" id="flyPad">
+            <button data-k="e">E↑</button>
+            <button data-k="w">W</button>
+            <button data-k="q">Q↓</button>
+            <button id="pRst">⌖</button>
+            <button data-k="a">A</button>
+            <button data-k="s">S</button>
+            <button data-k="d">D</button>
+            <button id="pBoost">1x</button>
+          </div>
+        </div>
+        <div class="hud bc">
+          <div class="qbar">
+            <button id="qAdd">+ Add Dot</button>
+            <button id="qRem">- Remove Dot</button>
+            <button id="qCon">Connect Dots to Line</button>
+            <button id="qRmL" title="Delete the selected line chain. Select one in the viewport or Lines list first.">Remove Line</button>
+            <button id="qLoop">Close Loop</button>
+            <button id="qSplit">Split Line</button>
+            <button id="qDup">Duplicate</button>
+            <button id="qAll">Select All</button>
+          </div>
+        </div>
+      </section>
+      <aside class="side right" id="pRight">
+        <div class="tabs" data-grp="R" role="tablist" aria-label="Mesh data panels">
+          <button class="act" id="rightTabLua" data-tab="lua" role="tab" aria-controls="tab-lua" aria-selected="true">Lua Code</button>
+          <button id="rightTabLists" data-tab="lists" role="tab" aria-controls="tab-lists" aria-selected="false">Lists</button>
+          <button id="rightTabPresets" data-tab="pre" role="tab" aria-controls="tab-pre" aria-selected="false">Presets</button>
+        </div>
+        <div class="pane act" id="tab-lua" role="tabpanel" aria-labelledby="rightTabLua">
+          <div class="grid2">
+            <select id="oFmt" aria-label="Lua output wrapper">
+              <option value="meshes">meshes = { { mesh } }</option>
+              <option value="return">return { mesh }</option>
+              <option value="return-list">return { { mesh } }</option>
+            </select>
+            <select id="oDec">
+              <option value="0">Int (0 dec)</option>
+              <option value="2" selected>2 Decimals</option>
+              <option value="4">4 Decimals</option>
+            </select>
+          </div>
+          <div class="grid2 lua-format-grid" role="group" aria-label="Lua layout options">
+            <label class="chk"><input type="checkbox" id="oCol" checked> Include colors</label>
+            <label class="chk" title="Put the complete mesh table on one line"><input type="checkbox" id="oCmp"> Compact all</label>
+            <label class="chk" title="Join adjacent required table braces as {{ and }}; no brace is removed"><input type="checkbox" id="oJoinBraces" checked> Join nested braces</label>
+            <label class="chk"><input type="checkbox" id="oVerticesInline"> Vertexes one line</label>
+            <label class="chk"><input type="checkbox" id="oSegmentsInline"> Segments one line</label>
+            <label class="chk"><input type="checkbox" id="oColorsInline"> Colors one line</label>
+            <label class="chk"><input type="checkbox" id="oNoSp"> No spaces after commas</label>
+            <label class="chk"><input type="checkbox" id="oDropZ"> Drop Z=0</label>
+          </div>
+          <div class="grid2">
+            <button id="lStrip">Strip , &amp; Z=0</button>
+            <button id="lMin">Minify All</button>
+          </div>
+          <button id="lEqSpace" type="button" aria-pressed="true" title="Remember whether generated Lua keeps spaces around assignment equals signs">Spaces around =: On</button>
+          <textarea id="luaBox" style="flex:1;min-height:140px" spellcheck="false" aria-label="Generated PewPew Live Lua mesh code"></textarea>
+          <div class="grid3">
+            <button id="lApply" class="ok">Apply Code</button>
+            <button id="lPretty">Pretty</button>
+            <button id="lCopy" class="act">Copy</button>
+          </div>
+          <details class="lua-metadata" id="luaMetadataDetails">
+            <summary>Comments &amp; variables</summary>
+            <p>Saved comments and literal local variables are added to exported Lua. No Lua is executed by this editor.</p>
+            <label for="luaCommentsInput">Comment lines</label>
+            <textarea id="luaCommentsInput" rows="3" maxlength="2400" spellcheck="false" placeholder="Describe the mesh or source."></textarea>
+            <div class="grid2"><button id="saveLuaComments" type="button" class="ok">Save comments</button><button id="deleteLuaComments" type="button" class="warn">Delete comments</button></div>
+            <label for="luaVariablesInput">Literal local variables</label>
+            <textarea id="luaVariablesInput" rows="3" maxlength="2400" spellcheck="false" placeholder="local scale = 1.25"></textarea>
+            <div class="grid2"><button id="saveLuaVariables" type="button" class="ok">Save variables</button><button id="deleteLuaVariables" type="button" class="warn">Delete variables</button></div>
+            <div id="luaMetaStatus" class="list-status" role="status" aria-live="polite"></div>
+          </details>
+        </div>
+        <div class="pane" id="tab-lists" role="tabpanel" aria-labelledby="rightTabLists">
+          <div class="list-toggle-row" role="group" aria-label="Collapse mesh tables">
+            <button id="toggleVertexTable" type="button" aria-controls="tab-verts" aria-expanded="true">Hide vertices</button>
+            <button id="toggleSegmentTable" type="button" aria-controls="tab-segs" aria-expanded="true">Hide lines</button>
+          </div>
+          <section class="mesh-list-card" id="tab-verts" aria-labelledby="vertexListTitle">
+            <div class="mesh-list-head"><label id="vertexListTitle" for="vertexSearch">Vertices <span id="vertexCountBadge">0</span></label><button class="list-clear" id="clearVertexSearch" type="button" aria-label="Clear vertex filter" title="Clear filter">×</button></div>
+            <input id="vertexSearch" type="search" maxlength="80" placeholder="ID or coordinate" autocomplete="off" aria-label="Filter vertices by ID or coordinate">
+            <div id="vertexListStatus" class="list-status" role="status" aria-live="polite"></div>
+            <div id="vertexItems" class="mesh-list-items"></div>
+          </section>
+          <section class="mesh-list-card" id="tab-segs" aria-labelledby="segmentListTitle">
+            <div class="mesh-list-head"><label id="segmentListTitle" for="segmentSearch">Lines <span id="segmentCountBadge">0</span></label><button class="list-clear" id="clearSegmentSearch" type="button" aria-label="Clear line filter" title="Clear filter">×</button></div>
+            <input id="segmentSearch" type="search" maxlength="80" placeholder="Chain or vertex ID" autocomplete="off" aria-label="Filter line chains by ID or vertex">
+            <div id="segmentListStatus" class="list-status" role="status" aria-live="polite"></div>
+            <div id="segmentItems" class="mesh-list-items"></div>
+          </section>
+        </div>
+        <div class="pane" id="tab-pre" role="tabpanel" aria-labelledby="rightTabPresets"></div>
+      </aside>
+    </main>
+    <footer class="bot">
+      <span id="hint">LMB: Select/Drag | Alt+Drag: Box Select | RMB/Shift+Drag: Pan | Alt+W: Wide Mode | L: Select Linked | G: Focus | WASD+QE: 3D Fly</span>
+      <span id="stLen">Total Length: 0</span>
+    </footer>
+    <nav class="mobnav">
+      <button data-m="left">Tools</button>
+      <button data-m="vp" class="act">Viewport</button>
+      <button data-m="lua">Lua</button>
+      <button data-m="lists">Lists</button>
+    </nav>
+  </div>
+  <div class="modal" id="mPaste">
+    <div class="mbox">
+      <h3>Paste PewPew Live Lua Mesh</h3>
+      <textarea id="pasteIn" rows="10" placeholder="meshes = { { vertexes = { {0,0}, {16,0} }, segments = { {0,1} }, colors = { 0x00F0FFFF, 0xFF2A85FF } } }"></textarea>
+      <div id="meshSelectionWrap" hidden>
+        <label for="meshImportSelect">This file contains multiple mesh objects or animation frames. Choose one to edit:</label>
+        <select id="meshImportSelect" aria-label="Choose a mesh object or animation frame"></select>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button id="pCancel">Cancel</button>
+        <button id="pLoad" class="act">Load Mesh</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="mHelp">
+    <div class="mbox">
+      <h3>Controls &amp; Shortcuts</h3>
+      <p style="color:var(--muted);line-height:1.6">
+        • <b>Orbit / Pan / Zoom:</b> Left-drag empty space to rotate in 3D, Right-drag or Shift+Drag (or 2 fingers) to pan, Scroll or Pinch to zoom.<br>
+        • <b>3D Fly Camera:</b> W/A/S/D move forward/left/back/right, E/Q move up/down, Shift for 2× boost, or use the bottom-left 3D pad.<br>
+        • <b>Shortcuts:</b> V (Select), X (+Vertex), C (Connect), F (Extrude), P (Paint), K (Split), L (Select Linked), Alt+W (Wide Mode), 1/2/3 (Top/Side/ISO), G (Focus), R (Reset), Arrow Keys (Nudge), Del (Delete).<br>
+        • <b>Optimize Mesh:</b> Merges duplicate overlapping vertices, removes redundant collinear vertices along same-color lines, and deletes isolated dots.
+      </p>
+      <button id="hClose" class="act">Close</button>
+    </div>
+  </div>
+  <div class="tool-status" id="toolStatus" role="status" aria-live="polite" tabindex="0" title="Drag to move; use arrow keys while focused" aria-label="Movable workspace status. Drag or use the arrow keys to move it.">Ready · 3D mesh workspace</div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" title="Drag to move; use arrow keys while focused"></div>
+  <script>
+    const $=id=>document.getElementById(id),qsa=s=>[...document.querySelectorAll(s)];
+    const PAL=[0x00F0FFFF,0xFF2A85FF,0x00FF88FF,0xFFD000FF,0xFFFFFFFF,0xFF5500FF,0xAA44FFFF,0x3388FFFF,0x00AAFFFF,0xFF0044FF,0x44FF44FF,0xFFFF66FF,0x88FFFFFF,0xFF88CCFF,0x8899BBFF,0x334466FF];
+    const PRESETS={
+      "Alpha Ship (32×32)":{v:[[16,0,0],[-12,12,0],[-6,4,0],[-6,-4,0],[-12,-12,0],[4,0,4],[4,0,-4]],s:[[0,1,2,3,4,0],[0,5,2],[0,5,3],[0,6,2],[0,6,3],[5,6]],c:[0x00F0FFFF,0xFF2A85FF,0x00FF88FF,0x00FF88FF,0xFF2A85FF,0xFFFFFFFF,0x8899BBFF]},
+      "Official 32×32 Square":{v:[[-16,-16,0],[16,-16,0],[16,16,0],[-16,16,0]],s:[[0,1,2,3,0]],c:[0x00F0FFFF,0x00FF88FF,0xFF2A85FF,0xFFD000FF]},
+      "3D Octahedron Core":{v:[[16,0,0],[0,16,0],[-16,0,0],[0,-16,0],[0,0,16],[0,0,-16]],s:[[0,1,2,3,0],[4,0,5,2,4],[4,1,5,3,4]],c:[0x00F0FFFF,0x00FF88FF,0xFF2A85FF,0xFFD000FF,0xFFFFFFFF,0xAA44FFFF]},
+      "Twin-Prong Fighter":{v:[[16,6,0],[-14,14,0],[-8,4,0],[-8,-4,0],[-14,-14,0],[16,-6,0],[4,4,0],[4,-4,0]],s:[[0,1,2,3,4,5,7,6,0],[6,7]],c:[0x00F0FFFF,0xFF2A85FF,0x8899BBFF,0x8899BBFF,0xFF2A85FF,0x00F0FFFF,0x00FF88FF,0x00FF88FF]},
+      "3D Tesseract Frame":{v:[[-12,-12,-12],[12,-12,-12],[12,12,-12],[-12,12,-12],[-12,-12,12],[12,-12,12],[12,12,12],[-12,12,12],[-6,-6,-6],[6,-6,-6],[6,6,-6],[-6,6,-6],[-6,-6,6],[6,-6,6],[6,6,6],[-6,6,6]],s:[[0,1,2,3,0],[4,5,6,7,4],[0,4],[1,5],[2,6],[3,7],[8,9,10,11,8],[12,13,14,15,12],[8,12],[9,13],[10,14],[11,15],[0,8],[1,9],[2,10],[3,11],[4,12],[5,13],[6,14],[7,15]],c:Array(8).fill(0x00F0FFFF).concat(Array(8).fill(0xFF2A85FF))}
+    };
+    const st={v:[],s:[],c:[],sel:new Set(),activeSegment:null,tool:"select",conA:null,hovV:-1,hovE:null,hist:[],fut:[],boost:1,keys:{},box:null,drag:null,cam:{yaw:0.45,pitch:0.45,dist:95,tx:0,ty:0,tz:0}};
+    const LUA_NOTES_KEY="ppl_mesh_lua_notes",FORMAT_PREFS_KEY="ppl_mesh_editor_prefs";
+    let luaNotes={comments:[],variables:[]};
+    let eqSpaceEnabled=true;
+    let pendingLuaDocument=null;
+    let pendingLuaLabel="";
+    const cv=$("cv"),ctx=cv.getContext("2d");
+    if(!ctx){$("toolStatus").textContent="Canvas rendering is unavailable in this browser.";cv.setAttribute("aria-label","Canvas rendering unavailable; use the Lua text area to inspect your mesh.");}
+    const statusEl=$("toolStatus");let statusDrag=null,statusPosition=null;
+    const placeToolStatus=(left,top)=>{const bounds=statusEl.parentElement.getBoundingClientRect(),pad=6,maxLeft=Math.max(pad,bounds.width-statusEl.offsetWidth-pad),maxTop=Math.max(pad,bounds.height-statusEl.offsetHeight-pad);statusPosition={left:Math.max(pad,Math.min(maxLeft,left)),top:Math.max(pad,Math.min(maxTop,top))};statusEl.style.left=statusPosition.left+"px";statusEl.style.top=statusPosition.top+"px";statusEl.style.bottom="auto";statusEl.style.transform="none"};
+    statusEl.addEventListener("pointerdown",event=>{if(event.button>0)return;const rect=statusEl.getBoundingClientRect(),bounds=statusEl.parentElement.getBoundingClientRect();if(!statusPosition)statusPosition={left:rect.left-bounds.left,top:rect.top-bounds.top};placeToolStatus(statusPosition.left,statusPosition.top);statusDrag={id:event.pointerId,x:event.clientX,y:event.clientY,left:statusPosition.left,top:statusPosition.top};statusEl.classList.add("is-dragging");try{statusEl.setPointerCapture(event.pointerId)}catch(error){}});
+    statusEl.addEventListener("pointermove",event=>{if(!statusDrag||event.pointerId!==statusDrag.id)return;placeToolStatus(statusDrag.left+event.clientX-statusDrag.x,statusDrag.top+event.clientY-statusDrag.y)});
+    const finishStatusDrag=event=>{if(!statusDrag||event.pointerId!==statusDrag.id)return;statusDrag=null;statusEl.classList.remove("is-dragging")};
+    statusEl.addEventListener("pointerup",finishStatusDrag);statusEl.addEventListener("pointercancel",finishStatusDrag);
+    statusEl.addEventListener("keydown",event=>{const delta=event.shiftKey?20:8,move={ArrowLeft:[-delta,0],ArrowRight:[delta,0],ArrowUp:[0,-delta],ArrowDown:[0,delta]}[event.key];if(!move)return;event.preventDefault();const rect=statusEl.getBoundingClientRect(),bounds=statusEl.parentElement.getBoundingClientRect();if(!statusPosition)statusPosition={left:rect.left-bounds.left,top:rect.top-bounds.top};placeToolStatus(statusPosition.left+move[0],statusPosition.top+move[1])});
+    const setToolStatus=message=>{statusEl.textContent=String(message);if(statusPosition)placeToolStatus(statusPosition.left,statusPosition.top)};
+    window.addEventListener("resize",()=>{if(statusPosition)placeToolStatus(statusPosition.left,statusPosition.top)});
+    const toastEl=$("toast");let toastDrag=null,toastPosition=null;
+    const placeToast=(left,top)=>{const pad=8,maxLeft=Math.max(pad,innerWidth-toastEl.offsetWidth-pad),maxTop=Math.max(pad,innerHeight-toastEl.offsetHeight-pad);toastPosition={left:Math.max(pad,Math.min(maxLeft,left)),top:Math.max(pad,Math.min(maxTop,top))};toastEl.style.left=toastPosition.left+"px";toastEl.style.top=toastPosition.top+"px";toastEl.style.transform="none"};
+    toastEl.addEventListener("pointerdown",event=>{if(!toastEl.classList.contains("show")||event.button>0)return;const rect=toastEl.getBoundingClientRect();if(!toastPosition)toastPosition={left:rect.left,top:rect.top};placeToast(rect.left,rect.top);toastDrag={id:event.pointerId,x:event.clientX,y:event.clientY,left:toastPosition.left,top:toastPosition.top};toastEl.classList.add("is-dragging");try{toastEl.setPointerCapture(event.pointerId)}catch(error){}});
+    toastEl.addEventListener("pointermove",event=>{if(!toastDrag||event.pointerId!==toastDrag.id)return;placeToast(toastDrag.left+event.clientX-toastDrag.x,toastDrag.top+event.clientY-toastDrag.y)});
+    const finishToastDrag=event=>{if(!toastDrag||event.pointerId!==toastDrag.id)return;toastDrag=null;toastEl.classList.remove("is-dragging")};
+    toastEl.addEventListener("pointerup",finishToastDrag);toastEl.addEventListener("pointercancel",finishToastDrag);
+    toastEl.addEventListener("keydown",event=>{const delta=event.shiftKey?20:8,move={ArrowLeft:[-delta,0],ArrowRight:[delta,0],ArrowUp:[0,-delta],ArrowDown:[0,delta]}[event.key];if(!move||!toastEl.classList.contains("show"))return;event.preventDefault();const rect=toastEl.getBoundingClientRect();placeToast((toastPosition||{left:rect.left}).left+move[0],(toastPosition||{top:rect.top}).top+move[1])});
+    const toast=m=>{const t=toastEl;t.textContent=m;setToolStatus(String(m).replace(/[✅⚠️📂💾]/gu,"").trim());if(toastPosition)placeToast(toastPosition.left,toastPosition.top);t.tabIndex=0;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove("show");t.tabIndex=-1},2600)};
+    function downloadBlob(blob,name){
+      if(!(blob instanceof Blob)||!blob.size){toast("Nothing to export");return false;}
+      let url="",a=null;
+      try{url=URL.createObjectURL(blob);a=document.createElement("a");a.href=url;a.download=name;a.rel="noopener";a.style.display="none";document.body.appendChild(a);a.click();return true;}
+      catch(error){toast("Download could not start");return false;}
+      finally{if(a)a.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),1500);}
+    }
+    function readFileText(file,done){
+      if(!file){return;}if(file.size>MAX_LUA_CHARS){toast("File is too large (2 MB limit)");return;}
+      const reader=new FileReader();reader.onload=()=>done(String(reader.result||""));reader.onerror=()=>toast("Could not read the selected file");reader.onabort=()=>toast("File read cancelled");reader.readAsText(file);
+    }
+    async function copyText(text){
+      try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(String(text));toast("Copied to clipboard");return true;}}catch(error){}
+      const helper=document.createElement("textarea");helper.value=String(text);helper.setAttribute("readonly","");helper.style.position="fixed";helper.style.opacity="0";helper.style.pointerEvents="none";document.body.appendChild(helper);helper.select();
+      let ok=false;try{ok=document.execCommand("copy");}catch(error){}finally{helper.remove();}
+      toast(ok?"Copied to clipboard":"Clipboard access was denied");return ok;
+    }
+    const hexCol=n=>"0x"+(n>>>0).toString(16).padStart(8,"0");
+    const cssCol=n=>{n=n>>>0;return`rgba(${(n>>>24)&255},${(n>>>16)&255},${(n>>>8)&255},${((n&255)/255).toFixed(3)})`};
+    const MAX_VERTICES=5000,MAX_CHAINS=10000,MAX_SEGMENT_CELLS=50000,MAX_LUA_CHARS=2_000_000,MAX_COORDINATE=1_000_000;
+    const parseCol=s=>{s=String(s).trim();if(/^0x[0-9a-f]{1,8}$/i.test(s)){const v=parseInt(s.slice(2),16)>>>0;return s.length<=8?((v<<8)|0xFF)>>>0:v}if(/^#[0-9a-f]{6}$/i.test(s))return((parseInt(s.slice(1),16)<<8)|0xFF)>>>0;return null};
+    const curCol=()=>((parseInt($("inCol").value.slice(1),16)<<8)|(+($("inAlp").value)&255))>>>0;
+    const snap=()=>({v:st.v.map(p=>[...p]),s:st.s.map(g=>[...g]),c:[...st.c]});
+    const pushH=()=>{st.hist.push(snap());const cap=st.v.length>2000?15:50;if(st.hist.length>cap)st.hist.shift();st.fut=[];$("bUndo").disabled=false;$("bRedo").disabled=true};
+    const restore=s=>{const valid=normalizeMesh(s);st.v=valid.v;st.s=valid.s;st.c=valid.c;st.sel.clear();st.activeSegment=null;st.conA=null;sync()};
+    function undo(){if(!st.hist.length)return;st.fut.push(snap());restore(st.hist.pop());$("bUndo").disabled=!st.hist.length;$("bRedo").disabled=false;toast("Undone")}
+    function redo(){if(!st.fut.length)return;st.hist.push(snap());restore(st.fut.pop());$("bUndo").disabled=false;$("bRedo").disabled=!st.fut.length;toast("Redone")}
+    function loadPreset(name){const p=PRESETS[name];if(!p)return;pushH();const m=normalizeMesh(p);st.v=m.v;st.s=m.s;st.c=m.c;st.sel.clear();st.activeSegment=null;st.conA=null;sync();toast("Loaded: "+name)}
+    function normalizeMesh(data){
+      if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Mesh data must be an object.");
+      const rawV=data.v??data.vertexes,rawS=data.s??data.segments??[],rawC=data.c??data.colors??[];
+      if(!Array.isArray(rawV)||!Array.isArray(rawS)||!Array.isArray(rawC))throw new Error("Mesh needs vertex, segment, and color arrays.");
+      if(rawV.length>MAX_VERTICES)throw new Error(`Mesh exceeds ${MAX_VERTICES} vertices.`);
+      if(rawS.length>MAX_CHAINS)throw new Error(`Mesh exceeds ${MAX_CHAINS} segment chains.`);
+      const v=rawV.map((point,index)=>{
+        if(!Array.isArray(point)||point.length<2||point.length>3)throw new Error(`Vertex ${index} must contain X, Y, and optional Z.`);
+        const coords=[point[0],point[1],point[2]??0];
+        if(coords.some(value=>!(typeof value==="number"||(typeof value==="string"&&value.trim()!==""))))throw new Error(`Vertex ${index} contains a non-numeric coordinate.`);
+        const out=coords.map(Number);
+        if(!out.every(n=>Number.isFinite(n)&&Math.abs(n)<=MAX_COORDINATE))throw new Error(`Vertex ${index} contains an invalid or excessive coordinate.`);
+        return out;
+      });
+      let cellCount=0;
+      const segments=rawS.map((chain,chainIndex)=>{
+        if(!Array.isArray(chain)||chain.length<2)throw new Error(`Segment chain ${chainIndex} must contain at least two vertex indices.`);
+        cellCount+=chain.length;if(cellCount>MAX_SEGMENT_CELLS)throw new Error(`Mesh exceeds ${MAX_SEGMENT_CELLS} segment cells.`);
+        return chain.map((index,cellIndex)=>{
+          if(!(typeof index==="number"||(typeof index==="string"&&/^\d+$/.test(index))))throw new Error(`Segment ${chainIndex}, point ${cellIndex} is not an integer index.`);
+          const n=Number(index);
+          if(!Number.isSafeInteger(n)||n<0||n>=v.length)throw new Error(`Segment ${chainIndex}, point ${cellIndex} refers to a missing vertex.`);
+          return n;
+        });
+      });
+      if(rawC.length>v.length)throw new Error("Mesh has more colors than vertices.");
+      const colors=rawC.map((value,index)=>{
+        let n=value;
+        if(typeof n==="string"){if(!/^0x[0-9a-f]{1,8}$/i.test(n))throw new Error(`Color ${index} is not a valid 32-bit hex color.`);n=parseCol(n);}
+        else if(typeof n!=="number")throw new Error(`Color ${index} must be a 32-bit number or hex string.`);
+        n=Number(n);
+        if(!Number.isInteger(n)||n<0||n>0xFFFFFFFF)throw new Error(`Color ${index} is outside the 32-bit color range.`);
+        return n>>>0;
+      });
+      while(colors.length<v.length)colors.push(0x00F0FFFF);
+      return{v, s:segments, c:colors};
+    }
+    function maskLuaCommentsAndStrings(source){
+      const out=source.split("");
+      const blank=(a,b)=>{for(let j=a;j<b;j++)if(out[j]!=="\n"&&out[j]!=="\r")out[j]=" ";};
+      let i=0;
+      while(i<source.length){
+        const ch=source[i];
+        if(ch==='"'||ch==="'"){
+          const start=i++,quote=ch;
+          while(i<source.length){if(source[i]==="\\"){i+=2;continue;}if(source[i]===quote){i++;break;}i++;}
+          blank(start,Math.min(i,source.length));continue;
+        }
+        if(source.startsWith("--",i)){
+          const long=source.slice(i).match(/^--(\[=*)\[/);
+          if(long){const close="]"+long[1].slice(1)+"]",start=i;i+=long[0].length;const end=source.indexOf(close,i);i=end<0?source.length:end+close.length;blank(start,i);continue;}
+          const start=i;while(i<source.length&&source[i]!=="\n")i++;blank(start,i);continue;
+        }
+        const long=source.slice(i).match(/^\[(=*)\[/);
+        if(long){const close="]"+long[1]+"]",start=i;i+=long[0].length;const end=source.indexOf(close,i);i=end<0?source.length:end+close.length;blank(start,i);continue;}
+        i++;
+      }
+      return out.join("");
+    }
+    function skipLuaTrivia(source,index=0){
+      let i=index;
+      while(i<source.length){
+        if(/\s/.test(source[i])){i++;continue;}
+        if(source.startsWith("--",i)){
+          const long=source.slice(i).match(/^--(\[=*)\[/);
+          if(long){const close="]"+long[1].slice(1)+"]",start=i+long[0].length,end=source.indexOf(close,start);i=end<0?source.length:end+close.length;continue;}
+          const end=source.indexOf("\n",i);i=end<0?source.length:end+1;continue;
+        }
+        break;
+      }
+      return i;
+    }
+    function readLuaString(source,index){
+      const quote=source[index];if(quote!=="'"&&quote!=='"')throw new Error("Expected a quoted Lua string.");
+      let out="",i=index+1;
+      while(i<source.length){
+        const ch=source[i++];
+        if(ch===quote)return{value:out,end:i};
+        if(ch!=="\\"){out+=ch;continue;}
+        if(i>=source.length)break;
+        const esc=source[i++];
+        const map={n:"\n",r:"\r",t:"\t",b:"\b",f:"\f",v:"\v",["\\"]:"\\",["'"]:"'",'"':'"'};
+        if(Object.prototype.hasOwnProperty.call(map,esc))out+=map[esc];
+        else if(esc==="\n")out+="\n";
+        else if(esc==="\r"){if(source[i]==="\n")i++;out+="\n";}
+        else if(/\d/.test(esc)){let digits=esc;while(digits.length<3&&/\d/.test(source[i]||""))digits+=source[i++];out+=String.fromCharCode(Number(digits)%256);}
+        else out+=esc;
+      }
+      throw new Error("Unterminated Lua string literal.");
+    }
+    const LUA_REF_MARKER=Symbol("lua-reference");
+    function luaReference(name){const ref=Object.create(null);ref[LUA_REF_MARKER]=name;return ref;}
+    function parseLuaValueAt(source,startIndex){
+      let i=startIndex;
+      const skip=()=>{i=skipLuaTrivia(source,i);};
+      const parseValue=()=>{
+        skip();const ch=source[i];
+        if(ch==="{"){
+          i++;const array=[],object=Object.create(null);let hasKeys=false;
+          while(true){
+            skip();if(i>=source.length)throw new Error("Unclosed Lua table.");
+            if(source[i]==="}"){i++;break;}
+            if(source[i]==="["){
+              i++;const key=parseValue();skip();if(source[i]!=="]")throw new Error("Lua table key is missing a closing bracket.");i++;skip();if(source[i]!=="=")throw new Error("Lua table key is missing '='.");i++;const value=parseValue();object[String(key)]=value;hasKeys=true;
+            }else{
+              const named=source.slice(i).match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=/);
+              if(named){i+=named[0].length;object[named[1]]=parseValue();hasKeys=true;}
+              else array.push(parseValue());
+            }
+            skip();if(source[i]===","||source[i]===";"){i++;continue;}if(source[i]==="}")continue;
+            throw new Error("Expected ',' or '}' in Lua table.");
+          }
+          if(!hasKeys)return array;
+          array.forEach((value,index)=>{object[String(index+1)]=value;});
+          return object;
+        }
+        if(ch==="'"||ch==='"'){const parsed=readLuaString(source,i);i=parsed.end;return parsed.value;}
+        const rest=source.slice(i);
+        const numberMatch=rest.match(/^[+-]?(?:0[xX][0-9a-fA-F]+|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?:fx)?/i);
+        if(numberMatch){
+          const token=numberMatch[0];i+=token.length;let value;
+          if(/fx$/i.test(token)){
+            const match=token.match(/^([+-]?)(\d+)\.(\d+)fx$/i);
+            if(!match)throw new Error(`Unsupported fixed-point literal '${token}'.`);
+            const fraction=Number(match[3]);if(fraction>4095)throw new Error(`Fixed-point literal '${token}' has a fraction outside 0..4095.`);
+            value=(Number(match[2])+fraction/4096)*(match[1]==="-"?-1:1);
+          }else value=Number(token);
+          if(!Number.isFinite(value))throw new Error(`Non-finite Lua number '${token}' is not supported.`);
+          return value;
+        }
+        const name=rest.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+        if(name){i+=name[0].length;if(name[0]==="true")return true;if(name[0]==="false")return false;if(name[0]==="nil")return null;return luaReference(name[0]);}
+        throw new Error(`Unsupported Lua value near character ${i+1}; use literal mesh tables, not executable Lua.`);
+      };
+      const value=parseValue();return{value,end:i};
+    }
+    function resolveLuaReferences(value,variables,trail=[]){
+      const reference=value&&typeof value==="object"&&!Array.isArray(value)?value[LUA_REF_MARKER]:null;
+      if(typeof reference==="string"){
+        const name=reference;if(trail.includes(name))throw new Error(`Lua variable reference cycle: ${trail.concat(name).join(' → ')}.`);
+        if(!variables.has(name))throw new Error(`Lua variable '${name}' is computed or undefined; only literal local table aliases are supported.`);
+        return resolveLuaReferences(variables.get(name),variables,trail.concat(name));
+      }
+      if(Array.isArray(value))return value.map(item=>resolveLuaReferences(item,variables,trail));
+      if(value&&typeof value==="object")return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,resolveLuaReferences(item,variables,trail)]));
+      return value;
+    }
+    function parseLuaNumber(token,label){
+      const parsed=parseLuaValueAt(String(token),0);
+      if(parsed.end!==String(token).length||typeof parsed.value!=="number")throw new Error(`${label} contains an invalid number.`);
+      if(!Number.isFinite(parsed.value)||Math.abs(parsed.value)>MAX_COORDINATE)throw new Error(`${label} is outside the supported numeric range.`);
+      return parsed.value;
+    }
+    function parseLuaLocalVariables(source,mask){
+      const variables=new Map(),pattern=/^[ \t]*local\s+([A-Za-z_][A-Za-z0-9_]*)\s*=/gm;let match;
+      while((match=pattern.exec(mask))){
+        const rhs=match.index+match[0].length;
+        try{const parsed=parseLuaValueAt(source,rhs);variables.set(match[1],parsed.value);}catch(error){/* Ignore unrelated executable locals; unresolved aliases are reported if used. */}
+      }
+      return variables;
+    }
+    function parseLuaExpression(source,start,variables){
+      let i=skipLuaTrivia(source,start);
+      if(source.slice(i).match(/^require\b/)){
+        const requireMatch=source.slice(i).match(/^require\b/);i+=requireMatch[0].length;i=skipLuaTrivia(source,i);
+        if(source[i]!=="(")throw new Error("MeshExporter wrapper has an invalid require call.");i=skipLuaTrivia(source,i+1);
+        const path=readLuaString(source,i);i=skipLuaTrivia(source,path.end);
+        if(source[i]!==")")throw new Error("MeshExporter require path is missing a closing parenthesis.");i=skipLuaTrivia(source,i+1);
+        if(!/decompress_meshes\.lua$/i.test(path.value.replace(/\\/g,"/")))throw new Error("Only the documented PewPew mesh decompressor wrapper is recognized; no external code is loaded or run.");
+        if(source[i]!=="(")throw new Error("MeshExporter wrapper is missing its literal mesh table argument.");
+        const parsed=parseLuaValueAt(source,i+1);i=skipLuaTrivia(source,parsed.end);if(source[i]!==")")throw new Error("MeshExporter mesh-table call is missing a closing parenthesis.");
+        return{value:resolveLuaReferences(parsed.value,variables),generator:true,sourcePath:path.value};
+      }
+      const parsed=parseLuaValueAt(source,i);
+      return{value:resolveLuaReferences(parsed.value,variables),generator:false,sourcePath:""};
+    }
+    function cloneLuaData(value){
+      if(Array.isArray(value))return value.map(cloneLuaData);
+      if(value&&typeof value==="object")return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,cloneLuaData(item)]));
+      return value;
+    }
+    function expandExporterColorMap(rawColors,vertexCount){
+      if(rawColors===undefined||rawColors===null)return[];
+      if(Array.isArray(rawColors))return rawColors;
+      if(typeof rawColors!=="object")throw new Error("MeshExporter colors must be an array, color map, or earlier-mesh reference.");
+      const result=Array(vertexCount).fill(0xFFFFFFFF);
+      for(const [colorKey,entries] of Object.entries(rawColors)){
+        const color=parseCol(colorKey);if(color===null)throw new Error(`MeshExporter color key '${colorKey}' is not a supported hex color.`);
+        const list=Array.isArray(entries)?entries:[entries];
+        for(const item of list){
+          if(Array.isArray(item)){
+            if(item.length!==2||!item.every(Number.isSafeInteger)||item[0]<0||item[1]<item[0]||item[1]>=vertexCount)throw new Error(`MeshExporter color range for ${colorKey} is invalid.`);
+            for(let index=item[0];index<=item[1];index++)result[index]=color;
+          }else{
+            const index=Number(item);if(!Number.isSafeInteger(index)||index<0||index>=vertexCount)throw new Error(`MeshExporter color index for ${colorKey} is invalid.`);result[index]=color;
+          }
+        }
+      }
+      return result;
+    }
+    function decompressExporterMeshes(root){
+      if(root&&typeof root==="object"&&!Array.isArray(root)&&root.meshes!==undefined)root=root.meshes;
+      const sources=Array.isArray(root)?root:[root];
+      if(!sources.length)throw new Error("No mesh records were found in the Lua table.");
+      if(sources.length>256)throw new Error("MeshExporter file contains more than 256 object/frame meshes; import a smaller selection.");
+      const resolved=[],models=[];
+      for(let index=0;index<sources.length;index++){
+        const source=sources[index];if(!source||typeof source!=="object"||Array.isArray(source))throw new Error(`Mesh record ${index+1} is not a keyed mesh table.`);
+        const resolvedField=(key,alias)=>{
+          let value=source[key]??(alias?source[alias]:undefined);
+          if(typeof value==="number"){
+            if(!Number.isSafeInteger(value)||value<1||value>index)throw new Error(`MeshExporter ${key} reference ${value} in record ${index+1} does not point to an earlier mesh.`);
+            value=resolved[value-1][key];
+            if(value===undefined)throw new Error(`MeshExporter ${key} reference in record ${index+1} has no earlier source.`);
+          }
+          return cloneLuaData(value);
+        };
+        const vertexes=resolvedField("vertexes","vertices");
+        const segments=resolvedField("segments")??[];
+        const rawColors=resolvedField("colors");
+        if(!Array.isArray(vertexes))throw new Error(`Mesh record ${index+1} has no literal vertexes array.`);
+        const colors=expandExporterColorMap(rawColors,vertexes.length);
+        const resolvedRecord={vertexes,segments,colors};resolved.push(resolvedRecord);
+        models.push(normalizeMesh({vertexes,segments,colors}));
+      }
+      return models;
+    }
+    function extractLuaNotes(source){
+      const match=source.match(/-- PPL_MESH_STUDIO_METADATA_BEGIN\s*\r?\n([\s\S]*?)\r?\n-- PPL_MESH_STUDIO_METADATA_END/);
+      if(!match)return null;
+      const comments=[],variables=[];
+      for(const line of match[1].split(/\r?\n/)){
+        const note=line.match(/^\s*--\s*@note:\s?(.*)$/);if(note){comments.push(note[1]);continue;}
+        if(/^\s*local\s+/.test(line))variables.push(line.trim());
+      }
+      return normalizeLuaNotes({comments,variables});
+    }
+    function parseLuaDocument(txt){
+      if(typeof txt!=="string"||txt.length>MAX_LUA_CHARS)throw new Error(`Lua input must be text smaller than ${MAX_LUA_CHARS.toLocaleString()} characters.`);
+      const mask=maskLuaCommentsAndStrings(txt),variables=parseLuaLocalVariables(txt,mask);
+      let start=-1,match=/\bmeshes\s*=\s*/g.exec(mask),isReturn=false;
+      if(match)start=match.index+match[0].length;
+      else{const ret=/\breturn\b\s*/g.exec(mask);if(ret){start=ret.index+ret[0].length;isReturn=true;}}
+      let expression;
+      if(start>=0)expression=parseLuaExpression(txt,start,variables);
+      else{
+        const named=[...variables.entries()].find(([,value])=>value&&typeof value==="object"&&!Array.isArray(value)&&(value.vertexes!==undefined||value.vertices!==undefined));
+        if(!named)throw new Error("No meshes table, return table, or literal local mesh table was found.");
+        expression={value:resolveLuaReferences(named[1],variables,[named[0]]),generator:false,sourcePath:""};
+      }
+      const models=decompressExporterMeshes(expression.value);
+      return{models,generator:expression.generator,sourcePath:expression.sourcePath,isReturn,notes:extractLuaNotes(txt)};
+    }
+    function commitLuaDocument(documentData,selectedIndex=0){
+      const index=Number(selectedIndex);
+      if(!Number.isInteger(index)||index<0||index>=documentData.models.length)throw new Error("Select a mesh record that exists in the imported file.");
+      const model=documentData.models[index];pushH();st.v=model.v;st.s=model.s;st.c=model.c;st.sel.clear();st.activeSegment=null;st.conA=null;st.hovV=-1;st.hovE=null;st.curP=null;st.box=null;st.drag=null;
+      if(documentData.notes)setLuaNotes(documentData.notes,{save:true});
+      sync();st.lastParseError="";st.lastImportInfo={count:documentData.models.length,index,generator:documentData.generator,sourcePath:documentData.sourcePath};return true;
+    }
+    function parseLua(txt,selectedIndex=0){
+      try{const parsed=parseLuaDocument(txt);commitLuaDocument(parsed,selectedIndex);return true;}
+      catch(error){st.lastParseError=error&&error.message?error.message:String(error);return false;}
+    }
+    function applyMeshData(data,recordHistory=true){
+      const model=normalizeMesh(data);
+      if(recordHistory)pushH();
+      st.v=model.v;st.s=model.s;st.c=model.c;st.sel.clear();st.activeSegment=null;st.conA=null;st.hovV=-1;st.hovE=null;sync();
+      return model;
+    }
+    function hasLuaReference(value){
+      if(value&&typeof value==="object"&&!Array.isArray(value)&&typeof value[LUA_REF_MARKER]==="string")return true;
+      if(Array.isArray(value))return value.some(hasLuaReference);
+      if(value&&typeof value==="object")return Object.values(value).some(hasLuaReference);
+      return false;
+    }
+    function validateLuaLiteralText(text){
+      const value=String(text).trim();if(!value)throw new Error("Variable value cannot be empty.");
+      const parsed=parseLuaValueAt(value,0);if(skipLuaTrivia(value,parsed.end)!==value.length)throw new Error("Use one literal value per variable; expressions and trailing code are not allowed.");
+      if(hasLuaReference(parsed.value))throw new Error("Variables may use only literal values or literal tables, not computed identifiers.");
+      return value;
+    }
+    function normalizeLuaNotes(input){
+      const source=input&&typeof input==="object"&&!Array.isArray(input)?input:{};
+      const commentSource=Array.isArray(source.comments)?source.comments:[source.comments??""];
+      const comments=commentSource.flatMap(value=>String(value??"").replace(/\r/g,"").split("\n")).map(line=>line.replace(/^\s*--\s?/,"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").trim()).filter(Boolean);
+      if(comments.length>24)throw new Error("Keep comments to 24 lines or fewer.");
+      if(comments.some(line=>line.length>180))throw new Error("Each comment line must be 180 characters or shorter.");
+      const variableSource=Array.isArray(source.variables)?source.variables:[source.variables??""];
+      const variableLines=variableSource.flatMap(value=>String(value??"").replace(/\r/g,"").split("\n")).map(line=>line.trim()).filter(Boolean);
+      if(variableLines.length>24)throw new Error("Keep variables to 24 declarations or fewer.");
+      const variables=[],names=new Set();
+      const reserved=new Set(["and","break","do","else","elseif","end","false","for","function","goto","if","in","local","nil","not","or","repeat","return","then","true","until","while"]);
+      for(const line of variableLines){
+        const match=line.match(/^(?:local\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([\s\S]+)$/);
+        if(!match)throw new Error(`Invalid variable declaration: '${line}'. Use local name = literal.`);
+        const name=match[1];if(reserved.has(name))throw new Error(`'${name}' is a reserved Lua keyword.`);
+        if(names.has(name))throw new Error(`Variable '${name}' is declared more than once.`);
+        names.add(name);const literal=validateLuaLiteralText(match[2]);
+        variables.push(`local ${name} = ${literal}`);
+      }
+      return{comments,variables};
+    }
+    function updateLuaMetaStatus(message,isError=false){
+      const status=$("luaMetaStatus");if(status){status.textContent=message;status.style.color=isError?"#ff9ec5":"var(--text)";}
+    }
+    function setLuaNotes(candidate,{save=true,render=true}={}){
+      const normalized=normalizeLuaNotes(candidate);luaNotes=normalized;
+      if($("luaCommentsInput"))$("luaCommentsInput").value=luaNotes.comments.join("\n");
+      if($("luaVariablesInput"))$("luaVariablesInput").value=luaNotes.variables.join("\n");
+      let storageWarning="";
+      if(save){try{localStorage.setItem(LUA_NOTES_KEY,JSON.stringify(luaNotes));}catch(error){storageWarning=" Browser storage is unavailable; use Export JSON to keep a portable copy.";}}
+      const action=storageWarning?"loaded in this session":save?"saved":"loaded";
+      updateLuaMetaStatus(`${luaNotes.comments.length} comments · ${luaNotes.variables.length} variables ${action}.${storageWarning}`,Boolean(storageWarning));
+      if(render&&typeof sync==="function")sync();
+      return luaNotes;
+    }
+    function loadLuaNotes(){
+      try{const raw=localStorage.getItem(LUA_NOTES_KEY);if(raw)setLuaNotes(JSON.parse(raw),{save:false,render:false});else setLuaNotes({comments:[],variables:[]},{save:false,render:false});}
+      catch(error){luaNotes={comments:[],variables:[]};updateLuaMetaStatus("Saved Lua notes were invalid; start with empty comments and variables.",true);}
+    }
+    function saveLuaNoteCategory(category,clear=false){
+      try{
+        const next={...luaNotes};
+        next[category]=clear?[]:$(category==="comments"?"luaCommentsInput":"luaVariablesInput").value;
+        setLuaNotes(next,{save:true,render:true});
+        toast(clear?`${category==="comments"?"Comments":"Variables"} deleted`:`${category==="comments"?"Comments":"Variables"} saved`);
+      }catch(error){updateLuaMetaStatus(error.message,true);toast("Lua notes: "+error.message);}
+    }
+    function updateEqSpaceButton(){
+      const button=$("lEqSpace");if(!button)return;
+      button.textContent=`Spaces around =: ${eqSpaceEnabled?"On":"Off"}`;button.setAttribute("aria-pressed",String(eqSpaceEnabled));
+    }
+    function updateListTableToggle(sectionId,buttonId,label){
+      const section=$(sectionId),button=$(buttonId);if(!section||!button)return;
+      const collapsed=section.classList.contains("is-collapsed");
+      button.textContent=`${collapsed?"Show":"Hide"} ${label}`;button.setAttribute("aria-expanded",String(!collapsed));
+    }
+    function toggleListTable(sectionId,buttonId,label){
+      const section=$(sectionId);if(!section)return;
+      section.classList.toggle("is-collapsed");updateListTableToggle(sectionId,buttonId,label);
+      try{localStorage.setItem(`ppl_mesh_table_${sectionId}`,String(section.classList.contains("is-collapsed")));}catch(error){}
+    }
+    function loadListTablePrefs(){
+      for(const [sectionId,buttonId,label] of [["tab-verts","toggleVertexTable","vertices"],["tab-segs","toggleSegmentTable","lines"]]){
+        try{if(localStorage.getItem(`ppl_mesh_table_${sectionId}`)==="true")$(sectionId).classList.add("is-collapsed");}catch(error){}
+        updateListTableToggle(sectionId,buttonId,label);
+      }
+    }
+    function bindListActions(){
+      $("vertexItems").onclick=e=>{
+        const remove=e.target.closest("[data-dv]");if(remove){e.stopPropagation();delVerts([Number(remove.dataset.dv)]);return;}
+        const row=e.target.closest("[data-vi]");if(!row)return;
+        const index=Number(row.dataset.vi);if(!Number.isInteger(index)||!st.v[index])return;
+        if(!e.ctrlKey&&!e.metaKey)st.sel.clear();st.sel.add(index);sync();
+      };
+      $("vertexItems").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("[data-vi]")){e.preventDefault();e.target.closest("[data-vi]").click();}};
+      $("segmentItems").onclick=e=>{
+        const remove=e.target.closest("[data-ds]");
+        if(remove){e.stopPropagation();deleteSegmentChain(Number(remove.dataset.ds));return;}
+        const select=e.target.closest("[data-ss]");if(!select)return;
+        const index=Number(select.dataset.ss);if(!Number.isInteger(index)||!st.s[index])return;
+        st.activeSegment=index;st.sel.clear();sync();
+      };
+      $("vertexSearch").addEventListener("input",renderVertexList);
+      $("segmentSearch").addEventListener("input",renderSegmentList);
+      $("clearVertexSearch").onclick=()=>{$("vertexSearch").value="";renderVertexList();$("vertexSearch").focus()};
+      $("clearSegmentSearch").onclick=()=>{$("segmentSearch").value="";renderSegmentList();$("segmentSearch").focus()};
+      $("toggleVertexTable").onclick=()=>toggleListTable("tab-verts","toggleVertexTable","vertices");
+      $("toggleSegmentTable").onclick=()=>toggleListTable("tab-segs","toggleSegmentTable","lines");
+    }
+    const LUA_FORMAT_CONTROL_IDS=["oFmt","oDec","oCol","oCmp","oJoinBraces","oVerticesInline","oSegmentsInline","oColorsInline","oNoSp","oDropZ"];
+    function getLuaFormatPrefs(){
+      const prefs={eqSpaceEnabled};
+      for(const id of LUA_FORMAT_CONTROL_IDS){
+        const control=$(id);if(!control)continue;
+        prefs[id]=control.type==="checkbox"?control.checked:control.value;
+      }
+      return prefs;
+    }
+    function persistLuaFormatPrefs(){
+      try{localStorage.setItem(FORMAT_PREFS_KEY,JSON.stringify(getLuaFormatPrefs()));return true;}
+      catch(error){return false;}
+    }
+    function loadLuaFormatPrefs(){
+      try{
+        const saved=JSON.parse(localStorage.getItem(FORMAT_PREFS_KEY)||"null");
+        if(saved&&typeof saved==="object"&&!Array.isArray(saved)){
+          if(typeof saved.eqSpaceEnabled==="boolean")eqSpaceEnabled=saved.eqSpaceEnabled;
+          for(const id of LUA_FORMAT_CONTROL_IDS){
+            const control=$(id);if(!control||!Object.prototype.hasOwnProperty.call(saved,id))continue;
+            if(control.type==="checkbox"&&typeof saved[id]==="boolean")control.checked=saved[id];
+            else if(control.tagName==="SELECT"&&Array.from(control.options).some(option=>option.value===String(saved[id])))control.value=String(saved[id]);
+          }
+        }
+      }catch(error){}
+      updateEqSpaceButton();
+    }
+    function toggleEqSpacing(){
+      eqSpaceEnabled=!eqSpaceEnabled;updateEqSpaceButton();
+      if(!persistLuaFormatPrefs())toast("Formatting choice is active for this session; browser storage is unavailable.");
+      sync();
+    }
+    function buildLuaMetadataBlock(){
+      if(!luaNotes.comments.length&&!luaNotes.variables.length)return"";
+      return["-- PPL_MESH_STUDIO_METADATA_BEGIN",...luaNotes.comments.map(line=>`-- @note: ${line}`),...luaNotes.variables,"-- PPL_MESH_STUDIO_METADATA_END"].join("\n")+"\n";
+    }
+    function formatLuaTable(name,values,inline,indent,childIndent,commaSeparator,assignment){
+      const head=`${indent}${name}${assignment}{`;
+      if(!values.length)return`${head}}`;
+      if(inline)return`${head}${values.join(commaSeparator)}}`;
+      return`${head}\n${childIndent}${values.join(`,\n${childIndent}`)}\n${indent}}`;
+    }
+    function genLua(forceMin=false){
+      const format=$("oFmt").value,dec=+$("oDec").value,includeColors=$("oCol").checked;
+      const compact=forceMin||$("oCmp").checked,noCommaSpace=forceMin||$("oNoSp").checked,dropZ=forceMin||$("oDropZ").checked;
+      const joinBraces=forceMin||$("oJoinBraces").checked;
+      const verticesInline=compact||$("oVerticesInline").checked;
+      const segmentsInline=compact||$("oSegmentsInline").checked;
+      const colorsInline=compact||$("oColorsInline").checked;
+      const assignment=forceMin?"=":(eqSpaceEnabled?" = ":"=");
+      const commaSeparator=noCommaSpace?",":", ";
+      const listWrapper=format==="meshes"||format==="return-list";
+      const fieldIndent=compact?"":(listWrapper&&!joinBraces?"    ":"  ");
+      const childIndent=compact?"":`${fieldIndent}  `;
+      const numberText=value=>{const rounded=+value.toFixed(dec);return Object.is(rounded,-0)?"0":String(rounded)};
+      const vertexValues=st.v.map(point=>{
+        const coordinates=[numberText(point[0]),numberText(point[1])];
+        if(!dropZ||numberText(point[2])!=="0")coordinates.push(numberText(point[2]));
+        return`{${coordinates.join(commaSeparator)}}`;
+      });
+      const segmentValues=st.s.map(chain=>`{${chain.join(commaSeparator)}}`);
+      const colorValues=st.c.map(hexCol);
+      const fields=[
+        formatLuaTable("vertexes",vertexValues,verticesInline,fieldIndent,childIndent,commaSeparator,assignment),
+        formatLuaTable("segments",segmentValues,segmentsInline,fieldIndent,childIndent,commaSeparator,assignment)
+      ];
+      if(includeColors)fields.push(formatLuaTable("colors",colorValues,colorsInline,fieldIndent,childIndent,commaSeparator,assignment));
+      const fieldSeparator=compact?(noCommaSpace?",":", "):",\n";
+      const inner=fields.join(fieldSeparator);
+      let output;
+      if(format==="meshes"){
+        const prefix=`meshes${assignment}`;
+        if(compact)output=joinBraces?`${prefix}{{${inner}}}`:`${prefix}{ {${inner}} }`;
+        else if(joinBraces)output=`${prefix}{{\n${inner}\n}}`;
+        else output=`${prefix}{\n  {\n${inner}\n  }\n}`;
+      }else if(format==="return-list"){
+        if(compact)output=joinBraces?`return {{${inner}}}`:`return { {${inner}} }`;
+        else if(joinBraces)output=`return {{\n${inner}\n}}`;
+        else output=`return {\n  {\n${inner}\n  }\n}`;
+      }else{
+        const returnPrefix=forceMin?"return":"return ";
+        output=compact?`${returnPrefix}{${inner}}`:`return {\n${inner}\n}`;
+      }
+      return buildLuaMetadataBlock()+output;
+    }
+    function edges(){const e=[];st.s.forEach((g,si)=>{for(let i=0;i<g.length-1;i++)e.push([g[i],g[i+1],si,i])});return e}
+    function hasEdge(a,b){return edges().some(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a))}
+    function addEdge(a,b){if(a===b||hasEdge(a,b))return;for(const g of st.s){if(g[g.length-1]===a){g.push(b);return}if(g[g.length-1]===b){g.push(a);return}if(g[0]===a){g.unshift(b);return}if(g[0]===b){g.unshift(a);return}}st.s.push([a,b])}
+    function deleteSegmentChain(index){
+      if(!Number.isInteger(index)||!st.s[index])return false;
+      pushH();st.s.splice(index,1);
+      if(st.activeSegment===index)st.activeSegment=null;
+      else if(st.activeSegment!==null&&st.activeSegment>index)st.activeSegment--;
+      sync();return true;
+    }
+    function delVerts(idxs){
+      const rm=new Set(idxs);if(!rm.size)return;pushH();
+      const map=new Map(),nv=[],nc=[];
+      st.v.forEach((p,i)=>{if(!rm.has(i)){map.set(i,nv.length);nv.push(p);nc.push(st.c[i])}});
+      const ns=[];
+      for(const g of st.s){let cur=[];for(const idx of g){if(map.has(idx))cur.push(map.get(idx));else{if(cur.length>=2)ns.push(cur);cur=[]}}if(cur.length>=2)ns.push(cur)}
+      st.v=nv;st.c=nc;st.s=ns;st.sel.clear();st.activeSegment=null;st.conA=null;sync();
+    }
+    function addDotAt(x,y,z){
+      pushH();const col=curCol(),sx=$("vSymX").checked,sy=$("vSymY").checked;
+      const pts=[[x,y,z]];
+      if(sx&&x!==0)pts.push([-x,y,z]);
+      if(sy&&y!==0)pts.push([x,-y,z]);
+      if(sx&&sy&&x!==0&&y!==0)pts.push([-x,-y,z]);
+      st.sel.clear();
+      pts.forEach(p=>{st.sel.add(st.v.length);st.v.push(p);st.c.push(col)});
+      sync();
+    }
+    function optimizeMesh(){
+      const beforeChainCount=st.s.length,beforeVertexCount=st.v.length;
+      const edgeKey=(a,b)=>a<b?`${a}:${b}`:`${b}:${a}`;
+      const countUniqueEdges=chains=>{
+        const keys=new Set();
+        for(const chain of chains)for(let i=1;i<chain.length;i++)if(chain[i-1]!==chain[i])keys.add(edgeKey(chain[i-1],chain[i]));
+        return keys.size;
+      };
+      const beforeEdgeCount=countUniqueEdges(st.s);
+      pushH();
+      let duplicateVertices=0,duplicateEdges=0,pathJoins=0,collinearPoints=0,orphanVertices=0;
+      const vertexKeyMap=new Map(),vertexIndexMap=new Map(),nextVertices=[],nextColors=[];
+      st.v.forEach((point,index)=>{
+        const key=point.map(value=>value===0?"0":String(value)).join(",")+"|"+(st.c[index]>>>0);
+        if(vertexKeyMap.has(key)){
+          vertexIndexMap.set(index,vertexKeyMap.get(key));duplicateVertices++;
+        }else{
+          const next=nextVertices.length;vertexKeyMap.set(key,next);vertexIndexMap.set(index,next);
+          nextVertices.push([...point]);nextColors.push(st.c[index]>>>0);
+        }
+      });
+      st.v=nextVertices;st.c=nextColors;
+      const deduplicateChains=chains=>{
+        const seen=new Set(),clean=[];let removed=0;
+        for(const chain of chains){
+          if(!Array.isArray(chain)||chain.length<2)continue;
+          let current=[chain[0]];
+          for(let i=1;i<chain.length;i++){
+            const previous=current[current.length-1],next=chain[i];
+            if(next===previous)continue;
+            const key=edgeKey(previous,next);
+            if(seen.has(key)){
+              removed++;if(current.length>=2)clean.push(current);current=[next];
+              continue;
+            }
+            seen.add(key);current.push(next);
+          }
+          if(current.length>=2)clean.push(current);
+        }
+        return{chains:clean,removed};
+      };
+      const remapped=st.s.map(chain=>chain.map(index=>vertexIndexMap.get(index)).filter(Number.isInteger));
+      const firstClean=deduplicateChains(remapped);st.s=firstClean.chains;duplicateEdges+=firstClean.removed;
+      const degreeMap=()=>{
+        const neighbors=Array.from({length:st.v.length},()=>new Set());
+        for(const chain of st.s)for(let i=1;i<chain.length;i++){
+          const a=chain[i-1],b=chain[i];if(a===b)continue;
+          neighbors[a].add(b);neighbors[b].add(a);
+        }
+        return neighbors.map(set=>set.size);
+      };
+      const mergeOpenPaths=()=>{
+        let merges=0,changed=true;
+        while(changed){
+          changed=false;
+          const degrees=degreeMap(),endpointChains=new Map();
+          st.s.forEach((chain,index)=>{
+            if(chain.length<2||chain[0]===chain[chain.length-1])return;
+            for(const vertex of new Set([chain[0],chain[chain.length-1]])){
+              if(degrees[vertex]!==2)continue;
+              if(!endpointChains.has(vertex))endpointChains.set(vertex,[]);
+              endpointChains.get(vertex).push(index);
+            }
+          });
+          for(const [vertex,indices] of endpointChains){
+            if(indices.length<2)continue;
+            const leftIndex=indices[0],rightIndex=indices[1],left=st.s[leftIndex],right=st.s[rightIndex];
+            if(!left||!right||leftIndex===rightIndex)continue;
+            const leftOriented=left[left.length-1]===vertex?left:[...left].reverse();
+            const rightOriented=right[0]===vertex?right:[...right].reverse();
+            if(leftOriented[leftOriented.length-1]!==vertex||rightOriented[0]!==vertex)continue;
+            st.s[leftIndex]=leftOriented.concat(rightOriented.slice(1));
+            st.s.splice(rightIndex,1);merges++;changed=true;break;
+          }
+        }
+        return merges;
+      };
+      pathJoins+=mergeOpenPaths();
+      const degrees=degreeMap(),existingEdges=new Set();
+      for(const chain of st.s)for(let i=1;i<chain.length;i++)existingEdges.add(edgeKey(chain[i-1],chain[i]));
+      const isCollinear=(a,b,c)=>{
+        const pa=st.v[a],pb=st.v[b],pc=st.v[c];
+        const ux=pb[0]-pa[0],uy=pb[1]-pa[1],uz=pb[2]-pa[2];
+        const vx=pc[0]-pb[0],vy=pc[1]-pb[1],vz=pc[2]-pb[2];
+        const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;
+        const crossLength=Math.hypot(cx,cy,cz),segmentProduct=Math.hypot(ux,uy,uz)*Math.hypot(vx,vy,vz);
+        return segmentProduct>0&&crossLength<=segmentProduct*1e-12&&(ux*vx+uy*vy+uz*vz)>0;
+      };
+      st.s=st.s.map(chain=>{
+        if(chain.length<3)return chain;
+        const simplified=[chain[0]];
+        for(let i=1;i<chain.length-1;i++){
+          const a=simplified[simplified.length-1],b=chain[i],c=chain[i+1];
+          const sameColor=st.c[a]===st.c[b]&&st.c[b]===st.c[c];
+          if(degrees[b]===2&&sameColor&&isCollinear(a,b,c)&&!existingEdges.has(edgeKey(a,c))){collinearPoints++;continue;}
+          simplified.push(b);
+        }
+        simplified.push(chain[chain.length-1]);return simplified;
+      });
+      const secondClean=deduplicateChains(st.s);st.s=secondClean.chains;duplicateEdges+=secondClean.removed;
+      pathJoins+=mergeOpenPaths();
+      const used=new Set(st.s.flat()),finalIndexMap=new Map(),finalVertices=[],finalColors=[];
+      st.v.forEach((point,index)=>{
+        if(used.has(index)){finalIndexMap.set(index,finalVertices.length);finalVertices.push(point);finalColors.push(st.c[index]);}
+        else orphanVertices++;
+      });
+      st.v=finalVertices;st.c=finalColors;
+      st.s=st.s.map(chain=>chain.map(index=>finalIndexMap.get(index))).filter(chain=>chain.length>=2);
+      st.sel.clear();st.activeSegment=null;
+      const afterChainCount=st.s.length,afterEdgeCount=countUniqueEdges(st.s),removedEdges=Math.max(0,beforeEdgeCount-afterEdgeCount);
+      st.lastOptimizeReport={
+        duplicateVertices,duplicateEdges,pathJoins,collinearPoints,orphanVertices,
+        beforeVertexCount,afterVertexCount:st.v.length,beforeChainCount,afterChainCount,beforeEdgeCount,afterEdgeCount,removedEdges
+      };
+      sync();
+      toast(`Optimized: ${pathJoins} path joins · ${beforeChainCount}→${afterChainCount} chains · ${removedEdges} fewer edges`);
+    }
+    function camBasis(){
+      const c=st.cam,cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
+      const fwd=[-sy*cp,cy*cp,-sp];
+      const right=[cy,sy,0];
+      const up=[-sy*sp,cy*sp,cp];
+      return{fwd,right,up};
+    }
+    function proj(p){
+      const w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height,cx=w/2,cy=h/2,c=st.cam;
+      const dx=p[0]-c.tx,dy=p[1]-c.ty,dz=p[2]-c.tz;
+      if(!$("v3D").checked){const s=380/c.dist;return{x:cx+dx*s,y:cy-dy*s,z:dz,s}}
+      const{fwd,right,up}=camBasis();
+      const rx=dx*right[0]+dy*right[1]+dz*right[2];
+      const uy=dx*up[0]+dy*up[1]+dz*up[2];
+      const fz=dx*fwd[0]+dy*fwd[1]+dz*fwd[2];
+      const d=c.dist+fz;if(d<2)return null;
+      const f=480/d;return{x:cx+rx*f,y:cy-uy*f,z:fz,s:f};
+    }
+    function unproj(sx,sy,wz){
+      const w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height,cx=w/2,cy=h/2,c=st.cam;
+      if(!$("v3D").checked){const s=380/c.dist;return[(sx-cx)/s+c.tx,(cy-sy)/s+c.ty,wz]}
+      const{fwd,right,up}=camBasis(),u=(sx-cx)/480,v=(cy-sy)/480;
+      const cR=-c.tx*right[0]-c.ty*right[1]+(wz-c.tz)*right[2];
+      const cU=-c.tx*up[0]-c.ty*up[1]+(wz-c.tz)*up[2];
+      const cF=-c.tx*fwd[0]-c.ty*fwd[1]+(wz-c.tz)*fwd[2];
+      const a=right[0]-u*fwd[0],b=right[1]-u*fwd[1],d=up[1]-v*fwd[1],cc=up[0]-v*fwd[0];
+      const rhsA=u*(c.dist+cF)-cR,rhsB=v*(c.dist+cF)-cU,det=a*d-b*cc;
+      const conditionScale=Math.max(1,Math.abs(a),Math.abs(b),Math.abs(cc),Math.abs(d));
+      if(Math.abs(det)>1e-7*conditionScale*conditionScale){
+        const x=(rhsA*d-b*rhsB)/det,y=(a*rhsB-rhsA*cc)/det;
+        const depth=c.dist+(x-c.tx)*fwd[0]+(y-c.ty)*fwd[1]+(wz-c.tz)*fwd[2];
+        if(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(depth)&&depth>2&&Math.abs(x)<1e7&&Math.abs(y)<1e7)return[x,y,wz];
+      }
+      // At an edge-on view, a ray may be parallel to the fixed-Z plane. Use a
+      // damped least-squares screen-to-XY mapping instead of extrapolating to infinity.
+      const refX=c.tx,refY=c.ty,refZ=wz,refDz=refZ-c.tz;
+      const rx=refDz*right[2],uy=refDz*up[2],fz=refDz*fwd[2],depth=c.dist+fz;
+      if(!Number.isFinite(depth)||depth<=2)return[refX,refY,wz];
+      const baseSX=cx+480*rx/depth,baseSY=cy-480*uy/depth,invDepthSq=480/(depth*depth);
+      const j11=invDepthSq*(right[0]*depth-rx*fwd[0]),j12=invDepthSq*(right[1]*depth-rx*fwd[1]);
+      const j21=-invDepthSq*(up[0]*depth-uy*fwd[0]),j22=-invDepthSq*(up[1]*depth-uy*fwd[1]);
+      const aa=j11*j11+j21*j21,ab=j11*j12+j21*j22,bb=j12*j12+j22*j22;
+      const dsx=sx-baseSX,dsy=sy-baseSY,r1=j11*dsx+j21*dsy,r2=j12*dsx+j22*dsy;
+      const lambda=Math.max(aa,bb,1e-8)*1e-6+1e-9,ma=aa+lambda,mb=bb+lambda,normalDet=ma*mb-ab*ab;
+      if(!Number.isFinite(normalDet)||normalDet<=1e-18)return[refX,refY,wz];
+      const dx=(mb*r1-ab*r2)/normalDet,dy=(ma*r2-ab*r1)/normalDet;
+      if(!Number.isFinite(dx)||!Number.isFinite(dy))return[refX,refY,wz];
+      const limit=1e6;
+      return[Math.max(-limit,Math.min(limit,refX+dx)),Math.max(-limit,Math.min(limit,refY+dy)),wz];
+    }
+    function draw(){
+      if(!ctx)return;
+      const w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height;ctx.clearRect(0,0,w,h);
+      const line=(a,b,col,lw=1,dash=[])=>{const p1=proj(a),p2=proj(b);if(!p1||!p2)return;ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();ctx.setLineDash([])};
+      if($("vGrid").checked){
+        for(let i=-32;i<=32;i+=8){const maj=i===0;line([i,-32,0],[i,32,0],maj?"rgba(0,240,255,.32)":"rgba(255,255,255,.06)");line([-32,i,0],[32,i,0],maj?"rgba(0,240,255,.32)":"rgba(255,255,255,.06)")}
+      }
+      if($("vBox").checked){
+        const b=[[-16,-16,0],[16,-16,0],[16,16,0],[-16,16,0]];
+        for(let i=0;i<4;i++)line(b[i],b[(i+1)%4],"rgba(0,240,255,.45)",1.2,[5,4]);
+      }
+      if($("vDir").checked){line([0,0,0],[22,0,0],"#00ff88",1.6);line([22,0,0],[18,3,0],"#00ff88",1.6);line([22,0,0],[18,-3,0],"#00ff88",1.6)}
+      const lw=+$("vLw").value,glow=$("vGlow").checked;
+      edges().forEach(e=>{
+        const p1=proj(st.v[e[0]]),p2=proj(st.v[e[1]]);if(!p1||!p2)return;
+        const selected=st.activeSegment===e[2],hov=st.hovE&&st.hovE[2]===e[2]&&st.hovE[3]===e[3];
+        const g=ctx.createLinearGradient(p1.x,p1.y,p2.x,p2.y);
+        g.addColorStop(0,cssCol(st.c[e[0]]));g.addColorStop(1,cssCol(st.c[e[1]]));
+        ctx.save();if(glow||selected){ctx.shadowBlur=selected?19:hov?16:8;ctx.shadowColor=selected?"#00f0ff":cssCol(st.c[e[0]])}
+        ctx.beginPath();ctx.strokeStyle=selected?"#a8ffff":hov?"#fff":g;ctx.lineWidth=selected?lw+3:hov?lw+2:lw;ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();ctx.restore();
+      });
+      if(st.conA!==null&&st.v[st.conA]&&st.curP){line(st.v[st.conA],st.curP,"#ffd000",1.5,[4,4])}
+      if($("vDots").checked||$("vIds").checked){
+        st.v.forEach((p,i)=>{
+          const pr=proj(p);if(!pr)return;
+          const sel=st.sel.has(i),hov=st.hovV===i||st.conA===i;
+          if($("vDots").checked){
+            ctx.beginPath();ctx.fillStyle=sel||hov?"#fff":cssCol(st.c[i]);
+            ctx.arc(pr.x,pr.y,sel||hov?5.5:3.5,0,Math.PI*2);ctx.fill();
+            if(sel){ctx.strokeStyle="#00f0ff";ctx.lineWidth=1.5;ctx.stroke()}
+          }
+          if($("vIds").checked){ctx.fillStyle=sel?"#ffd000":"#9bb4d8";ctx.font="10px monospace";ctx.fillText(i,pr.x+6,pr.y-5)}
+        });
+      }
+      if($("vGiz").checked&&$("v3D").checked){
+        const gx=w-42,gy=84,{right,up}=camBasis();
+        const ax=[[1,0,0,"X","#ff3366"],[0,1,0,"Y","#00ff88"],[0,0,1,"Z","#00f0ff"]];
+        ax.forEach(([x,y,z,l,col])=>{
+          const rx=x*right[0]+y*right[1]+z*right[2];
+          const uy=x*up[0]+y*up[1]+z*up[2];
+          ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.moveTo(gx,gy);ctx.lineTo(gx+rx*22,gy-uy*22);ctx.stroke();
+          ctx.fillStyle=col;ctx.font="bold 10px sans-serif";ctx.fillText(l,gx+rx*26-3,gy-uy*26+3);
+        });
+      }
+      if(st.box){ctx.strokeStyle="#00f0ff";ctx.fillStyle="rgba(0,240,255,.1)";ctx.lineWidth=1;const x=Math.min(st.box.x0,st.box.x1),y=Math.min(st.box.y0,st.box.y1),bw=Math.abs(st.box.x1-st.box.x0),bh=Math.abs(st.box.y1-st.box.y0);ctx.fillRect(x,y,bw,bh);ctx.strokeRect(x,y,bw,bh)}
+    }
+    const LIST_RENDER_LIMIT=350;
+    function renderVertexList(){
+      const root=$("vertexItems");if(!root)return;
+      $("vertexCountBadge").textContent=String(st.v.length);
+      const q=$("vertexSearch").value.trim().toLowerCase();
+      const matches=st.v.map((p,i)=>({p,i})).filter(({p,i})=>!q||String(i).includes(q)||p.some(n=>String(+n.toFixed(3)).includes(q)));
+      const shown=matches.slice(0,LIST_RENDER_LIMIT);
+      root.innerHTML=shown.map(({p,i})=>`<div class="item ${st.sel.has(i)?"sel":""}" data-vi="${i}" tabindex="0" role="button" aria-pressed="${st.sel.has(i)}"><span><i class="dotc" style="background:${cssCol(st.c[i])}"></i>#${i}: (${p.map(n=>+n.toFixed(2)).join(", ")})</span><button class="warn" type="button" data-dv="${i}" aria-label="Delete vertex ${i}">×</button></div>`).join("");
+      $("vertexListStatus").textContent=matches.length>shown.length?`${shown.length} shown · ${matches.length} matches (refine filter)`:q?`${matches.length} matching vertices`:`${st.v.length} vertices`;
+    }
+    function renderSegmentList(){
+      const root=$("segmentItems");if(!root)return;
+      $("segmentCountBadge").textContent=String(st.s.length);
+      const q=$("segmentSearch").value.trim().toLowerCase();
+      const matches=st.s.map((g,i)=>({g,i})).filter(({g,i})=>!q||String(i).includes(q)||g.some(n=>String(n).includes(q)));
+      const shown=matches.slice(0,LIST_RENDER_LIMIT);
+      root.innerHTML=shown.map(({g,i})=>`<div class="item ${st.activeSegment===i?"sel":""}"><button class="item-select" type="button" data-ss="${i}" aria-pressed="${st.activeSegment===i}" aria-label="Select line chain ${i}, vertices ${g.join(", ")}">#${i}: [${g.join(" → ")}] (${g.length-1} segments)</button><button class="warn item-delete" type="button" data-ds="${i}" aria-label="Delete line chain ${i}">×</button></div>`).join("");
+      const selection=st.activeSegment!==null?` · selected #${st.activeSegment}`:"";
+      $("segmentListStatus").textContent=(matches.length>shown.length?`${shown.length} shown · ${matches.length} matches (refine filter)`:q?`${matches.length} matching chains`:`${st.s.length} chains`)+selection;
+    }
+    function sync(options={}){
+      const code=genLua();$("luaBox").value=code;
+      const bytes=new Blob([code]).size;$("stSize").textContent=bytes<1024?bytes+" B":(bytes/1024).toFixed(2)+" KB";
+      const ed=edges();
+      $("stCnt").textContent=`${st.v.length}v / ${ed.length}s`;
+      const totLen=ed.reduce((sum,e)=>{const a=st.v[e[0]],b=st.v[e[1]];return sum+Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])},0);
+      $("stLen").textContent=`Total Length: ${totLen.toFixed(1)}`;
+      if(st.v.length){let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const p of st.v){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);}$("stDim").textContent=`${+(maxX-minX).toFixed(1)}×${+(maxY-minY).toFixed(1)}`;}
+      else $("stDim").textContent="0×0";
+      $("selCnt").textContent=st.sel.size;
+      if(st.sel.size){const i=[...st.sel][st.sel.size-1],p=st.v[i];if(p){$("inX").value=+p[0].toFixed(3);$("inY").value=+p[1].toFixed(3);$("inZ").value=+p[2].toFixed(3);const h=hexCol(st.c[i]);$("inHex").value=h;$("inCol").value="#"+h.slice(2,8);$("inAlp").value=st.c[i]&255;$("alpVal").textContent=st.c[i]&255;}}
+      else {$("inX").value="";$("inY").value="";$("inZ").value="";}
+      if(options.lists!==false){renderVertexList();renderSegmentList();}
+      draw();
+    }
+    function hitV(sx,sy){let best=-1,bd=14;st.v.forEach((p,i)=>{const pr=proj(p);if(!pr)return;const d=Math.hypot(pr.x-sx,pr.y-sy);if(d<bd){bd=d;best=i}});return best}
+    function hitE(sx,sy){let best=null,bd=9;edges().forEach(e=>{const a=proj(st.v[e[0]]),b=proj(st.v[e[1]]);if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((sx-a.x)*dx+(sy-a.y)*dy)/l2));const d=Math.hypot(sx-(a.x+t*dx),sy-(a.y+t*dy));if(d<bd){bd=d;best=e}});return best}
+    function setTool(t){st.tool=t;st.conA=null;qsa(".tool").forEach(b=>{const active=b.dataset.t===t;b.classList.toggle("act",active);b.setAttribute("aria-pressed",String(active));});$("qCon").classList.toggle("act",t==="connect");setToolStatus(`Tool: ${t} · ${st.v.length} vertices`);draw()}
+    const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+    const snapStep=v=>{const s=+$("vStep").value||1;return Math.round(v/s)*s};
+    function dragSnapStep(point){
+      const configured=+$("vStep").value||1;
+      if(!$("v3D").checked)return Math.min(configured,Math.max(.01,4/(380/st.cam.dist)));
+      const{fwd,right,up}=camBasis(),c=st.cam,dx=point[0]-c.tx,dy=point[1]-c.ty,dz=point[2]-c.tz;
+      const rx=dx*right[0]+dy*right[1]+dz*right[2],uy=dx*up[0]+dy*up[1]+dz*up[2],fz=dx*fwd[0]+dy*fwd[1]+dz*fwd[2],depth=c.dist+fz;
+      if(!Number.isFinite(depth)||depth<=2)return configured;
+      const scale=480/(depth*depth),j11=scale*(right[0]*depth-rx*fwd[0]),j12=scale*(right[1]*depth-rx*fwd[1]),j21=-scale*(up[0]*depth-uy*fwd[0]),j22=-scale*(up[1]*depth-uy*fwd[1]);
+      const pixelsPerUnit=Math.max(Math.hypot(j11,j21),Math.hypot(j12,j22));
+      return Number.isFinite(pixelsPerUnit)&&configured*pixelsPerUnit>8?Math.min(configured,Math.max(.01,4/pixelsPerUnit)):configured;
+    }
+    const snapDragDelta=(value,step)=>Number((Math.round(value/step)*step).toPrecision(12));
+    function beginVertexDrag(pointer){
+      const start={x:pointer.x,y:pointer.y};
+      const points=[...st.sel].filter(index=>st.v[index]).map(index=>{const base=st.v[index].slice(),anchor=unproj(start.x,start.y,base[2]);return{index,base,anchor,step:dragSnapStep(base)}});
+      return{m:"move",start,points};
+    }
+    function updateVertexDrag(pointer){
+      if(!st.drag||!Array.isArray(st.drag.points))return;
+      let changed=false;
+      st.drag.points.forEach(({index,base,anchor,step})=>{
+        if(!st.v[index]||!anchor)return;
+        const current=unproj(pointer.x,pointer.y,base[2]);
+        if(!current||!Number.isFinite(current[0])||!Number.isFinite(current[1]))return;
+        const dx=snapDragDelta(current[0]-anchor[0],step),dy=snapDragDelta(current[1]-anchor[1],step);
+        const x=base[0]+dx,y=base[1]+dy;
+        if(Math.abs(st.v[index][0]-x)>1e-9||Math.abs(st.v[index][1]-y)>1e-9){st.v[index][0]=x;st.v[index][1]=y;changed=true;}
+      });
+      if(changed)sync({lists:false});
+    }
+    function panCameraBy(dx,dy){
+      const s=st.cam.dist/420;
+      if($("v3D").checked){
+        const{right,up}=camBasis();
+        st.cam.tx+=(-dx*right[0]+dy*up[0])*s;
+        st.cam.ty+=(-dx*right[1]+dy*up[1])*s;
+        st.cam.tz+=(-dx*right[2]+dy*up[2])*s;
+      }else{st.cam.tx-=dx*s;st.cam.ty+=dy*s}
+    }
+    let pts=new Map(),pinchD=0;
+    cv.addEventListener("pointerdown",e=>{
+      try{cv.setPointerCapture(e.pointerId);}catch(error){}const p=pt(e);pts.set(e.pointerId,p);
+      if(pts.size===2){const a=[...pts.values()],cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);st.drag={m:"pan2",x:cx,y:cy};st.box=null;return}
+      const wz=+$("wpZ").value,wp=unproj(p.x,p.y,wz).map(snapStep);
+      if(e.button===2||e.button===1||e.shiftKey){st.drag={m:"pan",x:p.x,y:p.y};return}
+      if(e.altKey){st.box={x0:p.x,y0:p.y,x1:p.x,y1:p.y};return}
+      const hv=hitV(p.x,p.y),he=hitE(p.x,p.y);
+      if(st.tool==="add"){addDotAt(wp[0],wp[1],wz);return}
+      if(st.tool==="paint"){if(hv>=0){pushH();st.c[hv]=curCol();sync()}return}
+      if(st.tool==="split"){if(he){pushH();const a=st.v[he[0]],b=st.v[he[1]],ni=st.v.length;st.v.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]);st.c.push(st.c[he[0]]);st.s[he[2]].splice(he[3]+1,0,ni);sync()}return}
+      if(st.tool==="connect"){
+        if(hv<0)return;
+        if(st.conA===null){st.conA=hv;draw()}
+        else if(st.conA!==hv){pushH();addEdge(st.conA,hv);st.conA=hv;sync()}
+        return;
+      }
+      if(st.tool==="extrude"){
+        if(hv>=0){pushH();const ni=st.v.length;st.v.push([...st.v[hv]]);st.c.push(st.c[hv]);addEdge(hv,ni);st.sel=new Set([ni]);st.activeSegment=null;sync();st.drag=beginVertexDrag(p);return}
+      }
+      if(st.tool==="select"&&hv<0&&he){st.activeSegment=he[2];st.sel.clear();sync();return}
+      if(hv>=0){
+        st.activeSegment=null;
+        if(!e.ctrlKey&&!st.sel.has(hv))st.sel=new Set([hv]);
+        else if(e.ctrlKey)st.sel.has(hv)?st.sel.delete(hv):st.sel.add(hv);
+        pushH();st.drag=beginVertexDrag(p);sync();
+      }else{if(!e.ctrlKey){st.sel.clear();st.activeSegment=null}st.drag={m:"orbit",x:p.x,y:p.y};sync()}
+    });
+    cv.addEventListener("pointermove",e=>{
+      const p=pt(e);if(pts.has(e.pointerId))pts.set(e.pointerId,p);
+      const wz=+$("wpZ").value,wp=unproj(p.x,p.y,wz).map(snapStep);
+      st.curP=[wp[0],wp[1],wz];$("stCursor").textContent=`X: ${wp[0]} Y: ${wp[1]} Z: ${wz}`;
+      if(pts.size===2){
+        const a=[...pts.values()],nd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
+        if(st.drag&&st.drag.m==="pan2"){
+          panCameraBy(cx-st.drag.x,cy-st.drag.y);st.drag.x=cx;st.drag.y=cy;
+        }
+        if(pinchD>0&&nd>0&&Number.isFinite(nd))st.cam.dist=Math.max(12,Math.min(400,st.cam.dist*(pinchD/nd)));
+        if(nd>0)pinchD=nd;draw();return;
+      }
+      if(st.box){st.box.x1=p.x;st.box.y1=p.y;draw();return}
+      if(st.drag){
+        if(st.drag.m==="move"){updateVertexDrag(p);return;}
+        const dx=p.x-st.drag.x,dy=p.y-st.drag.y;
+        if(st.drag.m==="orbit"){
+          if($("v3D").checked){st.cam.yaw-=dx*0.008;st.cam.pitch=Math.max(-1.5,Math.min(1.5,st.cam.pitch+dy*0.008))}
+          else{const s=st.cam.dist/380;st.cam.tx-=dx*s;st.cam.ty+=dy*s}
+          st.drag.x=p.x;st.drag.y=p.y;draw();
+        }else if(st.drag.m==="pan"||st.drag.m==="pan2"){
+          panCameraBy(dx,dy);st.drag.x=p.x;st.drag.y=p.y;draw();
+        }
+        return;
+      }
+      st.hovV=hitV(p.x,p.y);st.hovE=st.hovV<0?hitE(p.x,p.y):null;draw();
+    });
+    const endP=e=>{
+      pts.delete(e.pointerId);
+      if(st.box){
+        const x0=Math.min(st.box.x0,st.box.x1),x1=Math.max(st.box.x0,st.box.x1),y0=Math.min(st.box.y0,st.box.y1),y1=Math.max(st.box.y0,st.box.y1);
+        st.v.forEach((p,i)=>{const pr=proj(p);if(pr&&pr.x>=x0&&pr.x<=x1&&pr.y>=y0&&pr.y<=y1)st.sel.add(i)});
+        st.box=null;sync();
+      }
+      if(pts.size===1&&st.drag&&st.drag.m==="pan2"){
+        const remaining=[...pts.values()][0];st.drag={m:"orbit",x:remaining.x,y:remaining.y};pinchD=0;
+      }else if(!pts.size){st.drag=null;pinchD=0;}
+    };
+    cv.addEventListener("pointerup",endP);cv.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);if(pts.size===1&&st.drag&&st.drag.m==="pan2"){const remaining=[...pts.values()][0];st.drag={m:"orbit",x:remaining.x,y:remaining.y};pinchD=0;}else if(!pts.size){st.drag=null;st.box=null;pinchD=0;}draw();});window.addEventListener("pointerup",e=>{if(pts.has(e.pointerId))endP(e);});cv.addEventListener("contextmenu",e=>e.preventDefault());
+    cv.addEventListener("wheel",e=>{e.preventDefault();st.cam.dist=Math.max(12,Math.min(400,st.cam.dist*(e.deltaY>0?1.1:0.9)));draw()},{passive:false});
+    function loop(){
+      if(document.hidden){requestAnimationFrame(loop);return;}
+      const spd=(+$("vSpd").value)*0.18*(st.keys.Shift?2:st.boost);
+      const{fwd,right}=camBasis();
+      let mv=false;
+      if(st.keys.w){st.cam.tx+=fwd[0]*spd;st.cam.ty+=fwd[1]*spd;st.cam.tz+=fwd[2]*spd;mv=true}
+      if(st.keys.s){st.cam.tx-=fwd[0]*spd;st.cam.ty-=fwd[1]*spd;st.cam.tz-=fwd[2]*spd;mv=true}
+      if(st.keys.d){st.cam.tx+=right[0]*spd;st.cam.ty+=right[1]*spd;mv=true}
+      if(st.keys.a){st.cam.tx-=right[0]*spd;st.cam.ty-=right[1]*spd;mv=true}
+      if(st.keys.e){st.cam.tz+=spd;mv=true}
+      if(st.keys.q){st.cam.tz-=spd;mv=true}
+      if(mv)draw();requestAnimationFrame(loop);
+    }
+    function closeOpenModal(){
+      const modal=document.querySelector(".modal.open");if(!modal)return false;modal.classList.remove("open");
+      const isPaste=modal.id==="mPaste";
+      if(isPaste){pendingLuaDocument=null;pendingLuaLabel="";$("meshSelectionWrap").hidden=true;}
+      const returnId=isPaste?"bPaste":"bHelp";$(returnId).focus();return true;
+    }
+    function showMeshSelection(documentData,label){
+      pendingLuaDocument=documentData;pendingLuaLabel=label||"Lua import";
+      const select=$("meshImportSelect");select.replaceChildren();
+      documentData.models.forEach((model,index)=>{
+        const option=document.createElement("option");option.value=String(index);
+        option.textContent=`Mesh ${index+1} · ${model.v.length} vertices · ${model.s.length} lines`;
+        select.appendChild(option);
+      });
+      $("meshSelectionWrap").hidden=false;
+    }
+    function loadLuaDocumentText(text,label="Lua import",openSelectionDialog=false){
+      try{
+        const documentData=parseLuaDocument(text);
+        if(documentData.models.length>1){
+          $("pasteIn").value=text;showMeshSelection(documentData,label);
+          if(openSelectionDialog)$("mPaste").classList.add("open");
+          toast(`${documentData.models.length} meshes/frames found. Choose one in the Lua import panel.`);
+          return false;
+        }
+        commitLuaDocument(documentData,0);
+        const detail=documentData.generator?" · MeshExporter data expanded locally":"";
+        toast(`${label} · mesh 1/${documentData.models.length}${detail}`);
+        return true;
+      }catch(error){st.lastParseError=error&&error.message?error.message:String(error);toast(`${label}: ${st.lastParseError}`);return false;}
+    }
+    function loadPastedLua(){
+      if(pendingLuaDocument){
+        try{const idx=Number($("meshImportSelect").value);commitLuaDocument(pendingLuaDocument,idx);const label=pendingLuaLabel||"Lua import";const info=st.lastImportInfo;closeOpenModal();toast(`${label} · mesh ${info.index+1}/${info.count}${info.generator?" · MeshExporter data expanded locally":""}`);return true;}
+        catch(error){st.lastParseError=error&&error.message?error.message:String(error);toast("Lua import: "+st.lastParseError);return false;}
+      }
+      try{
+        const documentData=parseLuaDocument($("pasteIn").value);
+        if(documentData.models.length>1){showMeshSelection(documentData,"Pasted Lua");toast(`${documentData.models.length} meshes/frames found. Choose one and press Load Mesh again.`);return false;}
+        commitLuaDocument(documentData,0);closeOpenModal();toast("Lua imported · mesh 1/1"+(documentData.generator?" · MeshExporter data expanded locally":""));return true;
+      }catch(error){st.lastParseError=error&&error.message?error.message:String(error);toast("Lua import: "+st.lastParseError);return false;}
+    }
+    $("bHelp").onclick=()=>{$("mHelp").classList.add("open");$("hClose").focus()};
+    $("hClose").onclick=closeOpenModal;
+    $("mPaste").addEventListener("click",e=>{if(e.target===$("mPaste"))closeOpenModal()});
+    $("mHelp").addEventListener("click",e=>{if(e.target===$("mHelp"))closeOpenModal()});
+    window.addEventListener("keydown",e=>{
+      const k=e.key.toLowerCase(),active=document.activeElement;
+      if(e.isComposing)return;
+      if(e.key==="Escape"){if(closeOpenModal()){e.preventDefault();return;}if(active&&(active.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(active.tagName)))return;setTool("select");return;}
+      if(document.querySelector(".modal.open"))return;
+      if(active&&(active.isContentEditable||["INPUT","TEXTAREA","SELECT","BUTTON"].includes(active.tagName)))return;
+      st.keys[k]=true;if(e.shiftKey)st.keys.Shift=true;
+      if(e.altKey&&k==="w"){e.preventDefault();$("bZen").click()}
+      else if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();undo()}
+      else if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();redo()}
+      else if((e.ctrlKey||e.metaKey)&&k==="s"){e.preventDefault();$("bSave").click()}
+      else if((e.ctrlKey||e.metaKey)&&k==="a"){e.preventDefault();st.sel=new Set(st.v.keys());sync()}
+      else if(k==="v")setTool("select");else if(k==="x")setTool("add");else if(k==="c")setTool("connect");
+      else if(k==="f")setTool("extrude");else if(k==="p")setTool("paint");else if(k==="k")setTool("split");
+      else if(k==="l")$("bSelConn").click();else if(k==="g")$("cFoc").click();else if(k==="r")$("cRst").click();
+      else if(k==="1")$("cTop").click();else if(k==="2")$("cSide").click();else if(k==="3")$("cIso").click();
+      else if((k==="delete"||k==="backspace")&&st.sel.size){e.preventDefault();delVerts(st.sel);}
+      else if(st.sel.size&&["arrowup","arrowdown","arrowleft","arrowright"].includes(k)){
+        e.preventDefault();const step=e.shiftKey?5:(+$("vStep").value||1);pushH();
+        st.sel.forEach(i=>{if(k==="arrowup")st.v[i][1]+=step;if(k==="arrowdown")st.v[i][1]-=step;if(k==="arrowright")st.v[i][0]+=step;if(k==="arrowleft")st.v[i][0]-=step});
+        sync();
+      }
+    });
+    window.addEventListener("keyup",e=>{st.keys[e.key.toLowerCase()]=false;if(!e.shiftKey)st.keys.Shift=false});
+    window.addEventListener("blur",()=>{st.keys={};st.boost=1;$("pBoost").textContent="1x";$("pBoost").classList.remove("act")});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)st.keys={};});
+    qsa("#flyPad button[data-k]").forEach(b=>{
+      const k=b.dataset.k;
+      b.addEventListener("pointerdown",()=>st.keys[k]=true);
+      b.addEventListener("pointerup",()=>st.keys[k]=false);b.addEventListener("pointercancel",()=>st.keys[k]=false);
+      b.addEventListener("pointerleave",()=>st.keys[k]=false);
+    });
+    $("pBoost").onclick=()=>{st.boost=st.boost===1?2:1;$("pBoost").textContent=st.boost+"x";$("pBoost").classList.toggle("act",st.boost===2)};
+    $("pRst").onclick=()=>$("cRst").click();
+    $("cFoc").onclick=()=>{
+      const arr=st.sel.size?[...st.sel].map(i=>st.v[i]).filter(Boolean):st.v;
+      if(!arr.length)return;
+      st.cam.tx=arr.reduce((s,p)=>s+p[0],0)/arr.length;
+      st.cam.ty=arr.reduce((s,p)=>s+p[1],0)/arr.length;
+      st.cam.tz=arr.reduce((s,p)=>s+p[2],0)/arr.length;
+      draw();toast("Camera focused");
+    };
+    $("cRst").onclick=()=>{Object.assign(st.cam,{yaw:0.45,pitch:0.45,dist:95,tx:0,ty:0,tz:0});draw()};
+    $("c2D").onclick=()=>{$("v3D").checked=false;$("c2D").classList.add("act");$("c3D").classList.remove("act");draw()};
+    $("c3D").onclick=()=>{$("v3D").checked=true;$("c3D").classList.add("act");$("c2D").classList.remove("act");draw()};
+    $("cTop").onclick=()=>{$("v3D").checked=true;Object.assign(st.cam,{yaw:0,pitch:1.5,tx:0,ty:0,tz:0});draw()};
+    $("cSide").onclick=()=>{$("v3D").checked=true;Object.assign(st.cam,{yaw:1.57,pitch:0,tx:0,ty:0,tz:0});draw()};
+    $("cIso").onclick=()=>{$("v3D").checked=true;Object.assign(st.cam,{yaw:0.785,pitch:0.615,tx:0,ty:0,tz:0});draw()};
+    $("cZIn").onclick=()=>{st.cam.dist=Math.max(12,st.cam.dist*0.82);draw()};
+    $("cZOut").onclick=()=>{st.cam.dist=Math.min(400,st.cam.dist*1.22);draw()};
+    qsa(".tool").forEach(b=>{b.setAttribute("aria-pressed",String(b.classList.contains("act")));b.onclick=()=>setTool(b.dataset.t);});
+    $("bUndo").onclick=undo;$("bRedo").onclick=redo;$("bOpt").onclick=optimizeMesh;
+    $("bZen").onclick=()=>{$("mainGrid").classList.toggle("focus-vp");$("bZen").classList.toggle("act");setTimeout(resize,210)};
+    $("bMin").onclick=()=>{$("luaBox").value=genLua(true);toast("Minified to 1 line")};
+    $("bStrip").onclick=()=>{$("oNoSp").checked=true;$("oDropZ").checked=true;persistLuaFormatPrefs();sync();toast("Stripped spaces & Z=0")};
+    $("bPaste").onclick=()=>{pendingLuaDocument=null;pendingLuaLabel="";$("meshSelectionWrap").hidden=true;$("pasteIn").value="";$("mPaste").classList.add("open");$("pasteIn").focus()};
+    $("pasteIn").addEventListener("input",()=>{if(pendingLuaDocument){pendingLuaDocument=null;pendingLuaLabel="";$("meshSelectionWrap").hidden=true;}});
+    $("pCancel").onclick=closeOpenModal;
+    $("pLoad").onclick=loadPastedLua;
+    $("bUp").onclick=()=>$("fIn").click();
+    $("fIn").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";readFileText(f,text=>loadLuaDocumentText(text,`Loaded ${f.name}`,true));};
+    $("vp").addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="copy";});
+    $("vp").addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;readFileText(f,text=>loadLuaDocumentText(text,`Dropped ${f.name}`,true));});
+    $("bExp").onclick=()=>downloadBlob(new Blob([$("luaBox").value],{type:"text/plain;charset=utf-8"}),"mesh.lua");
+    $("bJsonExp").onclick=()=>downloadBlob(new Blob([JSON.stringify({format:"ppl-mesh-studio",version:3,exportedAt:new Date().toISOString(),mesh:snap(),luaNotes,eqSpaceEnabled},null,2)],{type:"application/json"}),"mesh-project.json");
+    $("bJsonIn").onclick=()=>$("jsonIn").click();
+    $("jsonIn").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";readFileText(f,text=>{try{
+      const data=JSON.parse(text),model=normalizeMesh(data.mesh??data);
+      const importedNotes=Object.prototype.hasOwnProperty.call(data,"luaNotes")?normalizeLuaNotes(data.luaNotes):null;
+      const importedEqSpace=typeof data.eqSpaceEnabled==="boolean"?data.eqSpaceEnabled:null;
+      applyMeshData(model);
+      if(importedNotes)setLuaNotes(importedNotes,{save:true,render:false});
+      if(importedEqSpace!==null){eqSpaceEnabled=importedEqSpace;updateEqSpaceButton();persistLuaFormatPrefs();}
+      sync();toast("JSON mesh project imported");
+    }catch(error){toast("JSON import: "+(error.message||"invalid backup"));}});};
+    $("bImg").onclick=()=>{
+      const oc=document.createElement("canvas");oc.width=oc.height=512;const ox=oc.getContext("2d");if(!ox){toast("PNG export is unavailable");return;}
+      ox.fillStyle="#060811";ox.fillRect(0,0,512,512);
+      if(!st.v.length){toast("Add vertices before exporting an image");return;}
+      let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const p of st.v){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);}
+      const span=Math.max(maxX-minX,maxY-minY,1),scale=440/span,cx=(minX+maxX)/2,cy=(minY+maxY)/2,point=(p)=>({x:256+(p[0]-cx)*scale,y:256-(p[1]-cy)*scale});
+      ox.lineCap="round";ox.lineJoin="round";
+      edges().forEach(e=>{const a=st.v[e[0]],b=st.v[e[1]],pa=point(a),pb=point(b),g=ox.createLinearGradient(pa.x,pa.y,pb.x,pb.y);g.addColorStop(0,cssCol(st.c[e[0]]));g.addColorStop(1,cssCol(st.c[e[1]]));ox.strokeStyle=g;ox.lineWidth=Math.max(1.5,Math.min(7,scale*0.12));ox.beginPath();ox.moveTo(pa.x,pa.y);ox.lineTo(pb.x,pb.y);ox.stroke();});
+      st.v.forEach((p,i)=>{const q=point(p);ox.fillStyle=cssCol(st.c[i]);ox.beginPath();ox.arc(q.x,q.y,Math.max(2.2,Math.min(5,scale*0.08)),0,Math.PI*2);ox.fill();});
+      oc.toBlob(blob=>blob?downloadBlob(blob,"mesh-preview.png"):toast("PNG encoding failed"),"image/png");
+    };
+    $("bSave").onclick=()=>{
+      try{localStorage.setItem("ppl_mesh",JSON.stringify({format:"ppl-mesh-studio",version:2,savedAt:new Date().toISOString(),v:st.v,s:st.s,c:st.c}));toast("Saved to this browser");}
+      catch(error){toast(error&&error.name==="QuotaExceededError"?"Browser storage is full; export JSON instead":"Browser storage is unavailable");}
+    };
+    $("bLoad").onclick=()=>{
+      try{const raw=localStorage.getItem("ppl_mesh");if(!raw){toast("No saved mesh");return;}const data=JSON.parse(raw),model=normalizeMesh(data.mesh??data);applyMeshData(model);toast("Loaded saved mesh");}
+      catch(error){toast("Saved mesh was not loaded: "+(error.message||"storage error"));}
+    };
+    $("qAdd").onclick=()=>addDotAt(0,0,+$("wpZ").value);
+    $("qRem").onclick=()=>delVerts(st.sel.size?st.sel:(st.v.length?[st.v.length-1]:[]));
+    $("qCon").onclick=()=>setTool(st.tool==="connect"?"select":"connect");
+    $("qRmL").onclick=()=>{
+      if(st.activeSegment===null||!st.s[st.activeSegment])return toast("Select a line in the viewport or Lines list first");
+      const deleted=deleteSegmentChain(st.activeSegment);
+      if(deleted)toast("Selected line removed");
+    };
+    $("qLoop").onclick=()=>{const a=[...st.sel];if(a.length<3)return toast("Select 3+ dots");pushH();for(let i=0;i<a.length;i++)addEdge(a[i],a[(i+1)%a.length]);sync()};
+    $("qSplit").onclick=()=>{
+      const a=[...st.sel];if(a.length<2)return toast("Select 2 connected dots");
+      const e=edges().find(x=>(x[0]===a[0]&&x[1]===a[1])||(x[0]===a[1]&&x[1]===a[0]));
+      if(!e)return toast("Dots not connected");
+      pushH();const p1=st.v[e[0]],p2=st.v[e[1]],ni=st.v.length;
+      st.v.push([(p1[0]+p2[0])/2,(p1[1]+p2[1])/2,(p1[2]+p2[2])/2]);st.c.push(st.c[e[0]]);st.s[e[2]].splice(e[3]+1,0,ni);sync();
+    };
+    $("qDup").onclick=()=>{
+      if(!st.sel.size)return;pushH();const map=new Map(),ns=new Set();
+      st.sel.forEach(i=>{const ni=st.v.length;map.set(i,ni);ns.add(ni);st.v.push([st.v[i][0]+2,st.v[i][1]+2,st.v[i][2]]);st.c.push(st.c[i])});
+      edges().forEach(e=>{if(map.has(e[0])&&map.has(e[1]))addEdge(map.get(e[0]),map.get(e[1]))});
+      st.sel=ns;sync();
+    };
+    $("qAll").onclick=()=>{st.sel=new Set(st.v.keys());sync()};
+    ["inX","inY","inZ"].forEach((id,ax)=>$(id).onchange=()=>{if(!st.sel.size)return;pushH();const v=parseFloat($(id).value)||0;st.sel.forEach(i=>st.v[i][ax]=v);sync()});
+    $("inCol").oninput=()=>{$("inHex").value=hexCol(curCol())};
+    $("inAlp").oninput=()=>{$("alpVal").textContent=$("inAlp").value;$("inHex").value=hexCol(curCol())};
+    $("inHex").onchange=()=>{const c=parseCol($("inHex").value);$("inCol").value="#"+hexCol(c).slice(2,8);$("inAlp").value=c&255;$("alpVal").textContent=c&255};
+    $("bPickCol").onclick=()=>{if(!st.sel.size)return;const c=st.c[[...st.sel][0]],h=hexCol(c);$("inHex").value=h;$("inCol").value="#"+h.slice(2,8);$("inAlp").value=c&255;$("alpVal").textContent=c&255;toast("Picked "+h)};
+    $("bApplyCol").onclick=()=>{if(!st.sel.size)return;pushH();const c=curCol();st.sel.forEach(i=>st.c[i]=c);sync()};
+    $("bAllCol").onclick=()=>{pushH();const c=curCol();st.c=st.c.map(()=>c);sync()};
+    $("wpZ").oninput=()=>{$("wpZVal").textContent=$("wpZ").value};
+    $("bRound").onclick=()=>{pushH();(st.sel.size?st.sel:[...st.v.keys()]).forEach(i=>st.v[i]=st.v[i].map(Math.round));sync()};
+    $("bCopyV").onclick=()=>{if(!st.sel.size)return;const i=[...st.sel][0];copyText(`{${st.v[i].join(", ")}}`)};
+    $("bInvSel").onclick=()=>{const n=new Set();st.v.forEach((_,i)=>{if(!st.sel.has(i))n.add(i)});st.sel=n;sync()};
+    $("bSelConn").onclick=()=>{
+      if(!st.sel.size)return toast("Select a vertex first");
+      const vis=new Set(st.sel),q=[...st.sel],ed=edges();
+      while(q.length){const u=q.shift();ed.forEach(e=>{const nb=e[0]===u?e[1]:(e[1]===u?e[0]:-1);if(nb>=0&&!vis.has(nb)){vis.add(nb);q.push(nb)}})}
+      st.sel=vis;sync();toast(`Selected ${vis.size} linked vertices`);
+    };
+    $("bDelSel").onclick=()=>delVerts(st.sel);
+    $("bCenter").onclick=()=>{if(!st.v.length)return;pushH();const avg=[0,1,2].map(a=>st.v.reduce((s,p)=>s+p[a],0)/st.v.length);st.v=st.v.map(p=>p.map((v,a)=>v-avg[a]));sync()};
+    $("bFit32").onclick=()=>{if(!st.v.length)return;pushH();const m=Math.max(...st.v.flatMap(p=>[Math.abs(p[0]),Math.abs(p[1])]))||1;const s=16/m;st.v=st.v.map(p=>[p[0]*s,p[1]*s,p[2]*s]);sync()};
+    $("bFlipX").onclick=()=>{pushH();(st.sel.size?st.sel:[...st.v.keys()]).forEach(i=>st.v[i][0]*=-1);sync()};
+    $("bFlipY").onclick=()=>{pushH();(st.sel.size?st.sel:[...st.v.keys()]).forEach(i=>st.v[i][1]*=-1);sync()};
+    $("bFlipZ").onclick=()=>{pushH();(st.sel.size?st.sel:[...st.v.keys()]).forEach(i=>st.v[i][2]*=-1);sync()};
+    $("bRot90").onclick=()=>{pushH();(st.sel.size?st.sel:[...st.v.keys()]).forEach(i=>{const[x,y,z]=st.v[i];st.v[i]=[-y,x,z]});sync()};
+    $("bMirrorAdd").onclick=()=>{if(!st.v.length)return;pushH();const map=new Map(),existing=new Map();st.v.forEach((p,i)=>existing.set(p.map(n=>+n.toFixed(4)).join(",")+"|"+st.c[i],i));const original=st.v.length;for(let i=0;i<original;i++){const p=st.v[i];if(Math.abs(p[0])<1e-9)continue;const mirror=[-p[0],p[1],p[2]],key=mirror.map(n=>+n.toFixed(4)).join(",")+"|"+st.c[i];let ni=existing.get(key);if(ni===undefined){ni=st.v.length;st.v.push(mirror);st.c.push(st.c[i]);existing.set(key,ni);}map.set(i,ni);}const originalEdges=edges();originalEdges.forEach(e=>{if(map.has(e[0])&&map.has(e[1]))addEdge(map.get(e[0]),map.get(e[1]))});sync()};
+    $("bMove").onclick=()=>{pushH();const dx=+$("mvX").value||0,dy=+$("mvY").value||0,dz=+$("mvZ").value||0;(st.sel.size?st.sel:[...st.v.keys()]).forEach(i=>{st.v[i][0]+=dx;st.v[i][1]+=dy;st.v[i][2]+=dz});sync()};
+    $("bScale").onclick=()=>{pushH();const s=+$("scVal").value||1;(st.sel.size?st.sel:[...st.v.keys()]).forEach(i=>st.v[i]=st.v[i].map(v=>v*s));sync()};
+    $("bRotA").onclick=()=>{pushH();const r=(+$("rtVal").value||0)*Math.PI/180,c=Math.cos(r),s=Math.sin(r);(st.sel.size?st.sel:[...st.v.keys()]).forEach(i=>{const[x,y,z]=st.v[i];st.v[i]=[x*c-y*s,x*s+y*c,z]});sync()};
+    $("bAddRing").onclick=()=>{
+      pushH();const base=st.v.length,col=curCol(),wz=+$("wpZ").value,chain=[];
+      for(let i=0;i<8;i++){const a=i*Math.PI/4;st.v.push([+(Math.cos(a)*12).toFixed(2),+(Math.sin(a)*12).toFixed(2),wz]);st.c.push(col);chain.push(base+i)}
+      chain.push(base);st.s.push(chain);sync();toast("Added octagon ring");
+    };
+    $("bSubdiv").onclick=()=>{
+      const ed=edges();if(!ed.length)return;pushH();
+      const ns=[];
+      ed.forEach(e=>{const a=st.v[e[0]],b=st.v[e[1]],ni=st.v.length;st.v.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]);st.c.push(st.c[e[0]]);ns.push([e[0],ni,e[1]])});
+      st.s=ns;sync();toast("Subdivided all edges");
+    };
+    $("bPurge").onclick=()=>{pushH();const u=new Set(st.s.flat()),m=new Map(),nv=[],nc=[];st.v.forEach((p,i)=>{if(u.has(i)){m.set(i,nv.length);nv.push(p);nc.push(st.c[i])}});st.v=nv;st.c=nc;st.s=st.s.map(g=>g.map(i=>m.get(i)));st.sel.clear();sync()};
+    $("bClear").onclick=()=>{pushH();st.v=[];st.s=[];st.c=[];st.sel.clear();st.activeSegment=null;sync()};
+    LUA_FORMAT_CONTROL_IDS.forEach(id=>$(id).addEventListener("change",()=>{persistLuaFormatPrefs();sync()}));
+    ["v3D","vIds","vDots","vGiz","vGrid","vBox","vDir","vGlow","vLw"].forEach(id=>$(id).onchange=draw);
+    $("lStrip").onclick=()=>$("bStrip").click();$("lMin").onclick=()=>$("bMin").click();
+    $("lApply").onclick=()=>loadLuaDocumentText($("luaBox").value,"Lua code");
+    $("lPretty").onclick=()=>{
+      for(const id of ["oCmp","oJoinBraces","oVerticesInline","oSegmentsInline","oColorsInline","oNoSp","oDropZ"])$(id).checked=false;
+      persistLuaFormatPrefs();sync();
+    };
+    $("lCopy").onclick=()=>copyText($("luaBox").value);
+    $("lEqSpace").onclick=toggleEqSpacing;
+    $("saveLuaComments").onclick=()=>saveLuaNoteCategory("comments");
+    $("deleteLuaComments").onclick=()=>saveLuaNoteCategory("comments",true);
+    $("saveLuaVariables").onclick=()=>saveLuaNoteCategory("variables");
+    $("deleteLuaVariables").onclick=()=>saveLuaNoteCategory("variables",true);
+    bindListActions();loadLuaNotes();loadLuaFormatPrefs();loadListTablePrefs();
+    qsa(".tabs button").forEach(b=>b.onclick=()=>{ 
+      const g=b.parentElement.dataset.grp;
+      qsa(`.tabs[data-grp="${g}"] button`).forEach(x=>{x.classList.remove("act");x.setAttribute("aria-selected","false");});
+      b.classList.add("act");b.setAttribute("aria-selected","true");
+      b.closest(".side").querySelectorAll(".pane").forEach(p=>p.classList.remove("act"));
+      $("tab-"+b.dataset.tab).classList.add("act");
+    });
+    qsa(".mobnav button").forEach(b=>b.onclick=()=>{
+      qsa(".mobnav button").forEach(x=>x.classList.remove("act"));b.classList.add("act");
+      $("pLeft").classList.toggle("mopen",b.dataset.m==="left");
+      $("pRight").classList.toggle("mopen",b.dataset.m==="lua"||b.dataset.m==="lists");
+      if(b.dataset.m==="lua")qsa('.tabs[data-grp="R"] button')[0].click();
+      if(b.dataset.m==="lists")qsa('.tabs[data-grp="R"] button')[1].click();
+    });
+    $("pal").innerHTML=PAL.map(c=>`<div class="sw" style="background:${cssCol(c)}" data-c="${c}"></div>`).join("");
+    $("pal").onclick=e=>{const c=e.target.dataset.c;if(!c)return;const h=hexCol(+c);$("inHex").value=h;$("inCol").value="#"+h.slice(2,8);$("inAlp").value=(+c)&255;$("alpVal").textContent=(+c)&255};
+    $("tab-pre").innerHTML=Object.keys(PRESETS).map(k=>`<button style="justify-content:flex-start" data-pr="${k}">◆ ${k}</button>`).join("");
+    $("tab-pre").onclick=e=>{if(e.target.dataset.pr)loadPreset(e.target.dataset.pr)};
+    const resize=()=>{if(!ctx)return;const rect=$("vp").getBoundingClientRect(),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));cv.width=Math.max(1,Math.round(rect.width*dpr));cv.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw()};
+    window.addEventListener("resize",resize,{passive:true});window.visualViewport?.addEventListener("resize",resize,{passive:true});
+    if(window.ResizeObserver){const viewportObserver=new ResizeObserver(resize);viewportObserver.observe($("vp"));}
+    resize();loadPreset("Alpha Ship (32×32)");loop();
+  </script>
+</body>
+</html>

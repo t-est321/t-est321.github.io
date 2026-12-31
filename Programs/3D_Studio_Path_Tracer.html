@@ -7,7 +7,7 @@
   <meta name="description" content="A local 3D scene editor and progressive WebGL2 path tracer with materials, presets, denoising and camera controls.">
   <meta name="theme-color" content="#3b82f6">
   <meta name="color-scheme" content="dark light">
-  <link rel="icon" type="image/svg+xml" href="../resources/icons/3d-studio.svg?v=20260830-2">
+  
   <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
 <style>    * {
       box-sizing: border-box;
@@ -327,7 +327,9 @@
         display: none;
       }
     }
-</style></head>
+</style>  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/3d-studio.svg" sizes="any">
+</head>
 <body data-program-shell="canvas">
   <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
   <div id="app">
@@ -368,7 +370,8 @@
         <div>
           <div class="section-title">Scene files</div>
           <div class="btn-row-3"><button type="button" id="btn-export-scene">Export JSON</button><button type="button" id="btn-import-scene">Import JSON</button><input id="sceneImportFile" type="file" accept=".json,application/json" hidden></div>
-          <p id="scene-file-status" role="status" aria-live="polite" style="min-height:1.2em;color:var(--muted);font-size:11px;margin-top:6px"></p>
+          <div class="btn-row-3" style="margin-top:6px"><button type="button" id="btn-save-local" title="Save this scene in this browser's LocalStorage">Save Local</button><button type="button" id="btn-load-local" title="Load the last scene saved in this browser">Load Local</button></div>
+          <p id="scene-file-status" role="status" aria-live="polite" style="min-height:1.2em;color:var(--muted);font-size:11px;margin-top:6px">Scene changes are saved locally in this browser.</p>
         </div>
         <div>
           <div class="section-title">Create Objects (10 Types)</div>
@@ -498,14 +501,18 @@
       if (window.ProgramSupport) window.ProgramSupport.announce('Graphics context restored; reload to rebuild the render targets.');
     });
     const SCENE_VERSION = 1;
+    const LOCAL_SCENE_KEY = 'SITE_HUB_3D_STUDIO_PATH_TRACER_V1';
+    const MANUAL_SCENE_KEY = 'SITE_HUB_3D_STUDIO_PATH_TRACER_SAVED';
+    let localSceneSaveTimer = 0;
+    let localScenePersistenceReady = false;
     function setSceneStatus(message, isError) {
       const node = document.getElementById('scene-file-status');
       node.textContent = message;
       node.style.color = isError ? '#fca5a5' : 'var(--muted)';
       if (window.ProgramSupport) window.ProgramSupport.announce(message);
     }
-    function exportSceneFile() {
-      const payload = {
+    function getScenePayload() {
+      return {
         app: 'site-hub-3d-scene', version: SCENE_VERSION,
         savedAt: new Date().toISOString(),
         settings: { denoiseEnabled: state.denoiseEnabled, sunEnabled: state.sunEnabled, denoiseStrength: state.denoiseStrength, maxBounces: state.maxBounces },
@@ -513,6 +520,28 @@
         selectedIndex: state.selectedIndex,
         objects: state.objects
       };
+    }
+    function saveSceneToLocalStorage(showStatus) {
+      try {
+        const serialized = JSON.stringify(getScenePayload());
+        localStorage.setItem(LOCAL_SCENE_KEY, serialized);
+        localStorage.setItem(MANUAL_SCENE_KEY, serialized);
+        if (showStatus !== false) setSceneStatus('Scene saved in this browser (LocalStorage).', false);
+        return true;
+      } catch (error) {
+        if (showStatus !== false) setSceneStatus('Local save failed. Browser storage may be full or blocked.', true);
+        return false;
+      }
+    }
+    function scheduleLocalSceneSave() {
+      if (!localScenePersistenceReady) return;
+      window.clearTimeout(localSceneSaveTimer);
+      localSceneSaveTimer = window.setTimeout(() => {
+        try { localStorage.setItem(LOCAL_SCENE_KEY, JSON.stringify(getScenePayload())); } catch (error) { /* A later manual save can report storage failures. */ }
+      }, 350);
+    }
+    function exportSceneFile() {
+      const payload = getScenePayload();
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       if (window.ProgramSupport) window.ProgramSupport.downloadBlob(blob, '3d-scene-' + new Date().toISOString().slice(0, 10) + '.json');
       else {
@@ -539,30 +568,54 @@
       const settings = data.settings && typeof data.settings === 'object' ? data.settings : {};
       return { objects, camera: { target: camera.target.slice(), distance: camera.distance, theta: camera.theta, phi: camera.phi, fov: camera.fov }, selectedIndex: Math.max(0, Math.min(objects.length - 1, Number.isInteger(data.selectedIndex) ? data.selectedIndex : 0)), settings: { denoiseEnabled: settings.denoiseEnabled !== false, sunEnabled: settings.sunEnabled !== false, denoiseStrength: Number.isFinite(settings.denoiseStrength) ? Math.min(1, Math.max(0, settings.denoiseStrength)) : 0.85, maxBounces: Number.isInteger(settings.maxBounces) ? Math.min(12, Math.max(1, settings.maxBounces)) : 6 } };
     }
+    function applyValidatedScene(scene) {
+      if (state.isRunning) togglePathTracing(false);
+      state.objects = scene.objects;
+      state.camera = scene.camera;
+      state.selectedIndex = scene.selectedIndex;
+      state.denoiseEnabled = scene.settings.denoiseEnabled;
+      state.sunEnabled = scene.settings.sunEnabled;
+      state.denoiseStrength = scene.settings.denoiseStrength;
+      state.maxBounces = scene.settings.maxBounces;
+      document.getElementById('chk-denoise').checked = state.denoiseEnabled;
+      document.getElementById('chk-sun').checked = state.sunEnabled;
+      document.getElementById('rng-denoise').value = state.denoiseStrength;
+      document.getElementById('val-denoise').textContent = state.denoiseStrength.toFixed(2);
+      document.getElementById('rng-bounces').value = state.maxBounces;
+      document.getElementById('val-bounces').textContent = state.maxBounces;
+      syncUI(); resetAccumulation();
+    }
+    function restoreLocalScene(showMissingMessage, storageKey) {
+      try {
+        const raw = localStorage.getItem(storageKey || LOCAL_SCENE_KEY);
+        if (raw === null) {
+          if (showMissingMessage) setSceneStatus('No local scene has been saved in this browser yet.', true);
+          return false;
+        }
+        const scene = validateSceneData(JSON.parse(raw));
+        applyValidatedScene(scene);
+        setSceneStatus('Loaded ' + scene.objects.length + ' scene objects from this browser.', false);
+        return true;
+      } catch (error) {
+        if (showMissingMessage) setSceneStatus('Could not load the saved local scene: ' + (error.message || 'invalid data'), true);
+        return false;
+      }
+    }
     async function importSceneFile(file) {
       try {
         if (!file || file.size > 2 * 1024 * 1024) throw new Error('Choose a JSON file smaller than 2 MiB.');
         const data = JSON.parse(await file.text());
         const scene = validateSceneData(data);
-        if (state.isRunning) togglePathTracing(false);
-        state.objects = scene.objects;
-        state.camera = scene.camera;
-        state.selectedIndex = scene.selectedIndex;
-        state.denoiseEnabled = scene.settings.denoiseEnabled;
-        state.sunEnabled = scene.settings.sunEnabled;
-        state.denoiseStrength = scene.settings.denoiseStrength;
-        state.maxBounces = scene.settings.maxBounces;
-        document.getElementById('chk-denoise').checked = state.denoiseEnabled;
-        document.getElementById('chk-sun').checked = state.sunEnabled;
-        document.getElementById('rng-denoise').value = state.denoiseStrength;
-        document.getElementById('val-denoise').textContent = state.denoiseStrength.toFixed(2);
-        document.getElementById('rng-bounces').value = state.maxBounces;
-        document.getElementById('val-bounces').textContent = state.maxBounces;
-        syncUI(); resetAccumulation();
+        applyValidatedScene(scene);
         setSceneStatus('Imported ' + scene.objects.length + ' scene objects.', false);
+        scheduleLocalSceneSave();
       } catch (error) { setSceneStatus(error.message || 'Could not import this scene file.', true); }
     }
     document.getElementById('btn-export-scene').addEventListener('click', exportSceneFile);
+    document.getElementById('btn-save-local').addEventListener('click', () => saveSceneToLocalStorage(true));
+    document.getElementById('btn-load-local').addEventListener('click', () => {
+      restoreLocalScene(true, MANUAL_SCENE_KEY);
+    });
     const sceneImportInput = document.getElementById('sceneImportFile');
     document.getElementById('btn-import-scene').addEventListener('click', () => sceneImportInput.click());
     sceneImportInput.addEventListener('change', async event => { await importSceneFile(event.target.files && event.target.files[0]); event.target.value = ''; });
@@ -618,6 +671,7 @@
       state.selectedIndex = Math.max(0, Math.min(state.selectedIndex, state.objects.length - 1));
       syncUI();
       resetAccumulation();
+      scheduleLocalSceneSave();
     }
     const vsQuad = `#version 300 es
       layout(location = 0) in vec2 aPos;
@@ -1425,6 +1479,7 @@
             obj.pos[2] = Math.max(-6, Math.min(6, hitPt[2] + dragOffset[2]));
           }
           syncInspector();
+          scheduleLocalSceneSave();
         }
         return;
       }
@@ -1434,9 +1489,11 @@
         state.camera.target[0] -= (cam.right[0] * dx - cam.up[0] * dy) * panSpeed;
         state.camera.target[1] -= (cam.right[1] * dx - cam.up[1] * dy) * panSpeed;
         state.camera.target[2] -= (cam.right[2] * dx - cam.up[2] * dy) * panSpeed;
+        scheduleLocalSceneSave();
       } else {
         state.camera.theta -= dx * 0.007;
         state.camera.phi = Math.max(0.12, Math.min(Math.PI - 0.12, state.camera.phi - dy * 0.007));
+        scheduleLocalSceneSave();
       }
     });
     canvas.addEventListener('pointerup', () => {
@@ -1447,6 +1504,7 @@
       e.preventDefault();
       if (state.isRunning) return;
       state.camera.distance = Math.max(1.2, Math.min(18.0, state.camera.distance * (1 + e.deltaY * 0.001)));
+      scheduleLocalSceneSave();
     }, { passive: false });
     canvas.addEventListener('touchstart', e => {
       if (state.isRunning) return;
@@ -1481,6 +1539,7 @@
         state.camera.target[2] -= (cam.right[2] * (cx - lastX) - cam.up[2] * (cy - lastY)) * panSpeed;
         lastX = cx;
         lastY = cy;
+        scheduleLocalSceneSave();
       }
     }, { passive: false });
     canvas.addEventListener('touchend', e => {
@@ -1535,25 +1594,30 @@
       state.camera.distance = 4.8;
       state.camera.theta = 0.0;
       state.camera.phi = 1.48;
+      scheduleLocalSceneSave();
     });
     document.querySelectorAll('[data-preset]').forEach(btn => {
       btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
     });
     document.getElementById('chk-denoise').addEventListener('change', e => {
       state.denoiseEnabled = e.target.checked;
+      scheduleLocalSceneSave();
     });
     document.getElementById('chk-sun').addEventListener('change', e => {
       state.sunEnabled = e.target.checked;
       if (state.isRunning) resetAccumulation();
+      scheduleLocalSceneSave();
     });
     document.getElementById('rng-denoise').addEventListener('input', e => {
       state.denoiseStrength = parseFloat(e.target.value);
       document.getElementById('val-denoise').textContent = state.denoiseStrength.toFixed(2);
+      scheduleLocalSceneSave();
     });
     document.getElementById('rng-bounces').addEventListener('input', e => {
       state.maxBounces = parseInt(e.target.value, 10);
       document.getElementById('val-bounces').textContent = state.maxBounces;
       if (state.isRunning) resetAccumulation();
+      scheduleLocalSceneSave();
     });
     const objectTemplates = {
       sphere: { label: 'Sphere', type: 0, pos: [0, 0.45, 0], size: [0.42, 0.42, 0.42], mat: 0, color: [0.3, 0.65, 0.95], rough: 0.15, extra: 1.5 },
@@ -1611,6 +1675,7 @@
         if (!obj) return;
         handler(obj, e.target.value);
         renderObjectList();
+        scheduleLocalSceneSave();
       });
     }
     bindInspectorInput('inp-px', (o, v) => { o.pos[0] = parseFloat(v) || 0; });
@@ -1691,6 +1756,7 @@
       renderObjectList();
       syncInspector();
       document.getElementById('btn-del-obj').disabled = state.objects.length <= 1;
+      scheduleLocalSceneSave();
     }
     const posTypeData = new Float32Array(MAX_OBJECTS * 4);
     const sizeMatData = new Float32Array(MAX_OBJECTS * 4);
@@ -1765,7 +1831,11 @@
       }
       requestAnimationFrame(frame);
     }
-    loadPreset('cornell');
+    const restoredLocalScene = restoreLocalScene(false);
+    if (!restoredLocalScene) loadPreset('cornell');
+    localScenePersistenceReady = true;
+    if (!restoredLocalScene) scheduleLocalSceneSave();
+    window.addEventListener('pagehide', () => saveSceneToLocalStorage(false));
     resizeCanvas();
     requestAnimationFrame(frame);
     }

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0a0a0f">
   <meta name="description" content="Write and run GLSL shaders in the browser with a live preview, starter examples, render controls, screenshots, and recording tools.">
   <meta name="information" content="GLSL Runner Pro · Local shader editor and WebGL preview. Source code and render controls stay in the browser unless you export them.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2312121a%22%2F%3E%3Cpath%20d%3D%22M25%2016%209%2032l16%2016%204-4-12-12%2012-12zm14%200-4%204%2012%2012-12%2012%204%204%2016-16z%22%20fill%3D%22%234f8ef7%22%2F%3E%3Cpath%20d%3D%22m34%2013-8%2038h6l8-38z%22%20fill%3D%22%237c3aed%22%2F%3E%3C%2Fsvg%3E">
+  
 <style>    *{margin:0;padding:0;box-sizing:border-box;}
     :root{
       --bg:#0a0a0f;
@@ -173,7 +173,9 @@
   }
   document.addEventListener('DOMContentLoaded',sync,{once:true});
   window.addEventListener('pageshow',sync);
-})();</script></head>
+})();</script>  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/glsl-runner.svg" sizes="any">
+</head>
 <body>
 <canvas id="c"></canvas>
 <div id="fps-counter">FPS: --</div>

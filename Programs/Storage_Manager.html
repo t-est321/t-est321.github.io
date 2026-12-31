@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f5f7fa">
   <meta name="description" content="Inspect and manage browser storage—localStorage, cookies, IndexedDB, and Cache Storage—with search, import, export, and safety controls.">
   <meta name="information" content="Storage Manager · Manage this browser profile’s localStorage, cookies, IndexedDB, and Cache Storage. Data operations run in the current browser.">
-  <link rel="icon" type="image/svg+xml" href="../resources/icons/storage-manager.svg">
+  
 <style>:root{
    --bg:#f5f7fa;--surface:#ffffff;--surface2:#f8fafb;--border:#e1e8ed;--primary:#0066ff;--primary-hover:#0052cc;--danger:#ff3b30;--danger-hover:#cc2f26;--success:#34c759;--warning:#ff9500;--text:#1c1e21;--text-muted:#65676b;--log-bg:#1a1d23;--log-text:#e4e6eb;--shadow:0 1px 2px rgba(0,0,0,.04),0 2px 4px rgba(0,0,0,.04);--shadow-md:0 4px 8px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);--shadow-lg:0 8px 16px rgba(0,0,0,.12);--radius:10px;--radius-sm:6px;--tag-cookie:#ff9500;--tag-ls:#0066ff;--tag-idb:#af52de;}
 [data-theme="dark"]{
@@ -177,7 +177,11 @@ tbody tr{
 tbody tr:hover td{
    background:var(--surface2);}
 .td-key{
-   font-weight:600;color:var(--primary);font-family:'SF Mono',Consolas,monospace;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;}
+   width:220px;min-width:140px;max-width:220px;min-inline-size:0;font-weight:600;color:var(--primary);font-family:'SF Mono',Consolas,monospace;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-all;}
+.td-key-text{
+   display:block;width:100%;min-width:0;max-width:220px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-all;}
+.td-key-marker{
+   display:inline-block;margin-left:.25em;white-space:nowrap;}
 .td-val{
    font-family:'SF Mono',Consolas,monospace;color:var(--text);white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;}
 .td-full{
@@ -404,7 +408,9 @@ tbody tr:hover td{
    th,td{
      padding:9px 10px;}
    .td-key{
-     max-width:120px;}
+     width:180px;min-width:120px;max-width:180px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-all;}
+   .td-key-text{
+     max-width:180px;overflow-wrap:anywhere;word-break:break-all;}
    .td-val{
      max-width:140px;}
    main{
@@ -498,7 +504,9 @@ tbody tr:hover td{
   }
   document.addEventListener('DOMContentLoaded',sync,{once:true});
   window.addEventListener('pageshow',sync);
-})();</script></head>
+})();</script>  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/storage-manager.svg" sizes="any">
+</head>
 <body>
   <header>
     <div class="header-inner">
@@ -1850,6 +1858,25 @@ tbody tr:hover td{
         lsRefresh();
       });
     }
+    function setFullStorageKeyCell(cell, key, marker) {
+      var label = '';
+      try { label = String(key === undefined || key === null ? '' : key); }
+      catch (error) { label = '[unprintable storage key]'; }
+      cell.className = 'td-key';
+      cell.title = label;
+      var text = document.createElement('span');
+      text.className = 'td-key-text';
+      text.textContent = label;
+      cell.appendChild(text);
+      if (marker) {
+        var markerNode = document.createElement('span');
+        markerNode.className = 'td-key-marker';
+        markerNode.textContent = marker;
+        markerNode.setAttribute('aria-hidden', 'true');
+        cell.appendChild(markerNode);
+      }
+      return label;
+    }
     function lsRefresh() {
       applyViewMode('ls');
       var search = (document.getElementById('ls-search').value || '').toLowerCase();
@@ -1876,9 +1903,7 @@ tbody tr:hover td{
           cb.value = k;
           tdCheck.appendChild(cb);
           var td1 = document.createElement('td');
-          td1.className = 'td-key';
-          td1.title = k;
-          td1.textContent = k + (isSys ? ' 🔧' : '');
+          setFullStorageKeyCell(td1, k, isSys ? '🔧' : '');
           var td2 = document.createElement('td');
           td2.className = settings.wrap ? 'td-val td-full' : 'td-val';
           td2.title = v;
@@ -2096,9 +2121,7 @@ tbody tr:hover td{
           cb.value = k;
           tdCheck.appendChild(cb);
           var td1 = document.createElement('td');
-          td1.className = 'td-key';
-          td1.title = k;
-          td1.textContent = k;
+          setFullStorageKeyCell(td1, k, '');
           var td2 = document.createElement('td');
           td2.className = settings.wrap ? 'td-val td-full' : 'td-val';
           td2.title = v;
@@ -2792,9 +2815,7 @@ tbody tr:hover td{
             cb.value = it.key;
             tdCheck.appendChild(cb);
             var td1 = document.createElement('td');
-            td1.className = 'td-key';
-            td1.title = it.key;
-            td1.textContent = it.key;
+            setFullStorageKeyCell(td1, it.key, '');
             var td2 = document.createElement('td');
             td2.className = settings.wrap ? 'td-val td-full' : 'td-val';
             td2.title = vs;

@@ -7,13 +7,13 @@
   <meta name="description" content="Local browser-based 3D ray-tracing playground with physics, scene scripting, settings and save/load. Scripted scene code runs in the page context; run only code you trust.">
   <meta name="theme-color" content="#28d7f2">
   <meta name="color-scheme" content="dark light">
-  <link rel="icon" type="image/svg+xml" href="../resources/icons/3d-raytrace.svg?v=20260830-2">
+  
   <link rel="stylesheet" href="../resources/css/program_shell.css?v=20260830-4">
 <style>    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:sans-serif;user-select:none;touch-action:none;}
     canvas{width:100%;height:100%;display:block;touch-action:none;background:#000;}
     #top-bar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:11;flex-wrap:wrap;}
     #ui{color:#fff;background:rgba(0,0,0,0.75);padding:6px 12px;border-radius:16px;font-size:11px;pointer-events:none;border:1px solid rgba(255,255,255,0.15);}
-    #top-buttons{display:flex;gap:5px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;}
+    #top-buttons{display:flex;gap:7px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;}
     .top-btn{color:#fff;background:rgba(45,45,45,0.9);padding:6px 10px;border-radius:16px;font-size:11px;cursor:pointer;border:1px solid rgba(255,255,255,0.25);font-weight:bold;white-space:nowrap;}
     #walk-zone{position:absolute;bottom:0;left:0;width:50%;height:100%;touch-action:none;z-index:10;}
     #pad{position:absolute;bottom:30px;left:30px;width:100px;height:100px;background:rgba(255,255,255,0.1);border-radius:50%;border:2px solid rgba(255,255,255,0.3);touch-action:none;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:10;}
@@ -31,12 +31,35 @@
     .setting-item{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:12px;margin-bottom:7px;width:100%;}
     .setting-label{flex-grow:1;text-align:left;padding-right:8px;}
     .setting-item input,.setting-item select{cursor:pointer;background:#222;color:#fff;border:1px solid #444;border-radius:4px;outline:none;}
-    .setting-item input[type="range"]{width:95px;margin-right:6px;}
+    .setting-item input[type="range"]{width:min(132px,28vw);margin:0 8px 0 0;padding:0;appearance:none;-webkit-appearance:none;height:6px;border:0;border-radius:999px;background:linear-gradient(90deg,#28d7f2,#7c8cff);cursor:pointer;}
+    .setting-item input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,#28d7f2,#7c8cff);}
+    .setting-item input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:linear-gradient(90deg,#28d7f2,#7c8cff);}
+    .setting-item input[type="range"]::-webkit-slider-thumb{width:17px;height:17px;margin-top:-5.5px;appearance:none;-webkit-appearance:none;border:3px solid #28d7f2;border-radius:50%;background:#f5fdff;box-shadow:0 0 0 3px #28d7f233,0 0 12px #28d7f266;}
+    .setting-item input[type="range"]::-moz-range-thumb{width:11px;height:11px;border:3px solid #28d7f2;border-radius:50%;background:#f5fdff;box-shadow:0 0 0 3px #28d7f233,0 0 12px #28d7f266;}
+    .setting-item input[type="checkbox"]{width:19px;height:19px;flex:0 0 19px;margin:0;appearance:none;-webkit-appearance:none;display:grid;place-items:center;border:1px solid #61758e;border-radius:5px;background:#172236;cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;}
+    .setting-item input[type="checkbox"]:checked{border-color:#35d9ec;background:linear-gradient(135deg,#37d9ec,#639bff);box-shadow:0 0 0 3px #28d7f222;}
+    .setting-item input[type="checkbox"]:checked::after{content:"";width:8px;height:4px;margin-top:-2px;border-left:2px solid #062034;border-bottom:2px solid #062034;transform:rotate(-45deg);}
+    .setting-item input[type="range"]:focus-visible,.setting-item input[type="checkbox"]:focus-visible{outline:3px solid #8defff;outline-offset:3px;}
+    .setting-item input[type="range"]:disabled,.setting-item input[type="checkbox"]:disabled{cursor:not-allowed;opacity:.5;}
     .range-val{font-family:monospace;font-size:11px;color:#0f0;min-width:28px;text-align:right;}
     .api-safety-note{margin:0 0 7px;padding:7px 9px;border:1px solid #f59e0b66;border-radius:6px;background:#332307;color:#ffdf9a;font-size:11px;line-height:1.4;}
+    .settings-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;color:#f4f8ff}
+    .settings-panel-head h2{font-size:14px;margin:0;letter-spacing:.02em}
+    .settings-panel-head button,.help-dialog button{color:#f8fbff;background:#243247;border:1px solid #52657f;border-radius:7px;padding:6px 10px;cursor:pointer;font:inherit}
+    .help-dialog{position:fixed;inset:0;margin:auto;width:min(620px,calc(100vw - 28px));max-width:620px;max-height:min(82vh,680px);overflow:auto;padding:0;color:#f2f6ff;background:linear-gradient(150deg,#162136,#0a111d 76%);border:1px solid #ffffff33;border-radius:16px;box-shadow:0 24px 90px #000b}
+    .help-dialog::backdrop{background:#020611c9;backdrop-filter:blur(5px)}
+    .help-dialog__head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#101a2af2;border-bottom:1px solid #ffffff1e}
+    .help-dialog__head h2{margin:0;font-size:18px}
+    .help-dialog__body{padding:4px 18px 18px;font-size:13px;line-height:1.55;color:#d5dfef}
+    .help-dialog__body h3{margin:14px 0 5px;color:#9ff3f2;font-size:13px}
+    .help-dialog__body ul{margin:5px 0;padding-left:20px}
+    .help-dialog kbd{display:inline-block;padding:1px 5px;border:1px solid #ffffff35;border-radius:4px;background:#0005;color:#fff;font:11px monospace}
+    .top-btn:focus-visible,.btn:focus-visible,#run-btn:focus-visible,.help-dialog button:focus-visible,#set-panel button:focus-visible{outline:3px solid #8defff;outline-offset:2px;}
     .top-btn:focus-visible,.btn:focus-visible,#run-btn:focus-visible{outline:3px solid #8defff;outline-offset:3px;}
     @media(max-width:560px){#top-bar{top:max(48px,env(safe-area-inset-top));left:8px;right:8px}#ed-panel,#set-panel{top:calc(70px + env(safe-area-inset-top));right:8px;max-height:calc(100dvh - 90px)}.btn{width:58px;height:58px}#controls-right{right:16px;bottom:max(18px,env(safe-area-inset-bottom))}}
-</style></head>
+</style>  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/3d-raytrace.svg" sizes="any">
+</head>
 <body data-program-shell="canvas">
   <noscript><div class="program-noscript-warning"><section class="program-noscript-warning__card"><h2>JavaScript is required</h2><p>This program needs JavaScript to run. Enable JavaScript in your browser, then reload this local page.</p></section></div></noscript>
   <canvas id="c" role="img" aria-label="Interactive 3D ray-traced scene. Use WASD to move and drag to look around." tabindex="0"></canvas>
@@ -46,16 +69,29 @@
       <button type="button" id="save-toggle" class="top-btn" style="background:#0056b3;" aria-label="Save the current scene">Save</button>
       <button type="button" id="load-toggle" class="top-btn" style="background:#1e7e34;" aria-label="Load the saved scene">Load</button>
       <button type="button" id="set-toggle" class="top-btn" aria-controls="set-panel" aria-expanded="false">Settings</button>
+      <button type="button" id="help-toggle" class="top-btn" aria-haspopup="dialog" aria-controls="help-dialog" aria-expanded="false">Help</button>
       <button type="button" id="ed-toggle" class="top-btn" aria-controls="ed-panel" aria-expanded="false">API Editor</button>
     </div>
   </div>
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+    <div class="help-dialog__head"><h2 id="help-title">Quick help</h2><button type="button" id="help-close">Close</button></div>
+    <div class="help-dialog__body">
+      <p>Explore a local, browser-based ray-traced scene. The renderer uses WebGL; your saved scene stays in this browser.</p>
+      <h3>Move and interact</h3>
+      <ul><li>Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk; drag on the right side of the screen to look around.</li><li>On touch screens, use the left joystick to move and the right-side buttons to jump or pick up / throw nearby objects.</li><li>Drag an object to move it. The mouse wheel or pinch changes the view distance.</li></ul>
+      <h3>Settings and scenes</h3>
+      <ul><li>Open <strong>Settings</strong> to adjust reflections, shadows, atmosphere, ray distance, render quality, physics, and controls. Use the close button, click outside, or press <kbd>Esc</kbd> to dismiss a panel.</li><li><strong>Save</strong> stores the current scene in this browser; <strong>Load</strong> restores it. A JSON scene backup is also available in the <strong>API Editor</strong> panel.</li><li>Use <strong>Compile &amp; Run</strong> to regenerate objects from the editor script. Scripts run in this page and are <strong>not sandboxed</strong>; only run code you trust.</li></ul>
+      <p>Large render quality and multiple reflection bounces can be demanding on slower devices.</p>
+    </div>
+  </dialog>
   <div id="walk-zone" role="img" aria-label="Touch joystick area for walking"></div>
   <div id="pad"><div id="stick"></div></div>
   <div id="controls-right">
     <button type="button" id="jump-btn" class="btn" aria-label="Jump">JUMP</button>
     <button type="button" id="action-btn" class="btn" aria-label="Pick up the nearest object">TAKE</button>
   </div>
-  <div id="set-panel" role="region" aria-label="Rendering and gameplay settings">
+  <div id="set-panel" role="region" aria-labelledby="set-panel-title" tabindex="-1">
+    <div class="settings-panel-head"><h2 id="set-panel-title">Rendering &amp; Gameplay Settings</h2><button type="button" id="set-close">Close</button></div>
     <div class="setting-group">Rendering & Materials</div>
     <div class="setting-item"><label class="setting-label" for="set-floor-refl">Floor Reflections</label><input type="checkbox" id="set-floor-refl" checked></div>
     <div class="setting-item"><label class="setting-label" for="set-floor-check">Floor Checkerboard</label><input type="checkbox" id="set-floor-check" checked></div>
@@ -645,17 +681,53 @@ void main() {
     const setPanel = document.getElementById("set-panel");
     const runBtn = document.getElementById("run-btn");
     const codeArea = document.getElementById("api-code");
+    function closeAuxPanel(button, panel, restoreFocus) {
+      panel.style.display = "none";
+      button.setAttribute("aria-expanded", "false");
+      if (restoreFocus) button.focus({preventScroll:true});
+    }
+    function closeOpenAuxPanels(restoreFocus) {
+      if (edPanel.style.display === "flex") closeAuxPanel(edToggle, edPanel, restoreFocus === "editor");
+      if (setPanel.style.display === "flex") closeAuxPanel(setToggle, setPanel, restoreFocus === "settings");
+    }
     edToggle.addEventListener("click", () => {
       const opening = edPanel.style.display !== "flex";
-      edPanel.style.display = opening ? "flex" : "none"; setPanel.style.display = "none";
-      edToggle.setAttribute("aria-expanded", String(opening)); setToggle.setAttribute("aria-expanded", "false");
-      if (opening) codeArea.focus();
+      closeOpenAuxPanels(false);
+      if (opening) { edPanel.style.display = "flex"; edToggle.setAttribute("aria-expanded", "true"); codeArea.focus(); }
     });
     setToggle.addEventListener("click", () => {
       const opening = setPanel.style.display !== "flex";
-      setPanel.style.display = opening ? "flex" : "none"; edPanel.style.display = "none";
-      setToggle.setAttribute("aria-expanded", String(opening)); edToggle.setAttribute("aria-expanded", "false");
-      if (opening) setPanel.querySelector("input,select")?.focus();
+      closeOpenAuxPanels(false);
+      if (opening) { setPanel.style.display = "flex"; setToggle.setAttribute("aria-expanded", "true"); setPanel.querySelector("input,select")?.focus(); }
+    });
+    document.getElementById("set-close").addEventListener("click", () => closeAuxPanel(setToggle, setPanel, true));
+    const helpToggle = document.getElementById("help-toggle");
+    const helpDialog = document.getElementById("help-dialog");
+    const helpClose = document.getElementById("help-close");
+    function closeHelpDialog(restoreFocus) {
+      if (helpDialog.open) helpDialog.close();
+      helpToggle.setAttribute("aria-expanded", "false");
+      if (restoreFocus) helpToggle.focus({preventScroll:true});
+    }
+    helpToggle.addEventListener("click", () => {
+      closeOpenAuxPanels(false);
+      helpToggle.setAttribute("aria-expanded", "true");
+      if (typeof helpDialog.showModal === "function") helpDialog.showModal();
+      else helpDialog.setAttribute("open", "");
+      helpClose.focus({preventScroll:true});
+    });
+    helpClose.addEventListener("click", () => closeHelpDialog(true));
+    helpDialog.addEventListener("close", () => helpToggle.setAttribute("aria-expanded", "false"));
+    helpDialog.addEventListener("cancel", () => helpToggle.setAttribute("aria-expanded", "false"));
+    helpDialog.addEventListener("click", event => { if (event.target === helpDialog) closeHelpDialog(true); });
+    document.addEventListener("pointerdown", event => {
+      if (event.target.closest("#ed-panel,#set-panel,#top-buttons")) return;
+      closeOpenAuxPanels(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || helpDialog.open) return;
+      if (edPanel.style.display === "flex") closeAuxPanel(edToggle, edPanel, true);
+      else if (setPanel.style.display === "flex") closeAuxPanel(setToggle, setPanel, true);
     });
     document.getElementById("save-toggle").addEventListener("click", () => {
       const savedSpheres = sphereStates.map(s => ({pos: [...s.pos], vel: [...s.vel], isPhysOverride: s.isPhysOverride, initialized: s.initialized}));

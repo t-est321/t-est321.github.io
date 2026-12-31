@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f1ebe0">
   <meta name="description" content="Play chess or checkers against an adjustable engine or another local player, with a 3D board, clocks, hints, and analysis.">
   <meta name="information" content="BoardCraft Chess & Checkers · Local browser game with adjustable rules, board themes, clocks, analysis, and saved settings.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232b2118%22%2F%3E%3Cpath%20d%3D%22M20%2049h27v5H17v-3l5-4-3-3%207-8%203-9c-3-3-3-8%200-11%201-3%201-6%200-9%208%203%2013%209%2012%2016%200%204-2%207-6%209l-2%207%207%206%205%204H20z%22%20fill%3D%22%23eacb8c%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2214%22%20r%3D%222.5%22%20fill%3D%22%23f7edda%22%2F%3E%3C%2Fsvg%3E">
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -1208,7 +1208,9 @@
       .ovr input, .ovr textarea, .ovr select { max-width:100%; }
       .toasts { left:12px; right:12px; width:auto; max-width:calc(100dvw - 24px); }
     }
-</style></head>
+</style>  
+  <link rel="icon" type="image/svg+xml" href="../resources/icons/chess.svg" sizes="any">
+</head>
 <body class="b-3d">
   <svg class="svg-defs" aria-hidden="true">
     <defs>
@@ -1677,9 +1679,14 @@
       midnight: { l: "#cad3dc", d: "#3a4959", fa: "#293440", fb: "#161d24", fs: "#12171d", fs2: "#090c10", cl: "#24303c", cd: "#e4ebf2" },
       gold: { l: "#f3e4b8", d: "#ad7d2e", fa: "#755219", fb: "#47300b", fs: "#3a2608", fs2: "#221604", cl: "#634412", cd: "#fbf2d8" }
     };
+    const PIECE_SVG_CACHE = Object.create(null);
     function pieceSVGMarkup(type, color, setName) {
+      const cacheKey = (setName === "neo" ? "neo" : "classic") + "|" + color + "|" + type;
+      if (Object.prototype.hasOwnProperty.call(PIECE_SVG_CACHE, cacheKey)) return PIECE_SVG_CACHE[cacheKey];
       const bank = setName === "neo" ? SVG_NEO : SVG_CLASSIC;
-      return '<svg class="p-svg ' + color + '" viewBox="0 0 45 45" aria-hidden="true">' + (bank[type] || "") + "</svg>";
+      const markup = '<svg class="p-svg ' + color + '" viewBox="0 0 45 45" aria-hidden="true">' + (bank[type] || "") + "</svg>";
+      PIECE_SVG_CACHE[cacheKey] = markup;
+      return markup;
     }
     const Snd = (function () {
       let ctx = null;
@@ -2878,6 +2885,32 @@
     const bEl = $("board");
     const sceneEl = $("scene");
     const rootEl = document.documentElement;
+    let boardSquares = null;
+    function getBoardSquares() {
+      if (boardSquares && boardSquares.length === 64 && boardSquares.every(function (square) { return square.parentNode === bEl; })) return boardSquares;
+      const existing = Array.from(bEl.children);
+      if (existing.length === 64 && existing.every(function (square) { return square.classList.contains("sq"); })) {
+        boardSquares = existing;
+        return boardSquares;
+      }
+      const fragment = document.createDocumentFragment();
+      boardSquares = [];
+      for (let i = 0; i < 64; i++) {
+        const square = document.createElement("div");
+        square.className = "sq";
+        square.setAttribute("role", "gridcell");
+        fragment.appendChild(square);
+        boardSquares.push(square);
+      }
+      bEl.replaceChildren(fragment);
+      return boardSquares;
+    }
+    function setMarkupIfChanged(element, markup, cacheProperty) {
+      if (element[cacheProperty] === markup) return false;
+      element.innerHTML = markup;
+      element[cacheProperty] = markup;
+      return true;
+    }
     const G = {
       s: Object.assign({}, DEF),
       rec: { chess: { w: 0, d: 0, l: 0, st: 0, best: 0 }, checkers: { w: 0, d: 0, l: 0, st: 0, best: 0 }, history: [], solved: [] },
@@ -3410,10 +3443,10 @@
         fh += "<span>" + "abcdefgh"[fl ? 7 - i : i] + "</span>";
         rh += "<span>" + (fl ? i + 1 : 8 - i) + "</span>";
       }
-      $("oc-files").innerHTML = fh;
-      $("oc-files-t").innerHTML = fh;
-      $("oc-ranks").innerHTML = rh;
-      $("oc-ranks-r").innerHTML = rh;
+      setMarkupIfChanged($("oc-files"), fh, "__boardCoordsMarkup");
+      setMarkupIfChanged($("oc-files-t"), fh, "__boardCoordsMarkup");
+      setMarkupIfChanged($("oc-ranks"), rh, "__boardCoordsMarkup");
+      setMarkupIfChanged($("oc-ranks-r"), rh, "__boardCoordsMarkup");
     }
     function sync3DMetrics(skipHeight) {
       if (!bEl || !sceneEl) return;
@@ -3490,6 +3523,15 @@
       const kp = (!ck && s.highlightCheck && ChessEng.ic(st.board, st.turn)) ? ChessEng.fK(st.board, st.turn) : null;
       const mustSet = new Set();
       const canMoveSet = new Set();
+      const legalTargetSet = new Set();
+      const captureTargetSet = new Set();
+      if (live && s.legalMoves && G.ls.length) {
+        G.ls.forEach(function (move) {
+          const key = move.to[0] + "," + move.to[1];
+          legalTargetSet.add(key);
+          if (move.cp || move.ep || move.capSq) captureTargetSet.add(key);
+        });
+      }
       if (live && !G.over && !isAITurn(st.turn)) {
         if (ck) {
           if (s.forcedCapture || st.chain) {
@@ -3521,7 +3563,7 @@
       }
       const showInCoords = s.coords && (s.coordPos === "inside" || s.boardBorder === 0);
       const hm = G.hintMove || (live && s.showBestMove ? G.bestMove : null);
-      let html = "";
+      const squares = getBoardSquares();
       for (let vr = 0; vr < 8; vr++) {
         for (let vc = 0; vc < 8; vc++) {
           const r = fl ? 7 - vr : vr, c = fl ? 7 - vc : vc;
@@ -3543,9 +3585,9 @@
           if (mustSet.has(key) && s.showHints) cls.push("must");
           if (canMoveSet.has(key) && s.showHints && !G.sel) cls.push("can-move");
           if (hm && ((hm.fr[0] === r && hm.fr[1] === c) || (hm.to[0] === r && hm.to[1] === c))) cls.push("hint");
-          if (live && s.legalMoves && G.ls.length) {
-            const hit = G.ls.find(function (m) { return m.to[0] === r && m.to[1] === c; });
-            if (hit) { cls.push("mv"); if (hit.cp || hit.ep || hit.capSq) cls.push("cap-sq"); }
+          if (legalTargetSet.has(key)) {
+            cls.push("mv");
+            if (captureTargetSet.has(key)) cls.push("cap-sq");
           }
           if (kp && kp[0] === r && kp[1] === c) cls.push("chk");
           if (G.kbdActive && G.uiCursor && G.uiCursor[0] === r && G.uiCursor[1] === c && document.activeElement === sceneEl) cls.push("kbd-cur");
@@ -3571,10 +3613,16 @@
           }
           const sqName = "abcdefgh"[c] + (8 - r);
           const aria = sqName + (p && !s.blindfoldMode ? " — " + pieceAccessibleName(p) : "");
-          html += '<div class="' + cls.join(" ") + '" data-r="' + r + '" data-c="' + c + '" role="gridcell" aria-label="' + aria + '">' + inn + "</div>";
+          const square = squares[vr * 8 + vc];
+          const className = cls.join(" ");
+          if (square.className !== className) square.className = className;
+          if (square.dataset.r !== String(r)) square.dataset.r = String(r);
+          if (square.dataset.c !== String(c)) square.dataset.c = String(c);
+          if (square.getAttribute("aria-label") !== aria) square.setAttribute("aria-label", aria);
+          if (square.getAttribute("role") !== "gridcell") square.setAttribute("role", "gridcell");
+          setMarkupIfChanged(square, inn, "__boardRenderMarkup");
         }
       }
-      bEl.innerHTML = html;
       sync3DMetrics();
       renderOutCoords();
       renderArrows();
@@ -3595,7 +3643,7 @@
       const g = $("arrow-g");
       if (!g) return;
       const live = G.viewIdx === null;
-      if (G.over && live) { g.innerHTML = ""; return; }
+      if (G.over && live) { setMarkupIfChanged(g, "", "__arrowRenderMarkup"); return; }
       const s = G.s, out = [];
       if (live && s.showThreatArrows) {
         const wAi = isAISide("w"), bAi = isAISide("b");
@@ -3610,7 +3658,7 @@
         const caps = G.ls.filter(function (m) { return m.cp || m.ep || m.capSq; });
         caps.slice(0, 3).forEach(function (m) { out.push(arrowLine(m.fr, m.to, "#c99738", "ah-gold", 9)); });
       }
-      g.innerHTML = out.join("");
+      setMarkupIfChanged(g, out.join(""), "__arrowRenderMarkup");
     }
     function renderPlayers() {
       const st = G.st, wOn = st.turn === "w" && !G.over, bOn = st.turn === "b" && !G.over;
