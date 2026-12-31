@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">Mesh Studio</title>
+  <desc id="desc">A luminous cyan 3D wireframe mesh with magenta control vertices.</desc>
+  <defs>
+    <linearGradient id="bg" x1="9" y1="7" x2="88" y2="91" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#10263b"/><stop offset=".55" stop-color="#081421"/><stop offset="1" stop-color="#130f29"/>
+    </linearGradient>
+    <linearGradient id="wire" x1="18" y1="20" x2="78" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9af7ff"/><stop offset=".48" stop-color="#34d9f2"/><stop offset="1" stop-color="#8a8cff"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="0" cy="0" r="1" gradientTransform="matrix(0 37 -37 0 48 48)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#13c9ed" stop-opacity=".2"/><stop offset="1" stop-color="#13c9ed" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.1" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="90" height="90" rx="25" fill="url(#bg)" stroke="#345a72" stroke-width="2"/>
+  <circle cx="48" cy="48" r="38" fill="url(#aura)"/>
+  <path d="M12 30h72M12 48h72M12 66h72M30 12v72M48 12v72M66 12v72" stroke="#70b9d1" stroke-opacity=".075" stroke-width="1"/>
+  <g fill="none" stroke="url(#wire)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" filter="url(#glow)">
+    <path d="m48 15 27 15v31L48 77 21 61V30l27-15Z"/>
+    <path d="m21 30 27 16 27-16M48 46v31M21 61l27-15 27 15M34 22l27 47M62 22 34 69" opacity=".88"/>
+    <path d="m21 30 13-8m41 8-13-8M21 61l13 8m41-8-13 8" opacity=".56"/>
+  </g>
+  <g fill="#e8fdff" stroke="#0a1825" stroke-width="2.4">
+    <circle cx="48" cy="15" r="4.5"/><circle cx="21" cy="30" r="4.5"/><circle cx="75" cy="30" r="4.5"/>
+    <circle cx="21" cy="61" r="4.5"/><circle cx="75" cy="61" r="4.5"/><circle cx="48" cy="77" r="4.5"/><circle cx="48" cy="46" r="4.5"/>
+  </g>
+  <circle cx="48" cy="15" r="2" fill="#ff68c4"/><circle cx="75" cy="61" r="2" fill="#ff68c4"/><circle cx="21" cy="61" r="2" fill="#ff68c4"/>
+</svg>

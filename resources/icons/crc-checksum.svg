@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="crc-title crc-desc">
   <title id="crc-title">CRC and Checksum Toolkit</title>
-  <desc id="crc-desc">A verified data shield with checksum rows and a green check mark.</desc>
+  <desc id="crc-desc">A verified data shield with checksum lines and a bright check mark.</desc>
   <defs>
-    <linearGradient id="crc-bg" x1="7" y1="5" x2="58" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#155346"/><stop offset="1" stop-color="#08231f"/></linearGradient>
-    <linearGradient id="crc-shield" x1="21" y1="14" x2="47" y2="49" gradientUnits="userSpaceOnUse"><stop stop-color="#55e3ac"/><stop offset="1" stop-color="#168864"/></linearGradient>
+    <linearGradient id="crc-bg" x1="5" y1="4" x2="59" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#1b2c47"/><stop offset="1" stop-color="#091321"/></linearGradient>
+    <linearGradient id="crc-mint" x1="18" y1="13" x2="46" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#a5f8d2"/><stop offset="1" stop-color="#35c98c"/></linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#crc-bg)" stroke="#71edbd" stroke-opacity=".55"/>
-  <path d="M32 11 49 17v13c0 10-7 18-17 23-10-5-17-13-17-23V17l17-6Z" fill="url(#crc-shield)" fill-opacity=".2" stroke="#8ef2c8" stroke-width="1.8" stroke-linejoin="round"/>
-  <path d="M23 22h9m-9 6h7m-7 6h5" stroke="#bbf7d9" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>
-  <circle cx="39" cy="31" r="9" fill="#0d382f" stroke="#6ae5b3" stroke-width="1.5"/>
-  <path d="m35 31 2.7 2.8L43.5 28" fill="none" stroke="#f0fff7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M26 42h12" stroke="#47c997" stroke-width="1.6" stroke-linecap="round"/>
-  <circle cx="48" cy="15" r="1.7" fill="#dffff0"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#crc-bg)" stroke="#71819b" stroke-opacity=".72" stroke-width="1.5"/>
+  <path d="M32 10 49 16v14c0 10-7.1 18.1-17 23-9.9-4.9-17-13-17-23V16l17-6Z" fill="#102139" stroke="url(#crc-mint)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M23 22h9m-9 5h7m-7 5h5" stroke="#a5f8d2" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="38" cy="31" r="9" fill="#0b1828" stroke="#61e4a8" stroke-width="1.6"/>
+  <path d="m34 31 2.7 2.8L42.6 28" fill="none" stroke="#eafff4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 43h16" stroke="#35c98c" stroke-opacity=".8" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="47" cy="17" r="1.5" fill="#d5ffea"/>
 </svg>

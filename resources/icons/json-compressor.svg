@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="jc-title jc-desc">
   <title id="jc-title">JSON Data Compressor</title>
-  <desc id="jc-desc">JSON brackets compressing data into a compact violet block.</desc>
+  <desc id="jc-desc">JSON braces compress data into a compact violet block.</desc>
   <defs>
-    <linearGradient id="jc-bg" x1="7" y1="5" x2="58" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#40316f"/><stop offset="1" stop-color="#17152e"/></linearGradient>
-    <linearGradient id="jc-block" x1="24" y1="27" x2="43" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#e1d7ff"/><stop offset="1" stop-color="#9271f5"/></linearGradient>
+    <linearGradient id="jc-bg" x1="5" y1="4" x2="59" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#1b2c47"/><stop offset="1" stop-color="#091321"/></linearGradient>
+    <linearGradient id="jc-violet" x1="22" y1="19" x2="43" y2="51" gradientUnits="userSpaceOnUse"><stop stop-color="#e1d4ff"/><stop offset="1" stop-color="#9a7cff"/></linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#jc-bg)" stroke="#c2a8ff" stroke-opacity=".58"/>
-  <path d="M22 15c-5 0-7 3-7 8v4c0 3-1 5-4 5 3 0 4 2 4 5v4c0 5 2 8 7 8M42 15c5 0 7 3 7 8v4c0 3 1 5 4 5-3 0-4 2-4 5v4c0 5-2 8-7 8" fill="none" stroke="#e5dcff" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M24 23h16M26 29h12M27 35h10" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
-  <path d="m27 42 5 5 5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="25" y="47" width="14" height="6" rx="2" fill="url(#jc-block)"/><path d="M29 50h6" stroke="#fff" stroke-width="1" stroke-linecap="round"/>
-  <circle cx="32" cy="13" r="1.6" fill="#f5f1ff"/><circle cx="11" cy="17" r="1.2" fill="#b9a0ff"/><circle cx="53" cy="47" r="1.3" fill="#b9a0ff"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#jc-bg)" stroke="#71819b" stroke-opacity=".72" stroke-width="1.5"/>
+  <path d="M23 13c-5 0-7 3-7 8v5c0 3-1 5-4 6 3 1 4 3 4 6v5c0 5 2 8 7 8m18-38c5 0 7 3 7 8v5c0 3 1 5 4 6-3 1-4 3-4 6v5c0 5-2 8-7 8" fill="none" stroke="url(#jc-violet)" stroke-width="2.7" stroke-linecap="round"/>
+  <path d="M25 21h14m-12 6h10m-8 6h6" stroke="#c5b5ff" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M32 35v7m-4-4 4 4 4-4" fill="none" stroke="#f1ebff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="24" y="44" width="16" height="8" rx="2.5" fill="url(#jc-violet)"/>
+  <path d="M28 48h8" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="32" cy="15" r="1.4" fill="#f1ebff"/>
 </svg>
