@@ -501,11 +501,20 @@
     .mesh-list-head label span{color:var(--text);font-weight:600;}
     .list-clear{width:26px;height:24px;min-width:26px;padding:0;border-radius:5px;font-size:15px;}
     .mesh-list-items{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;}
-    .lua-metadata{flex:0 0 auto;padding:7px;border:1px solid rgba(67,207,232,.2);border-radius:8px;background:rgba(5,10,19,.34);}
-    .lua-metadata summary{cursor:pointer;color:var(--cyan);font-weight:700;}
-    .lua-metadata p{margin:6px 0;color:var(--text);font-size:10px;line-height:1.45;}
-    .lua-metadata textarea{min-height:56px;resize:vertical;user-select:text;}
+    .lua-metadata,.lua-generator{flex:0 0 auto;padding:7px;border:1px solid rgba(67,207,232,.2);border-radius:8px;background:rgba(5,10,19,.34);}
+    .lua-metadata summary,.lua-generator summary{cursor:pointer;color:var(--cyan);font-weight:700;}
+    .lua-metadata p,.lua-generator p{margin:6px 0;color:var(--text);font-size:10px;line-height:1.45;}
+    .lua-metadata textarea,.lua-generator textarea{min-height:56px;resize:vertical;user-select:text;}
     .lua-metadata label{display:block;margin:6px 0 3px;color:var(--text);font-weight:600;}
+    .lua-generator textarea{width:100%;min-height:120px;box-sizing:border-box;font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;}
+    .generator-status{min-height:1.4em;color:var(--muted);font-size:10px;line-height:1.4;}
+    .mesh-navigator{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;grid-template-rows:auto auto;align-items:center;gap:4px 6px;flex:0 0 auto;margin:6px 10px 0;}
+    .mesh-navigator button{min-width:38px;padding:5px;font-size:16px;line-height:1;}
+    .mesh-navigator select{min-width:0;padding:5px 6px;font-size:11px;}
+    .mesh-navigator__label{grid-column:1/-1;text-align:center;color:var(--cyan);font:600 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;}
+    .mesh-navigator[hidden]{display:none;}
+    .generator-example-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+    .generator-example-wide{width:100%;margin-top:6px;}
     .item{cursor:default;}
     .item-select{flex:1 1 auto;min-width:0;white-space:normal;text-align:left;justify-content:flex-start;padding:2px 4px;border:0;background:transparent;box-shadow:none;font:inherit;overflow-wrap:anywhere;}
     .item-select:hover{background:transparent;box-shadow:none;border-color:transparent;color:#fff;}
@@ -664,6 +673,7 @@
     <header class="top">
       <div class="brand">◆ PPL MESH STUDIO</div>
       <button class="tool act" data-t="select" title="Select (V)">Select</button>
+      <button class="tool" id="bMoveZ" data-t="move-z" aria-pressed="false" aria-keyshortcuts="Z" title="Toggle Z-only drag mode (Z): drag a selected vertex vertically">Move Z</button>
       <button class="tool" data-t="add" title="Add Vertex (X)">+ Vertex</button>
       <button class="tool" data-t="connect" title="Connect (C)">Connect</button>
       <button class="tool" data-t="extrude" title="Extrude (F)">Extrude</button>
@@ -672,7 +682,7 @@
       <div class="sep"></div>
       <button id="bUndo" title="Undo (Ctrl+Z)" disabled>Undo</button>
       <button id="bRedo" title="Redo (Ctrl+Y)" disabled>Redo</button>
-      <button id="bOpt" class="ok" title="Join open paths at degree-2 vertices, merge duplicate vertices, simplify safe collinear points, remove duplicate edges and orphan dots">Optimize</button>
+      <button id="bOpt" class="ok" title="Optimize every imported mesh: merge exact duplicate vertices, remove duplicate and zero-length edges, join connected trails, remove safe same-color collinear points, and delete orphan dots without changing visible geometry">Optimize</button>
       <div class="sep"></div>
       <button id="bMin" title="Minify to single line">Minify Lua</button>
       <button id="bStrip" title="Strip spaces after commas & drop Z=0">Strip , &amp; Z=0</button>
@@ -686,7 +696,7 @@
       <input id="jsonIn" type="file" accept=".json,application/json" hidden>
       <div class="sep"></div>
       <button id="bSave" title="Save to browser storage">Save</button>
-      <button id="bLoad" title="Load from browser storage">Load</button>
+      <button id="bLoad" title="Load saved mesh set from browser storage">Load</button>
       <button id="bZen" title="Toggle Wide Viewport (Alt+W)">Wide</button>
       <button id="bHelp">?</button>
     </header>
@@ -862,6 +872,12 @@
           <button id="rightTabLists" data-tab="lists" role="tab" aria-controls="tab-lists" aria-selected="false">Lists</button>
           <button id="rightTabPresets" data-tab="pre" role="tab" aria-controls="tab-pre" aria-selected="false">Presets</button>
         </div>
+        <div class="mesh-navigator" id="meshNavigator" hidden aria-label="Switch between imported meshes">
+          <button id="meshPrev" type="button" aria-label="Previous mesh" title="Previous mesh">&lt;</button>
+          <select id="meshSelect" aria-label="Select an imported mesh" title="Choose an imported mesh"></select>
+          <button id="meshNext" type="button" aria-label="Next mesh" title="Next mesh">&gt;</button>
+          <span class="mesh-navigator__label" id="meshIndexLabel" aria-live="polite">Mesh 1 / 1</span>
+        </div>
         <div class="pane act" id="tab-lua" role="tabpanel" aria-labelledby="rightTabLua">
           <div class="grid2">
             <select id="oFmt" aria-label="Lua output wrapper">
@@ -896,6 +912,21 @@
             <button id="lPretty">Pretty</button>
             <button id="lCopy" class="act">Copy</button>
           </div>
+          <details class="lua-generator" id="luaGeneratorDetails" open>
+            <summary>Full Lua source &amp; mesh generator</summary>
+            <p>Original comments, variables, helper functions, and generator code stay here for viewing, editing, and export. Apply runs only the editor’s bounded safe Lua subset; arbitrary Lua is never executed.</p>
+            <textarea id="generatorSourceInput" rows="8" spellcheck="false" aria-label="Full Lua source and procedural mesh generator" placeholder="Paste or upload a PewPew Live mesh file to inspect its complete source."></textarea>
+            <div class="generator-status" id="generatorSourceStatus" role="status" aria-live="polite">No imported source.</div>
+            <div class="generator-example-row">
+              <button id="loadPolarExample" type="button">Polar · 2 meshes</button>
+              <button id="loadHelixExample" type="button">Generated 3D helix</button>
+            </div>
+            <button id="loadMyLevelsExample" class="generator-example-wide" type="button">My-levels · 3D graphic</button>
+            <div class="grid2">
+              <button id="applyGeneratorSource" type="button" class="ok">Apply / Preview</button>
+              <button id="exportGeneratorSource" type="button">Export Full Source</button>
+            </div>
+          </details>
           <details class="lua-metadata" id="luaMetadataDetails">
             <summary>Comments &amp; variables</summary>
             <p>Saved comments and literal local variables are added to exported Lua. No Lua is executed by this editor.</p>
@@ -930,7 +961,7 @@
       </aside>
     </main>
     <footer class="bot">
-      <span id="hint">LMB: Select/Drag | Alt+Drag: Box Select | RMB/Shift+Drag: Pan | Alt+W: Wide Mode | L: Select Linked | G: Focus | WASD+QE: 3D Fly</span>
+      <span id="hint">LMB: Select/Drag | Move Z button or Z: Z-only vertex drag | Alt+Drag empty: Box Select | RMB/Shift+Drag: Pan | Alt+W: Wide Mode | L: Select Linked | G: Focus | WASD+QE: 3D Fly</span>
       <span id="stLen">Total Length: 0</span>
     </footer>
     <nav class="mobnav">
@@ -943,9 +974,9 @@
   <div class="modal" id="mPaste">
     <div class="mbox">
       <h3>Paste PewPew Live Lua Mesh</h3>
-      <textarea id="pasteIn" rows="10" placeholder="meshes = { { vertexes = { {0,0}, {16,0} }, segments = { {0,1} }, colors = { 0x00F0FFFF, 0xFF2A85FF } } }"></textarea>
+      <textarea id="pasteIn" rows="10" placeholder="meshes = { { vertexes = {{0,0},{16,0}}, segments = {{0,1}} } } or a comma-separated fragment: { vertexes = {...}, segments = {...} }, { vertexes = {...}, segments = {...} }, ..."></textarea>
       <div id="meshSelectionWrap" hidden>
-        <label for="meshImportSelect">This file contains multiple mesh objects or animation frames. Choose one to edit:</label>
+        <label for="meshImportSelect">This file contains multiple mesh objects or animation frames. Choose the starting mesh; switch later with the mesh selector or the arrow buttons:</label>
         <select id="meshImportSelect" aria-label="Choose a mesh object or animation frame"></select>
       </div>
       <div class="row" style="justify-content:flex-end">
@@ -960,17 +991,588 @@
       <p style="color:var(--muted);line-height:1.6">
         • <b>Orbit / Pan / Zoom:</b> Left-drag empty space to rotate in 3D, Right-drag or Shift+Drag (or 2 fingers) to pan, Scroll or Pinch to zoom.<br>
         • <b>3D Fly Camera:</b> W/A/S/D move forward/left/back/right, E/Q move up/down, Shift for 2× boost, or use the bottom-left 3D pad.<br>
-        • <b>Shortcuts:</b> V (Select), X (+Vertex), C (Connect), F (Extrude), P (Paint), K (Split), L (Select Linked), Alt+W (Wide Mode), 1/2/3 (Top/Side/ISO), G (Focus), R (Reset), Arrow Keys (Nudge), Del (Delete).<br>
-        • <b>Optimize Mesh:</b> Merges duplicate overlapping vertices, removes redundant collinear vertices along same-color lines, and deletes isolated dots.
+        • <b>Shortcuts:</b> V (Select), Z (toggle Z-only vertex move), X (+Vertex), C (Connect), F (Extrude), P (Paint), K (Split), L (Select Linked), Alt+W (Wide Mode), 1/2/3 (Top/Side/ISO), G (Focus), R (Reset), Arrow Keys (Nudge), Del (Delete).<br>
+        • <b>Optimize Mesh:</b> Rebuilds connected lines as the fewest edge-preserving trails, merges duplicate overlapping vertices, removes safe same-color collinear points, and deletes isolated dots.<br>
+        • <b>Move in 3D:</b> The Move Z button (or Z key) switches to a dedicated Z-only drag mode: drag a vertex up/down and its X/Y stay fixed. Select switches back to XY; Alt+drag remains a shortcut, and Alt-drag on empty space box-selects.
       </p>
       <button id="hClose" class="act">Close</button>
     </div>
   </div>
   <div class="tool-status" id="toolStatus" role="status" aria-live="polite" tabindex="0" title="Drag to move; use arrow keys while focused" aria-label="Movable workspace status. Drag or use the arrow keys to move it.">Ready · 3D mesh workspace</div>
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" title="Drag to move; use arrow keys while focused"></div>
+  <!-- BEGIN PPLMeshSafeLuaGenerator inline bundle -->
+<script>
+/* A bounded, non-executing Lua subset for previewing procedural PewPew mesh examples.
+   It parses an AST and interprets literals, arithmetic/conditions, local functions, numeric for-loops,
+   table constructors, whitelisted mesh/math/table helpers, and selected level-generation shims.
+   It never calls eval/Function, loads modules, or invokes game/host APIs. */
+(function (root) {
+  'use strict';
+
+  const MAX_SOURCE_CHARS = 10_000_000;
+  const MAX_TOKENS = 1_500_000;
+  const MAX_STEPS = 5_000_000;
+  const MAX_LOOP_ITERATIONS = 50_000;
+  const MAX_TABLE_ARRAY_ITEMS = 100_000;
+  const MAX_CALL_DEPTH = 32;
+
+  class LuaTable {
+    constructor() { this.array = []; this.fields = new Map(); }
+  }
+
+  class Environment {
+    constructor(parent = null) { this.parent = parent; this.values = new Map(); }
+    hasLocal(name) { return this.values.has(name); }
+    get(name) {
+      if (this.values.has(name)) return this.values.get(name);
+      if (this.parent) return this.parent.get(name);
+      throw new Error(`Unsupported or undefined Lua name '${name}'.`);
+    }
+    getOptional(name) {
+      if (this.values.has(name)) return this.values.get(name);
+      return this.parent ? this.parent.getOptional(name) : undefined;
+    }
+    declare(name, value) { this.values.set(name, value); }
+    assign(name, value) {
+      if (this.values.has(name)) { this.values.set(name, value); return; }
+      if (this.parent && this.parent.has(name)) { this.parent.assign(name, value); return; }
+      this.root().values.set(name, value);
+    }
+    has(name) { return this.values.has(name) || Boolean(this.parent && this.parent.has(name)); }
+    root() { return this.parent ? this.parent.root() : this; }
+  }
+
+  function longBracketEnd(source, start) {
+    const open = source.slice(start).match(/^\[(=*)\[/);
+    if (!open) return null;
+    const close = `]${open[1]}]`;
+    const end = source.indexOf(close, start + open[0].length);
+    if (end < 0) throw new Error('Unterminated Lua long string/comment.');
+    return { end: end + close.length, contentStart: start + open[0].length, contentEnd: end };
+  }
+
+  function tokenize(source) {
+    if (typeof source !== 'string' || source.length > MAX_SOURCE_CHARS) {
+      throw new Error(`Generator source must be text smaller than ${MAX_SOURCE_CHARS.toLocaleString()} characters.`);
+    }
+    const tokens = [];
+    let i = 0;
+    const add = (type, value, at) => {
+      if (tokens.length >= MAX_TOKENS) throw new Error(`Generator source exceeds ${MAX_TOKENS.toLocaleString()} tokens.`);
+      tokens.push({ type, value, at });
+    };
+    while (i < source.length) {
+      const ch = source[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === '-' && source[i + 1] === '-') {
+        const long = longBracketEnd(source, i + 2);
+        if (long) { i = long.end; continue; }
+        const end = source.indexOf('\n', i + 2);
+        i = end < 0 ? source.length : end + 1;
+        continue;
+      }
+      if (ch === '[') {
+        const long = longBracketEnd(source, i);
+        if (long) { add('string', source.slice(long.contentStart, long.contentEnd), i); i = long.end; continue; }
+      }
+      if (ch === '"' || ch === "'") {
+        const at = i, quote = ch; i++;
+        let value = '', closed = false;
+        while (i < source.length) {
+          const c = source[i++];
+          if (c === quote) { closed = true; break; }
+          if (c === '\\') {
+            if (i >= source.length) break;
+            const escaped = source[i++];
+            const escapes = { n: '\n', r: '\r', t: '\t', '\\': '\\', '"': '"', "'": "'" };
+            value += Object.prototype.hasOwnProperty.call(escapes, escaped) ? escapes[escaped] : escaped;
+          } else value += c;
+        }
+        if (!closed) throw new Error('Unterminated string in procedural Lua source.');
+        add('string', value, at); continue;
+      }
+      const number = source.slice(i).match(/^(?:0[xX][0-9a-fA-F]+|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?:fx)?/i);
+      if (number) {
+        const at = i, token = number[0]; i += token.length;
+        const numeric = /fx$/i.test(token) ? Number(token.slice(0, -2)) : /^0x/i.test(token) ? Number.parseInt(token.slice(2), 16) : Number(token);
+        if (!Number.isFinite(numeric)) throw new Error(`Invalid generator number '${token}'.`);
+        add('number', numeric, at); continue;
+      }
+      const identifier = source.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
+      if (identifier) { add('identifier', identifier[0], i); i += identifier[0].length; continue; }
+      const operator = ['==', '~=', '<=', '>=', '..', '//'].find(value => source.startsWith(value, i));
+      if (operator) { add('symbol', operator, i); i += operator.length; continue; }
+      if ('{}()[]=,;.+-*/%^<>'.includes(ch)) { add('symbol', ch, i); i++; continue; }
+      throw new Error(`Unsupported Lua character '${ch}' at character ${i + 1}.`);
+    }
+    tokens.push({ type: 'eof', value: '<eof>', at: source.length });
+    return tokens;
+  }
+
+  class Parser {
+    constructor(tokens) { this.tokens = tokens; this.i = 0; }
+    peek(offset = 0) { return this.tokens[Math.min(this.i + offset, this.tokens.length - 1)]; }
+    is(value) { return this.peek().value === value; }
+    take(value) { if (!this.is(value)) return false; this.i++; return true; }
+    expect(value) { const token = this.peek(); if (token.value !== value) throw new Error(`Expected '${value}' near character ${token.at + 1}.`); this.i++; return token; }
+    expectIdentifier() { const token = this.peek(); if (token.type !== 'identifier') throw new Error(`Expected a Lua identifier near character ${token.at + 1}.`); this.i++; return token.value; }
+    parse() { const body = this.block(new Set()); if (this.peek().type !== 'eof') throw new Error(`Unexpected '${this.peek().value}' after Lua generator.`); return body; }
+    block(stopWords) {
+      const body = [];
+      while (this.peek().type !== 'eof' && !stopWords.has(this.peek().value)) {
+        if (this.take(';')) continue;
+        body.push(this.statement());
+        this.take(';');
+      }
+      return body;
+    }
+    statement() {
+      if (this.take('local')) {
+        if (this.take('function')) return this.functionDefinition(true);
+        const name = this.expectIdentifier(); this.expect('=');
+        return { kind: 'local', name, value: this.expression() };
+      }
+      if (this.take('function')) return this.functionDefinition(false);
+      if (this.take('if')) {
+        const branches=[];
+        let condition=this.expression();this.expect('then');
+        branches.push({condition,body:this.block(new Set(['elseif','else','end']))});
+        while(this.take('elseif')){
+          condition=this.expression();this.expect('then');
+          branches.push({condition,body:this.block(new Set(['elseif','else','end']))});
+        }
+        const otherwise=this.take('else')?this.block(new Set(['end'])):[];
+        this.expect('end');
+        return{kind:'if',branches,otherwise};
+      }
+      if (this.take('for')) {
+        const name = this.expectIdentifier(); this.expect('=');
+        const from = this.expression(); this.expect(','); const to = this.expression();
+        const step = this.take(',') ? this.expression() : { kind: 'number', value: 1 };
+        this.expect('do'); const body = this.block(new Set(['end'])); this.expect('end');
+        return { kind: 'for', name, from, to, step, body };
+      }
+      if (this.take('return')) {
+        if (this.is('end') || this.is(';') || this.peek().type === 'eof') return { kind: 'return', value: null };
+        return { kind: 'return', value: this.expression() };
+      }
+      const expression = this.expression();
+      if (this.take('=')) {
+        if (expression.kind !== 'name' && expression.kind !== 'member' && expression.kind !== 'index') {
+          throw new Error(`Unsupported assignment target near character ${this.peek().at + 1}.`);
+        }
+        return { kind: 'assign', target: expression, value: this.expression() };
+      }
+      if (expression.kind !== 'call') throw new Error(`Only simple function calls are allowed as Lua statements (near character ${this.peek().at + 1}).`);
+      return { kind: 'expression', value: expression };
+    }
+    functionDefinition(isLocal) {
+      const name = this.expectIdentifier();
+      this.expect('('); const params = [];
+      if (!this.is(')')) { do { params.push(this.expectIdentifier()); } while (this.take(',')); }
+      this.expect(')'); const body = this.block(new Set(['end'])); this.expect('end');
+      return { kind: 'function', name, params, body, isLocal };
+    }
+    expression(min = 0) {
+      let left = this.unary();
+      const precedence = { 'or': 0, 'and': 1, '==': 2, '~=': 2, '<': 2, '>': 2, '<=': 2, '>=': 2, '+': 3, '-': 3, '*': 4, '/': 4, '//': 4, '%': 4, '^': 5 };
+      while (Object.prototype.hasOwnProperty.call(precedence, this.peek().value) && precedence[this.peek().value] >= min) {
+        const operator = this.peek().value, prec = precedence[operator]; this.i++;
+        const right = this.expression(prec + (operator === '^' ? 0 : 1));
+        left = { kind: 'binary', operator, left, right };
+      }
+      return left;
+    }
+    unary() {
+      if (this.take('-')) return { kind: 'unary', operator: '-', value: this.unary() };
+      if (this.take('+')) return { kind: 'unary', operator: '+', value: this.unary() };
+      if (this.take('not')) return { kind: 'unary', operator: 'not', value: this.unary() };
+      return this.postfix(this.primary());
+    }
+    postfix(base) {
+      while (true) {
+        if (this.take('.')) { base = { kind: 'member', object: base, key: this.expectIdentifier() }; continue; }
+        if (this.take('[')) { const key = this.expression(); this.expect(']'); base = { kind: 'index', object: base, key }; continue; }
+        if (this.take('(')) {
+          const args = [];
+          if (!this.is(')')) { do { args.push(this.expression()); } while (this.take(',')); }
+          this.expect(')'); base = { kind: 'call', callee: base, args }; continue;
+        }
+        break;
+      }
+      return base;
+    }
+    primary() {
+      const token = this.peek();
+      if (token.type === 'number') { this.i++; return { kind: 'number', value: token.value }; }
+      if (token.type === 'string') { this.i++; return { kind: 'string', value: token.value }; }
+      if (token.type === 'identifier') { this.i++; return token.value === 'true' || token.value === 'false' || token.value === 'nil' ? { kind: 'literal', value: token.value === 'nil' ? null : token.value === 'true' } : { kind: 'name', name: token.value }; }
+      if (this.take('(')) { const value = this.expression(); this.expect(')'); return value; }
+      if (this.take('{')) {
+        const entries = [];
+        while (!this.is('}')) {
+          if (this.peek().type === 'eof') throw new Error('Unclosed Lua table in generator source.');
+          if (this.peek().type === 'identifier' && this.peek(1).value === '=') {
+            const key = this.expectIdentifier(); this.expect('='); entries.push({ key: { kind: 'string', value: key }, value: this.expression() });
+          } else if (this.take('[')) {
+            const key = this.expression(); this.expect(']'); this.expect('='); entries.push({ key, value: this.expression() });
+          } else entries.push({ key: null, value: this.expression() });
+          if (this.take(',') || this.take(';')) continue;
+          if (!this.is('}')) throw new Error(`Expected ',' or '}' in Lua table near character ${this.peek().at + 1}.`);
+        }
+        this.expect('}'); return { kind: 'table', entries };
+      }
+      throw new Error(`Unsupported Lua expression near character ${token.at + 1}.`);
+    }
+  }
+
+  function luaKey(key) { return typeof key === 'number' ? String(Math.trunc(key)) : String(key); }
+  function tableGet(table, key) {
+    if (table instanceof LuaTable) {
+      const k = luaKey(key);
+      if (table.fields.has(k)) return table.fields.get(k);
+      if (/^[1-9]\d*$/.test(k)) return table.array[Number(k) - 1];
+      return undefined;
+    }
+    if (table && typeof table === 'object') {
+      const k = luaKey(key);
+      return Object.prototype.hasOwnProperty.call(table, k) ? table[k] : undefined;
+    }
+    throw new Error('Lua field access is only supported on tables.');
+  }
+  function tableSet(table, key, value) {
+    if (!(table instanceof LuaTable)) throw new Error('Lua assignments may only update local Lua tables.');
+    const k = luaKey(key);
+    if (/^[1-9]\d*$/.test(k)) {
+      const index = Number(k);
+      if (!Number.isSafeInteger(index) || index > MAX_TABLE_ARRAY_ITEMS) throw new Error(`Lua table arrays are limited to ${MAX_TABLE_ARRAY_ITEMS.toLocaleString()} entries.`);
+      table.array[index - 1] = value;
+    } else table.fields.set(k, value);
+  }
+  function toPlain(value, depth = 0) {
+    if (depth > 40) throw new Error('Generated mesh data is nested too deeply.');
+    if (value instanceof LuaTable) {
+      if (value.fields.size === 0) return value.array.map(item => toPlain(item, depth + 1));
+      const output = Object.create(null);
+      value.array.forEach((item, index) => { output[String(index + 1)] = toPlain(item, depth + 1); });
+      for (const [key, item] of value.fields) output[key] = toPlain(item, depth + 1);
+      return output;
+    }
+    if (Array.isArray(value)) return value.map(item => toPlain(item, depth + 1));
+    if (value && typeof value === 'object' && typeof value !== 'function') {
+      const output = Object.create(null);
+      for (const [key, item] of Object.entries(value)) if (typeof item !== 'function') output[key] = toPlain(item, depth + 1);
+      return output;
+    }
+    return value;
+  }
+
+  function interpret(ast) {
+    const budget = { steps: 0, calls: 0, depth: 0 },startedAt=Date.now();
+    const rootEnv = new Environment();
+    const tick = () => {
+      budget.steps++;
+      if(budget.steps>MAX_STEPS)throw new Error(`Generator exceeded the ${MAX_STEPS.toLocaleString()} safe evaluation-step limit.`);
+      if((budget.steps&0x3fff)===0&&Date.now()-startedAt>10000)throw new Error('Generator preview exceeded the 10-second safe time limit.');
+    };
+    const numeric = value => { if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error('Procedural mesh arithmetic must produce finite numbers.'); return value; };
+    const truthy=value=>value!==false&&value!==null&&value!==undefined;
+    const arrayOf=(value,label)=>value instanceof LuaTable?value.array:Array.isArray(value)?value:(()=>{throw new Error(`${label} must be a Lua array.`)})();
+    let randomState=0x6d2b79f5;
+    const nextRandom=()=>{randomState=(Math.imul(randomState,1664525)+1013904223)>>>0;return randomState;};
+    const randomUnit=()=>nextRandom()/4294967296;
+    const randomInt=(min,max)=>{const lo=Math.ceil(numeric(min)),hi=Math.floor(numeric(max));if(hi<lo)throw new Error('Random integer range is empty.');return lo+Math.floor(randomUnit()*(hi-lo+1));};
+    const makeColor=(r,g,b,a)=>{
+      const byte=value=>Math.max(0,Math.min(255,Math.round(numeric(value))))&255;
+      return((byte(r)<<24)|(byte(g)<<16)|(byte(b)<<8)|byte(a))>>>0;
+    };
+    const interpolateColor=(first,second,amount)=>{
+      const a=Number(first)>>>0,b=Number(second)>>>0,t=Math.max(0,Math.min(1,numeric(amount)));
+      const channel=shift=>Math.round(((a>>>shift)&255)+(((b>>>shift)&255)-((a>>>shift)&255))*t)&255;
+      return((channel(24)<<24)|(channel(16)<<16)|(channel(8)<<8)|channel(0))>>>0;
+    };
+    function newMesh(){
+      const mesh=new LuaTable();mesh.fields.set('vertexes',new LuaTable());mesh.fields.set('segments',new LuaTable());mesh.fields.set('colors',new LuaTable());return mesh;
+    }
+    function addLineToMesh(mesh,vertexes,colors,closeLoop=false){
+      if(!(mesh instanceof LuaTable))throw new Error('Safe mesh helpers can only append to a local mesh table.');
+      const vertices=mesh.fields.get('vertexes'),segments=mesh.fields.get('segments'),meshColors=mesh.fields.get('colors');
+      if(!(vertices instanceof LuaTable)||!(segments instanceof LuaTable)||!(meshColors instanceof LuaTable))throw new Error('Safe mesh helpers need a mesh with vertexes, segments, and colors arrays.');
+      const points=arrayOf(vertexes,'Line vertices'),colorValues=colors===undefined||colors===null?[]:arrayOf(colors,'Line colors');
+      if(points.length<2)throw new Error('Generated line chains need at least two vertices.');
+      if(vertices.array.length+points.length>MAX_TABLE_ARRAY_ITEMS||segments.array.length>=MAX_TABLE_ARRAY_ITEMS)throw new Error(`Generated mesh tables are limited to ${MAX_TABLE_ARRAY_ITEMS.toLocaleString()} entries.`);
+      const firstIndex=vertices.array.length,chain=new LuaTable();
+      for(let index=0;index<points.length;index++){
+        tick();vertices.array.push(points[index]);meshColors.array.push(colorValues[index]===undefined?0x00F0FFFF:colorValues[index]);
+        chain.array.push(firstIndex+index);
+      }
+      if(truthy(closeLoop)&&points.length>2)chain.array.push(firstIndex);
+      segments.array.push(chain);return null;
+    }
+    // Pure helper shims support known level-generator patterns without loading Lua modules or game APIs.
+    const gfxModule=new LuaTable();gfxModule.fields.set('new_mesh',newMesh);gfxModule.fields.set('add_line_to_mesh',addLineToMesh);gfxModule.fields.set('make_color',makeColor);
+    const safeModule=new LuaTable();safeModule.fields.set('new_mesh',newMesh);safeModule.fields.set('add_line_to_mesh',addLineToMesh);safeModule.fields.set('make_color',makeColor);
+    const safeRequire=path=>{
+      if(typeof path!=='string')throw new Error('Safe mesh require needs a literal path string.');
+      const normalized=path.replace(/\\/g,'/').toLowerCase();
+      if(normalized.endsWith('/graphics_helpers.lua')||normalized==='graphics_helpers.lua')return gfxModule;
+      if(normalized.endsWith('/helpers/gfx.lua')||normalized==='gfx.lua')return safeModule;
+      throw new Error(`Procedural preview does not load external module '${path}'. Only built-in mesh helper modules are available.`);
+    };
+    const safeMath = Object.freeze({
+      pi: Math.PI, tau: Math.PI * 2,
+      sin: Math.sin, cos: Math.cos, tan: Math.tan,
+      asin: Math.asin, acos: Math.acos, atan: Math.atan, atan2: Math.atan2,
+      sqrt: Math.sqrt, abs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round,
+      min: Math.min, max: Math.max, exp: Math.exp, log: Math.log,
+      random: (...args)=>args.length===0?randomUnit():args.length===1?1+Math.floor(randomUnit()*Math.max(1,Math.floor(numeric(args[0])))):randomInt(args[0],args[1]),
+    });
+    const safeFmath=new LuaTable();safeFmath.fields.set('pi',Math.PI);safeFmath.fields.set('tau',Math.PI*2);
+    safeFmath.fields.set('random_int',randomInt);safeFmath.fields.set('random_fixedpoint',(min,max)=>numeric(min)+randomUnit()*(numeric(max)-numeric(min)));
+    rootEnv.declare('math', safeMath);rootEnv.declare('fmath',safeFmath);rootEnv.declare('require',safeRequire);
+    rootEnv.declare('MakeColor',makeColor);rootEnv.declare('InterpolateColor',interpolateColor);
+    rootEnv.declare('AddLineToMesh',(mesh,vertexes,colors)=>addLineToMesh(mesh,vertexes,colors,false));
+    rootEnv.declare('table', Object.freeze({
+      insert(table, position, value) {
+        if (!(table instanceof LuaTable)) throw new Error('table.insert can only modify a local table.');
+        if (arguments.length === 2) { value = position; position = table.array.length + 1; }
+        position = Number(position);
+        if (!Number.isSafeInteger(position) || position < 1 || position > table.array.length + 1) throw new Error('table.insert position is outside the supported array.');
+        if (table.array.length >= MAX_TABLE_ARRAY_ITEMS) throw new Error(`Lua tables are limited to ${MAX_TABLE_ARRAY_ITEMS.toLocaleString()} array entries.`);
+        table.array.splice(position - 1, 0, value);
+      },
+      remove(table, position) {
+        if (!(table instanceof LuaTable)) throw new Error('table.remove can only modify a local table.');
+        position = position === undefined ? table.array.length : Number(position);
+        if (!Number.isSafeInteger(position) || position < 1 || position > table.array.length) return null;
+        return table.array.splice(position - 1, 1)[0];
+      },
+    }));
+
+    const evaluate = (node, env) => {
+      tick();
+      switch (node.kind) {
+        case 'number': case 'string': case 'literal': return node.value;
+        case 'name': return env.get(node.name);
+        case 'member': return tableGet(evaluate(node.object, env), node.key);
+        case 'index': return tableGet(evaluate(node.object, env), evaluate(node.key, env));
+        case 'table': {
+          const table = new LuaTable();
+          for (const entry of node.entries) {
+            const value = evaluate(entry.value, env);
+            if (entry.key === null) {
+              if(table.array.length>=MAX_TABLE_ARRAY_ITEMS)throw new Error(`Lua tables are limited to ${MAX_TABLE_ARRAY_ITEMS.toLocaleString()} array entries.`);
+              table.array.push(value);
+            } else tableSet(table, evaluate(entry.key, env), value);
+          }
+          return table;
+        }
+        case 'unary': {
+          const value=evaluate(node.value,env);
+          if(node.operator==='not')return !truthy(value);
+          const number=numeric(value);
+          return node.operator==='-'?-number:number;
+        }
+        case 'binary': {
+          const op=node.operator,left=evaluate(node.left,env);
+          if(op==='and')return truthy(left)?evaluate(node.right,env):left;
+          if(op==='or')return truthy(left)?left:evaluate(node.right,env);
+          const right=evaluate(node.right,env);
+          if (op === '==') return left === right;
+          if (op === '~=') return left !== right;
+          if (op === '<') return left < right;
+          if (op === '>') return left > right;
+          if (op === '<=') return left <= right;
+          if (op === '>=') return left >= right;
+          const a = numeric(left), b = numeric(right);
+          let result;
+          if (op === '+') result = a + b;
+          else if (op === '-') result = a - b;
+          else if (op === '*') result = a * b;
+          else if (op === '/') result = a / b;
+          else if (op === '//') result = Math.floor(a / b);
+          else if (op === '%') result = a % b;
+          else if (op === '^') result = a ** b;
+          else throw new Error(`Unsupported arithmetic operator '${op}'.`);
+          return numeric(result);
+        }
+        case 'call': {
+          const fn = evaluate(node.callee, env);
+          if (typeof fn !== 'function') throw new Error('Only the safe math/table functions and functions declared in this source can be called.');
+          const args = node.args.map(argument => evaluate(argument, env));
+          return fn(...args);
+        }
+        default: throw new Error(`Unsupported generator expression '${node.kind}'.`);
+      }
+    };
+    const executeBlock = (body, env) => {
+      for (const statement of body) {
+        tick();
+        const result = execute(statement, env);
+        if (result && result.returned) return result;
+      }
+      return null;
+    };
+    const execute = (statement, env) => {
+      switch (statement.kind) {
+        case 'local': env.declare(statement.name, evaluate(statement.value, env)); return null;
+        case 'function': {
+          const closure = env;
+          const callable = (...args) => {
+            budget.calls++; budget.depth++;
+            if (budget.calls > MAX_STEPS || budget.depth > MAX_CALL_DEPTH) { budget.depth--; throw new Error('Generator exceeded the safe function-call limit.'); }
+            try {
+              const local = new Environment(closure);
+              statement.params.forEach((name, index) => local.declare(name, args[index]));
+              const result = executeBlock(statement.body, local);
+              return result && result.returned ? result.value : null;
+            } finally { budget.depth--; }
+          };
+          env.declare(statement.name, callable); return null;
+        }
+        case 'assign': {
+          const value = evaluate(statement.value, env), target = statement.target;
+          if (target.kind === 'name') env.assign(target.name, value);
+          else if (target.kind === 'member') tableSet(evaluate(target.object, env), target.key, value);
+          else tableSet(evaluate(target.object, env), evaluate(target.key, env), value);
+          return null;
+        }
+        case 'if': {
+          for(const branch of statement.branches){tick();if(truthy(evaluate(branch.condition,env)))return executeBlock(branch.body,env);}
+          return executeBlock(statement.otherwise,env);
+        }
+        case 'for': {
+          const from = numeric(evaluate(statement.from, env)), to = numeric(evaluate(statement.to, env)), step = numeric(evaluate(statement.step, env));
+          if (step === 0) throw new Error('Numeric generator loops need a non-zero step.');
+          const count = Math.floor((to - from) / step + 1e-10) + 1;
+          if (!Number.isFinite(count) || count < 0 || count > MAX_LOOP_ITERATIONS) throw new Error(`Numeric loop exceeds ${MAX_LOOP_ITERATIONS.toLocaleString()} safe iterations.`);
+          const loopEnv = new Environment(env);
+          for (let index = 0; index < count; index++) {
+            const value = from + index * step;
+            if (step > 0 ? value > to + Math.abs(step) * 1e-10 : value < to - Math.abs(step) * 1e-10) break;
+            tick(); loopEnv.values.set(statement.name, value);
+            const result = executeBlock(statement.body, loopEnv);
+            if (result && result.returned) return result;
+          }
+          return null;
+        }
+        case 'return': return { returned: true, value: statement.value ? evaluate(statement.value, env) : null };
+        case 'expression': evaluate(statement.value, env); return null;
+        default: throw new Error(`Unsupported Lua statement '${statement.kind}'.`);
+      }
+    };
+    const result = executeBlock(ast, rootEnv);
+    const generated = rootEnv.getOptional('meshes') ?? (result && result.returned ? result.value : undefined);
+    if (generated === undefined || generated === null) throw new Error("No computed 'meshes' table or returned mesh table was produced.");
+    const plain = toPlain(generated);
+    const models = Array.isArray(plain) ? plain : (plain && Array.isArray(plain.meshes) ? plain.meshes : [plain]);
+    if (!models.length || models.length > 256) throw new Error('Procedural source must produce between 1 and 256 meshes.');
+    for (let index = 0; index < models.length; index++) {
+      const model = models[index];
+      if (!model || typeof model !== 'object' || Array.isArray(model) || !Array.isArray(model.vertexes ?? model.vertices) || !Array.isArray(model.segments ?? [])) {
+        throw new Error(`Generated mesh ${index + 1} must contain vertexes and segment arrays.`);
+      }
+    }
+    return { models, steps: budget.steps, calls: budget.calls };
+  }
+
+  function parse(source) {
+    const parser = new Parser(tokenize(source));
+    return interpret(parser.parse());
+  }
+
+  root.PPLMeshSafeLuaGenerator = Object.freeze({ parse });
+})(window);
+</script>
+<!-- END PPLMeshSafeLuaGenerator inline bundle -->
   <script>
     const $=id=>document.getElementById(id),qsa=s=>[...document.querySelectorAll(s)];
     const PAL=[0x00F0FFFF,0xFF2A85FF,0x00FF88FF,0xFFD000FF,0xFFFFFFFF,0xFF5500FF,0xAA44FFFF,0x3388FFFF,0x00AAFFFF,0xFF0044FF,0x44FF44FF,0xFFFF66FF,0x88FFFFFF,0xFF88CCFF,0x8899BBFF,0x334466FF];
+    const POLAR_GENERATOR_EXAMPLE=String.raw`-- Procedural two-mesh example based on the PewPew Live polar-graphic level.
+-- Edit the functions, sample step, or radius formulas, then choose Apply / Preview.
+
+function f1(angle)
+  return 100 * (1.0 - math.cos(angle) * math.sin(3 * angle))
+end
+
+function f2(angle)
+  return 200 * (math.cos(angle) + math.sin(4 * angle))
+end
+
+function mesh_from_polar_function(f)
+  computed_vertexes = {}
+  local index = 0
+  local line = {}
+  for angle = 0, math.pi * 2, 0.05 do
+    local radius = f(angle)
+    local x = math.cos(angle) * radius
+    local y = math.sin(angle) * radius
+    table.insert(computed_vertexes, {x, y})
+    table.insert(line, index)
+    index = index + 1
+  end
+  -- Close the loop
+  table.insert(line, 0)
+  return { vertexes = computed_vertexes, segments = {line} }
+end
+
+meshes = {
+  mesh_from_polar_function(f1),
+  mesh_from_polar_function(f2),
+}
+`;
+    const HELIX_GENERATOR_EXAMPLE=String.raw`-- Generated example: a two-rail 3D helix with periodic cross-links.
+-- Change samples, turns, radius, or the two color gradients, then Apply / Preview.
+local samples = 120
+local turns = 5
+local vertexes = {}
+local segments = {}
+local colors = {}
+local railA = {}
+local railB = {}
+for i = 0, samples do
+  local t = i / samples
+  local angle = t * math.pi * 2 * turns
+  local radius = 10 + 16 * t
+  local z = 80 * t - 40
+  local ax = math.cos(angle) * radius
+  local ay = math.sin(angle) * radius
+  local bx = math.cos(angle + math.pi) * radius
+  local by = math.sin(angle + math.pi) * radius
+  table.insert(vertexes, {ax, ay, z})
+  table.insert(vertexes, {bx, by, z})
+  table.insert(colors, InterpolateColor(0x00f0ffff, 0x00ff88ff, t))
+  table.insert(colors, InterpolateColor(0xff2a85ff, 0xaa44ffff, t))
+  table.insert(railA, 2 * i)
+  table.insert(railB, 2 * i + 1)
+  if i % 12 == 0 then
+    table.insert(segments, {2 * i, 2 * i + 1})
+  end
+end
+table.insert(segments, railA)
+table.insert(segments, railB)
+meshes = {{vertexes = vertexes, segments = segments, colors = colors}}
+`;
+    const MY_LEVELS_GRAPHIC_EXAMPLE=String.raw`-- Safe-preview adaptation of t-est321/My-levels/3d graphic/level_graphics.lua.
+-- It makes vertical Z markers on a checker grid; tweak w/h, spacing, or the Z range.
+local gfx = require("/dynamic/graphics_helpers.lua")
+local w = 1000
+local h = 1000
+function make_level_mesh()
+  local mesh = gfx.new_mesh()
+  local color = gfx.make_color(130, 150, 150, 100)
+  for x = -4, (w/7) do
+    for y = -4, (h/7) do
+      if (x + y) % 2 == 0 then
+        local rz = fmath.random_int(15, 175)
+        gfx.add_line_to_mesh(mesh, {{x*7, y*7, 0}, {x*7, y*7, rz}}, {color, color})
+      end
+    end
+  end
+  return mesh
+end
+meshes = {make_level_mesh()}
+`;
     const PRESETS={
       "Alpha Ship (32×32)":{v:[[16,0,0],[-12,12,0],[-6,4,0],[-6,-4,0],[-12,-12,0],[4,0,4],[4,0,-4]],s:[[0,1,2,3,4,0],[0,5,2],[0,5,3],[0,6,2],[0,6,3],[5,6]],c:[0x00F0FFFF,0xFF2A85FF,0x00FF88FF,0x00FF88FF,0xFF2A85FF,0xFFFFFFFF,0x8899BBFF]},
       "Official 32×32 Square":{v:[[-16,-16,0],[16,-16,0],[16,16,0],[-16,16,0]],s:[[0,1,2,3,0]],c:[0x00F0FFFF,0x00FF88FF,0xFF2A85FF,0xFFD000FF]},
@@ -978,13 +1580,15 @@
       "Twin-Prong Fighter":{v:[[16,6,0],[-14,14,0],[-8,4,0],[-8,-4,0],[-14,-14,0],[16,-6,0],[4,4,0],[4,-4,0]],s:[[0,1,2,3,4,5,7,6,0],[6,7]],c:[0x00F0FFFF,0xFF2A85FF,0x8899BBFF,0x8899BBFF,0xFF2A85FF,0x00F0FFFF,0x00FF88FF,0x00FF88FF]},
       "3D Tesseract Frame":{v:[[-12,-12,-12],[12,-12,-12],[12,12,-12],[-12,12,-12],[-12,-12,12],[12,-12,12],[12,12,12],[-12,12,12],[-6,-6,-6],[6,-6,-6],[6,6,-6],[-6,6,-6],[-6,-6,6],[6,-6,6],[6,6,6],[-6,6,6]],s:[[0,1,2,3,0],[4,5,6,7,4],[0,4],[1,5],[2,6],[3,7],[8,9,10,11,8],[12,13,14,15,12],[8,12],[9,13],[10,14],[11,15],[0,8],[1,9],[2,10],[3,11],[4,12],[5,13],[6,14],[7,15]],c:Array(8).fill(0x00F0FFFF).concat(Array(8).fill(0xFF2A85FF))}
     };
-    const st={v:[],s:[],c:[],sel:new Set(),activeSegment:null,tool:"select",conA:null,hovV:-1,hovE:null,hist:[],fut:[],boost:1,keys:{},box:null,drag:null,cam:{yaw:0.45,pitch:0.45,dist:95,tx:0,ty:0,tz:0}};
-    const LUA_NOTES_KEY="ppl_mesh_lua_notes",FORMAT_PREFS_KEY="ppl_mesh_editor_prefs";
+    const st={v:[],s:[],c:[],models:[{v:[],s:[],c:[]}],meshIndex:0,sourceTemplate:null,sourceTemplateDirty:false,sourceText:"",sourceEditorDirty:false,sel:new Set(),activeSegment:null,tool:"select",conA:null,hovV:-1,hovE:null,hist:[],fut:[],boost:1,keys:{},box:null,drag:null,cam:{yaw:0.45,pitch:0.45,dist:95,tx:0,ty:0,tz:0}};
+    const MESH_SETTINGS_KEY="PPL_Mesh_settings";
+    function readMeshSettings(){try{const value=JSON.parse(localStorage.getItem(MESH_SETTINGS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}catch(error){return{};}}
+    function writeMeshSettings(patch){try{const current=readMeshSettings(),record={...current,...patch};if(patch.tablePrefs&&typeof patch.tablePrefs==="object"&&!Array.isArray(patch.tablePrefs))record.tablePrefs={...(current.tablePrefs&&typeof current.tablePrefs==="object"&&!Array.isArray(current.tablePrefs)?current.tablePrefs:{}),...patch.tablePrefs};const serialized=JSON.stringify(record);localStorage.setItem(MESH_SETTINGS_KEY,serialized);if(localStorage.getItem(MESH_SETTINGS_KEY)!==serialized)return false;return true;}catch(error){return false;}}
     let luaNotes={comments:[],variables:[]};
     let eqSpaceEnabled=true;
     let pendingLuaDocument=null;
     let pendingLuaLabel="";
-    const cv=$("cv"),ctx=cv.getContext("2d");
+    const cv=$("cv"),ctx=cv.getContext("2d");let canvasViewWidth=1,canvasViewHeight=1;
     if(!ctx){$("toolStatus").textContent="Canvas rendering is unavailable in this browser.";cv.setAttribute("aria-label","Canvas rendering unavailable; use the Lua text area to inspect your mesh.");}
     const statusEl=$("toolStatus");let statusDrag=null,statusPosition=null;
     const placeToolStatus=(left,top)=>{const bounds=statusEl.parentElement.getBoundingClientRect(),pad=6,maxLeft=Math.max(pad,bounds.width-statusEl.offsetWidth-pad),maxTop=Math.max(pad,bounds.height-statusEl.offsetHeight-pad);statusPosition={left:Math.max(pad,Math.min(maxLeft,left)),top:Math.max(pad,Math.min(maxTop,top))};statusEl.style.left=statusPosition.left+"px";statusEl.style.top=statusPosition.top+"px";statusEl.style.bottom="auto";statusEl.style.transform="none"};
@@ -1011,7 +1615,7 @@
       finally{if(a)a.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),1500);}
     }
     function readFileText(file,done){
-      if(!file){return;}if(file.size>MAX_LUA_CHARS){toast("File is too large (2 MB limit)");return;}
+      if(!file){return;}if(file.size>MAX_LUA_CHARS){toast("File is too large (10 MB limit)");return;}
       const reader=new FileReader();reader.onload=()=>done(String(reader.result||""));reader.onerror=()=>toast("Could not read the selected file");reader.onabort=()=>toast("File read cancelled");reader.readAsText(file);
     }
     async function copyText(text){
@@ -1022,15 +1626,26 @@
     }
     const hexCol=n=>"0x"+(n>>>0).toString(16).padStart(8,"0");
     const cssCol=n=>{n=n>>>0;return`rgba(${(n>>>24)&255},${(n>>>16)&255},${(n>>>8)&255},${((n&255)/255).toFixed(3)})`};
-    const MAX_VERTICES=5000,MAX_CHAINS=10000,MAX_SEGMENT_CELLS=50000,MAX_LUA_CHARS=2_000_000,MAX_COORDINATE=1_000_000;
+    // Meshes have generous per-item limits and a separately bounded total; viewport LOD prevents redraws from scaling with every label/shadow.
+    const MAX_VERTICES=50000,MAX_CHAINS=50000,MAX_SEGMENT_CELLS=200000,MAX_COLLECTION_VERTICES=100000,MAX_COLLECTION_SEGMENT_CELLS=500000,MAX_LUA_CHARS=10_000_000,MAX_COORDINATE=1_000_000,MAX_RENDER_SIMPLE_LINES=2000,MAX_RENDER_DOTS=8000,MAX_RENDER_IDS=2000,MAX_RENDER_FOCUS=1000;
     const parseCol=s=>{s=String(s).trim();if(/^0x[0-9a-f]{1,8}$/i.test(s)){const v=parseInt(s.slice(2),16)>>>0;return s.length<=8?((v<<8)|0xFF)>>>0:v}if(/^#[0-9a-f]{6}$/i.test(s))return((parseInt(s.slice(1),16)<<8)|0xFF)>>>0;return null};
     const curCol=()=>((parseInt($("inCol").value.slice(1),16)<<8)|(+($("inAlp").value)&255))>>>0;
-    const snap=()=>({v:st.v.map(p=>[...p]),s:st.s.map(g=>[...g]),c:[...st.c]});
-    const pushH=()=>{st.hist.push(snap());const cap=st.v.length>2000?15:50;if(st.hist.length>cap)st.hist.shift();st.fut=[];$("bUndo").disabled=false;$("bRedo").disabled=true};
-    const restore=s=>{const valid=normalizeMesh(s);st.v=valid.v;st.s=valid.s;st.c=valid.c;st.sel.clear();st.activeSegment=null;st.conA=null;sync()};
+    const cloneMesh=m=>({v:m.v.map(p=>[...p]),s:m.s.map(g=>[...g]),c:[...m.c]});
+    function saveActiveMesh(){if(!Array.isArray(st.models)||!st.models.length)st.models=[{v:[],s:[],c:[]}];st.meshIndex=Math.max(0,Math.min(st.models.length-1,Number(st.meshIndex)||0));st.models[st.meshIndex]={v:st.v,s:st.s,c:st.c};}
+    function allMeshes(){saveActiveMesh();return st.models.map(cloneMesh);}
+    const snap=()=>({models:allMeshes(),meshIndex:st.meshIndex,sourceTemplate:st.sourceTemplate?{...st.sourceTemplate}:null,sourceTemplateDirty:st.sourceTemplateDirty,sourceText:st.sourceText||""});
+    const pushH=(previousState=null)=>{st.hist.push(previousState||snap());const total=st.models.reduce((sum,m)=>sum+m.v.length,0),cap=total>25000?3:total>10000?5:total>5000?8:total>2000?15:50;if(st.hist.length>cap)st.hist.shift();st.fut=[];if(st.sourceTemplate)st.sourceTemplateDirty=true;$("bUndo").disabled=false;$("bRedo").disabled=true};
+    const restore=s=>{
+      let models,index;if(s&&Array.isArray(s.models)){models=normalizeMeshCollection(s.models);index=Number.isInteger(s.meshIndex)?s.meshIndex:0;}else{models=[normalizeMesh(s)];index=0;}
+      st.models=models.length?models:[{v:[],s:[],c:[]}];st.meshIndex=Math.max(0,Math.min(st.models.length-1,index));
+      const active=st.models[st.meshIndex];st.v=active.v;st.s=active.s;st.c=active.c;
+      st.sourceTemplate=s&&s.sourceTemplate?{...s.sourceTemplate}:null;st.sourceTemplateDirty=Boolean(s&&s.sourceTemplateDirty);st.sourceText=s&&typeof s.sourceText==="string"?s.sourceText:"";st.sourceEditorDirty=false;
+      $("generatorSourceInput").value=st.sourceText;updateGeneratorSourceStatus(st.sourceText?"Original Lua source retained.":"No imported source.");
+      st.sel.clear();st.activeSegment=null;st.conA=null;sync();
+    };
     function undo(){if(!st.hist.length)return;st.fut.push(snap());restore(st.hist.pop());$("bUndo").disabled=!st.hist.length;$("bRedo").disabled=false;toast("Undone")}
     function redo(){if(!st.fut.length)return;st.hist.push(snap());restore(st.fut.pop());$("bUndo").disabled=false;$("bRedo").disabled=!st.fut.length;toast("Redone")}
-    function loadPreset(name){const p=PRESETS[name];if(!p)return;pushH();const m=normalizeMesh(p);st.v=m.v;st.s=m.s;st.c=m.c;st.sel.clear();st.activeSegment=null;st.conA=null;sync();toast("Loaded: "+name)}
+    function loadPreset(name,notify=true){const p=PRESETS[name];if(!p)return;pushH();const m=normalizeMesh(p);st.models=[m];st.meshIndex=0;st.v=m.v;st.s=m.s;st.c=m.c;st.sourceTemplate=null;st.sourceTemplateDirty=false;st.sourceText="";st.sourceEditorDirty=false;$("generatorSourceInput").value="";updateGeneratorSourceStatus("Preset loaded; there is no imported source to preserve.");st.sel.clear();st.activeSegment=null;st.conA=null;sync();if(notify)toast("Loaded: "+name)}
     function normalizeMesh(data){
       if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Mesh data must be an object.");
       const rawV=data.v??data.vertexes,rawS=data.s??data.segments??[],rawC=data.c??data.colors??[];
@@ -1067,6 +1682,64 @@
       });
       while(colors.length<v.length)colors.push(0x00F0FFFF);
       return{v, s:segments, c:colors};
+    }
+    function normalizeMeshCollection(input){
+      if(!Array.isArray(input)||!input.length)throw new Error("The mesh set must contain at least one mesh.");
+      if(input.length>256)throw new Error("A mesh set may contain at most 256 meshes.");
+      let totalVertices=0,totalSegmentCells=0;
+      for(let index=0;index<input.length;index++){
+        const mesh=input[index];if(!mesh||typeof mesh!=="object"||Array.isArray(mesh))throw new Error(`Mesh ${index+1} must be an object.`);
+        const vertices=mesh.v??mesh.vertexes,chains=mesh.s??mesh.segments??[];
+        if(!Array.isArray(vertices)||!Array.isArray(chains))throw new Error(`Mesh ${index+1} needs vertex and segment arrays.`);
+        totalVertices+=vertices.length;
+        if(totalVertices>MAX_COLLECTION_VERTICES)throw new Error(`Mesh set exceeds ${MAX_COLLECTION_VERTICES.toLocaleString()} total vertices.`);
+        for(const chain of chains){if(!Array.isArray(chain))throw new Error(`Mesh ${index+1} contains an invalid segment chain.`);totalSegmentCells+=chain.length;}
+        if(totalSegmentCells>MAX_COLLECTION_SEGMENT_CELLS)throw new Error(`Mesh set exceeds ${MAX_COLLECTION_SEGMENT_CELLS.toLocaleString()} total segment cells.`);
+      }
+      return input.map(normalizeMesh);
+    }
+    function updateMeshNavigator(){
+      const models=Array.isArray(st.models)&&st.models.length?st.models:[{v:st.v||[],s:st.s||[]}],count=models.length,nav=$("meshNavigator");
+      if(!nav)return;
+      const select=$("meshSelect"),signature=models.map((model,index)=>`${index}:${model.v.length}:${model.s.length}`).join("|");
+      if(select&&select.dataset.signature!==signature){
+        select.replaceChildren();
+        models.forEach((model,index)=>{
+          const option=document.createElement("option");option.value=String(index);
+          option.textContent=`Mesh ${index+1} · ${model.v.length.toLocaleString()}v / ${model.s.length.toLocaleString()} lines`;
+          select.appendChild(option);
+        });
+        select.dataset.signature=signature;
+      }
+      const selected=Math.max(0,Math.min(count-1,Number(st.meshIndex)||0));
+      if(select){select.value=String(selected);select.disabled=count<2;}
+      // Keep the navigator visible even for a one-mesh import so it is clear why
+      // switching is unavailable (the supplied 3D graphic source creates one mesh).
+      nav.hidden=false;
+      $("meshIndexLabel").textContent=`Mesh ${selected+1} / ${count}`;
+      $("meshPrev").disabled=count<2;$("meshNext").disabled=count<2;
+      nav.setAttribute("aria-label",count>1?`Mesh ${selected+1} of ${count}; use the mesh selector or previous and next buttons to switch`:`One mesh loaded; there are no other meshes to switch to`);
+    }
+    function activateMesh(index,notify=true){
+      saveActiveMesh();const models=st.models;if(models.length<2)return false;
+      const next=(Number(index)%models.length+models.length)%models.length;
+      st.meshIndex=next;const model=st.models[next];
+      st.v=model.v;st.s=model.s;st.c=model.c;
+      st.sel.clear();st.activeSegment=null;st.conA=null;st.hovV=-1;st.hovE=null;
+      sync();if(notify)toast(`Mesh ${next+1} / ${models.length}`);return true;
+    }
+    function installMeshCollection(models,index=0,{recordHistory=true,sourceTemplate=null,sourceText=""}={}){
+      if(!Array.isArray(models)||!models.length)throw new Error("The Lua source did not produce any meshes.");
+      if(models.length>256)throw new Error("A mesh set may contain at most 256 meshes.");
+      const safe=normalizeMeshCollection(models),selected=Math.max(0,Math.min(safe.length-1,Number.isInteger(Number(index))?Number(index):0));
+      if(recordHistory)pushH();
+      st.models=safe;st.meshIndex=selected;const active=safe[selected];
+      st.v=active.v;st.s=active.s;st.c=active.c;
+      st.sourceTemplate=sourceTemplate;st.sourceTemplateDirty=false;st.sourceText=String(sourceText||"");st.sourceEditorDirty=false;
+      $("generatorSourceInput").value=st.sourceText;
+      updateGeneratorSourceStatus(st.sourceText?"Original Lua source retained. Use Apply Source / Preview to safely reload it.":"No imported source.");
+      st.sel.clear();st.activeSegment=null;st.conA=null;st.hovV=-1;st.hovE=null;sync();
+      return safe;
     }
     function maskLuaCommentsAndStrings(source){
       const out=source.split("");
@@ -1193,8 +1866,8 @@
       return variables;
     }
     function parseLuaExpression(source,start,variables){
-      let i=skipLuaTrivia(source,start);
-      if(source.slice(i).match(/^require\b/)){
+      let i=skipLuaTrivia(source,start);const expressionStart=i;
+      if(source.slice(i).match(/^require\b/)){ 
         const requireMatch=source.slice(i).match(/^require\b/);i+=requireMatch[0].length;i=skipLuaTrivia(source,i);
         if(source[i]!=="(")throw new Error("MeshExporter wrapper has an invalid require call.");i=skipLuaTrivia(source,i+1);
         const path=readLuaString(source,i);i=skipLuaTrivia(source,path.end);
@@ -1202,10 +1875,10 @@
         if(!/decompress_meshes\.lua$/i.test(path.value.replace(/\\/g,"/")))throw new Error("Only the documented PewPew mesh decompressor wrapper is recognized; no external code is loaded or run.");
         if(source[i]!=="(")throw new Error("MeshExporter wrapper is missing its literal mesh table argument.");
         const parsed=parseLuaValueAt(source,i+1);i=skipLuaTrivia(source,parsed.end);if(source[i]!==")")throw new Error("MeshExporter mesh-table call is missing a closing parenthesis.");
-        return{value:resolveLuaReferences(parsed.value,variables),generator:true,sourcePath:path.value};
+        return{value:resolveLuaReferences(parsed.value,variables),generator:true,sourcePath:path.value,start:expressionStart,end:i};
       }
       const parsed=parseLuaValueAt(source,i);
-      return{value:resolveLuaReferences(parsed.value,variables),generator:false,sourcePath:""};
+      return{value:resolveLuaReferences(parsed.value,variables),generator:false,sourcePath:"",start:expressionStart,end:parsed.end};
     }
     function cloneLuaData(value){
       if(Array.isArray(value))return value.map(cloneLuaData);
@@ -1254,9 +1927,9 @@
         if(!Array.isArray(vertexes))throw new Error(`Mesh record ${index+1} has no literal vertexes array.`);
         const colors=expandExporterColorMap(rawColors,vertexes.length);
         const resolvedRecord={vertexes,segments,colors};resolved.push(resolvedRecord);
-        models.push(normalizeMesh({vertexes,segments,colors}));
+        models.push(resolvedRecord);
       }
-      return models;
+      return normalizeMeshCollection(models);
     }
     function extractLuaNotes(source){
       const match=source.match(/-- PPL_MESH_STUDIO_METADATA_BEGIN\s*\r?\n([\s\S]*?)\r?\n-- PPL_MESH_STUDIO_METADATA_END/);
@@ -1268,28 +1941,89 @@
       }
       return normalizeLuaNotes({comments,variables});
     }
+    function parseBareMeshRecordList(txt,start,variables){
+      let first;
+      try{first=parseLuaValueAt(txt,start);}catch(error){return null;}
+      const isMeshRecord=value=>value&&typeof value==="object"&&!Array.isArray(value)&&Array.isArray(value.vertexes??value.vertices);
+      const firstValue=resolveLuaReferences(first.value,variables);
+      if(!isMeshRecord(firstValue))return null;
+      const records=[firstValue];let end=first.end,cursor=skipLuaTrivia(txt,end);
+      if(txt[cursor]!==",")return null;
+      while(txt[cursor]===","){
+        const nextStart=skipLuaTrivia(txt,cursor+1);
+        if(nextStart>=txt.length)break;
+        if(txt[nextStart]!=="{")break;
+        const next=parseLuaValueAt(txt,nextStart),record=resolveLuaReferences(next.value,variables);
+        if(!isMeshRecord(record))break;
+        records.push(record);end=next.end;cursor=skipLuaTrivia(txt,end);
+      }
+      return records.length>1?{value:records,end}:null;
+    }
+    function findLuaMeshSourceRange(txt,mask,variables){
+      const bracedRange=start=>{
+        let depth=0;
+        for(let index=start;index<mask.length;index++){
+          if(mask[index]==="{")depth++;
+          else if(mask[index]==="}"){depth--;if(depth===0)return{start,end:index+1};}
+        }
+        return null;
+      };
+      const assignment=/\bmeshes\s*=\s*/g.exec(mask);
+      if(!assignment){
+        const rootStart=skipLuaTrivia(txt,0);if(mask[rootStart]!=="{")return null;
+        const fragment=parseBareMeshRecordList(txt,rootStart,variables);
+        return fragment?{start:rootStart,end:fragment.end}:bracedRange(rootStart);
+      }
+      const afterAssignment=assignment.index+assignment[0].length,start=skipLuaTrivia(txt,afterAssignment);
+      if(mask[start]==="{")return bracedRange(start);
+      try{const expression=parseLuaExpression(txt,start,variables);return{start:expression.start,end:expression.end};}catch(error){return null;}
+    }
+    function makeLuaSourceTemplate(txt,range,models){
+      if(!range||!Number.isInteger(range.start)||!Number.isInteger(range.end)||range.start<0||range.end<=range.start)return null;
+      return{text:txt,prefix:txt.slice(0,range.start),suffix:txt.slice(range.end),baselineNotes:JSON.stringify(luaNotes)};
+    }
     function parseLuaDocument(txt){
       if(typeof txt!=="string"||txt.length>MAX_LUA_CHARS)throw new Error(`Lua input must be text smaller than ${MAX_LUA_CHARS.toLocaleString()} characters.`);
-      const mask=maskLuaCommentsAndStrings(txt),variables=parseLuaLocalVariables(txt,mask);
+      const mask=maskLuaCommentsAndStrings(txt),variables=parseLuaLocalVariables(txt,mask),sourceRange=findLuaMeshSourceRange(txt,mask,variables);
       let start=-1,match=/\bmeshes\s*=\s*/g.exec(mask),isReturn=false;
       if(match)start=match.index+match[0].length;
-      else{const ret=/\breturn\b\s*/g.exec(mask);if(ret){start=ret.index+ret[0].length;isReturn=true;}}
-      let expression;
-      if(start>=0)expression=parseLuaExpression(txt,start,variables);
       else{
-        const named=[...variables.entries()].find(([,value])=>value&&typeof value==="object"&&!Array.isArray(value)&&(value.vertexes!==undefined||value.vertices!==undefined));
-        if(!named)throw new Error("No meshes table, return table, or literal local mesh table was found.");
-        expression={value:resolveLuaReferences(named[1],variables,[named[0]]),generator:false,sourcePath:""};
+        const ret=/\breturn\b\s*/g.exec(mask);
+        if(ret){start=ret.index+ret[0].length;isReturn=true;}
+        else{const candidate=skipLuaTrivia(txt,0);if(txt[candidate]==="{")start=candidate;}
       }
-      const models=decompressExporterMeshes(expression.value);
-      return{models,generator:expression.generator,sourcePath:expression.sourcePath,isReturn,notes:extractLuaNotes(txt)};
+      let expression,models,procedural=false,staticError=null;
+      try{
+        if(start>=0){
+          const fragment=!match&&!isReturn?parseBareMeshRecordList(txt,start,variables):null;
+          expression=fragment?{value:fragment.value,generator:false,sourcePath:"",start,end:fragment.end}:parseLuaExpression(txt,start,variables);
+        }else{
+          const named=[...variables.entries()].find(([,value])=>value&&typeof value==="object"&&!Array.isArray(value)&&(value.vertexes!==undefined||value.vertices!==undefined));
+          if(!named)throw new Error("No meshes table, return table, or literal local mesh table was found.");
+          expression={value:resolveLuaReferences(named[1],variables,[named[0]]),generator:false,sourcePath:""};
+        }
+        models=decompressExporterMeshes(expression.value);
+      }catch(error){staticError=error;}
+      const hasProceduralCode=/\b(?:for|while|function)\b|\btable\s*\.\s*(?:insert|remove)\s*\(|\b(?:AddLineToMesh|add_line_to_mesh)\s*\(/i.test(mask);
+      const staticMeshesEmpty=Array.isArray(models)&&models.length>0&&models.every(model=>!model.v.length&&!model.s.length);
+      if(staticError||(staticMeshesEmpty&&hasProceduralCode)){
+        if(!window.PPLMeshSafeLuaGenerator||typeof window.PPLMeshSafeLuaGenerator.parse!=="function"){
+          if(staticError)throw staticError;
+          throw new Error("Literal mesh tables are empty while procedural code is present, and the safe preview is unavailable.");
+        }
+        try{const generated=window.PPLMeshSafeLuaGenerator.parse(txt);models=normalizeMeshCollection(generated.models);procedural=true;expression={generator:true,sourcePath:"safe procedural Lua subset"};}
+        catch(generatorError){const reason=staticError?staticError.message:"Literal mesh tables were empty while procedural mesh code was present.";throw new Error(`${reason} Procedural preview is unavailable: ${generatorError.message}`);}
+      }
+      const sourceTemplate=makeLuaSourceTemplate(txt,sourceRange,models);
+      return{models,generator:!!expression.generator,procedural,sourcePath:expression.sourcePath||"",isReturn,notes:extractLuaNotes(txt),sourceTemplate,sourceText:txt,staticError:staticError?.message||""};
     }
     function commitLuaDocument(documentData,selectedIndex=0){
       const index=Number(selectedIndex);
       if(!Number.isInteger(index)||index<0||index>=documentData.models.length)throw new Error("Select a mesh record that exists in the imported file.");
-      const model=documentData.models[index];pushH();st.v=model.v;st.s=model.s;st.c=model.c;st.sel.clear();st.activeSegment=null;st.conA=null;st.hovV=-1;st.hovE=null;st.curP=null;st.box=null;st.drag=null;
-      if(documentData.notes)setLuaNotes(documentData.notes,{save:true});
-      sync();st.lastParseError="";st.lastImportInfo={count:documentData.models.length,index,generator:documentData.generator,sourcePath:documentData.sourcePath};return true;
+      if(documentData.notes)setLuaNotes(documentData.notes,{save:true,render:false});
+      const sourceTemplate=documentData.sourceTemplate?{...documentData.sourceTemplate,baselineNotes:JSON.stringify(luaNotes)}:null;
+      installMeshCollection(documentData.models,index,{recordHistory:true,sourceTemplate,sourceText:documentData.sourceText||""});
+      st.lastParseError="";st.lastImportInfo={count:documentData.models.length,index,generator:documentData.generator,procedural:documentData.procedural,sourcePath:documentData.sourcePath};return true;
     }
     function parseLua(txt,selectedIndex=0){
       try{const parsed=parseLuaDocument(txt);commitLuaDocument(parsed,selectedIndex);return true;}
@@ -1297,9 +2031,21 @@
     }
     function applyMeshData(data,recordHistory=true){
       const model=normalizeMesh(data);
-      if(recordHistory)pushH();
-      st.v=model.v;st.s=model.s;st.c=model.c;st.sel.clear();st.activeSegment=null;st.conA=null;st.hovV=-1;st.hovE=null;sync();
+      installMeshCollection([model],0,{recordHistory,sourceTemplate:null,sourceText:""});
       return model;
+    }
+    function loadMeshProjectData(data,label="Mesh project"){
+      if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Mesh project data must be an object.");
+      const rawModels=Array.isArray(data.models)?data.models:Array.isArray(data.meshes)?data.meshes:[data.mesh??data];
+      const models=normalizeMeshCollection(rawModels),index=Number.isInteger(data.meshIndex)?data.meshIndex:0;
+      const sourceText=typeof data.sourceText==="string"?data.sourceText:typeof data.generatorSource==="string"?data.generatorSource:"";
+      if(data.luaNotes)setLuaNotes(data.luaNotes,{save:true,render:false});
+      let sourceTemplate=null;
+      if(sourceText){try{const parsed=parseLuaDocument(sourceText);if(parsed.sourceTemplate)sourceTemplate={...parsed.sourceTemplate,baselineNotes:JSON.stringify(parsed.notes||{comments:[],variables:[]})};}catch(error){}}
+      installMeshCollection(models,index,{recordHistory:true,sourceTemplate,sourceText});
+      if(typeof data.eqSpaceEnabled==="boolean"){eqSpaceEnabled=data.eqSpaceEnabled;updateEqSpaceButton();persistLuaFormatPrefs();}
+      toast(`${label} · ${models.length} mesh${models.length===1?"":"es"} loaded`);
+      return models;
     }
     function hasLuaReference(value){
       if(value&&typeof value==="object"&&!Array.isArray(value)&&typeof value[LUA_REF_MARKER]==="string")return true;
@@ -1342,14 +2088,14 @@
       if($("luaCommentsInput"))$("luaCommentsInput").value=luaNotes.comments.join("\n");
       if($("luaVariablesInput"))$("luaVariablesInput").value=luaNotes.variables.join("\n");
       let storageWarning="";
-      if(save){try{localStorage.setItem(LUA_NOTES_KEY,JSON.stringify(luaNotes));}catch(error){storageWarning=" Browser storage is unavailable; use Export JSON to keep a portable copy.";}}
+      if(save&&!writeMeshSettings({luaNotes:luaNotes}))storageWarning=" Browser storage is unavailable; use Export JSON to keep a portable copy.";
       const action=storageWarning?"loaded in this session":save?"saved":"loaded";
       updateLuaMetaStatus(`${luaNotes.comments.length} comments · ${luaNotes.variables.length} variables ${action}.${storageWarning}`,Boolean(storageWarning));
       if(render&&typeof sync==="function")sync();
       return luaNotes;
     }
     function loadLuaNotes(){
-      try{const raw=localStorage.getItem(LUA_NOTES_KEY);if(raw)setLuaNotes(JSON.parse(raw),{save:false,render:false});else setLuaNotes({comments:[],variables:[]},{save:false,render:false});}
+      try{const saved=readMeshSettings().luaNotes;if(saved)setLuaNotes(saved,{save:false,render:false});else setLuaNotes({comments:[],variables:[]},{save:false,render:false});}
       catch(error){luaNotes={comments:[],variables:[]};updateLuaMetaStatus("Saved Lua notes were invalid; start with empty comments and variables.",true);}
     }
     function saveLuaNoteCategory(category,clear=false){
@@ -1372,11 +2118,12 @@
     function toggleListTable(sectionId,buttonId,label){
       const section=$(sectionId);if(!section)return;
       section.classList.toggle("is-collapsed");updateListTableToggle(sectionId,buttonId,label);
-      try{localStorage.setItem(`ppl_mesh_table_${sectionId}`,String(section.classList.contains("is-collapsed")));}catch(error){}
+      writeMeshSettings({tablePrefs:{[sectionId]:section.classList.contains("is-collapsed")}});
     }
     function loadListTablePrefs(){
+      const saved=readMeshSettings().tablePrefs||{};
       for(const [sectionId,buttonId,label] of [["tab-verts","toggleVertexTable","vertices"],["tab-segs","toggleSegmentTable","lines"]]){
-        try{if(localStorage.getItem(`ppl_mesh_table_${sectionId}`)==="true")$(sectionId).classList.add("is-collapsed");}catch(error){}
+        if(saved[sectionId]===true)$(sectionId).classList.add("is-collapsed");
         updateListTableToggle(sectionId,buttonId,label);
       }
     }
@@ -1411,13 +2158,10 @@
       }
       return prefs;
     }
-    function persistLuaFormatPrefs(){
-      try{localStorage.setItem(FORMAT_PREFS_KEY,JSON.stringify(getLuaFormatPrefs()));return true;}
-      catch(error){return false;}
-    }
+    function persistLuaFormatPrefs(){return writeMeshSettings({editorPrefs:getLuaFormatPrefs()});}
     function loadLuaFormatPrefs(){
       try{
-        const saved=JSON.parse(localStorage.getItem(FORMAT_PREFS_KEY)||"null");
+        const saved=readMeshSettings().editorPrefs||null;
         if(saved&&typeof saved==="object"&&!Array.isArray(saved)){
           if(typeof saved.eqSpaceEnabled==="boolean")eqSpaceEnabled=saved.eqSpaceEnabled;
           for(const id of LUA_FORMAT_CONTROL_IDS){
@@ -1444,46 +2188,54 @@
       if(inline)return`${head}${values.join(commaSeparator)}}`;
       return`${head}\n${childIndent}${values.join(`,\n${childIndent}`)}\n${indent}}`;
     }
-    function genLua(forceMin=false){
-      const format=$("oFmt").value,dec=+$("oDec").value,includeColors=$("oCol").checked;
-      const compact=forceMin||$("oCmp").checked,noCommaSpace=forceMin||$("oNoSp").checked,dropZ=forceMin||$("oDropZ").checked;
-      const joinBraces=forceMin||$("oJoinBraces").checked;
-      const verticesInline=compact||$("oVerticesInline").checked;
-      const segmentsInline=compact||$("oSegmentsInline").checked;
-      const colorsInline=compact||$("oColorsInline").checked;
-      const assignment=forceMin?"=":(eqSpaceEnabled?" = ":"=");
-      const commaSeparator=noCommaSpace?",":", ";
-      const listWrapper=format==="meshes"||format==="return-list";
-      const fieldIndent=compact?"":(listWrapper&&!joinBraces?"    ":"  ");
-      const childIndent=compact?"":`${fieldIndent}  `;
-      const numberText=value=>{const rounded=+value.toFixed(dec);return Object.is(rounded,-0)?"0":String(rounded)};
-      const vertexValues=st.v.map(point=>{
+    function updateGeneratorSourceStatus(message,isError=false){
+      const status=$("generatorSourceStatus");if(!status)return;
+      status.textContent=String(message||"");status.style.color=isError?"#ff9ec5":"var(--muted)";
+    }
+    function renderMeshFields(model,{compact,commaSeparator,assignment,fieldIndent,childIndent,verticesInline,segmentsInline,colorsInline,includeColors,dropZ,numberText}){
+      const vertexValues=model.v.map(point=>{
         const coordinates=[numberText(point[0]),numberText(point[1])];
         if(!dropZ||numberText(point[2])!=="0")coordinates.push(numberText(point[2]));
         return`{${coordinates.join(commaSeparator)}}`;
       });
-      const segmentValues=st.s.map(chain=>`{${chain.join(commaSeparator)}}`);
-      const colorValues=st.c.map(hexCol);
+      const segmentValues=model.s.map(chain=>`{${chain.join(commaSeparator)}}`),colorValues=model.c.map(hexCol);
       const fields=[
         formatLuaTable("vertexes",vertexValues,verticesInline,fieldIndent,childIndent,commaSeparator,assignment),
         formatLuaTable("segments",segmentValues,segmentsInline,fieldIndent,childIndent,commaSeparator,assignment)
       ];
       if(includeColors)fields.push(formatLuaTable("colors",colorValues,colorsInline,fieldIndent,childIndent,commaSeparator,assignment));
-      const fieldSeparator=compact?(noCommaSpace?",":", "):",\n";
-      const inner=fields.join(fieldSeparator);
+      return fields.join(compact?(commaSeparator===","?",":", "):",\n");
+    }
+    function genLua(forceMin=false){
+      saveActiveMesh();
+      const format=$("oFmt").value,dec=+$("oDec").value,includeColors=$("oCol").checked,models=st.models;
+      const compact=forceMin||$("oCmp").checked,noCommaSpace=forceMin||$("oNoSp").checked,dropZ=forceMin||$("oDropZ").checked;
+      const joinBraces=forceMin||$("oJoinBraces").checked;
+      const verticesInline=compact||$("oVerticesInline").checked,segmentsInline=compact||$("oSegmentsInline").checked,colorsInline=compact||$("oColorsInline").checked;
+      const assignment=forceMin?"=":(eqSpaceEnabled?" = ":"="),commaSeparator=noCommaSpace?",":", ";
+      const listWrapper=format==="meshes"||format==="return-list"||models.length>1;
+      const fieldIndent=compact?"":(listWrapper&&!joinBraces?"    ":"  "),childIndent=compact?"":`${fieldIndent}  `;
+      const numberText=value=>{const rounded=+value.toFixed(dec);return Object.is(rounded,-0)?"0":String(rounded)};
+      const inners=models.map(model=>renderMeshFields(model,{compact,commaSeparator,assignment,fieldIndent,childIndent,verticesInline,segmentsInline,colorsInline,includeColors,dropZ,numberText}));
+      const meshListExpression=()=>{
+        if(models.length===1){const inner=inners[0];if(compact)return joinBraces?`{{${inner}}}`:`{ {${inner}} }`;if(joinBraces)return`{{\n${inner}\n}}`;return`{\n  {\n${inner}\n  }\n}`;}
+        if(compact){const items=inners.map(inner=>`{${inner}}`).join(noCommaSpace?",":", ");return joinBraces?`{${items}}`:`{ ${items} }`;}
+        if(joinBraces)return`{{\n${inners.map(inner=>`  ${inner.replaceAll("\n","\n  ")}`).join(",\n  ")}\n}}`;
+        return`{\n${inners.map(inner=>`  {\n${inner.replaceAll("\n","\n  ")}\n  }`).join(",\n")}\n}`;
+      };
       let output;
-      if(format==="meshes"){
-        const prefix=`meshes${assignment}`;
-        if(compact)output=joinBraces?`${prefix}{{${inner}}}`:`${prefix}{ {${inner}} }`;
-        else if(joinBraces)output=`${prefix}{{\n${inner}\n}}`;
-        else output=`${prefix}{\n  {\n${inner}\n  }\n}`;
-      }else if(format==="return-list"){
-        if(compact)output=joinBraces?`return {{${inner}}}`:`return { {${inner}} }`;
-        else if(joinBraces)output=`return {{\n${inner}\n}}`;
-        else output=`return {\n  {\n${inner}\n  }\n}`;
-      }else{
-        const returnPrefix=forceMin?"return":"return ";
+      if(format==="meshes")output=`meshes${assignment}${meshListExpression()}`;
+      else if(format==="return-list"||models.length>1)output=`return${forceMin?"":" "}${meshListExpression()}`;
+      else{
+        const inner=inners[0],returnPrefix=forceMin?"return":"return ";
         output=compact?`${returnPrefix}{${inner}}`:`return {\n${inner}\n}`;
+      }
+      const template=st.sourceTemplate,notesSignature=JSON.stringify(luaNotes);
+      if(!forceMin&&template&&!st.sourceTemplateDirty&&notesSignature===template.baselineNotes)return template.text;
+      if(template&&template.prefix!==undefined&&template.suffix!==undefined){
+        const expression=meshListExpression(),metadataRange=/\n?-- PPL_MESH_STUDIO_METADATA_BEGIN\s*\r?\n[\s\S]*?\r?\n-- PPL_MESH_STUDIO_METADATA_END\s*\r?\n?/g;
+        const prefix=template.prefix.replace(metadataRange,""),suffix=template.suffix.replace(metadataRange,"");
+        return buildLuaMetadataBlock()+prefix+expression+suffix;
       }
       return buildLuaMetadataBlock()+output;
     }
@@ -1516,6 +2268,45 @@
       sync();
     }
     function optimizeMesh(){
+      saveActiveMesh();
+      const activeIndex=st.meshIndex,count=st.models.length,historyBefore=snap();
+      const reports=[];
+      for(let index=0;index<count;index++){
+        st.meshIndex=index;const model=st.models[index];
+        st.v=model.v;st.s=model.s;st.c=model.c;
+        reports.push(optimizeActiveMesh());
+        st.models[index]={v:st.v,s:st.s,c:st.c};
+      }
+      st.meshIndex=activeIndex;const active=st.models[activeIndex];
+      st.v=active.v;st.s=active.s;st.c=active.c;
+      st.sel.clear();st.activeSegment=null;st.conA=null;
+      const sum=key=>reports.reduce((total,report)=>total+(report[key]||0),0);
+      const aggregate={
+        duplicateVertices:sum("duplicateVertices"),duplicateEdges:sum("duplicateEdges"),zeroLengthEdges:sum("zeroLengthEdges"),pathJoins:sum("pathJoins"),
+        collinearPoints:sum("collinearPoints"),orphanVertices:sum("orphanVertices"),
+        beforeVertexCount:sum("beforeVertexCount"),afterVertexCount:sum("afterVertexCount"),
+        beforeChainCount:sum("beforeChainCount"),afterChainCount:sum("afterChainCount"),
+        beforeEdgeCount:sum("beforeEdgeCount"),afterEdgeCount:sum("afterEdgeCount"),removedEdges:sum("removedEdges")
+      };
+      st.lastOptimizeReport={...aggregate,meshCount:count,meshes:reports};
+      const changed=aggregate.duplicateVertices+aggregate.duplicateEdges+aggregate.zeroLengthEdges+aggregate.pathJoins+aggregate.collinearPoints+aggregate.orphanVertices>0;
+      if(changed)pushH(historyBefore);
+      sync();
+      if(changed){
+        const actions=[];
+        if(aggregate.pathJoins)actions.push(`${aggregate.pathJoins} trail joins`);
+        if(aggregate.duplicateVertices)actions.push(`${aggregate.duplicateVertices} duplicate vertices`);
+        if(aggregate.duplicateEdges)actions.push(`${aggregate.duplicateEdges} duplicate edges`);
+        if(aggregate.zeroLengthEdges)actions.push(`${aggregate.zeroLengthEdges} zero-length edges`);
+        if(aggregate.collinearPoints)actions.push(`${aggregate.collinearPoints} collinear points`);
+        if(aggregate.orphanVertices)actions.push(`${aggregate.orphanVertices} orphan dots`);
+        const label=count===1?"Optimized":"Optimized all "+count+" meshes",edgeReduction=aggregate.removedEdges?` · ${aggregate.removedEdges} fewer edges`:"";
+        toast(`${label} · ${actions.join(" · ")} · ${aggregate.beforeChainCount}→${aggregate.afterChainCount} chains${edgeReduction}`);
+      }else{
+        toast(count===1?`No safe reductions found · ${aggregate.afterChainCount} chains and ${aggregate.afterEdgeCount} edges preserved`:`No safe reductions found across ${count} meshes · ${aggregate.afterChainCount} chains and ${aggregate.afterEdgeCount} edges preserved`);
+      }
+    }
+    function optimizeActiveMesh(){
       const beforeChainCount=st.s.length,beforeVertexCount=st.v.length;
       const edgeKey=(a,b)=>a<b?`${a}:${b}`:`${b}:${a}`;
       const countUniqueEdges=chains=>{
@@ -1524,8 +2315,7 @@
         return keys.size;
       };
       const beforeEdgeCount=countUniqueEdges(st.s);
-      pushH();
-      let duplicateVertices=0,duplicateEdges=0,pathJoins=0,collinearPoints=0,orphanVertices=0;
+      let duplicateVertices=0,duplicateEdges=0,zeroLengthEdges=0,pathJoins=0,collinearPoints=0,orphanVertices=0;
       const vertexKeyMap=new Map(),vertexIndexMap=new Map(),nextVertices=[],nextColors=[];
       st.v.forEach((point,index)=>{
         const key=point.map(value=>value===0?"0":String(value)).join(",")+"|"+(st.c[index]>>>0);
@@ -1556,8 +2346,30 @@
         }
         return{chains:clean,removed};
       };
+      const removeZeroLengthEdges=chains=>{
+        const clean=[];let removed=0;
+        for(const chain of chains){
+          if(!Array.isArray(chain)||!chain.length)continue;
+          let current=[chain[0]];
+          for(let i=1;i<chain.length;i++){
+            const previous=current[current.length-1],next=chain[i];
+            if(next===previous){removed++;continue;}
+            const a=st.v[previous],b=st.v[next];
+            if(a&&b&&a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]){
+              // A coincident edge has no visible length. Split here rather than joining
+              // across a different-color endpoint, which would alter the gradient.
+              removed++;if(current.length>=2)clean.push(current);current=[next];
+              continue;
+            }
+            current.push(next);
+          }
+          if(current.length>=2)clean.push(current);
+        }
+        return{chains:clean,removed};
+      };
       const remapped=st.s.map(chain=>chain.map(index=>vertexIndexMap.get(index)).filter(Number.isInteger));
-      const firstClean=deduplicateChains(remapped);st.s=firstClean.chains;duplicateEdges+=firstClean.removed;
+      const degenerateClean=removeZeroLengthEdges(remapped);st.s=degenerateClean.chains;zeroLengthEdges+=degenerateClean.removed;
+      const firstClean=deduplicateChains(st.s);st.s=firstClean.chains;duplicateEdges+=firstClean.removed;
       const degreeMap=()=>{
         const neighbors=Array.from({length:st.v.length},()=>new Set());
         for(const chain of st.s)for(let i=1;i<chain.length;i++){
@@ -1566,35 +2378,49 @@
         }
         return neighbors.map(set=>set.size);
       };
-      const mergeOpenPaths=()=>{
-        let merges=0,changed=true;
-        while(changed){
-          changed=false;
-          const degrees=degreeMap(),endpointChains=new Map();
-          st.s.forEach((chain,index)=>{
-            if(chain.length<2||chain[0]===chain[chain.length-1])return;
-            for(const vertex of new Set([chain[0],chain[chain.length-1]])){
-              if(degrees[vertex]!==2)continue;
-              if(!endpointChains.has(vertex))endpointChains.set(vertex,[]);
-              endpointChains.get(vertex).push(index);
-            }
-          });
-          for(const [vertex,indices] of endpointChains){
-            if(indices.length<2)continue;
-            const leftIndex=indices[0],rightIndex=indices[1],left=st.s[leftIndex],right=st.s[rightIndex];
-            if(!left||!right||leftIndex===rightIndex)continue;
-            const leftOriented=left[left.length-1]===vertex?left:[...left].reverse();
-            const rightOriented=right[0]===vertex?right:[...right].reverse();
-            if(leftOriented[leftOriented.length-1]!==vertex||rightOriented[0]!==vertex)continue;
-            st.s[leftIndex]=leftOriented.concat(rightOriented.slice(1));
-            st.s.splice(rightIndex,1);merges++;changed=true;break;
-          }
+      const makeEdgeTrails=chains=>{
+        const joinAtVertex=(left,right,vertex)=>{
+          const leftLast=left[left.length-1],rightLast=right[right.length-1];
+          if(leftLast===vertex&&right[0]===vertex)return left.concat(right.slice(1));
+          if(leftLast===vertex&&rightLast===vertex)return left.concat([...right].reverse().slice(1));
+          if(left[0]===vertex&&right[0]===vertex)return [...left].reverse().concat(right.slice(1));
+          if(left[0]===vertex&&rightLast===vertex)return right.concat(left.slice(1));
+          return null;
+        };
+        // Index active endpoints once. Pairing trails at branch vertices is still edge-preserving:
+        // each branch keeps its remaining incident edge in another trail, never gets flattened away.
+        const result=chains.map(chain=>[...chain]),active=new Uint8Array(result.length);active.fill(1);
+        const openAt=Array.from({length:st.v.length},()=>new Set()),closedAt=Array.from({length:st.v.length},()=>new Set());
+        const register=(index,adding)=>{
+          const chain=result[index],first=chain[0],last=chain[chain.length-1],closed=first===last,bucket=closed?closedAt:openAt;
+          if(adding){bucket[first].add(index);if(!closed)bucket[last].add(index);}
+          else{bucket[first].delete(index);if(!closed)bucket[last].delete(index);}
+        };
+        result.forEach((chain,index)=>register(index,true));
+        const queue=[],queued=new Uint8Array(st.v.length);
+        const enqueue=vertex=>{if(Number.isInteger(vertex)&&vertex>=0&&vertex<st.v.length&&!queued[vertex]){queued[vertex]=1;queue.push(vertex);}};
+        for(let vertex=0;vertex<st.v.length;vertex++)enqueue(vertex);
+        const pairAt=vertex=>{
+          const open=openAt[vertex],closed=closedAt[vertex],openIterator=open.values(),closedIterator=closed.values();
+          const openFirst=openIterator.next().value,openSecond=openIterator.next().value;
+          const closedFirst=closedIterator.next().value,closedSecond=closedIterator.next().value;
+          if(openFirst!==undefined&&closedFirst!==undefined)return openFirst<closedFirst?[openFirst,closedFirst]:[closedFirst,openFirst];
+          if(openSecond!==undefined)return openFirst<openSecond?[openFirst,openSecond]:[openSecond,openFirst];
+          if(closedSecond!==undefined)return closedFirst<closedSecond?[closedFirst,closedSecond]:[closedSecond,closedFirst];
+          return null;
+        };
+        for(let head=0;head<queue.length;head++){
+          const vertex=queue[head];queued[vertex]=0;
+          const pair=pairAt(vertex);if(!pair)continue;
+          const [leftIndex,rightIndex]=pair,left=result[leftIndex],right=result[rightIndex],joined=joinAtVertex(left,right,vertex);
+          if(!joined)continue;
+          register(leftIndex,false);register(rightIndex,false);active[rightIndex]=0;result[leftIndex]=joined;register(leftIndex,true);
+          enqueue(vertex);enqueue(left[0]);enqueue(left[left.length-1]);enqueue(right[0]);enqueue(right[right.length-1]);enqueue(joined[0]);enqueue(joined[joined.length-1]);
         }
-        return merges;
+        return result.filter((chain,index)=>active[index]);
       };
-      pathJoins+=mergeOpenPaths();
-      const degrees=degreeMap(),existingEdges=new Set();
-      for(const chain of st.s)for(let i=1;i<chain.length;i++)existingEdges.add(edgeKey(chain[i-1],chain[i]));
+      const beforeTrailChains=st.s.length;st.s=makeEdgeTrails(st.s);pathJoins+=Math.max(0,beforeTrailChains-st.s.length);
+      const degrees=degreeMap();
       const isCollinear=(a,b,c)=>{
         const pa=st.v[a],pb=st.v[b],pc=st.v[c];
         const ux=pb[0]-pa[0],uy=pb[1]-pa[1],uz=pb[2]-pa[2];
@@ -1609,13 +2435,16 @@
         for(let i=1;i<chain.length-1;i++){
           const a=simplified[simplified.length-1],b=chain[i],c=chain[i+1];
           const sameColor=st.c[a]===st.c[b]&&st.c[b]===st.c[c];
-          if(degrees[b]===2&&sameColor&&isCollinear(a,b,c)&&!existingEdges.has(edgeKey(a,c))){collinearPoints++;continue;}
+          if(degrees[b]===2&&sameColor&&isCollinear(a,b,c)){
+            // If a-c already exists, the second duplicate-edge pass removes the now-redundant overlap.
+            collinearPoints++;continue;
+          }
           simplified.push(b);
         }
         simplified.push(chain[chain.length-1]);return simplified;
       });
       const secondClean=deduplicateChains(st.s);st.s=secondClean.chains;duplicateEdges+=secondClean.removed;
-      pathJoins+=mergeOpenPaths();
+      const beforeFinalTrailChains=st.s.length;st.s=makeEdgeTrails(st.s);pathJoins+=Math.max(0,beforeFinalTrailChains-st.s.length);
       const used=new Set(st.s.flat()),finalIndexMap=new Map(),finalVertices=[],finalColors=[];
       st.v.forEach((point,index)=>{
         if(used.has(index)){finalIndexMap.set(index,finalVertices.length);finalVertices.push(point);finalColors.push(st.c[index]);}
@@ -1626,11 +2455,10 @@
       st.sel.clear();st.activeSegment=null;
       const afterChainCount=st.s.length,afterEdgeCount=countUniqueEdges(st.s),removedEdges=Math.max(0,beforeEdgeCount-afterEdgeCount);
       st.lastOptimizeReport={
-        duplicateVertices,duplicateEdges,pathJoins,collinearPoints,orphanVertices,
+        duplicateVertices,duplicateEdges,zeroLengthEdges,pathJoins,collinearPoints,orphanVertices,
         beforeVertexCount,afterVertexCount:st.v.length,beforeChainCount,afterChainCount,beforeEdgeCount,afterEdgeCount,removedEdges
       };
-      sync();
-      toast(`Optimized: ${pathJoins} path joins · ${beforeChainCount}→${afterChainCount} chains · ${removedEdges} fewer edges`);
+      return st.lastOptimizeReport;
     }
     function camBasis(){
       const c=st.cam,cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
@@ -1640,7 +2468,7 @@
       return{fwd,right,up};
     }
     function proj(p){
-      const w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height,cx=w/2,cy=h/2,c=st.cam;
+      const w=canvasViewWidth||cv.width,h=canvasViewHeight||cv.height,cx=w/2,cy=h/2,c=st.cam;
       const dx=p[0]-c.tx,dy=p[1]-c.ty,dz=p[2]-c.tz;
       if(!$("v3D").checked){const s=380/c.dist;return{x:cx+dx*s,y:cy-dy*s,z:dz,s}}
       const{fwd,right,up}=camBasis();
@@ -1651,7 +2479,7 @@
       const f=480/d;return{x:cx+rx*f,y:cy-uy*f,z:fz,s:f};
     }
     function unproj(sx,sy,wz){
-      const w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height,cx=w/2,cy=h/2,c=st.cam;
+      const w=canvasViewWidth||cv.width,h=canvasViewHeight||cv.height,cx=w/2,cy=h/2,c=st.cam;
       if(!$("v3D").checked){const s=380/c.dist;return[(sx-cx)/s+c.tx,(cy-sy)/s+c.ty,wz]}
       const{fwd,right,up}=camBasis(),u=(sx-cx)/480,v=(cy-sy)/480;
       const cR=-c.tx*right[0]-c.ty*right[1]+(wz-c.tz)*right[2];
@@ -1684,7 +2512,7 @@
     }
     function draw(){
       if(!ctx)return;
-      const w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height;ctx.clearRect(0,0,w,h);
+      const w=canvasViewWidth||cv.width,h=canvasViewHeight||cv.height;ctx.clearRect(0,0,w,h);
       const line=(a,b,col,lw=1,dash=[])=>{const p1=proj(a),p2=proj(b);if(!p1||!p2)return;ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();ctx.setLineDash([])};
       if($("vGrid").checked){
         for(let i=-32;i<=32;i+=8){const maj=i===0;line([i,-32,0],[i,32,0],maj?"rgba(0,240,255,.32)":"rgba(255,255,255,.06)");line([-32,i,0],[32,i,0],maj?"rgba(0,240,255,.32)":"rgba(255,255,255,.06)")}
@@ -1694,29 +2522,44 @@
         for(let i=0;i<4;i++)line(b[i],b[(i+1)%4],"rgba(0,240,255,.45)",1.2,[5,4]);
       }
       if($("vDir").checked){line([0,0,0],[22,0,0],"#00ff88",1.6);line([22,0,0],[18,3,0],"#00ff88",1.6);line([22,0,0],[18,-3,0],"#00ff88",1.6)}
-      const lw=+$("vLw").value,glow=$("vGlow").checked;
-      edges().forEach(e=>{
-        const p1=proj(st.v[e[0]]),p2=proj(st.v[e[1]]);if(!p1||!p2)return;
-        const selected=st.activeSegment===e[2],hov=st.hovE&&st.hovE[2]===e[2]&&st.hovE[3]===e[3];
-        const g=ctx.createLinearGradient(p1.x,p1.y,p2.x,p2.y);
-        g.addColorStop(0,cssCol(st.c[e[0]]));g.addColorStop(1,cssCol(st.c[e[1]]));
-        ctx.save();if(glow||selected){ctx.shadowBlur=selected?19:hov?16:8;ctx.shadowColor=selected?"#00f0ff":cssCol(st.c[e[0]])}
-        ctx.beginPath();ctx.strokeStyle=selected?"#a8ffff":hov?"#fff":g;ctx.lineWidth=selected?lw+3:hov?lw+2:lw;ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();ctx.restore();
-      });
-      if(st.conA!==null&&st.v[st.conA]&&st.curP){line(st.v[st.conA],st.curP,"#ffd000",1.5,[4,4])}
-      if($("vDots").checked||$("vIds").checked){
-        st.v.forEach((p,i)=>{
-          const pr=proj(p);if(!pr)return;
-          const sel=st.sel.has(i),hov=st.hovV===i||st.conA===i;
-          if($("vDots").checked){
-            ctx.beginPath();ctx.fillStyle=sel||hov?"#fff":cssCol(st.c[i]);
-            ctx.arc(pr.x,pr.y,sel||hov?5.5:3.5,0,Math.PI*2);ctx.fill();
-            if(sel){ctx.strokeStyle="#00f0ff";ctx.lineWidth=1.5;ctx.stroke()}
-          }
-          if($("vIds").checked){ctx.fillStyle=sel?"#ffd000":"#9bb4d8";ctx.font="10px monospace";ctx.fillText(i,pr.x+6,pr.y-5)}
-        });
+      const lw=+$("vLw").value,glow=$("vGlow").checked,simplifyEdges=st.v.length>MAX_RENDER_SIMPLE_LINES,edgeList=edges();
+      if(simplifyEdges){
+        const selectedLines=[],hoveredLines=[];ctx.beginPath();
+        for(const e of edgeList){
+          const p1=proj(st.v[e[0]]),p2=proj(st.v[e[1]]);if(!p1||!p2)continue;
+          const margin=32;if((p1.x< -margin&&p2.x< -margin)||(p1.x>w+margin&&p2.x>w+margin)||(p1.y< -margin&&p2.y< -margin)||(p1.y>h+margin&&p2.y>h+margin))continue;
+          const selected=st.activeSegment===e[2],hovered=st.hovE&&st.hovE[2]===e[2]&&st.hovE[3]===e[3];
+          if(selected)selectedLines.push([p1,p2]);else if(hovered)hoveredLines.push([p1,p2]);else{ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);}
+        }
+        ctx.strokeStyle=st.c.length?cssCol(st.c[0]):"#00f0ff";ctx.lineWidth=lw;ctx.stroke();
+        if(hoveredLines.length){ctx.beginPath();for(const [a,b] of hoveredLines){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}ctx.strokeStyle="#fff";ctx.lineWidth=lw+2;ctx.stroke();}
+        if(selectedLines.length){ctx.beginPath();for(const [a,b] of selectedLines){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}ctx.strokeStyle="#a8ffff";ctx.lineWidth=lw+3;ctx.stroke();}
+      }else{
+        for(const e of edgeList){
+          const p1=proj(st.v[e[0]]),p2=proj(st.v[e[1]]);if(!p1||!p2)continue;
+          const selected=st.activeSegment===e[2],hov=st.hovE&&st.hovE[2]===e[2]&&st.hovE[3]===e[3];
+          const gradient=ctx.createLinearGradient(p1.x,p1.y,p2.x,p2.y);
+          gradient.addColorStop(0,cssCol(st.c[e[0]]));gradient.addColorStop(1,cssCol(st.c[e[1]]));
+          ctx.save();if(glow||selected){ctx.shadowBlur=selected?19:hov?16:8;ctx.shadowColor=selected?"#00f0ff":cssCol(st.c[e[0]])}
+          ctx.beginPath();ctx.strokeStyle=selected?"#a8ffff":hov?"#fff":gradient;ctx.lineWidth=selected?lw+3:hov?lw+2:lw;ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();ctx.restore();
+        }
       }
-      if($("vGiz").checked&&$("v3D").checked){
+      if(st.conA!==null&&st.v[st.conA]&&st.curP){line(st.v[st.conA],st.curP,"#ffd000",1.5,[4,4])}
+      const dotsEnabled=$("vDots").checked,idsEnabled=$("vIds").checked;
+      const showDots=dotsEnabled&&st.v.length<=MAX_RENDER_DOTS,showIds=idsEnabled&&st.v.length<=MAX_RENDER_IDS;
+      const drawVertex=(index,dots=showDots,ids=showIds)=>{
+        const p=st.v[index];if(!p)return;const pr=proj(p);if(!pr)return;
+        const selected=st.sel.has(index),hovered=st.hovV===index||st.conA===index;
+        if(dots){ctx.beginPath();ctx.fillStyle=selected||hovered?"#fff":cssCol(st.c[index]);ctx.arc(pr.x,pr.y,selected||hovered?5.5:3.5,0,Math.PI*2);ctx.fill();if(selected){ctx.strokeStyle="#00f0ff";ctx.lineWidth=1.5;ctx.stroke()}}
+        if(ids){ctx.fillStyle=selected?"#ffd000":"#9bb4d8";ctx.font="10px monospace";ctx.fillText(index,pr.x+6,pr.y-5)}
+      };
+      if(showDots||showIds){for(let index=0;index<st.v.length;index++)drawVertex(index,showDots,showIds);}
+      else if((dotsEnabled||idsEnabled)&&(st.sel.size||st.hovV>=0||st.conA!==null)){
+        const focus=new Set();for(const index of st.sel){if(focus.size>=MAX_RENDER_FOCUS)break;focus.add(index);}
+        if(st.hovV>=0)focus.add(st.hovV);if(st.conA!==null)focus.add(st.conA);
+        for(const index of focus)drawVertex(index,dotsEnabled,idsEnabled);
+      }
+      if(st.v.length<=MAX_RENDER_SIMPLE_LINES&&$("vGiz").checked&&$("v3D").checked){
         const gx=w-42,gy=84,{right,up}=camBasis();
         const ax=[[1,0,0,"X","#ff3366"],[0,1,0,"Y","#00ff88"],[0,0,1,"Z","#00f0ff"]];
         ax.forEach(([x,y,z,l,col])=>{
@@ -1732,24 +2575,29 @@
     function renderVertexList(){
       const root=$("vertexItems");if(!root)return;
       $("vertexCountBadge").textContent=String(st.v.length);
-      const q=$("vertexSearch").value.trim().toLowerCase();
-      const matches=st.v.map((p,i)=>({p,i})).filter(({p,i})=>!q||String(i).includes(q)||p.some(n=>String(+n.toFixed(3)).includes(q)));
-      const shown=matches.slice(0,LIST_RENDER_LIMIT);
+      const q=$("vertexSearch").value.trim().toLowerCase();let shown=[],matchCount=0;
+      if(!q){matchCount=st.v.length;const count=Math.min(matchCount,LIST_RENDER_LIMIT);for(let i=0;i<count;i++)shown.push({p:st.v[i],i});}
+      else{for(let i=0;i<st.v.length;i++){const p=st.v[i];if(String(i).includes(q)||p.some(n=>String(+n.toFixed(3)).includes(q))){matchCount++;if(shown.length<LIST_RENDER_LIMIT)shown.push({p,i});}}}
       root.innerHTML=shown.map(({p,i})=>`<div class="item ${st.sel.has(i)?"sel":""}" data-vi="${i}" tabindex="0" role="button" aria-pressed="${st.sel.has(i)}"><span><i class="dotc" style="background:${cssCol(st.c[i])}"></i>#${i}: (${p.map(n=>+n.toFixed(2)).join(", ")})</span><button class="warn" type="button" data-dv="${i}" aria-label="Delete vertex ${i}">×</button></div>`).join("");
-      $("vertexListStatus").textContent=matches.length>shown.length?`${shown.length} shown · ${matches.length} matches (refine filter)`:q?`${matches.length} matching vertices`:`${st.v.length} vertices`;
+      const lodNote=st.v.length>MAX_RENDER_SIMPLE_LINES?` · viewport LOD: single-color lines; axis gizmo hidden${st.v.length>MAX_RENDER_IDS?"; IDs hidden":""}${st.v.length>MAX_RENDER_DOTS?"; dots hidden":""}`:"";
+      $("vertexListStatus").textContent=(matchCount>shown.length?`${shown.length} shown · ${matchCount} matches (refine filter)`:q?`${matchCount} matching vertices`:`${st.v.length} vertices`)+lodNote;
     }
     function renderSegmentList(){
       const root=$("segmentItems");if(!root)return;
       $("segmentCountBadge").textContent=String(st.s.length);
-      const q=$("segmentSearch").value.trim().toLowerCase();
-      const matches=st.s.map((g,i)=>({g,i})).filter(({g,i})=>!q||String(i).includes(q)||g.some(n=>String(n).includes(q)));
-      const shown=matches.slice(0,LIST_RENDER_LIMIT);
+      const q=$("segmentSearch").value.trim().toLowerCase();let shown=[],matchCount=0;
+      if(!q){matchCount=st.s.length;const count=Math.min(matchCount,LIST_RENDER_LIMIT);for(let i=0;i<count;i++)shown.push({g:st.s[i],i});}
+      else{for(let i=0;i<st.s.length;i++){const g=st.s[i];if(String(i).includes(q)||g.some(n=>String(n).includes(q))){matchCount++;if(shown.length<LIST_RENDER_LIMIT)shown.push({g,i});}}}
       root.innerHTML=shown.map(({g,i})=>`<div class="item ${st.activeSegment===i?"sel":""}"><button class="item-select" type="button" data-ss="${i}" aria-pressed="${st.activeSegment===i}" aria-label="Select line chain ${i}, vertices ${g.join(", ")}">#${i}: [${g.join(" → ")}] (${g.length-1} segments)</button><button class="warn item-delete" type="button" data-ds="${i}" aria-label="Delete line chain ${i}">×</button></div>`).join("");
       const selection=st.activeSegment!==null?` · selected #${st.activeSegment}`:"";
-      $("segmentListStatus").textContent=(matches.length>shown.length?`${shown.length} shown · ${matches.length} matches (refine filter)`:q?`${matches.length} matching chains`:`${st.s.length} chains`)+selection;
+      $("segmentListStatus").textContent=(matchCount>shown.length?`${shown.length} shown · ${matchCount} matches (refine filter)`:q?`${matchCount} matching chains`:`${st.s.length} chains`)+selection;
     }
     function sync(options={}){
-      const code=genLua();$("luaBox").value=code;
+      saveActiveMesh();const code=genLua();$("luaBox").value=code;updateMeshNavigator();
+      if(!st.sourceEditorDirty){
+        if(st.sourceTemplate){const clean=!st.sourceTemplateDirty&&JSON.stringify(luaNotes)===st.sourceTemplate.baselineNotes;updateGeneratorSourceStatus(clean?"Original Lua source, comments, and variables are preserved.":"Viewport edits are shown in Lua Code; the original generator remains available below.");}
+        else updateGeneratorSourceStatus(st.sourceText?"Full source retained; this syntax is outside the safe preview subset and is never executed.":"No imported source.");
+      }
       const bytes=new Blob([code]).size;$("stSize").textContent=bytes<1024?bytes+" B":(bytes/1024).toFixed(2)+" KB";
       const ed=edges();
       $("stCnt").textContent=`${st.v.length}v / ${ed.length}s`;
@@ -1765,7 +2613,7 @@
     }
     function hitV(sx,sy){let best=-1,bd=14;st.v.forEach((p,i)=>{const pr=proj(p);if(!pr)return;const d=Math.hypot(pr.x-sx,pr.y-sy);if(d<bd){bd=d;best=i}});return best}
     function hitE(sx,sy){let best=null,bd=9;edges().forEach(e=>{const a=proj(st.v[e[0]]),b=proj(st.v[e[1]]);if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((sx-a.x)*dx+(sy-a.y)*dy)/l2));const d=Math.hypot(sx-(a.x+t*dx),sy-(a.y+t*dy));if(d<bd){bd=d;best=e}});return best}
-    function setTool(t){st.tool=t;st.conA=null;qsa(".tool").forEach(b=>{const active=b.dataset.t===t;b.classList.toggle("act",active);b.setAttribute("aria-pressed",String(active));});$("qCon").classList.toggle("act",t==="connect");setToolStatus(`Tool: ${t} · ${st.v.length} vertices`);draw()}
+    function setTool(t){st.tool=t;st.conA=null;qsa(".tool").forEach(b=>{const active=b.dataset.t===t;b.classList.toggle("act",active);b.setAttribute("aria-pressed",String(active));});$("qCon").classList.toggle("act",t==="connect");setToolStatus(`Tool: ${t==="move-z"?"Z-only vertex move":t} · ${st.v.length} vertices`);draw()}
     const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
     const snapStep=v=>{const s=+$("vStep").value||1;return Math.round(v/s)*s};
     function dragSnapStep(point){
@@ -1778,22 +2626,42 @@
       const pixelsPerUnit=Math.max(Math.hypot(j11,j21),Math.hypot(j12,j22));
       return Number.isFinite(pixelsPerUnit)&&configured*pixelsPerUnit>8?Math.min(configured,Math.max(.01,4/pixelsPerUnit)):configured;
     }
+    // The Z-only tool (and legacy Alt-drag) uses vertical screen motion as a stable handle, even when projected world Z collapses.
+    const zDragUnitsPerPixel=point=>{
+      if(!$("v3D").checked)return st.cam.dist/380;
+      const{fwd}=camBasis(),c=st.cam,depth=c.dist+(point[0]-c.tx)*fwd[0]+(point[1]-c.ty)*fwd[1]+(point[2]-c.tz)*fwd[2];
+      return Number.isFinite(depth)&&depth>2?Math.max(.01,Math.min(1000000,depth/480)):Math.max(.01,c.dist/480);
+    };
     const snapDragDelta=(value,step)=>Number((Math.round(value/step)*step).toPrecision(12));
-    function beginVertexDrag(pointer){
+    function beginVertexDrag(pointer,mode="xy"){
       const start={x:pointer.x,y:pointer.y};
-      const points=[...st.sel].filter(index=>st.v[index]).map(index=>{const base=st.v[index].slice(),anchor=unproj(start.x,start.y,base[2]);return{index,base,anchor,step:dragSnapStep(base)}});
-      return{m:"move",start,points};
+      const points=[...st.sel].filter(index=>st.v[index]).map(index=>{
+        const base=st.v[index].slice(0,3);while(base.length<3)base.push(0);
+        const anchor=mode==="xy"?unproj(start.x,start.y,base[2]):null;
+        return{index,base,anchor,step:dragSnapStep(base)};
+      });
+      const driver=points[0];
+      return{m:"move",mode,start,points,zUnitsPerPixel:mode==="z"?zDragUnitsPerPixel(driver?driver.base:[st.cam.tx,st.cam.ty,st.cam.tz]):0,zStep:driver?driver.step:(+$("vStep").value||1)};
     }
     function updateVertexDrag(pointer){
       if(!st.drag||!Array.isArray(st.drag.points))return;
       let changed=false;
+      const zDelta=st.drag.mode==="z"?snapDragDelta(-(pointer.y-st.drag.start.y)*st.drag.zUnitsPerPixel,st.drag.zStep):0;
       st.drag.points.forEach(({index,base,anchor,step})=>{
-        if(!st.v[index]||!anchor)return;
-        const current=unproj(pointer.x,pointer.y,base[2]);
-        if(!current||!Number.isFinite(current[0])||!Number.isFinite(current[1]))return;
-        const dx=snapDragDelta(current[0]-anchor[0],step),dy=snapDragDelta(current[1]-anchor[1],step);
-        const x=base[0]+dx,y=base[1]+dy;
-        if(Math.abs(st.v[index][0]-x)>1e-9||Math.abs(st.v[index][1]-y)>1e-9){st.v[index][0]=x;st.v[index][1]=y;changed=true;}
+        if(!st.v[index])return;
+        let x=base[0],y=base[1],z=base[2];
+        if(st.drag.mode==="z"){
+          z+=zDelta;
+        }else{
+          if(!anchor)return;
+          const current=unproj(pointer.x,pointer.y,base[2]);
+          if(!current||!Number.isFinite(current[0])||!Number.isFinite(current[1]))return;
+          x+=snapDragDelta(current[0]-anchor[0],step);y+=snapDragDelta(current[1]-anchor[1],step);
+        }
+        x=Math.max(-MAX_COORDINATE,Math.min(MAX_COORDINATE,x));
+        y=Math.max(-MAX_COORDINATE,Math.min(MAX_COORDINATE,y));
+        z=Math.max(-MAX_COORDINATE,Math.min(MAX_COORDINATE,z));
+        if(Math.abs(st.v[index][0]-x)>1e-9||Math.abs(st.v[index][1]-y)>1e-9||Math.abs((st.v[index][2]??0)-z)>1e-9){st.v[index]=[x,y,z];changed=true;}
       });
       if(changed)sync({lists:false});
     }
@@ -1812,8 +2680,8 @@
       if(pts.size===2){const a=[...pts.values()],cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);st.drag={m:"pan2",x:cx,y:cy};st.box=null;return}
       const wz=+$("wpZ").value,wp=unproj(p.x,p.y,wz).map(snapStep);
       if(e.button===2||e.button===1||e.shiftKey){st.drag={m:"pan",x:p.x,y:p.y};return}
-      if(e.altKey){st.box={x0:p.x,y0:p.y,x1:p.x,y1:p.y};return}
       const hv=hitV(p.x,p.y),he=hitE(p.x,p.y);
+      if(e.altKey){if(hv>=0){if(!st.sel.has(hv))st.sel=new Set([hv]);pushH();st.drag=beginVertexDrag(p,"z");sync();}else st.box={x0:p.x,y0:p.y,x1:p.x,y1:p.y};return}
       if(st.tool==="add"){addDotAt(wp[0],wp[1],wz);return}
       if(st.tool==="paint"){if(hv>=0){pushH();st.c[hv]=curCol();sync()}return}
       if(st.tool==="split"){if(he){pushH();const a=st.v[he[0]],b=st.v[he[1]],ni=st.v.length;st.v.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]);st.c.push(st.c[he[0]]);st.s[he[2]].splice(he[3]+1,0,ni);sync()}return}
@@ -1831,7 +2699,8 @@
         st.activeSegment=null;
         if(!e.ctrlKey&&!st.sel.has(hv))st.sel=new Set([hv]);
         else if(e.ctrlKey)st.sel.has(hv)?st.sel.delete(hv):st.sel.add(hv);
-        pushH();st.drag=beginVertexDrag(p);sync();
+        if(st.sel.size){pushH();st.drag=beginVertexDrag(p,st.tool==="move-z"?"z":"xy");}
+        sync();
       }else{if(!e.ctrlKey){st.sel.clear();st.activeSegment=null}st.drag={m:"orbit",x:p.x,y:p.y};sync()}
     });
     cv.addEventListener("pointermove",e=>{
@@ -1903,31 +2772,42 @@
       });
       $("meshSelectionWrap").hidden=false;
     }
+    function retainGeneratorSource(text,status,isError=false){
+      st.sourceText=String(text||"");st.sourceTemplate=null;st.sourceEditorDirty=false;
+      $("generatorSourceInput").value=st.sourceText;updateGeneratorSourceStatus(status,isError);
+      if(st.sourceText)$("luaGeneratorDetails").open=true;
+    }
     function loadLuaDocumentText(text,label="Lua import",openSelectionDialog=false){
+      if(typeof text!=="string"||text.length>MAX_LUA_CHARS){retainGeneratorSource(String(text||""),"Source is too large to preview safely.",true);toast(`${label}: file exceeds the 10 MB limit`);return false;}
       try{
         const documentData=parseLuaDocument(text);
         if(documentData.models.length>1){
           $("pasteIn").value=text;showMeshSelection(documentData,label);
           if(openSelectionDialog)$("mPaste").classList.add("open");
-          toast(`${documentData.models.length} meshes/frames found. Choose one in the Lua import panel.`);
+          toast(`${documentData.models.length} meshes/frames found. Choose the starting mesh; all remain switchable.`);
           return false;
         }
         commitLuaDocument(documentData,0);
-        const detail=documentData.generator?" · MeshExporter data expanded locally":"";
+        const detail=documentData.procedural?" · procedural generator previewed safely":documentData.generator?" · MeshExporter data expanded locally":"";
         toast(`${label} · mesh 1/${documentData.models.length}${detail}`);
         return true;
-      }catch(error){st.lastParseError=error&&error.message?error.message:String(error);toast(`${label}: ${st.lastParseError}`);return false;}
+      }catch(error){
+        st.lastParseError=error&&error.message?error.message:String(error);
+        retainGeneratorSource(text,`Source retained; preview unchanged. ${st.lastParseError}`,true);
+        toast(`${label}: preview not loaded; full Lua source was preserved.`);return false;
+      }
     }
     function loadPastedLua(){
       if(pendingLuaDocument){
-        try{const idx=Number($("meshImportSelect").value);commitLuaDocument(pendingLuaDocument,idx);const label=pendingLuaLabel||"Lua import";const info=st.lastImportInfo;closeOpenModal();toast(`${label} · mesh ${info.index+1}/${info.count}${info.generator?" · MeshExporter data expanded locally":""}`);return true;}
+        try{const idx=Number($("meshImportSelect").value);commitLuaDocument(pendingLuaDocument,idx);const label=pendingLuaLabel||"Lua import";const info=st.lastImportInfo;closeOpenModal();toast(`${label} · mesh ${info.index+1}/${info.count}${info.procedural?" · procedural generator previewed safely":info.generator?" · MeshExporter data expanded locally":""}`);return true;}
         catch(error){st.lastParseError=error&&error.message?error.message:String(error);toast("Lua import: "+st.lastParseError);return false;}
       }
+      const text=$("pasteIn").value;
       try{
-        const documentData=parseLuaDocument($("pasteIn").value);
-        if(documentData.models.length>1){showMeshSelection(documentData,"Pasted Lua");toast(`${documentData.models.length} meshes/frames found. Choose one and press Load Mesh again.`);return false;}
-        commitLuaDocument(documentData,0);closeOpenModal();toast("Lua imported · mesh 1/1"+(documentData.generator?" · MeshExporter data expanded locally":""));return true;
-      }catch(error){st.lastParseError=error&&error.message?error.message:String(error);toast("Lua import: "+st.lastParseError);return false;}
+        const documentData=parseLuaDocument(text);
+        if(documentData.models.length>1){showMeshSelection(documentData,"Pasted Lua");toast(`${documentData.models.length} meshes/frames found. Choose the starting mesh and press Load Mesh again.`);return false;}
+        commitLuaDocument(documentData,0);closeOpenModal();toast("Lua imported · mesh 1/1"+(documentData.procedural?" · procedural generator previewed safely":documentData.generator?" · MeshExporter data expanded locally":""));return true;
+      }catch(error){st.lastParseError=error&&error.message?error.message:String(error);retainGeneratorSource(text,`Source retained; preview unchanged. ${st.lastParseError}`,true);toast("Lua import: "+st.lastParseError);return false;}
     }
     $("bHelp").onclick=()=>{$("mHelp").classList.add("open");$("hClose").focus()};
     $("hClose").onclick=closeOpenModal;
@@ -1945,7 +2825,7 @@
       else if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();redo()}
       else if((e.ctrlKey||e.metaKey)&&k==="s"){e.preventDefault();$("bSave").click()}
       else if((e.ctrlKey||e.metaKey)&&k==="a"){e.preventDefault();st.sel=new Set(st.v.keys());sync()}
-      else if(k==="v")setTool("select");else if(k==="x")setTool("add");else if(k==="c")setTool("connect");
+      else if(k==="z")setTool(st.tool==="move-z"?"select":"move-z");else if(k==="v")setTool("select");else if(k==="x")setTool("add");else if(k==="c")setTool("connect");
       else if(k==="f")setTool("extrude");else if(k==="p")setTool("paint");else if(k==="k")setTool("split");
       else if(k==="l")$("bSelConn").click();else if(k==="g")$("cFoc").click();else if(k==="r")$("cRst").click();
       else if(k==="1")$("cTop").click();else if(k==="2")$("cSide").click();else if(k==="3")$("cIso").click();
@@ -1984,9 +2864,11 @@
     $("cZIn").onclick=()=>{st.cam.dist=Math.max(12,st.cam.dist*0.82);draw()};
     $("cZOut").onclick=()=>{st.cam.dist=Math.min(400,st.cam.dist*1.22);draw()};
     qsa(".tool").forEach(b=>{b.setAttribute("aria-pressed",String(b.classList.contains("act")));b.onclick=()=>setTool(b.dataset.t);});
+    $("bMoveZ").onclick=()=>setTool(st.tool==="move-z"?"select":"move-z");
     $("bUndo").onclick=undo;$("bRedo").onclick=redo;$("bOpt").onclick=optimizeMesh;
+    $("meshPrev").onclick=()=>activateMesh(st.meshIndex-1);$("meshNext").onclick=()=>activateMesh(st.meshIndex+1);$("meshSelect").onchange=event=>activateMesh(Number(event.currentTarget.value));
     $("bZen").onclick=()=>{$("mainGrid").classList.toggle("focus-vp");$("bZen").classList.toggle("act");setTimeout(resize,210)};
-    $("bMin").onclick=()=>{$("luaBox").value=genLua(true);toast("Minified to 1 line")};
+    $("bMin").onclick=()=>{const compacted=genLua(true);$("luaBox").value=compacted;toast(st.sourceTemplate?"Original source/comments retained; mesh data compacted where safe.":"Minified to 1 line")};
     $("bStrip").onclick=()=>{$("oNoSp").checked=true;$("oDropZ").checked=true;persistLuaFormatPrefs();sync();toast("Stripped spaces & Z=0")};
     $("bPaste").onclick=()=>{pendingLuaDocument=null;pendingLuaLabel="";$("meshSelectionWrap").hidden=true;$("pasteIn").value="";$("mPaste").classList.add("open");$("pasteIn").focus()};
     $("pasteIn").addEventListener("input",()=>{if(pendingLuaDocument){pendingLuaDocument=null;pendingLuaLabel="";$("meshSelectionWrap").hidden=true;}});
@@ -1997,17 +2879,16 @@
     $("vp").addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="copy";});
     $("vp").addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;readFileText(f,text=>loadLuaDocumentText(text,`Dropped ${f.name}`,true));});
     $("bExp").onclick=()=>downloadBlob(new Blob([$("luaBox").value],{type:"text/plain;charset=utf-8"}),"mesh.lua");
-    $("bJsonExp").onclick=()=>downloadBlob(new Blob([JSON.stringify({format:"ppl-mesh-studio",version:3,exportedAt:new Date().toISOString(),mesh:snap(),luaNotes,eqSpaceEnabled},null,2)],{type:"application/json"}),"mesh-project.json");
+    $("bJsonExp").onclick=()=>{const models=allMeshes();downloadBlob(new Blob([JSON.stringify({format:"ppl-mesh-studio",version:4,exportedAt:new Date().toISOString(),models,meshIndex:st.meshIndex,mesh:models[st.meshIndex],sourceText:st.sourceText,luaNotes,eqSpaceEnabled},null,2)],{type:"application/json"}),"mesh-project.json")};
     $("bJsonIn").onclick=()=>$("jsonIn").click();
-    $("jsonIn").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";readFileText(f,text=>{try{
-      const data=JSON.parse(text),model=normalizeMesh(data.mesh??data);
-      const importedNotes=Object.prototype.hasOwnProperty.call(data,"luaNotes")?normalizeLuaNotes(data.luaNotes):null;
-      const importedEqSpace=typeof data.eqSpaceEnabled==="boolean"?data.eqSpaceEnabled:null;
-      applyMeshData(model);
-      if(importedNotes)setLuaNotes(importedNotes,{save:true,render:false});
-      if(importedEqSpace!==null){eqSpaceEnabled=importedEqSpace;updateEqSpaceButton();persistLuaFormatPrefs();}
-      sync();toast("JSON mesh project imported");
-    }catch(error){toast("JSON import: "+(error.message||"invalid backup"));}});};
+    $("jsonIn").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";readFileText(f,text=>{try{loadMeshProjectData(JSON.parse(text),"JSON mesh project");}catch(error){toast("JSON import: "+(error.message||"invalid backup"));}})};
+    $("generatorSourceInput").addEventListener("input",()=>{st.sourceEditorDirty=true;updateGeneratorSourceStatus("Unsaved source edits. Apply to preview the supported safe subset, or export the full source.");});
+    const loadGeneratorExample=(source,message)=>{$("generatorSourceInput").value=source;st.sourceEditorDirty=true;$("luaGeneratorDetails").open=true;updateGeneratorSourceStatus(message);};
+    $("loadPolarExample").onclick=()=>loadGeneratorExample(POLAR_GENERATOR_EXAMPLE,"Polar example loaded. Apply / Preview to generate its two meshes.");
+    $("loadHelixExample").onclick=()=>loadGeneratorExample(HELIX_GENERATOR_EXAMPLE,"Generated 3D helix source loaded. Apply / Preview to build it safely.");
+    $("loadMyLevelsExample").onclick=()=>loadGeneratorExample(MY_LEVELS_GRAPHIC_EXAMPLE,"My-levels 3D graphic source loaded. Preview uses a deterministic, restricted local helper; no external Lua runs.");
+    $("applyGeneratorSource").onclick=()=>loadLuaDocumentText($("generatorSourceInput").value,"Generator source",true);
+    $("exportGeneratorSource").onclick=()=>downloadBlob(new Blob([$("generatorSourceInput").value],{type:"text/plain;charset=utf-8"}),"mesh-generator.lua");
     $("bImg").onclick=()=>{
       const oc=document.createElement("canvas");oc.width=oc.height=512;const ox=oc.getContext("2d");if(!ox){toast("PNG export is unavailable");return;}
       ox.fillStyle="#060811";ox.fillRect(0,0,512,512);
@@ -2020,12 +2901,12 @@
       oc.toBlob(blob=>blob?downloadBlob(blob,"mesh-preview.png"):toast("PNG encoding failed"),"image/png");
     };
     $("bSave").onclick=()=>{
-      try{localStorage.setItem("ppl_mesh",JSON.stringify({format:"ppl-mesh-studio",version:2,savedAt:new Date().toISOString(),v:st.v,s:st.s,c:st.c}));toast("Saved to this browser");}
+      try{const models=allMeshes(),project={format:"ppl-mesh-studio",version:3,savedAt:new Date().toISOString(),models,meshIndex:st.meshIndex,mesh:models[st.meshIndex],sourceText:st.sourceText,luaNotes,eqSpaceEnabled};if(!writeMeshSettings({project}))throw new Error("Browser storage is unavailable");toast(`Saved ${models.length} mesh${models.length===1?"":"es"} to this browser`);}
       catch(error){toast(error&&error.name==="QuotaExceededError"?"Browser storage is full; export JSON instead":"Browser storage is unavailable");}
     };
     $("bLoad").onclick=()=>{
-      try{const raw=localStorage.getItem("ppl_mesh");if(!raw){toast("No saved mesh");return;}const data=JSON.parse(raw),model=normalizeMesh(data.mesh??data);applyMeshData(model);toast("Loaded saved mesh");}
-      catch(error){toast("Saved mesh was not loaded: "+(error.message||"storage error"));}
+      try{const project=readMeshSettings().project;if(!project){toast("No saved mesh");return;}loadMeshProjectData(project,"Saved mesh set");}
+      catch(error){toast("Saved mesh set was not loaded: "+(error.message||"storage error"));}
     };
     $("qAdd").onclick=()=>addDotAt(0,0,+$("wpZ").value);
     $("qRem").onclick=()=>delVerts(st.sel.size?st.sel:(st.v.length?[st.v.length-1]:[]));
@@ -2124,10 +3005,10 @@
     $("pal").onclick=e=>{const c=e.target.dataset.c;if(!c)return;const h=hexCol(+c);$("inHex").value=h;$("inCol").value="#"+h.slice(2,8);$("inAlp").value=(+c)&255;$("alpVal").textContent=(+c)&255};
     $("tab-pre").innerHTML=Object.keys(PRESETS).map(k=>`<button style="justify-content:flex-start" data-pr="${k}">◆ ${k}</button>`).join("");
     $("tab-pre").onclick=e=>{if(e.target.dataset.pr)loadPreset(e.target.dataset.pr)};
-    const resize=()=>{if(!ctx)return;const rect=$("vp").getBoundingClientRect(),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));cv.width=Math.max(1,Math.round(rect.width*dpr));cv.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw()};
+    const resize=()=>{if(!ctx)return;const rect=$("vp").getBoundingClientRect(),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));canvasViewWidth=rect.width;canvasViewHeight=rect.height;cv.width=Math.max(1,Math.round(rect.width*dpr));cv.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw()};
     window.addEventListener("resize",resize,{passive:true});window.visualViewport?.addEventListener("resize",resize,{passive:true});
     if(window.ResizeObserver){const viewportObserver=new ResizeObserver(resize);viewportObserver.observe($("vp"));}
-    resize();loadPreset("Alpha Ship (32×32)");loop();
+    resize();loadPreset("Alpha Ship (32×32)",false);loop();
   </script>
 </body>
 </html>
